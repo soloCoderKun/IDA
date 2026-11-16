@@ -25,6 +25,7 @@ export function ChatClient(props: Props) {
   const [reflection, setReflection] = useState<Reflection | null>(props.initialReflection);
   const [ending, setEnding] = useState(false);
   const [report, setReport] = useState("");
+  const [farewell, setFarewell] = useState(false);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -91,6 +92,14 @@ export function ChatClient(props: Props) {
   };
 
   const endConversation = async () => {
+    // 理由は伝えず、本人が選んだときだけ定型の別れのひとことを送ってから閉じる
+    if (farewell) {
+      const res = await post("messages", { body: r.end.farewellText, clientMsgId: newClientId() });
+      if (res.ok) {
+        const { message } = (await res.json()) as { message: Message };
+        setMessages((prev) => [...prev, message]);
+      }
+    }
     const res = await post("close", { report: report.trim() || null });
     if (res.ok) {
       setClosed(true);
@@ -183,6 +192,13 @@ export function ChatClient(props: Props) {
             <div className="end-panel" role="dialog" aria-labelledby="end-title">
               <h2 id="end-title" style={{ fontSize: 17 }}>{r.end.title}</h2>
               <p className="hint">{r.end.body}</p>
+              <label className="check" style={{ margin: "8px 0 12px" }}>
+                <input type="checkbox" checked={farewell} onChange={(e) => setFarewell(e.target.checked)} />
+                <span>
+                  {r.end.farewell}
+                  <span className="hint" style={{ display: "block" }}>「{r.end.farewellText}」</span>
+                </span>
+              </label>
               <label htmlFor="report" className="hint">{r.end.report}</label>
               <textarea id="report" rows={2} maxLength={500} value={report} onChange={(e) => setReport(e.target.value)} placeholder={r.end.reportPlaceholder} />
               <div className="inline" style={{ marginTop: 10 }}>
