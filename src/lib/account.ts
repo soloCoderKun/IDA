@@ -1,4 +1,4 @@
-import { newId, now, run } from "./db.ts";
+import { batch, newId, now, sql } from "./db.ts";
 import type { Gender, Intent } from "./users.ts";
 import { logEvent } from "./log.ts";
 
@@ -35,24 +35,26 @@ export async function joinWithInvite(i: JoinInput): Promise<{ userId: string } |
   const err = validateJoin(i);
   if (err) return { error: err };
   const code = i.invite.trim().toUpperCase();
-  // 使用回数の上限を条件付き UPDATE で原子的に消費する
-  const used = await run("UPDATE invites SET uses = uses + 1 WHERE code = ? AND uses < max_uses", code);
-  if (!used.changes) return { error: "invite" };
   const userId = newId("u");
-  await run(
-    `INSERT INTO users (id, pool_id, nickname, age, intents, gender, seeking, age_min, age_max, created_at)
-     SELECT ?, pool_id, ?, ?, ?, ?, ?, ?, ?, ? FROM invites WHERE code = ?`,
-    userId,
-    i.nickname.trim(),
-    i.age,
-    JSON.stringify([...new Set(i.intents)]),
-    i.gender,
-    JSON.stringify(i.intents.includes("romance") ? [...new Set(i.seeking)] : []),
-    i.ageMin,
-    i.ageMax,
-    now(),
-    code,
-  );
+  // ユーザー作成と招待の消費を 1 つの原子的なバッチで（上限は INSERT の条件で判定）
+  const [created] = await batch([
+    sql(
+      `INSERT INTO users (id, pool_id, nickname, age, intents, gender, seeking, age_min, age_max, created_at)
+       SELECT ?, pool_id, ?, ?, ?, ?, ?, ?, ?, ? FROM invites WHERE code = ? AND uses < max_uses`,
+      userId,
+      i.nickname.trim(),
+      i.age,
+      JSON.stringify([...new Set(i.intents)]),
+      i.gender,
+      JSON.stringify(i.intents.includes("romance") ? [...new Set(i.seeking)] : []),
+      i.ageMin,
+      i.ageMax,
+      now(),
+      code,
+    ),
+    sql("UPDATE invites SET uses = uses + 1 WHERE code = ? AND EXISTS (SELECT 1 FROM users WHERE id = ?)", code, userId),
+  ]);
+  if (!created.changes) return { error: "invite" };
   logEvent("user.joined", { user: userId });
   return { userId };
 }

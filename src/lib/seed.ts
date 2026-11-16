@@ -1,7 +1,10 @@
-import { all, batch, newId, now, one, sql, type Stmt } from "./db.ts";
-import { approveDraft, saveDraft, setDiscovery, type DraftItem } from "./profile.ts";
-import { runDiscovery } from "./discovery.ts";
-import { DEMO_TEXT } from "./ai/demo.ts";
+import { batch, newId, now, one, run, sql, type Stmt } from "./db.ts";
+import { CONSENT_SCOPE, normalizeDraft, type DraftItem, type ProfileItem } from "./profile.ts";
+import { matchStmts } from "./discovery.ts";
+import { checkHardConditions } from "./conditions.ts";
+import { DEMO_TEXT, DemoModelService } from "./ai/demo.ts";
+import { runPrechat } from "./ai/prechat.ts";
+import type { User } from "./users.ts";
 
 // デモ用の架空メンバー。すべて架空で、デモ用の招待グループ（pool_demo）の中だけに存在する。
 
@@ -126,9 +129,8 @@ export function personaRole(key: string | null) {
   return PERSONAS.find((p) => p.key === key)?.role ?? null;
 }
 
-async function wipeDemoPoolStmts(): Promise<Stmt[]> {
-  const ids = (await all<{ id: string }>("SELECT id FROM users WHERE pool_id = ?", DEMO_POOL)).map((r) => r.id);
-  if (!ids.length) return [];
+function wipeDemoPoolStmts(): Stmt[] {
+  // 事前に読まずに、条件付き DELETE だけで消す（他の招待グループには触れない）
   const users = "SELECT id FROM users WHERE pool_id = ?";
   const matches = `SELECT id FROM matches WHERE user_low IN (${users}) OR user_high IN (${users})`;
   const rooms = `SELECT id FROM rooms WHERE match_id IN (${matches})`;
@@ -150,21 +152,55 @@ async function wipeDemoPoolStmts(): Promise<Stmt[]> {
   ];
 }
 
-/** デモ用の招待グループを初期状態に戻す（他の招待グループには触れない） */
+const SEED_KEY = "demo_seed";
+
+/**
+ * デモ用の招待グループを初期状態に戻す（他の招待グループには触れない）。
+ * すべてを JS で組み立て、1 つの原子的なバッチで書き込む（D1 の呼び出し回数を最小にし、途中で落ちても半端に残らない）。
+ */
 export async function resetDemo() {
-  await batch([
-    ...(await wipeDemoPoolStmts()),
+  const t0 = now();
+  const stmts: Stmt[] = [
+    ...wipeDemoPoolStmts(),
     sql("INSERT OR IGNORE INTO pools (id, name) VALUES (?, ?)", DEMO_POOL, "デモ（架空のメンバー）"),
     sql(
       "INSERT INTO invites (code, pool_id, max_uses, uses) VALUES (?, ?, 1000, 0) ON CONFLICT(code) DO UPDATE SET uses = 0",
       DEMO_INVITE,
       DEMO_POOL,
     ),
-    ...PERSONAS.map((p, i) =>
+  ];
+  const users = new Map<string, User>();
+  const items = new Map<string, ProfileItem[]>();
+
+  PERSONAS.forEach((p, i) => {
+    const id = newId("u");
+    const approved = p.state !== "draft";
+    const versionId = approved ? newId("pv") : null;
+    const normalized = normalizeDraft(p.draft).items;
+    const user: User = {
+      id,
+      poolId: DEMO_POOL,
+      nickname: p.nickname,
+      age: p.age,
+      intents: p.intents,
+      gender: p.gender,
+      seeking: p.seeking,
+      ageMin: p.ageMin,
+      ageMax: p.ageMax,
+      isFictional: true,
+      demoKey: p.key,
+      discoveryEnabled: p.state === "approved",
+      currentVersionId: versionId,
+      lastDiscoveryAt: 0,
+      lastDiscoveryOutcome: null,
+    };
+    users.set(p.key, user);
+    stmts.push(
       sql(
-        `INSERT INTO users (id, pool_id, nickname, age, intents, gender, seeking, age_min, age_max, is_fictional, demo_key, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
-        newId("u"),
+        `INSERT INTO users (id, pool_id, nickname, age, intents, gender, seeking, age_min, age_max, is_fictional, demo_key,
+                            discovery_enabled, current_version_id, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)`,
+        id,
         DEMO_POOL,
         p.nickname,
         p.age,
@@ -174,32 +210,96 @@ export async function resetDemo() {
         p.ageMin,
         p.ageMax,
         p.key,
-        now() + i,
+        user.discoveryEnabled ? 1 : 0,
+        versionId,
+        t0 + i,
       ),
+    );
+    if (!approved) {
+      stmts.push(sql("INSERT INTO profile_drafts (user_id, items_json, updated_at) VALUES (?, ?, ?)", id, JSON.stringify(p.draft), t0));
+      return;
+    }
+    stmts.push(
+      sql(
+        "INSERT INTO profile_versions (id, user_id, version, status, consent_scope, approved_at) VALUES (?, ?, 1, 'approved', ?, ?)",
+        versionId,
+        id,
+        CONSENT_SCOPE,
+        t0,
+      ),
+    );
+    const its: ProfileItem[] = normalized.map((it, position) => ({
+      id: newId("it"),
+      versionId: versionId!,
+      userId: id,
+      kind: it.kind,
+      position,
+      text: it.text,
+    }));
+    items.set(p.key, its);
+    for (const it of its) {
+      stmts.push(
+        sql(
+          "INSERT INTO profile_items (id, version_id, user_id, kind, position, text) VALUES (?, ?, ?, ?, ?, ?)",
+          it.id,
+          it.versionId,
+          it.userId,
+          it.kind,
+          it.position,
+          it.text,
+        ),
+      );
+    }
+  });
+
+  // 朔さん × 千尋さんの保留中の紹介（撤回デモ用）。本番と同じ下見・検証・確定の文を使う
+  const saku = users.get("saku")!;
+  const chihiro = users.get("chihiro")!;
+  const [A, B] = saku.id < chihiro.id ? [saku, chihiro] : [chihiro, saku];
+  const result = await runPrechat(
+    new DemoModelService(),
+    { nickname: A.nickname, items: items.get(A.demoKey!)! },
+    { nickname: B.nickname, items: items.get(B.demoKey!)! },
+  );
+  const hard = checkHardConditions(A, B);
+  if (hard.ok) stmts.push(...matchStmts(A, B, A.currentVersionId!, B.currentVersionId!, hard.intent, result, "demo:fixed"));
+
+  stmts.push(
+    sql(
+      "INSERT INTO kv (key, value, updated_at) VALUES (?, 'done', ?) ON CONFLICT(key) DO UPDATE SET value = 'done', updated_at = excluded.updated_at",
+      SEED_KEY,
+      now(),
     ),
-  ]);
-  for (const p of PERSONAS) {
-    const id = (await demoUserId(p.key))!;
-    await saveDraft(id, p.draft);
-    if (p.state !== "draft") await approveDraft(id);
-    if (p.state === "paused") await setDiscovery(id, false);
-  }
-  // 朔さん × 千尋さんの保留中の紹介を、通常の発見処理で作っておく（撤回デモ用）
-  await runDiscovery((await demoUserId("saku"))!);
+  );
+  await batch(stmts);
 }
 
 export async function demoUserId(key: string): Promise<string | undefined> {
   return (await one<{ id: string }>("SELECT id FROM users WHERE demo_key = ?", key))?.id;
 }
 
-let seeding: Promise<void> | null = null;
-
+/**
+ * 初回アクセス時に一度だけデモデータを作る。複数のインスタンスが同時に来ても、
+ * 条件付き UPSERT で「作る役」を 1 つだけ取る（作成中に落ちたら 60 秒後に別の誰かがやり直す）。
+ */
 export async function ensureDemoSeeded() {
   if (!demoModeOn()) return;
-  if (await one("SELECT 1 FROM users WHERE demo_key = 'aoi'")) return;
-  // 同じプロセス内の同時リクエストで二重に作らない
-  seeding ??= resetDemo().finally(() => {
-    seeding = null;
-  });
-  await seeding;
+  const row = await one<{ value: string }>("SELECT value FROM kv WHERE key = ?", SEED_KEY);
+  if (row?.value === "done") return;
+  const t = now();
+  const claim = await run(
+    `INSERT INTO kv (key, value, updated_at) VALUES (?, 'running', ?)
+     ON CONFLICT(key) DO UPDATE SET value = 'running', updated_at = excluded.updated_at
+     WHERE kv.value != 'done' AND kv.updated_at < ?`,
+    SEED_KEY,
+    t,
+    t - 60_000,
+  );
+  if (!claim.changes) return;
+  try {
+    await resetDemo();
+  } catch (e) {
+    await run("DELETE FROM kv WHERE key = ? AND value = 'running'", SEED_KEY);
+    throw e;
+  }
 }

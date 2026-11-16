@@ -53,7 +53,9 @@ export class AnthropicModelService implements ModelService {
     const apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey) throw new ModelUnavailableError("missing_api_key");
     // logLevel は固定：debug にするとリクエスト本文（プロフィール）がログに出るため
-    this.client = new Anthropic({ apiKey, maxRetries: 2, timeout: 60_000, logLevel: "warn" });
+    // Cloudflare では応答後の処理が ~30 秒で打ち切られるため、短いタイムアウト・再試行 1 回にする
+    const onWorkers = process.env.IDA_TARGET === "cloudflare";
+    this.client = new Anthropic({ apiKey, maxRetries: onWorkers ? 1 : 2, timeout: onWorkers ? 20_000 : 60_000, logLevel: "warn" });
     this.model = process.env.IDA_AI_MODEL || "claude-opus-5-5";
     this.name = `anthropic:${this.model}`;
   }

@@ -131,6 +131,7 @@ export async function bothHaveSpoken(roomId: string): Promise<boolean> {
 export async function reflect(userId: string, roomId: string, value: Reflection): Promise<boolean> {
   if (!REFLECTIONS.includes(value)) return false;
   if (!(await getRoomFor(userId, roomId))) return false;
+  if (!(await bothHaveSpoken(roomId))) return false; // 振り返りはお互いに話してから
   await run("UPDATE room_members SET reflection = ?, reflected_at = ? WHERE room_id = ? AND user_id = ?", value, now(), roomId, userId);
   logEvent("room.reflected", { room: roomId, value });
   return true;
@@ -148,10 +149,25 @@ export async function closeRoom(userId: string, roomId: string, report: string |
   );
   if (!room) return false;
   const reason = report?.trim().slice(0, 500) || null;
+  const at = now();
   await batch([
-    sql("UPDATE rooms SET closed_at = ? WHERE id = ? AND closed_at IS NULL", now(), roomId),
+    sql("UPDATE rooms SET closed_at = ? WHERE id = ? AND closed_at IS NULL", at, roomId),
+    // 報告は 1 つの部屋につき 1 人 1 件（再送で重複させない）
     ...(reason
-      ? [sql("INSERT INTO reports (id, room_id, reporter_id, reported_id, reason, created_at) VALUES (?, ?, ?, ?, ?, ?)", newId("rp"), roomId, userId, room.other, reason, now())]
+      ? [
+          sql(
+            `INSERT INTO reports (id, room_id, reporter_id, reported_id, reason, created_at)
+             SELECT ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM reports WHERE room_id = ? AND reporter_id = ?)`,
+            newId("rp"),
+            roomId,
+            userId,
+            room.other,
+            reason,
+            at,
+            roomId,
+            userId,
+          ),
+        ]
       : []),
   ]);
   logEvent("room.closed", { room: roomId, reported: !!reason });

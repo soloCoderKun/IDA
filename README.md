@@ -64,6 +64,7 @@ npm run cf:deploy             # 构建 → 应用 D1 迁移 → 部署到 https:
 - 使用真实模型：`npx wrangler secret put ANTHROPIC_API_KEY`，再把 `IDA_AI_PROVIDER` 改为 `anthropic` 后重新部署。key 只保存在 Cloudflare 的 secret 中。
 - 正式邀请码：`npx wrangler d1 execute ida --remote --command "INSERT INTO pools (id,name) VALUES ('pool_tokyo','東京・第1期'); INSERT INTO invites (code,pool_id,max_uses) VALUES ('IDA-TOKYO-01','pool_tokyo',30);"`
 - 本地运行 Cloudflare 版（workerd + 本地 D1，不需要联网）：`npm run cf:preview` → http://localhost:8787
+- 免费额度的考量：D1 免费计划每次请求最多 50 次查询，所以候选判定会把整个邀请组一次读出（查询次数不随人数增长），演示数据用一个原子 batch 写入。Workers 的 `waitUntil` 在响应后约 30 秒就会被切断，所以 Cloudflare 上每次后台发现只尝试 1 位候选，模型超时设为 20 秒，发现锁 60 秒后过期。
 
 **D1 没有交互式事务**，所以一致性由数据库本身保证：多条语句用 `batch()` 原子执行；关键写入是把前提写进 `WHERE` 的条件 `INSERT ... SELECT` / `UPDATE`；"同一对用户只有一条有效配对"靠部分唯一索引；"一个人同一时间只有一条待处理推荐"靠触发器；"一个配对只开一个聊天室"靠 `rooms.match_id UNIQUE`。本地 SQLite 和 D1 用的是同一个迁移文件（`migrations/0001_init.sql`）。
 
@@ -114,7 +115,7 @@ node --experimental-strip-types scripts/create-invite.ts pool_tokyo "東京・�
 | 检查 | 命令 | 结果 |
 |---|---|---|
 | 类型检查 | `npm run typecheck` | ✅ |
-| 单元 / 流程测试（17 项：完整旅程、硬条件、撤回并清除副本、编辑和暂停失效、跳过不再推荐、并发发现只产生一对、同时双方同意只开一个房间、触发器拒绝第二条待处理推荐、AI 判断依据不足、输出不合格与暂时不可用、越权摘录被拒、第三方访问、消息去重、私密回声、结束对话、话题保鲜、粘贴解析、注入转义） | `npm test` | ✅ 17/17 |
+| 单元 / 流程测试（21 项：完整旅程、硬条件、撤回并清除副本、编辑和暂停失效、跳过不再推荐、并发发现只产生一对、同时双方同意只开一个房间、触发器拒绝第二条待处理推荐、AI 判断依据不足、输出不合格与暂时不可用、越权摘录被拒、第三方访问、消息去重、私密回声、结束对话、话题保鲜、跳过在竞态下依然生效、无资料不能恢复推荐、邀请码原子消费、演示数据只初始化一次、粘贴解析、注入转义） | `npm test` | ✅ 21/21 |
 | 生产构建（Node） | `npm run build` | ✅ |
 | Cloudflare 构建 | `npm run cf:build` | ✅ |
 | 双浏览器会话 E2E（手机尺寸 390×844）：批准 → 空状态 → 硬条件说明 → 自动推荐 → 单方同意等待且对方不知情 → 双方同意 → 真人编辑并发出第一句 → 对方收到并回复 → 私密回声 → 结束对话 → 第三方 404 → 撤回后推荐失效 → 新用户凭邀请码注册并获得推荐 → 观察数据 | `BASE_URL=... npm run e2e` | ✅ 在 **Node 服务器**和 **Cloudflare 本地运行时（workerd + D1）**上都通过 |

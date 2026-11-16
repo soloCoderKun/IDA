@@ -1,10 +1,9 @@
 import { notFound } from "next/navigation";
 import { t } from "@/lib/i18n";
 import { currentUser } from "@/lib/auth";
-import { DEMO_INVITE, DEMO_POOL, PERSONAS, demoModeOn, demoUserId } from "@/lib/seed";
+import { DEMO_INVITE, DEMO_POOL, PERSONAS, demoModeOn } from "@/lib/seed";
 import { providerName } from "@/lib/ai";
-import { explainCandidate } from "@/lib/discovery";
-import { listPoolUsers, getUser } from "@/lib/users";
+import { explainWith, loadPoolContext } from "@/lib/discovery";
 import { observationStats } from "@/lib/rooms";
 import { loginAsAction, resetAction } from "./actions";
 
@@ -14,11 +13,11 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
   const { reset } = await searchParams;
   const me = await currentUser();
   const stats = await observationStats();
-  const others = me && me.poolId === DEMO_POOL ? (await listPoolUsers(DEMO_POOL)).filter((u) => u.id !== me.id) : [];
-  const explained = await Promise.all(others.map(async (o) => ({ o, r: await explainCandidate(me!, o) })));
-  const personas = await Promise.all(
-    PERSONAS.map(async (p) => ({ p, u: await getUser((await demoUserId(p.key)) ?? "") })),
-  );
+  // プール全体を数回のクエリでまとめて読む（D1 の 1 リクエストあたりのクエリ数を抑える）
+  const ctx = await loadPoolContext(DEMO_POOL);
+  const explained =
+    me && me.poolId === DEMO_POOL ? ctx.users.filter((o) => o.id !== me.id).map((o) => ({ o, r: explainWith(ctx, me, o) })) : [];
+  const personas = PERSONAS.map((p) => ({ p, u: ctx.users.find((x) => x.demoKey === p.key) }));
   return (
     <>
       <p className="eyebrow">DEMO</p>

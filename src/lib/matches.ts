@@ -168,13 +168,34 @@ export async function decide(userId: string, matchId: string, decision: "yes" | 
 }
 
 async function decideInner(userId: string, matchId: string, decision: "yes" | "skip"): Promise<DecideResult> {
-  const side = await one<{ decision: string; other_user_id: string }>(
-    "SELECT decision, other_user_id FROM match_sides WHERE match_id = ? AND user_id = ?",
-    matchId,
-    userId,
-  );
+  const side = await one<{ decision: string }>("SELECT decision FROM match_sides WHERE match_id = ? AND user_id = ?", matchId, userId);
   if (!side) return { kind: "notFound" }; // 第三者には存在も教えない
   const m = (await one<MatchRow>("SELECT * FROM matches WHERE id = ?", matchId))!;
+
+  if (decision === "skip") {
+    // 見送りは確定的に記録する。直前に相手の都合で失効していても declined に上書きし、
+    // 同じ二人が後で再び組まれないようにする（成立済みの会話は変えない）
+    const live = "EXISTS (SELECT 1 FROM matches WHERE id = ? AND status IN ('pending','invalidated'))";
+    const [, ended] = await batch([
+      sql(
+        `UPDATE match_sides SET decision = 'skip', decided_at = ?, notice_seen = 1 WHERE match_id = ? AND user_id = ? AND ${live}`,
+        now(),
+        matchId,
+        userId,
+        matchId,
+      ),
+      sql(
+        "UPDATE matches SET status = 'declined', end_reason = 'skipped', updated_at = ? WHERE id = ? AND status IN ('pending','invalidated')",
+        now(),
+        matchId,
+      ),
+      sql("UPDATE users SET last_discovery_at = 0 WHERE id IN (?, ?)", m.user_low, m.user_high),
+    ]);
+    if (ended.changes) return { kind: "skipped" };
+    const roomId = m.status === "mutual" ? await roomOf(matchId) : undefined;
+    return roomId ? { kind: "opened", roomId } : { kind: "gone" };
+  }
+
   if (m.status === "mutual") {
     const roomId = await roomOf(matchId);
     return roomId ? { kind: "opened", roomId } : { kind: "gone" };
@@ -185,40 +206,27 @@ async function decideInner(userId: string, matchId: string, decision: "yes" | "s
     return { kind: "gone" };
   }
 
-  if (decision === "skip") {
-    const [, ended] = await batch([
-      sql(
-        "UPDATE match_sides SET decision = 'skip', decided_at = ?, notice_seen = 1 WHERE match_id = ? AND user_id = ?",
-        now(),
-        matchId,
-        userId,
-      ),
-      sql("UPDATE matches SET status = 'declined', end_reason = 'skipped', updated_at = ? WHERE id = ? AND status = 'pending'", now(), matchId),
-      sql("UPDATE users SET last_discovery_at = 0 WHERE id IN (?, ?)", m.user_low, m.user_high),
-    ]);
-    return ended.changes ? { kind: "skipped" } : { kind: "gone" };
-  }
-
-  await run(
-    `UPDATE match_sides SET decision = 'yes', decided_at = ?
-     WHERE match_id = ? AND user_id = ? AND decision = 'undecided'
-       AND EXISTS (SELECT 1 FROM matches WHERE id = ? AND status = 'pending')`,
-    now(),
-    matchId,
-    userId,
-    matchId,
-  );
-  const both = await one<{ n: number }>("SELECT COUNT(*) AS n FROM match_sides WHERE match_id = ? AND decision = 'yes'", matchId);
-  if ((both?.n ?? 0) < 2) {
-    // 自分の同意がまだ有効か（その間に失効していないか）
-    const still = await one("SELECT 1 FROM matches WHERE id = ? AND status = 'pending'", matchId);
-    return still ? { kind: "waiting" } : { kind: "gone" };
-  }
-
-  // 双方が同意：状態を mutual に → 部屋（1 つだけ）→ 参加者。すべて条件付き・冪等。
+  // 自分の同意 → （二人そろえば）mutual → 部屋（1 つだけ）→ 参加者 を 1 つの原子的なバッチで。
+  // 途中で処理が落ちても「両方 yes なのに部屋がない」状態は残らない。各文は条件付き・冪等。
+  // pending である限り双方の資料は有効（失効させる操作は同じバッチで pending を外すため）。
   const roomId = newId("r");
   await batch([
-    sql("UPDATE matches SET status = 'mutual', updated_at = ? WHERE id = ? AND status = 'pending'", now(), matchId),
+    sql(
+      `UPDATE match_sides SET decision = 'yes', decided_at = ?
+       WHERE match_id = ? AND user_id = ? AND decision = 'undecided'
+         AND EXISTS (SELECT 1 FROM matches WHERE id = ? AND status = 'pending')`,
+      now(),
+      matchId,
+      userId,
+      matchId,
+    ),
+    sql(
+      `UPDATE matches SET status = 'mutual', updated_at = ?
+       WHERE id = ? AND status = 'pending' AND (SELECT COUNT(*) FROM match_sides WHERE match_id = ? AND decision = 'yes') = 2`,
+      now(),
+      matchId,
+      matchId,
+    ),
     sql(
       "INSERT OR IGNORE INTO rooms (id, match_id, created_at) SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM matches WHERE id = ? AND status = 'mutual')",
       roomId,
@@ -231,10 +239,19 @@ async function decideInner(userId: string, matchId: string, decision: "yes" | "s
        SELECT r.id, s.user_id, s.opener FROM rooms r JOIN match_sides s ON s.match_id = r.match_id WHERE r.match_id = ?`,
       matchId,
     ),
-    sql("UPDATE users SET last_discovery_at = 0 WHERE id IN (?, ?)", m.user_low, m.user_high),
+    sql(
+      "UPDATE users SET last_discovery_at = 0 WHERE id IN (?, ?) AND EXISTS (SELECT 1 FROM rooms WHERE match_id = ?)",
+      m.user_low,
+      m.user_high,
+      matchId,
+    ),
   ]);
-  const room = await roomOf(matchId);
-  return room ? { kind: "opened", roomId: room } : { kind: "gone" };
+  const after = await one<{ status: string }>("SELECT status FROM matches WHERE id = ?", matchId);
+  if (after?.status === "mutual") {
+    const room = await roomOf(matchId);
+    return room ? { kind: "opened", roomId: room } : { kind: "gone" };
+  }
+  return after?.status === "pending" ? { kind: "waiting" } : { kind: "gone" };
 }
 
 /** 双方の同意後、まだ開いていない部屋（紹介ページで案内する） */

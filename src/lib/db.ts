@@ -77,5 +77,6 @@ export const now = () => Date.now();
 /** 制約違反（ユニーク・トリガー）なら true。競合で負けた側として扱う */
 export function isConstraintError(e: unknown): boolean {
   const msg = String((e as Error)?.message ?? e);
-  return /UNIQUE|constraint|user_already_has_pending_match|SQLITE_CONSTRAINT/i.test(msg);
+  // 想定している競合（ユニーク制約・1 人 1 件のトリガー）だけ。外部キーや NOT NULL の違反はバグとして表に出す
+  return /UNIQUE constraint failed|user_already_has_pending_match/i.test(msg);
 }

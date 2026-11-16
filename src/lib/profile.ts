@@ -1,4 +1,4 @@
-import { all, batch, newId, now, one, run, sql, type Stmt } from "./db.ts";
+import { all, batch, isConstraintError, newId, now, one, run, sql, type Stmt } from "./db.ts";
 import { logEvent } from "./log.ts";
 
 export type ItemKind = "topic" | "interests" | "about";
@@ -127,39 +127,46 @@ export async function approveDraft(userId: string): Promise<{ versionId: string 
     }
   }
 
-  const prev = await one<{ v: number | null }>("SELECT MAX(version) AS v FROM profile_versions WHERE user_id = ?", userId);
-  const version = (prev?.v ?? 0) + 1;
   const versionId = newId("pv");
-  // 1 つのバッチ（原子的）で：旧版を終了 → 新版と項目を作成 → 保留中の紹介を失効 → 紹介を有効化
-  await batch([
-    sql("UPDATE profile_versions SET status = 'superseded', ended_at = ? WHERE user_id = ? AND status = 'approved'", now(), userId),
-    sql(
-      "INSERT INTO profile_versions (id, user_id, version, status, consent_scope, approved_at) VALUES (?, ?, ?, 'approved', ?, ?)",
-      versionId,
-      userId,
-      version,
-      CONSENT_SCOPE,
-      now(),
-    ),
-    ...items.map((item, position) =>
+  // 1 つのバッチ（原子的）で：旧版を終了 → 新版（番号は SQL で採番）と項目を作成 → 保留中の紹介を失効 → 紹介を有効化
+  try {
+    await batch([
+      sql("UPDATE profile_versions SET status = 'superseded', ended_at = ? WHERE user_id = ? AND status = 'approved'", now(), userId),
       sql(
-        "INSERT INTO profile_items (id, version_id, user_id, kind, position, text) VALUES (?, ?, ?, ?, ?, ?)",
-        newId("it"),
+        `INSERT INTO profile_versions (id, user_id, version, status, consent_scope, approved_at)
+         SELECT ?, ?, COALESCE(MAX(version), 0) + 1, 'approved', ?, ? FROM profile_versions WHERE user_id = ?`,
         versionId,
         userId,
-        item.kind,
-        position,
-        item.text,
+        CONSENT_SCOPE,
+        now(),
+        userId,
       ),
-    ),
-    ...invalidatePendingStmts(userId, "profile_updated"),
-    sql(
-      "UPDATE users SET current_version_id = ?, discovery_enabled = 1, last_discovery_at = 0, last_discovery_outcome = NULL WHERE id = ?",
-      versionId,
-      userId,
-    ),
-  ]);
-  logEvent("profile.approved", { user: userId, version });
+      ...items.map((item, position) =>
+        sql(
+          "INSERT INTO profile_items (id, version_id, user_id, kind, position, text) VALUES (?, ?, ?, ?, ?, ?)",
+          newId("it"),
+          versionId,
+          userId,
+          item.kind,
+          position,
+          item.text,
+        ),
+      ),
+      ...invalidatePendingStmts(userId, "profile_updated"),
+      sql(
+        "UPDATE users SET current_version_id = ?, discovery_enabled = 1, last_discovery_at = 0, last_discovery_outcome = NULL WHERE id = ?",
+        versionId,
+        userId,
+      ),
+    ]);
+  } catch (e) {
+    // 二重送信などで同時に承認された：先に確定した方を正とする
+    if (!isConstraintError(e)) throw e;
+    const cur2 = await one<{ current_version_id: string | null }>("SELECT current_version_id FROM users WHERE id = ?", userId);
+    if (cur2?.current_version_id) return { versionId: cur2.current_version_id };
+    throw e;
+  }
+  logEvent("profile.approved", { user: userId });
   return { versionId };
 }
 
@@ -181,15 +188,16 @@ export async function withdrawProfile(userId: string) {
 }
 
 export async function setDiscovery(userId: string, enabled: boolean) {
-  const cur = await one<{ discovery_enabled: number; current_version_id: string | null }>(
-    "SELECT discovery_enabled, current_version_id FROM users WHERE id = ?",
-    userId,
-  );
-  if (!cur || cur.discovery_enabled === (enabled ? 1 : 0)) return; // 変化なしならスロットルも触らない
-  if (enabled && !cur.current_version_id) return;
-  await batch([
-    sql("UPDATE users SET discovery_enabled = ?, last_discovery_at = 0 WHERE id = ?", enabled ? 1 : 0, userId),
+  // 前提は UPDATE の条件に入れる（取り下げと同時に再開されても、版のない「有効」状態にしない）
+  const [changed] = await batch([
+    sql(
+      "UPDATE users SET discovery_enabled = ?, last_discovery_at = 0 WHERE id = ? AND discovery_enabled != ? AND (? = 0 OR current_version_id IS NOT NULL)",
+      enabled ? 1 : 0,
+      userId,
+      enabled ? 1 : 0,
+      enabled ? 1 : 0,
+    ),
     ...(enabled ? [] : invalidatePendingStmts(userId, "discovery_paused")),
   ]);
-  logEvent(enabled ? "discovery.resumed" : "discovery.paused", { user: userId });
+  if (changed.changes) logEvent(enabled ? "discovery.resumed" : "discovery.paused", { user: userId });
 }

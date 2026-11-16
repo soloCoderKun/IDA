@@ -103,6 +103,8 @@ test("reflection is private; ending a conversation blocks new messages but keeps
   const o = await decide(id("aoi"), s.card.matchId, "yes");
   if (o.kind !== "opened") throw new Error("expected opened");
   await sendMessage(id("aoi"), o.roomId, "こんにちは", "client-1000");
+  assert.equal(await reflect(id("aoi"), o.roomId, "again"), false); // お互いに話すまでは聞かない
+  await sendMessage(id("ren"), o.roomId, "こんにちは！", "client-1002");
 
   assert.equal(await reflect(id("aoi"), o.roomId, "again"), true);
   assert.equal(await reflect(id("ken"), o.roomId, "again"), false);
@@ -112,8 +114,9 @@ test("reflection is private; ending a conversation blocks new messages but keeps
   assert.equal(await closeRoom(id("ken"), o.roomId, null), false);
   assert.equal(await closeRoom(id("ren"), o.roomId, "テスト報告"), true);
   assert.equal((await sendMessage(id("aoi"), o.roomId, "まだ？", "client-1001")).kind, "closed");
-  assert.equal((await listMessages(id("aoi"), o.roomId))!.length, 1);
+  assert.equal((await listMessages(id("aoi"), o.roomId))!.length, 2);
   assert.equal((await getRoomFor(id("aoi"), o.roomId))!.closed, true);
+  await closeRoom(id("ren"), o.roomId, "テスト報告"); // 再送しても報告は 1 件
   assert.equal((await one<{ n: number }>("SELECT COUNT(*) n FROM reports"))!.n, 1);
 });
 
@@ -286,4 +289,49 @@ test("topic freshness is measured from the approved version", async () => {
   await run("UPDATE profile_versions SET approved_at = ? WHERE user_id = ?", now() - 40 * 86_400_000, id("aoi"));
   assert.equal(await currentVersionAgeDays(id("aoi")), 40);
   assert.equal(await currentVersionAgeDays(id("ren")), null);
+});
+
+test("a skip is durable even if the match was just invalidated by the other side", async () => {
+  const s = await state("saku");
+  if (s.kind !== "card") throw new Error("expected card");
+  await setDiscovery(id("chihiro"), false); // 相手がお休み → 失効
+  assert.equal((await decide(id("saku"), s.card.matchId, "skip")).kind, "skipped");
+  assert.equal((await one<{ status: string }>("SELECT status FROM matches WHERE id = ?", s.card.matchId))!.status, "declined");
+  await setDiscovery(id("chihiro"), true);
+  await saveDraft(id("saku"), [
+    { kind: "topic", text: "パン屋で働いていた時期があります。" },
+    { kind: "topic", text: "最近は陶芸を習い始めました。" },
+  ]);
+  await approveDraft(id("saku")); // 内容を変えても、見送った相手は再び紹介されない
+  assert.equal(await explainCandidate(await u("saku"), await u("chihiro")), "already");
+});
+
+test("discovery cannot be resumed without an approved profile", async () => {
+  await withdrawProfile(id("chihiro"));
+  await setDiscovery(id("chihiro"), true);
+  const c = await u("chihiro");
+  assert.equal(c.discoveryEnabled, false);
+  assert.equal(c.currentVersionId, null);
+});
+
+test("invites are consumed atomically and respect their limit", async () => {
+  const { joinWithInvite } = await import("../../src/lib/account.ts");
+  await run("INSERT INTO pools (id, name) VALUES ('p_small', 'small')");
+  await run("INSERT INTO invites (code, pool_id, max_uses) VALUES ('ONE-SEAT', 'p_small', 1)");
+  const base = { invite: "one-seat", nickname: "テスト", age: 30, adult: true, intents: ["friend" as const], gender: null, seeking: [], ageMin: 20, ageMax: 50 };
+  const [r1, r2] = await Promise.all([joinWithInvite(base), joinWithInvite({ ...base, nickname: "テスト2" })]);
+  assert.equal([r1, r2].filter((r) => "userId" in r).length, 1);
+  assert.equal((await one<{ uses: number }>("SELECT uses FROM invites WHERE code = 'ONE-SEAT'"))!.uses, 1);
+  assert.equal((await one<{ n: number }>("SELECT COUNT(*) n FROM users WHERE pool_id = 'p_small'"))!.n, 1);
+});
+
+test("demo seeding is claimed once and resetting restores the initial state", async () => {
+  const { ensureDemoSeeded } = await import("../../src/lib/seed.ts");
+  await Promise.all([ensureDemoSeeded(), ensureDemoSeeded()]);
+  assert.equal((await one<{ n: number }>("SELECT COUNT(*) n FROM users WHERE demo_key IS NOT NULL"))!.n, 7);
+  await approveDraft(id("aoi"));
+  await resetDemo();
+  const aoi = await getUser((await demoUserId("aoi"))!);
+  assert.equal(aoi!.currentVersionId, null);
+  assert.equal((await one<{ n: number }>("SELECT COUNT(*) n FROM matches WHERE status = 'pending'"))!.n, 1);
 });
