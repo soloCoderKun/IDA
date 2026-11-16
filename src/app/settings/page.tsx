@@ -1,0 +1,52 @@
+import { redirect } from "next/navigation";
+import { t } from "@/lib/i18n";
+import { currentUser } from "@/lib/auth";
+import { logoutAction, pauseAction, resumeAction, withdrawAction } from "./actions";
+
+export default async function SettingsPage() {
+  const user = await currentUser();
+  if (!user) redirect("/join");
+  const s = t.settings;
+  return (
+    <>
+      <h1>{s.title}</h1>
+      <p className="lead">
+        {s.me}：{user.nickname}（{user.intents.map((i) => t.common.intent[i]).join("・")}）
+      </p>
+      <hr className="rule" />
+      <section>
+        <h2>{s.discovery}</h2>
+        <p className="lead">{user.discoveryEnabled ? s.discoveryOn : s.discoveryOff}</p>
+        {user.discoveryEnabled ? (
+          <form action={pauseAction} className="actions">
+            <button className="btn ghost block" type="submit">{s.pause}</button>
+            <p className="hint" style={{ margin: 0 }}>{s.pauseNote}</p>
+          </form>
+        ) : user.currentVersionId ? (
+          <form action={resumeAction} className="actions">
+            <button className="btn block" type="submit">{s.resume}</button>
+          </form>
+        ) : null}
+      </section>
+      {user.currentVersionId && (
+        <>
+          <hr className="rule" />
+          <section>
+            <h2>{s.withdraw}</h2>
+            <p className="hint">{s.withdrawNote}</p>
+            <form action={withdrawAction} className="actions">
+              <button className="btn ghost block" type="submit">{s.withdrawConfirm}</button>
+            </form>
+          </section>
+        </>
+      )}
+      <hr className="rule" />
+      <section>
+        <h2>{s.account}</h2>
+        <form action={logoutAction} className="actions">
+          <button className="btn text" type="submit">{s.logout}</button>
+        </form>
+      </section>
+    </>
+  );
+}

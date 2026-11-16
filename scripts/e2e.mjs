@@ -1,0 +1,181 @@
+// 2 つの独立したブラウザセッションで IDA v0.1 の主要な流れを確認する。
+// 使い方: サーバーを起動したうえで  BASE_URL=http://localhost:3000 npm run e2e
+// 前提: IDA_DEMO_MODE=on / IDA_AI_PROVIDER=demo（固定出力）
+import { createRequire } from "node:module";
+// プロジェクトに playwright があればそれを、なければ環境にあるものを使う（npm i -D playwright でも可）
+const { chromium } = createRequire(import.meta.url)("playwright");
+import assert from "node:assert/strict";
+import { mkdirSync } from "node:fs";
+
+const BASE = process.env.BASE_URL ?? "http://localhost:3000";
+const SHOTS = process.env.SHOTS_DIR ?? "test-results/e2e";
+mkdirSync(SHOTS, { recursive: true });
+
+const log = (...a) => console.log("•", ...a);
+const browser = await chromium.launch();
+const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, locale: "ja-JP", isMobile: true, hasTouch: true };
+
+async function session(name) {
+  const ctx = await browser.newContext(phone);
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(15000);
+  page.on("pageerror", (e) => console.error(`[${name}] pageerror`, e.message));
+  return { ctx, page, name };
+}
+
+async function shot(s, label) {
+  await s.page.screenshot({ path: `${SHOTS}/${label}.png`, fullPage: true });
+}
+
+async function loginAs(s, key) {
+  await s.page.goto(`${BASE}/demo`);
+  await s.page.click(`button[data-persona="${key}"]`);
+  await s.page.waitForURL("**/intro");
+}
+
+async function waitForText(page, text, timeout = 20000) {
+  await page.getByText(text, { exact: false }).first().waitFor({ timeout });
+}
+
+// --- 0. デモデータを初期化 ---
+const admin = await session("admin");
+await admin.page.goto(`${BASE}/`);
+await shot(admin, "00-home");
+await admin.page.goto(`${BASE}/demo`);
+await admin.page.getByRole("button", { name: "デモデータをリセットする" }).click();
+await admin.page.waitForURL("**/demo?reset=1");
+log("demo data reset");
+
+const A = await session("葵");
+const B = await session("蓮");
+
+// --- 1. 葵：下書きを確認して承認 → 候補なし（空状態）---
+await loginAs(A, "aoi");
+await waitForText(A.page, "まずは、話したいことを書いてみませんか。");
+await A.page.goto(`${BASE}/profile/edit`);
+await shot(A, "01-aoi-edit");
+// 「いつものAIで下書きする」：貼り付けた下書きが話題欄に入ることを確認してから元に戻す
+await A.page.getByText("いつものAIで下書きする").first().click();
+await A.page.fill("#paste", "1. テスト用の下書きその一です。\n2. テスト用の下書きその二です。");
+await A.page.getByRole("button", { name: "この下書きを話題に入れる" }).click();
+assert.equal(await A.page.inputValue("#topic-0"), "テスト用の下書きその一です。");
+await shot(A, "02-aoi-byoai");
+await A.page.reload(); // 保存していないので元の下書きに戻る
+await A.page.getByRole("button", { name: "内容を確認する" }).click();
+await A.page.waitForURL("**/profile/review");
+await waitForText(A.page, "この内容が使われる範囲");
+await shot(A, "03-aoi-review");
+await A.page.getByRole("button", { name: "紹介を受け取る" }).click();
+await A.page.waitForURL("**/intro");
+await waitForText(A.page, "いまは、ご紹介できる方がいません。");
+await shot(A, "04-aoi-empty");
+log("葵: approved → empty state (no candidates yet)");
+
+// 硬い条件の説明（デモページ）
+await A.page.goto(`${BASE}/demo`);
+const reason = async (key) => A.page.locator(`tr[data-candidate="${key}"] td[data-reason]`).getAttribute("data-reason");
+assert.equal(await reason("ken"), "age");
+assert.equal(await reason("misaki"), "intent");
+assert.equal(await reason("minato"), "paused");
+assert.equal(await reason("ren"), "noProfile");
+await shot(A, "05-aoi-demo-explain");
+log("hard conditions: 健=age, 美咲=intent, 湊=paused, 蓮=noProfile");
+
+// --- 2. 蓮：承認 → 自動で葵さんが推薦される ---
+await loginAs(B, "ren");
+await B.page.goto(`${BASE}/profile/review`);
+await B.page.getByRole("button", { name: "紹介を受け取る" }).click();
+await B.page.waitForURL("**/intro");
+await waitForText(B.page, "葵さんのことば");
+await waitForText(B.page, "AIが提案した会話のきっかけ");
+const bodyText = await B.page.locator("main").innerText();
+assert.ok(!/%|％/.test(bodyText), "no match percentage");
+await shot(B, "06-ren-card");
+log("蓮: approved → card for 葵 appears");
+
+// --- 3. 蓮が「話してみたい」→ 待機。葵にはまだ伝わらない ---
+await B.page.getByRole("button", { name: "話してみたい" }).click();
+await waitForText(B.page, "相手の返事を待っています。");
+await shot(B, "07-ren-waiting");
+await A.page.goto(`${BASE}/intro`);
+await waitForText(A.page, "蓮さんのことば");
+await waitForText(A.page, "離れてみて初めて気づいた、東京の好きなところって何でしたか？");
+assert.equal(await A.page.getByText("相手の返事を待っています。").count(), 0);
+await shot(A, "08-aoi-card");
+log("葵: sees card with opener; 蓮's yes is private");
+
+// --- 4. 葵も「話してみたい」→ 部屋がひらく ---
+await A.page.getByRole("button", { name: "話してみたい" }).click();
+await A.page.waitForURL("**/rooms/**");
+const roomUrl = A.page.url();
+await waitForText(A.page, "AIが提案した会話のきっかけ");
+await shot(A, "09-aoi-room");
+// 開場の問いは入力欄に入るだけ。本人が直してから送る
+await A.page.getByRole("button", { name: "入力欄に入れる" }).click();
+assert.equal(await A.page.inputValue("#composer"), "離れてみて初めて気づいた、東京の好きなところって何でしたか？");
+await A.page.fill("#composer", "はじめまして、葵です。離れてみて初めて気づいた東京の好きなところ、ぜひ聞いてみたいです。");
+await A.page.getByRole("button", { name: "送る" }).click();
+await waitForText(A.page, "はじめまして、葵です。");
+log("葵: first message sent by the human");
+
+// 蓮：紹介ページに「会話がひらきました」→ 部屋で受信 → 返信
+await B.page.goto(`${BASE}/intro`);
+await waitForText(B.page, "会話がひらきました。");
+await B.page.getByRole("link", { name: /会話へ/ }).first().click();
+await B.page.waitForURL("**/rooms/**");
+assert.equal(B.page.url(), roomUrl);
+await waitForText(B.page, "はじめまして、葵です。");
+await B.page.fill("#composer", "はじめまして、蓮です。夜の神田川沿いを歩くのが、戻ってきてから好きになりました。");
+await B.page.getByRole("button", { name: "送る" }).click();
+await waitForText(A.page, "夜の神田川沿い", 10000); // ポーリングで届く
+await shot(A, "10-aoi-room-reply");
+await shot(B, "11-ren-room");
+log("蓮: received and replied; 葵 received the reply");
+
+// --- 5. 第三者（健）は部屋にもAPIにも入れない ---
+const C = await session("健");
+await loginAs(C, "ken");
+const roomId = roomUrl.split("/rooms/")[1];
+const r1 = await C.page.goto(`${BASE}/rooms/${roomId}`);
+assert.equal(r1.status(), 404);
+const api = await C.page.request.get(`${BASE}/api/rooms/${roomId}/messages`);
+assert.equal(api.status(), 404);
+const post = await C.page.request.post(`${BASE}/api/rooms/${roomId}/messages`, {
+  data: { body: "x", clientMsgId: "client-xxxxxx" },
+  headers: { origin: BASE },
+});
+assert.equal(post.status(), 404);
+log("third party: room page 404, API 404");
+
+// --- 6. 撤回：千尋が話題を取り下げる → 朔の保留中の紹介が失効 ---
+const S = await session("朔");
+await loginAs(S, "saku");
+await waitForText(S.page, "千尋さんのことば");
+await shot(S, "12-saku-card");
+const D = await session("千尋");
+await loginAs(D, "chihiro");
+await D.page.goto(`${BASE}/settings`);
+await D.page.getByRole("button", { name: "取り下げる" }).click();
+await waitForText(D.page, "紹介はお休み中です。");
+await S.page.reload();
+await waitForText(S.page, "前回の紹介は終了しました。");
+assert.equal(await S.page.getByText("千尋さんのことば").count(), 0);
+await shot(S, "13-saku-after-withdraw");
+// 古いカードからの同意も、サーバーが拒否する
+const stale = await S.page.evaluate(async () => {
+  const r = await fetch("/api/intro");
+  return (await r.json()).state.kind;
+});
+assert.notEqual(stale, "card");
+log("withdrawal: 朔's pending intro invalidated server-side");
+
+// --- 7. 観察メモ ---
+await admin.page.goto(`${BASE}/demo`);
+const k = async (key) => admin.page.locator(`td[data-k="${key}"]`).innerText();
+assert.equal(await k("firstSent"), "1");
+assert.equal(await k("replied"), "1");
+await shot(admin, "14-demo-observation");
+log("observation: firstSent=1 replied=1");
+
+await browser.close();
+console.log("\nE2E OK");
