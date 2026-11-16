@@ -4,9 +4,18 @@
 
 邀请制、仅限成年人的交友 MVP（日本首版，界面默认日语）。用户写下「最近想聊的事」，系统在后台自动发现一位候选人，由 IDA 的同一个模型服务扮演双方做最多两轮的「下見の会話」，然后给双方各一张推荐卡：一个具体的联系、一句可追溯到对方已批准资料的原文、一个开场问题。只有双方都点「話してみたい」才开聊天室，第一句话由本人发送。
 
-- 技术栈：Next.js 15（App Router）、TypeScript、SQLite（Node 内置 `node:sqlite`，无需原生编译）、zod、Anthropic SDK（可选）
+- 技术栈：Next.js 15（App Router）、TypeScript、SQLite、zod、Anthropic SDK（可选）
+- 同一套代码跑在两种环境：本地用 Node 内置的 `node:sqlite`；线上用 **Cloudflare Workers + D1**（OpenNext，免费额度）
 - 文案集中在 `src/lib/i18n/ja.ts`，以后加中文 / 英文只需新增同结构的字典
 - 竞品调研与取舍：[`docs/market-research.md`](docs/market-research.md)
+- 下一步的产品建议：[`docs/vision-next.md`](docs/vision-next.md)
+
+### v0.1 之后新增的功能
+
+- **对话后的私密回声**：双方各发过一条消息后，只问自己「この会話のあと、いまの気持ちは？」（また話したい / ゆっくり続けたい / ここまでにしたい），对方永远看不到。
+- **体面地结束对话**：「会話を終える」。对方只看到"已结束"，不附理由；可选择给运营留一句举报。
+- **话题保鲜**：话题批准超过 30 天，会问「いまも話したいことですか？」。
+- **PWA**：手机上可以"添加到主屏幕"。图标取「間」的字形：门之间透出一点光。
 
 ## 安装与启动
 
@@ -40,6 +49,23 @@ IDA_AI_PROVIDER=anthropic ANTHROPIC_API_KEY=sk-ant-... npm run dev
 ```
 
 调用方式：`client.beta.messages.create` + `output_config.format`（JSON Schema 结构化输出）+ `effort: "low"`，并开启服务端拒答回退（`server-side-fallback-2026-07-01`，`fallbacks: "default"`）。每次输出都会再经过服务端 zod 校验和引用校验，不合格的重试一次。同一组输入一直输出不合格时，记下这对组合，换下一个候选。限流、网络等暂时性错误时，页面显示「AI がすこし休んでいます。」并退避重试。没有 key 时同样进入这个状态，不会崩溃。
+
+## 部署到 Cloudflare（免费额度）
+
+用 Workers 免费额度（每天 10 万次请求）+ D1 免费额度（5GB）。需要一个 Cloudflare 账号。
+
+```bash
+npx wrangler login            # 或设置 CLOUDFLARE_API_TOKEN（权限：Workers Scripts 编辑 + D1 编辑）
+npm run cf:setup              # 创建 D1 数据库 "ida"，并把 ID 写进 wrangler.jsonc
+npm run cf:deploy             # 构建 → 应用 D1 迁移 → 部署到 https://ida.<你的子域>.workers.dev
+```
+
+- 环境变量在 `wrangler.jsonc` 的 `vars` 里，默认 `IDA_AI_PROVIDER=demo`、`IDA_DEMO_MODE=on`。
+- 使用真实模型：`npx wrangler secret put ANTHROPIC_API_KEY`，再把 `IDA_AI_PROVIDER` 改为 `anthropic` 后重新部署。key 只保存在 Cloudflare 的 secret 中。
+- 正式邀请码：`npx wrangler d1 execute ida --remote --command "INSERT INTO pools (id,name) VALUES ('pool_tokyo','東京・第1期'); INSERT INTO invites (code,pool_id,max_uses) VALUES ('IDA-TOKYO-01','pool_tokyo',30);"`
+- 本地运行 Cloudflare 版（workerd + 本地 D1，不需要联网）：`npm run cf:preview` → http://localhost:8787
+
+**D1 没有交互式事务**，所以一致性由数据库本身保证：多条语句用 `batch()` 原子执行；关键写入是把前提写进 `WHERE` 的条件 `INSERT ... SELECT` / `UPDATE`；"同一对用户只有一条有效配对"靠部分唯一索引；"一个人同一时间只有一条待处理推荐"靠触发器；"一个配对只开一个聊天室"靠 `rooms.match_id UNIQUE`。本地 SQLite 和 D1 用的是同一个迁移文件（`migrations/0001_init.sql`）。
 
 ## 重置演示数据
 
@@ -79,7 +105,7 @@ node --experimental-strip-types scripts/create-invite.ts pool_tokyo "東京・�
 - **自动发现**（`src/lib/discovery.ts`）：只在开启推荐、资料已批准的成员中筛选。先按双方的硬条件过滤：同一邀请组、互相落在年龄范围内、联系意图有重合，恋爱还要求双方性别偏好匹配。再用话题的字符 bigram 相似度决定尝试顺序，每次最多试 3 人。每人同一时间只保留一张待处理推荐。思路参考 EigenFlux 的 discovery 文档（硬过滤先行、失败不生成负样本、依赖失败给出明确原因），为独立实现，测试数据都留在 IDA。
 - **AI 初聊**（`src/lib/ai/prechat.ts`）：2 轮 × 每角色每轮 ≤2 条。每个角色只拿到自己已批准的条目，对方的内容只能从对话记录里看到。编辑阶段只看到初聊中实际被引用（共享）的条目。模型只返回引用编号，摘录原文由程序从已批准条目中取出，保证可追溯。模型可以返回 `has_basis: false`，此时不产生推荐。输出拒绝百分比、联系方式、URL 等内容；用户文本在进入提示词前去掉标签字符，防止注入。
 - **版本与失效**：推荐保存生成时双方的资料版本（`matches.version_low/high`），理由关联的条目存在 `match_sides.reason_item_ids`。重新批准、暂停、撤回、跳过都会在服务端使待处理推荐失效；读取和同意时也会重新校验版本。撤回时清除未成立推荐里留存的文本副本，已发送的真人消息留在聊天室中。
-- **并发与幂等**：部分唯一索引保证同一对用户最多一条「生きている」配对；`rooms.match_id UNIQUE` 加 `INSERT OR IGNORE` 保证只有一个聊天室；消息带 `client_msg_id` 去重。发现流程在模型调用之后，于 `BEGIN IMMEDIATE` 事务内重新校验再提交。发现锁带所有权令牌。
+- **并发与幂等**：部分唯一索引保证同一对用户最多一条「生きている」配对；触发器保证一个人同一时间只有一条待处理推荐；`rooms.match_id UNIQUE` 加 `INSERT OR IGNORE` 保证只有一个聊天室；消息带 `client_msg_id` 去重。发现流程在模型调用之后，把前提写进条件 SQL，并通过一个原子 batch 提交。发现锁是带所有权令牌的条件 UPSERT。
 - **权限**：会话 Cookie 为 httpOnly，服务端只存哈希；邀请组成员资格在注册时由邀请码决定；推荐和聊天按成员关系校验，第三方得到 404；修改状态的 API 检查同源。
 - **日志**：`src/lib/log.ts` 只记录事件名、ID、计数和错误码，不记录聊天内容和模型输入输出。SDK 日志级别固定为 `warn`，避免请求体被打印。
 
@@ -88,12 +114,13 @@ node --experimental-strip-types scripts/create-invite.ts pool_tokyo "東京・�
 | 检查 | 命令 | 结果 |
 |---|---|---|
 | 类型检查 | `npm run typecheck` | ✅ |
-| 单元 / 流程测试（14 项：完整旅程、硬条件、撤回、编辑和暂停失效、跳过不再推荐、并发发现只产生一对、AI 判断依据不足、模型输出不合格与暂时不可用、越权摘录被拒、第三方访问、消息去重、粘贴解析、注入转义） | `npm test` | ✅ 14/14 |
-| 生产构建 | `npm run build` | ✅ |
-| 双浏览器会话 E2E（手机尺寸 390×844，Playwright）：批准 → 空状态 → 硬条件说明 → 自动推荐 → 单方同意等待且对方不知情 → 双方同意 → 真人编辑并发出第一句 → 对方收到并回复 → 第三方 404 → 撤回后推荐失效 → 观察数据 1/1 | `npm start` 后 `BASE_URL=http://localhost:3000 npm run e2e` | ✅ |
-| 无 key 时的「AI 暂时不可用」状态 | `IDA_AI_PROVIDER=anthropic`，不设 key | ✅ 显示自然的日语状态文案，日志只记录 `missing_api_key` |
+| 单元 / 流程测试（17 项：完整旅程、硬条件、撤回并清除副本、编辑和暂停失效、跳过不再推荐、并发发现只产生一对、同时双方同意只开一个房间、触发器拒绝第二条待处理推荐、AI 判断依据不足、输出不合格与暂时不可用、越权摘录被拒、第三方访问、消息去重、私密回声、结束对话、话题保鲜、粘贴解析、注入转义） | `npm test` | ✅ 17/17 |
+| 生产构建（Node） | `npm run build` | ✅ |
+| Cloudflare 构建 | `npm run cf:build` | ✅ |
+| 双浏览器会话 E2E（手机尺寸 390×844）：批准 → 空状态 → 硬条件说明 → 自动推荐 → 单方同意等待且对方不知情 → 双方同意 → 真人编辑并发出第一句 → 对方收到并回复 → 私密回声 → 结束对话 → 第三方 404 → 撤回后推荐失效 → 新用户凭邀请码注册并获得推荐 → 观察数据 | `BASE_URL=... npm run e2e` | ✅ 在 **Node 服务器**和 **Cloudflare 本地运行时（workerd + D1）**上都通过 |
+| 无 key 时的「AI 暂时不可用」状态 | `IDA_AI_PROVIDER=anthropic`，不设 key | ✅ |
 | 日志不含内容 | 扫描 E2E 期间的服务端日志 | ✅ 无日文 / 正文 |
-| 用真实 Claude 生成 | — | ⚠️ 开发环境没有 API key，未实际调用。请求形状已对照 SDK 类型和文档核对 |
+| 用真实 Claude 生成 | — | ⚠️ 开发环境没有 API key，未实际调用 |
 
 E2E 需要 Playwright（`npm i -D playwright && npx playwright install chromium`），截图输出到 `test-results/e2e/`。
 

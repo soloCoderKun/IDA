@@ -1,4 +1,4 @@
-import { all, newId, now, one, run, tx } from "./db.ts";
+import { all, batch, newId, now, one, sql, type Stmt } from "./db.ts";
 import { approveDraft, saveDraft, setDiscovery, type DraftItem } from "./profile.ts";
 import { runDiscovery } from "./discovery.ts";
 import { DEMO_TEXT } from "./ai/demo.ts";
@@ -126,44 +126,42 @@ export function personaRole(key: string | null) {
   return PERSONAS.find((p) => p.key === key)?.role ?? null;
 }
 
-function wipeDemoPool() {
-  const ids = all<{ id: string }>("SELECT id FROM users WHERE pool_id = ?", DEMO_POOL).map((r) => r.id);
-  if (!ids.length) return;
-  const q = ids.map(() => "?").join(",");
-  const matchIds = all<{ id: string }>(`SELECT id FROM matches WHERE user_low IN (${q}) OR user_high IN (${q})`, ...ids, ...ids).map((r) => r.id);
-  if (matchIds.length) {
-    const mq = matchIds.map(() => "?").join(",");
-    const roomIds = all<{ id: string }>(`SELECT id FROM rooms WHERE match_id IN (${mq})`, ...matchIds).map((r) => r.id);
-    if (roomIds.length) {
-      const rq = roomIds.map(() => "?").join(",");
-      run(`DELETE FROM messages WHERE room_id IN (${rq})`, ...roomIds);
-      run(`DELETE FROM room_members WHERE room_id IN (${rq})`, ...roomIds);
-      run(`DELETE FROM rooms WHERE id IN (${rq})`, ...roomIds);
-    }
-    run(`DELETE FROM prechat_messages WHERE match_id IN (${mq})`, ...matchIds);
-    run(`DELETE FROM match_sides WHERE match_id IN (${mq})`, ...matchIds);
-    run(`DELETE FROM matches WHERE id IN (${mq})`, ...matchIds);
-  }
-  run(`DELETE FROM profile_items WHERE user_id IN (${q})`, ...ids);
-  run(`DELETE FROM profile_versions WHERE user_id IN (${q})`, ...ids);
-  run(`DELETE FROM profile_drafts WHERE user_id IN (${q})`, ...ids);
-  run(`DELETE FROM sessions WHERE user_id IN (${q})`, ...ids);
-  run(`DELETE FROM discovery_locks WHERE user_id IN (${q})`, ...ids);
-  run(`DELETE FROM users WHERE id IN (${q})`, ...ids);
+async function wipeDemoPoolStmts(): Promise<Stmt[]> {
+  const ids = (await all<{ id: string }>("SELECT id FROM users WHERE pool_id = ?", DEMO_POOL)).map((r) => r.id);
+  if (!ids.length) return [];
+  const users = "SELECT id FROM users WHERE pool_id = ?";
+  const matches = `SELECT id FROM matches WHERE user_low IN (${users}) OR user_high IN (${users})`;
+  const rooms = `SELECT id FROM rooms WHERE match_id IN (${matches})`;
+  const P = DEMO_POOL;
+  return [
+    sql(`DELETE FROM reports WHERE room_id IN (${rooms})`, P, P),
+    sql(`DELETE FROM messages WHERE room_id IN (${rooms})`, P, P),
+    sql(`DELETE FROM room_members WHERE room_id IN (${rooms})`, P, P),
+    sql(`DELETE FROM rooms WHERE match_id IN (${matches})`, P, P),
+    sql(`DELETE FROM prechat_messages WHERE match_id IN (${matches})`, P, P),
+    sql(`DELETE FROM match_sides WHERE match_id IN (${matches})`, P, P),
+    sql(`DELETE FROM matches WHERE user_low IN (${users}) OR user_high IN (${users})`, P, P),
+    sql(`DELETE FROM profile_items WHERE user_id IN (${users})`, P),
+    sql(`DELETE FROM profile_versions WHERE user_id IN (${users})`, P),
+    sql(`DELETE FROM profile_drafts WHERE user_id IN (${users})`, P),
+    sql(`DELETE FROM sessions WHERE user_id IN (${users})`, P),
+    sql(`DELETE FROM discovery_locks WHERE user_id IN (${users})`, P),
+    sql("DELETE FROM users WHERE pool_id = ?", P),
+  ];
 }
 
 /** デモ用の招待グループを初期状態に戻す（他の招待グループには触れない） */
 export async function resetDemo() {
-  tx(() => {
-    wipeDemoPool();
-    run("INSERT OR IGNORE INTO pools (id, name) VALUES (?, ?)", DEMO_POOL, "デモ（架空のメンバー）");
-    run(
+  await batch([
+    ...(await wipeDemoPoolStmts()),
+    sql("INSERT OR IGNORE INTO pools (id, name) VALUES (?, ?)", DEMO_POOL, "デモ（架空のメンバー）"),
+    sql(
       "INSERT INTO invites (code, pool_id, max_uses, uses) VALUES (?, ?, 1000, 0) ON CONFLICT(code) DO UPDATE SET uses = 0",
       DEMO_INVITE,
       DEMO_POOL,
-    );
-    PERSONAS.forEach((p, i) => {
-      run(
+    ),
+    ...PERSONAS.map((p, i) =>
+      sql(
         `INSERT INTO users (id, pool_id, nickname, age, intents, gender, seeking, age_min, age_max, is_fictional, demo_key, created_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?)`,
         newId("u"),
@@ -177,24 +175,31 @@ export async function resetDemo() {
         p.ageMax,
         p.key,
         now() + i,
-      );
-    });
-  });
+      ),
+    ),
+  ]);
   for (const p of PERSONAS) {
-    const id = demoUserId(p.key)!;
-    saveDraft(id, p.draft);
-    if (p.state !== "draft") approveDraft(id);
-    if (p.state === "paused") setDiscovery(id, false);
+    const id = (await demoUserId(p.key))!;
+    await saveDraft(id, p.draft);
+    if (p.state !== "draft") await approveDraft(id);
+    if (p.state === "paused") await setDiscovery(id, false);
   }
   // 朔さん × 千尋さんの保留中の紹介を、通常の発見処理で作っておく（撤回デモ用）
-  await runDiscovery(demoUserId("saku")!);
+  await runDiscovery((await demoUserId("saku"))!);
 }
 
-export function demoUserId(key: string): string | undefined {
-  return one<{ id: string }>("SELECT id FROM users WHERE demo_key = ?", key)?.id;
+export async function demoUserId(key: string): Promise<string | undefined> {
+  return (await one<{ id: string }>("SELECT id FROM users WHERE demo_key = ?", key))?.id;
 }
+
+let seeding: Promise<void> | null = null;
 
 export async function ensureDemoSeeded() {
   if (!demoModeOn()) return;
-  if (!one("SELECT 1 FROM users WHERE demo_key = 'aoi'")) await resetDemo();
+  if (await one("SELECT 1 FROM users WHERE demo_key = 'aoi'")) return;
+  // 同じプロセス内の同時リクエストで二重に作らない
+  seeding ??= resetDemo().finally(() => {
+    seeding = null;
+  });
+  await seeding;
 }

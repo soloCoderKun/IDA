@@ -7,6 +7,8 @@ import { ensureDemoSeeded } from "@/lib/seed";
 export const metadata: Metadata = {
   title: t.meta.title,
   description: t.meta.description,
+  icons: { icon: "/icon.svg", apple: "/icon.svg" },
+  appleWebApp: { capable: true, title: "IDA", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {

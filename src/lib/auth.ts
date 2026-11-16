@@ -8,9 +8,9 @@ const TTL_MS = 1000 * 60 * 60 * 24 * 30;
 
 const hash = (token: string) => createHash("sha256").update(token).digest("hex");
 
-export function createSessionToken(userId: string): string {
+export async function createSessionToken(userId: string): Promise<string> {
   const token = randomBytes(32).toString("base64url");
-  run(
+  await run(
     "INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)",
     hash(token),
     userId,
@@ -21,7 +21,7 @@ export function createSessionToken(userId: string): string {
 }
 
 export async function startSession(userId: string) {
-  const token = createSessionToken(userId);
+  const token = await createSessionToken(userId);
   const jar = await cookies();
   jar.set(COOKIE, token, {
     httpOnly: true,
@@ -35,18 +35,18 @@ export async function startSession(userId: string) {
 export async function endSession() {
   const jar = await cookies();
   const token = jar.get(COOKIE)?.value;
-  if (token) run("DELETE FROM sessions WHERE token_hash = ?", hash(token));
+  if (token) await run("DELETE FROM sessions WHERE token_hash = ?", hash(token));
   jar.delete(COOKIE);
 }
 
-export function userFromToken(token: string | undefined): User | null {
+export async function userFromToken(token: string | undefined): Promise<User | null> {
   if (!token) return null;
-  const s = one<{ user_id: string; expires_at: number }>(
+  const s = await one<{ user_id: string; expires_at: number }>(
     "SELECT user_id, expires_at FROM sessions WHERE token_hash = ?",
     hash(token),
   );
   if (!s || s.expires_at < now()) return null;
-  return getUser(s.user_id) ?? null;
+  return (await getUser(s.user_id)) ?? null;
 }
 
 /** 現在のログインユーザー（なければ null） */

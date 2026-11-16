@@ -132,6 +132,21 @@ await shot(A, "10-aoi-room-reply");
 await shot(B, "11-ren-room");
 log("蓮: received and replied; 葵 received the reply");
 
+// 本人だけの振り返り（相手には見えない）→ 蓮が「会話を終える」→ 葵側は送信できなくなる
+await A.page.getByText("この会話のあと、いまの気持ちは？").waitFor({ timeout: 10000 });
+await A.page.getByText("また話したい", { exact: true }).click();
+await waitForText(A.page, "記録しました。");
+await B.page.reload();
+assert.equal(await B.page.locator('input[name="reflection"]:checked').count(), 0, "reflection is private");
+await B.page.getByRole("button", { name: "会話を終える" }).click();
+await B.page.fill("#report", "");
+await B.page.getByRole("dialog").getByRole("button", { name: "会話を終える" }).click();
+await waitForText(B.page, "この会話は終了しました。");
+await waitForText(A.page, "この会話は終了しました。", 10000);
+assert.equal(await A.page.locator("#composer").count(), 0);
+await shot(A, "10b-aoi-room-closed");
+log("reflection private; conversation ended without a reason shown");
+
 // --- 5. 第三者（健）は部屋にもAPIにも入れない ---
 const C = await session("健");
 await loginAs(C, "ken");
@@ -169,11 +184,34 @@ const stale = await S.page.evaluate(async () => {
 assert.notEqual(stale, "card");
 log("withdrawal: 朔's pending intro invalidated server-side");
 
-// --- 7. 観察メモ ---
+// --- 7. 招待コードで新しい（実在想定の）ユーザーが参加 → 話題を書いて承認 ---
+const N = await session("新規");
+await N.page.goto(`${BASE}/`);
+await N.page.getByRole("link", { name: "はじめる" }).click();
+await N.page.waitForURL("**/join");
+await N.page.fill("#nickname", "テスト");
+await N.page.fill("#age", "28");
+await N.page.getByText("18歳以上であることを確認しました").click();
+await N.page.getByText("友人", { exact: true }).click();
+await N.page.getByRole("button", { name: "参加する" }).click();
+await N.page.waitForURL("**/profile/edit");
+await N.page.fill("#topic-0", "最近、地方移住について調べています。");
+await N.page.fill("#topic-1", "銭湯めぐりの話なら、いくらでもできます。");
+await N.page.getByRole("button", { name: "内容を確認する" }).click();
+await N.page.waitForURL("**/profile/review");
+await N.page.getByRole("button", { name: "紹介を受け取る" }).click();
+await N.page.waitForURL("**/intro");
+// 友人どうしで条件の合う美咲さん（架空）が紹介される
+await waitForText(N.page, "美咲さんのことば", 20000);
+await shot(N, "15-newuser-card");
+log("new user: joined with invite → approved → introduced to 美咲 (friend)");
+
+// --- 8. 観察メモ ---
 await admin.page.goto(`${BASE}/demo`);
 const k = async (key) => admin.page.locator(`td[data-k="${key}"]`).innerText();
 assert.equal(await k("firstSent"), "1");
 assert.equal(await k("replied"), "1");
+assert.match(await k("reflections"), /また話したい 1/);
 await shot(admin, "14-demo-observation");
 log("observation: firstSent=1 replied=1");
 

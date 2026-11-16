@@ -1,4 +1,4 @@
-import { all, newId, now, one, run, tx } from "./db.ts";
+import { all, batch, newId, now, one, run, sql } from "./db.ts";
 import { getUser, type Intent, type User } from "./users.ts";
 import { isEligible, isSearching, runDiscovery } from "./discovery.ts";
 import { logEvent } from "./log.ts";
@@ -17,8 +17,8 @@ export interface IntroCard {
 export type IntroState =
   | { kind: "needsProfile" }
   | { kind: "paused" }
-  | { kind: "searching"; notice?: "ended" | "skipped" }
-  | { kind: "empty"; notice?: "ended" | "skipped" }
+  | { kind: "searching"; notice?: "ended" }
+  | { kind: "empty"; notice?: "ended" }
   | { kind: "unavailable" }
   | { kind: "card"; card: IntroCard }
   | { kind: "waiting"; card: IntroCard };
@@ -36,7 +36,7 @@ interface MatchRow {
 const REDISCOVER_AFTER_MS = 15_000;
 const UNAVAILABLE_BACKOFF_MS = 120_000;
 
-function liveMatchFor(userId: string): MatchRow | undefined {
+async function liveMatchFor(userId: string) {
   return one<MatchRow>(
     "SELECT * FROM matches WHERE status = 'pending' AND (user_low = ? OR user_high = ?) ORDER BY created_at DESC LIMIT 1",
     userId,
@@ -45,9 +45,9 @@ function liveMatchFor(userId: string): MatchRow | undefined {
 }
 
 /** 生成時の双方の資料バージョンが、いまも有効か */
-function isFresh(m: MatchRow): boolean {
-  const low = getUser(m.user_low);
-  const high = getUser(m.user_high);
+async function isFresh(m: MatchRow): Promise<boolean> {
+  const low = await getUser(m.user_low);
+  const high = await getUser(m.user_high);
   return (
     !!low &&
     !!high &&
@@ -58,8 +58,8 @@ function isFresh(m: MatchRow): boolean {
   );
 }
 
-function invalidate(matchId: string, reason: string) {
-  run(
+async function invalidate(matchId: string, reason: string) {
+  await run(
     "UPDATE matches SET status = 'invalidated', end_reason = ?, updated_at = ? WHERE id = ? AND status = 'pending'",
     reason,
     now(),
@@ -67,14 +67,14 @@ function invalidate(matchId: string, reason: string) {
   );
 }
 
-function cardFor(m: MatchRow, userId: string): IntroCard | null {
-  const side = one<Record<string, string | number>>(
+async function cardFor(m: MatchRow, userId: string): Promise<IntroCard | null> {
+  const side = await one<Record<string, string | number>>(
     "SELECT * FROM match_sides WHERE match_id = ? AND user_id = ?",
     m.id,
     userId,
   );
   if (!side) return null;
-  const other = getUser(side.other_user_id as string)!;
+  const other = (await getUser(side.other_user_id as string))!;
   return {
     matchId: m.id,
     otherNickname: other.nickname,
@@ -87,46 +87,59 @@ function cardFor(m: MatchRow, userId: string): IntroCard | null {
   };
 }
 
-/** 前回の紹介が（自分以外の理由で）終わったことを一度だけ伝える */
-function takeNotice(userId: string): "ended" | undefined {
-  const row = one<{ match_id: string }>(
+/**
+ * 前回の紹介が自分以外の理由で終わったことを一度だけ伝える。
+ * 相手の見送り・お休み・取り下げ・内容更新のどれなのかは区別しない（相手の選択は私的なもの）。
+ */
+async function takeNotice(userId: string): Promise<"ended" | undefined> {
+  const row = await one(
     `SELECT s.match_id FROM match_sides s JOIN matches m ON m.id = s.match_id
-     WHERE s.user_id = ? AND s.notice_seen = 0 AND m.status IN ('invalidated','declined')
-     ORDER BY m.updated_at DESC LIMIT 1`,
+     WHERE s.user_id = ? AND s.notice_seen = 0 AND m.status IN ('invalidated','declined') LIMIT 1`,
     userId,
   );
   if (!row) return undefined;
-  run("UPDATE match_sides SET notice_seen = 1 WHERE user_id = ? AND notice_seen = 0", userId);
+  await run("UPDATE match_sides SET notice_seen = 1 WHERE user_id = ? AND notice_seen = 0", userId);
   return "ended";
 }
 
-export function kickDiscovery(userId: string) {
+/** 発見処理を背景で走らせる関数。Next の after()（Cloudflare では waitUntil）を渡す */
+export type Defer = (task: () => Promise<unknown>) => void;
+
+const defaultDefer: Defer = (task) => {
+  void task().catch(() => undefined);
+};
+
+export function kickDiscovery(userId: string, defer: Defer = defaultDefer) {
   // レスポンスを待たせない。失敗しても次のポーリングで再試行される。
-  void runDiscovery(userId).catch((e) => logEvent("discovery.error", { user: userId, error: String(e?.message ?? e).slice(0, 40) }));
+  defer(() =>
+    runDiscovery(userId).catch((e) =>
+      logEvent("discovery.error", { user: userId, error: String((e as Error)?.message ?? e).slice(0, 40) }),
+    ),
+  );
 }
 
-export function getIntroState(user: User, opts: { kick?: boolean } = { kick: true }): IntroState {
+export async function getIntroState(user: User, opts: { kick?: boolean; defer?: Defer } = {}): Promise<IntroState> {
   if (!user.currentVersionId) return { kind: "needsProfile" };
   if (!user.discoveryEnabled) return { kind: "paused" };
 
-  const m = liveMatchFor(user.id);
+  const m = await liveMatchFor(user.id);
   if (m) {
-    if (!isFresh(m)) {
-      invalidate(m.id, "stale_on_read");
+    if (!(await isFresh(m))) {
+      await invalidate(m.id, "stale_on_read");
     } else {
-      const card = cardFor(m, user.id);
+      const card = await cardFor(m, user.id);
       if (card) return card.myDecision === "yes" ? { kind: "waiting", card } : { kind: "card", card };
     }
   }
 
-  const notice = takeNotice(user.id);
-  if (isSearching(user.id)) return { kind: "searching", notice };
-  const fresh = getUser(user.id)!;
+  const notice = await takeNotice(user.id);
+  if (await isSearching(user.id)) return { kind: "searching", notice };
+  const fresh = (await getUser(user.id))!;
   const wait = fresh.lastDiscoveryOutcome === "unavailable" ? UNAVAILABLE_BACKOFF_MS : REDISCOVER_AFTER_MS;
   const due = now() - fresh.lastDiscoveryAt > wait;
   if (fresh.lastDiscoveryOutcome === "unavailable" && !due) return { kind: "unavailable" };
   if (due && opts.kick !== false) {
-    kickDiscovery(user.id);
+    kickDiscovery(user.id, opts.defer);
     return { kind: "searching", notice };
   }
   return { kind: "empty", notice };
@@ -139,66 +152,100 @@ export type DecideResult =
   | { kind: "waiting" }
   | { kind: "opened"; roomId: string };
 
+async function roomOf(matchId: string) {
+  return (await one<{ id: string }>("SELECT id FROM rooms WHERE match_id = ?", matchId))?.id;
+}
+
 /**
  * 「話してみたい」「今回は見送る」。片方の選択は相手に伝えない。
- * 二人とも「話してみたい」のときだけ、部屋を 1 つだけ作る（重複・同時操作でも 1 つ）。
+ * 二人とも「話してみたい」のときだけ部屋を 1 つだけ作る。
+ * 各文は条件付きなので、重複・再試行・同時操作でも部屋は 1 つ（rooms.match_id UNIQUE）。
  */
-export function decide(userId: string, matchId: string, decision: "yes" | "skip"): DecideResult {
-  const result = tx((): DecideResult => {
-    const side = one<{ decision: string; other_user_id: string; opener: string }>(
-      "SELECT decision, other_user_id, opener FROM match_sides WHERE match_id = ? AND user_id = ?",
-      matchId,
-      userId,
-    );
-    if (!side) return { kind: "notFound" }; // 第三者には存在も教えない
-    const m = one<MatchRow>("SELECT * FROM matches WHERE id = ?", matchId)!;
-    if (m.status === "mutual") {
-      const room = one<{ id: string }>("SELECT id FROM rooms WHERE match_id = ?", matchId);
-      return room ? { kind: "opened", roomId: room.id } : { kind: "gone" };
-    }
-    if (m.status !== "pending") return { kind: "gone" };
-    if (!isFresh(m)) {
-      invalidate(m.id, "stale_on_decide");
-      return { kind: "gone" };
-    }
-
-    if (decision === "skip") {
-      run("UPDATE match_sides SET decision = 'skip', decided_at = ?, notice_seen = 1 WHERE match_id = ? AND user_id = ?", now(), matchId, userId);
-      run("UPDATE matches SET status = 'declined', end_reason = 'skipped', updated_at = ? WHERE id = ?", now(), matchId);
-      run("UPDATE users SET last_discovery_at = 0 WHERE id IN (?, ?)", m.user_low, m.user_high);
-      return { kind: "skipped" };
-    }
-
-    if (side.decision !== "yes") {
-      run("UPDATE match_sides SET decision = 'yes', decided_at = ? WHERE match_id = ? AND user_id = ?", now(), matchId, userId);
-    }
-    const other = one<{ decision: string; opener: string }>(
-      "SELECT decision, opener FROM match_sides WHERE match_id = ? AND user_id = ?",
-      matchId,
-      side.other_user_id,
-    )!;
-    if (other.decision !== "yes") return { kind: "waiting" };
-
-    run("UPDATE matches SET status = 'mutual', updated_at = ? WHERE id = ?", now(), matchId);
-    const roomId = newId("r");
-    run("INSERT OR IGNORE INTO rooms (id, match_id, created_at) VALUES (?, ?, ?)", roomId, matchId, now());
-    const room = one<{ id: string }>("SELECT id FROM rooms WHERE match_id = ?", matchId)!;
-    run("INSERT OR IGNORE INTO room_members (room_id, user_id, opener) VALUES (?, ?, ?)", room.id, userId, side.opener);
-    run("INSERT OR IGNORE INTO room_members (room_id, user_id, opener) VALUES (?, ?, ?)", room.id, side.other_user_id, other.opener);
-    run("UPDATE users SET last_discovery_at = 0 WHERE id IN (?, ?)", m.user_low, m.user_high);
-    return { kind: "opened", roomId: room.id };
-  });
+export async function decide(userId: string, matchId: string, decision: "yes" | "skip"): Promise<DecideResult> {
+  const result = await decideInner(userId, matchId, decision);
   logEvent("match.decide", { match: matchId, decision, result: result.kind });
   return result;
 }
 
+async function decideInner(userId: string, matchId: string, decision: "yes" | "skip"): Promise<DecideResult> {
+  const side = await one<{ decision: string; other_user_id: string }>(
+    "SELECT decision, other_user_id FROM match_sides WHERE match_id = ? AND user_id = ?",
+    matchId,
+    userId,
+  );
+  if (!side) return { kind: "notFound" }; // 第三者には存在も教えない
+  const m = (await one<MatchRow>("SELECT * FROM matches WHERE id = ?", matchId))!;
+  if (m.status === "mutual") {
+    const roomId = await roomOf(matchId);
+    return roomId ? { kind: "opened", roomId } : { kind: "gone" };
+  }
+  if (m.status !== "pending") return { kind: "gone" };
+  if (!(await isFresh(m))) {
+    await invalidate(m.id, "stale_on_decide");
+    return { kind: "gone" };
+  }
+
+  if (decision === "skip") {
+    const [, ended] = await batch([
+      sql(
+        "UPDATE match_sides SET decision = 'skip', decided_at = ?, notice_seen = 1 WHERE match_id = ? AND user_id = ?",
+        now(),
+        matchId,
+        userId,
+      ),
+      sql("UPDATE matches SET status = 'declined', end_reason = 'skipped', updated_at = ? WHERE id = ? AND status = 'pending'", now(), matchId),
+      sql("UPDATE users SET last_discovery_at = 0 WHERE id IN (?, ?)", m.user_low, m.user_high),
+    ]);
+    return ended.changes ? { kind: "skipped" } : { kind: "gone" };
+  }
+
+  await run(
+    `UPDATE match_sides SET decision = 'yes', decided_at = ?
+     WHERE match_id = ? AND user_id = ? AND decision = 'undecided'
+       AND EXISTS (SELECT 1 FROM matches WHERE id = ? AND status = 'pending')`,
+    now(),
+    matchId,
+    userId,
+    matchId,
+  );
+  const both = await one<{ n: number }>("SELECT COUNT(*) AS n FROM match_sides WHERE match_id = ? AND decision = 'yes'", matchId);
+  if ((both?.n ?? 0) < 2) {
+    // 自分の同意がまだ有効か（その間に失効していないか）
+    const still = await one("SELECT 1 FROM matches WHERE id = ? AND status = 'pending'", matchId);
+    return still ? { kind: "waiting" } : { kind: "gone" };
+  }
+
+  // 双方が同意：状態を mutual に → 部屋（1 つだけ）→ 参加者。すべて条件付き・冪等。
+  const roomId = newId("r");
+  await batch([
+    sql("UPDATE matches SET status = 'mutual', updated_at = ? WHERE id = ? AND status = 'pending'", now(), matchId),
+    sql(
+      "INSERT OR IGNORE INTO rooms (id, match_id, created_at) SELECT ?, ?, ? WHERE EXISTS (SELECT 1 FROM matches WHERE id = ? AND status = 'mutual')",
+      roomId,
+      matchId,
+      now(),
+      matchId,
+    ),
+    sql(
+      `INSERT OR IGNORE INTO room_members (room_id, user_id, opener)
+       SELECT r.id, s.user_id, s.opener FROM rooms r JOIN match_sides s ON s.match_id = r.match_id WHERE r.match_id = ?`,
+      matchId,
+    ),
+    sql("UPDATE users SET last_discovery_at = 0 WHERE id IN (?, ?)", m.user_low, m.user_high),
+  ]);
+  const room = await roomOf(matchId);
+  return room ? { kind: "opened", roomId: room } : { kind: "gone" };
+}
+
 /** 双方の同意後、まだ開いていない部屋（紹介ページで案内する） */
-export function unopenedRooms(userId: string): { roomId: string; otherNickname: string }[] {
-  return all<{ room_id: string; nickname: string }>(
+export async function unopenedRooms(userId: string): Promise<{ roomId: string; otherNickname: string }[]> {
+  const rows = await all<{ room_id: string; nickname: string }>(
     `SELECT rm.room_id, u.nickname FROM room_members rm
+     JOIN rooms r ON r.id = rm.room_id
      JOIN room_members o ON o.room_id = rm.room_id AND o.user_id != rm.user_id
      JOIN users u ON u.id = o.user_id
-     WHERE rm.user_id = ? AND rm.last_read_id = 0`,
+     WHERE rm.user_id = ? AND rm.last_read_id = 0 AND r.closed_at IS NULL`,
     userId,
-  ).map((r) => ({ roomId: r.room_id, otherNickname: r.nickname }));
+  );
+  return rows.map((r) => ({ roomId: r.room_id, otherNickname: r.nickname }));
 }

@@ -263,9 +263,13 @@ fieldset {
   position: relative;
 }
 .choice input {
+  /* 見た目は隠すが、キーボード・支援技術からは操作できる */
   position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
   opacity: 0;
-  inset: 0;
+  clip: rect(0 0 0 0);
 }
 .choice span {
   display: inline-flex;
@@ -704,4 +708,16 @@ h2,
 h1,
 h2 {
   text-wrap: balance;
+}
+
+.reflect {
+  border-top: 1px solid var(--line);
+  padding: 16px 0 4px;
+}
+.end-panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #fffdf9;
+  padding: 16px;
+  margin-top: 8px;
 }

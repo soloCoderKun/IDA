@@ -11,8 +11,8 @@ const kindLabel = (k: string, i: number) =>
 export default async function ReviewPage() {
   const user = await currentUser();
   if (!user) redirect("/join");
-  const draft = getDraft(user.id);
-  const current = getCurrentItems(user.id);
+  const draft = await getDraft(user.id);
+  const current = await getCurrentItems(user.id);
   if (!draft && !current.length) redirect("/profile/edit");
   const items = draft ? normalizeDraft(draft).items : current;
   const isDraft = !!draft;

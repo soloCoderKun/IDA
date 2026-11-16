@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Cloudflare Workers 無料枠 + D1 無料枠で動かす
+  "name": "ida",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-09-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ida",
+      // `npm run cf:setup` で作成した ID に置き換わる
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "IDA_AI_PROVIDER": "demo",
+    "IDA_DEMO_MODE": "on",
+    "IDA_AI_MODEL": "claude-opus-5-5"
+  }
+}

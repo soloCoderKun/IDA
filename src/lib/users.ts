@@ -60,11 +60,11 @@ export function toUser(r: UserRow): User {
   };
 }
 
-export function getUser(id: string): User | undefined {
-  const r = one<UserRow>("SELECT * FROM users WHERE id = ?", id);
+export async function getUser(id: string): Promise<User | undefined> {
+  const r = await one<UserRow>("SELECT * FROM users WHERE id = ?", id);
   return r ? toUser(r) : undefined;
 }
 
-export function listPoolUsers(poolId: string): User[] {
-  return all<UserRow>("SELECT * FROM users WHERE pool_id = ? ORDER BY created_at", poolId).map(toUser);
+export async function listPoolUsers(poolId: string): Promise<User[]> {
+  return (await all<UserRow>("SELECT * FROM users WHERE pool_id = ? ORDER BY created_at", poolId)).map(toUser);
 }

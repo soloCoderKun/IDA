@@ -1,10 +1,18 @@
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/auth";
 import { getIntroState, unopenedRooms } from "@/lib/matches";
+import { currentVersionAgeDays, TOPIC_FRESH_DAYS } from "@/lib/profile";
+import { deferAfter } from "@/lib/defer";
 import { IntroClient } from "./IntroClient";
 
 export default async function IntroPage() {
   const user = await currentUser();
   if (!user) redirect("/join");
-  return <IntroClient initial={{ state: getIntroState(user), opened: unopenedRooms(user.id) }} />;
+  const age = await currentVersionAgeDays(user.id);
+  return (
+    <IntroClient
+      initial={{ state: await getIntroState(user, { defer: deferAfter }), opened: await unopenedRooms(user.id) }}
+      staleDays={age !== null && age >= TOPIC_FRESH_DAYS ? age : null}
+    />
+  );
 }

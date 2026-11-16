@@ -1,4 +1,4 @@
-import { all, newId, now, one, run, tx } from "./db.ts";
+import { all, batch, newId, now, one, run, sql, type Stmt } from "./db.ts";
 import { logEvent } from "./log.ts";
 
 export type ItemKind = "topic" | "interests" | "about";
@@ -20,6 +20,8 @@ export interface ProfileItem {
 export const MAX_ITEM_LEN = 200;
 export const MIN_TOPICS = 2;
 export const MAX_TOPICS = 3;
+/** 話題は「いま」話したいこと。これより古くなったら更新を促す */
+export const TOPIC_FRESH_DAYS = 30;
 
 export const CONSENT_SCOPE = "v1:background_matching+ai_prechat+excerpt_to_candidate";
 
@@ -38,8 +40,8 @@ export function normalizeDraft(items: DraftItem[]): { items: DraftItem[]; error:
   return { items: result, error: null };
 }
 
-export function saveDraft(userId: string, items: DraftItem[]) {
-  run(
+export async function saveDraft(userId: string, items: DraftItem[]) {
+  await run(
     `INSERT INTO profile_drafts (user_id, items_json, updated_at) VALUES (?, ?, ?)
      ON CONFLICT(user_id) DO UPDATE SET items_json = excluded.items_json, updated_at = excluded.updated_at`,
     userId,
@@ -48,9 +50,13 @@ export function saveDraft(userId: string, items: DraftItem[]) {
   );
 }
 
-export function getDraft(userId: string): DraftItem[] | null {
-  const r = one<{ items_json: string }>("SELECT items_json FROM profile_drafts WHERE user_id = ?", userId);
+export async function getDraft(userId: string): Promise<DraftItem[] | null> {
+  const r = await one<{ items_json: string }>("SELECT items_json FROM profile_drafts WHERE user_id = ?", userId);
   return r ? (JSON.parse(r.items_json) as DraftItem[]) : null;
+}
+
+export async function clearDraft(userId: string) {
+  await run("DELETE FROM profile_drafts WHERE user_id = ?", userId);
 }
 
 function rowToItem(r: Record<string, unknown>): ProfileItem {
@@ -64,83 +70,79 @@ function rowToItem(r: Record<string, unknown>): ProfileItem {
   };
 }
 
-export function getVersionItems(versionId: string): ProfileItem[] {
-  return all("SELECT * FROM profile_items WHERE version_id = ? ORDER BY position", versionId).map(rowToItem);
+export async function getVersionItems(versionId: string): Promise<ProfileItem[]> {
+  return (await all("SELECT * FROM profile_items WHERE version_id = ? ORDER BY position", versionId)).map(rowToItem);
 }
 
-export function getItem(itemId: string): ProfileItem | undefined {
-  const r = one("SELECT * FROM profile_items WHERE id = ?", itemId);
-  return r ? rowToItem(r) : undefined;
-}
-
-export function getCurrentItems(userId: string): ProfileItem[] {
-  const u = one<{ current_version_id: string | null }>("SELECT current_version_id FROM users WHERE id = ?", userId);
+export async function getCurrentItems(userId: string): Promise<ProfileItem[]> {
+  const u = await one<{ current_version_id: string | null }>("SELECT current_version_id FROM users WHERE id = ?", userId);
   return u?.current_version_id ? getVersionItems(u.current_version_id) : [];
 }
 
+/** 承認済みの話題が何日前のものか（未承認なら null） */
+export async function currentVersionAgeDays(userId: string): Promise<number | null> {
+  const r = await one<{ approved_at: number }>(
+    "SELECT v.approved_at FROM users u JOIN profile_versions v ON v.id = u.current_version_id WHERE u.id = ?",
+    userId,
+  );
+  return r ? Math.floor((now() - r.approved_at) / 86_400_000) : null;
+}
+
 /**
- * まだ完了していない（pending の）配対をすべて失効させる。
- * 呼び出し側のトランザクション内で使う。
+ * まだ完了していない（pending の）配対をすべて失効させる文。
+ * 自分の操作で終わった紹介について、自分に「終了しました」とは知らせない。
  */
-export function invalidatePendingFor(userId: string, reason: string): number {
-  // 自分の操作で終わった紹介について、自分に「終了しました」と知らせる必要はない
-  run(
-    `UPDATE match_sides SET notice_seen = 1 WHERE user_id = ? AND match_id IN
-       (SELECT id FROM matches WHERE status = 'pending' AND (user_low = ? OR user_high = ?))`,
-    userId,
-    userId,
-    userId,
-  );
-  const rows = all<{ id: string }>(
-    "SELECT id FROM matches WHERE status = 'pending' AND (user_low = ? OR user_high = ?)",
-    userId,
-    userId,
-  );
-  for (const r of rows) {
-    run("UPDATE matches SET status = 'invalidated', end_reason = ?, updated_at = ? WHERE id = ?", reason, now(), r.id);
-  }
-  if (rows.length) logEvent("match.invalidated", { count: rows.length, reason });
-  return rows.length;
+export function invalidatePendingStmts(userId: string, reason: string): Stmt[] {
+  const mine = "SELECT id FROM matches WHERE status = 'pending' AND (user_low = ? OR user_high = ?)";
+  return [
+    sql(`UPDATE match_sides SET notice_seen = 1 WHERE user_id = ? AND match_id IN (${mine})`, userId, userId, userId),
+    sql(
+      "UPDATE matches SET status = 'invalidated', end_reason = ?, updated_at = ? WHERE status = 'pending' AND (user_low = ? OR user_high = ?)",
+      reason,
+      now(),
+      userId,
+      userId,
+    ),
+  ];
 }
 
 /** 下書きを承認して新しいバージョンにし、紹介を有効にする */
-export function approveDraft(userId: string): { versionId: string } | { error: "noDraft" | "minTopics" | "tooLong" } {
-  const draft = getDraft(userId);
+export async function approveDraft(userId: string): Promise<{ versionId: string } | { error: "noDraft" | "minTopics" | "tooLong" }> {
+  const draft = await getDraft(userId);
   if (!draft) return { error: "noDraft" };
   const { items, error } = normalizeDraft(draft);
   if (error) return { error };
+
   // 内容が承認済みのものと同じなら新しいバージョンは作らない（再承認による再抽選を防ぐ）
-  const cur = one<{ current_version_id: string | null; discovery_enabled: number }>(
+  const cur = await one<{ current_version_id: string | null; discovery_enabled: number }>(
     "SELECT current_version_id, discovery_enabled FROM users WHERE id = ?",
     userId,
   );
   if (cur?.current_version_id) {
-    const existing = getVersionItems(cur.current_version_id).map((i) => `${i.kind}:${i.text}`);
+    const existing = (await getVersionItems(cur.current_version_id)).map((i) => `${i.kind}:${i.text}`);
     const next = items.map((i) => `${i.kind}:${i.text}`);
     if (existing.length === next.length && existing.every((x, i) => x === next[i])) {
-      if (!cur.discovery_enabled) setDiscovery(userId, true);
+      if (!cur.discovery_enabled) await setDiscovery(userId, true);
       return { versionId: cur.current_version_id };
     }
   }
-  return tx(() => {
-    const prev = one<{ v: number | null }>("SELECT MAX(version) AS v FROM profile_versions WHERE user_id = ?", userId);
-    const version = (prev?.v ?? 0) + 1;
-    const versionId = newId("pv");
-    run(
-      "UPDATE profile_versions SET status = 'superseded', ended_at = ? WHERE user_id = ? AND status = 'approved'",
-      now(),
-      userId,
-    );
-    run(
+
+  const prev = await one<{ v: number | null }>("SELECT MAX(version) AS v FROM profile_versions WHERE user_id = ?", userId);
+  const version = (prev?.v ?? 0) + 1;
+  const versionId = newId("pv");
+  // 1 つのバッチ（原子的）で：旧版を終了 → 新版と項目を作成 → 保留中の紹介を失効 → 紹介を有効化
+  await batch([
+    sql("UPDATE profile_versions SET status = 'superseded', ended_at = ? WHERE user_id = ? AND status = 'approved'", now(), userId),
+    sql(
       "INSERT INTO profile_versions (id, user_id, version, status, consent_scope, approved_at) VALUES (?, ?, ?, 'approved', ?, ?)",
       versionId,
       userId,
       version,
       CONSENT_SCOPE,
       now(),
-    );
-    items.forEach((item, position) => {
-      run(
+    ),
+    ...items.map((item, position) =>
+      sql(
         "INSERT INTO profile_items (id, version_id, user_id, kind, position, text) VALUES (?, ?, ?, ?, ?, ?)",
         newId("it"),
         versionId,
@@ -148,48 +150,46 @@ export function approveDraft(userId: string): { versionId: string } | { error: "
         item.kind,
         position,
         item.text,
-      );
-    });
-    invalidatePendingFor(userId, "profile_updated");
-    run(
+      ),
+    ),
+    ...invalidatePendingStmts(userId, "profile_updated"),
+    sql(
       "UPDATE users SET current_version_id = ?, discovery_enabled = 1, last_discovery_at = 0, last_discovery_outcome = NULL WHERE id = ?",
       versionId,
       userId,
-    );
-    logEvent("profile.approved", { user: userId, version });
-    return { versionId };
-  });
+    ),
+  ]);
+  logEvent("profile.approved", { user: userId, version });
+  return { versionId };
 }
 
-export function withdrawProfile(userId: string) {
-  tx(() => {
-    run(
-      "UPDATE profile_versions SET status = 'withdrawn', ended_at = ? WHERE user_id = ? AND status = 'approved'",
-      now(),
-      userId,
-    );
-    run("UPDATE users SET current_version_id = NULL, discovery_enabled = 0 WHERE id = ?", userId);
-    invalidatePendingFor(userId, "profile_withdrawn");
-    // 成立していない紹介に残る、このユーザーの文章の写しを消す（成立済みの会話はそのまま）
-    const ended = `SELECT id FROM matches WHERE status != 'mutual' AND (user_low = ? OR user_high = ?)`;
-    run(`DELETE FROM prechat_messages WHERE match_id IN (${ended})`, userId, userId);
-    run(`UPDATE match_sides SET excerpt_text = '', connection = '', opener = '' WHERE match_id IN (${ended})`, userId, userId);
-    run("DELETE FROM profile_drafts WHERE user_id = ?", userId);
-  });
+export async function withdrawProfile(userId: string) {
+  // 成立していない紹介に残る、このユーザーの文章の写しも消す（成立済みの会話はそのまま）
+  const ended = "SELECT id FROM matches WHERE status != 'mutual' AND status != 'pending' AND (user_low = ? OR user_high = ?)";
+  const pending = "SELECT id FROM matches WHERE status = 'pending' AND (user_low = ? OR user_high = ?)";
+  await batch([
+    sql("UPDATE profile_versions SET status = 'withdrawn', ended_at = ? WHERE user_id = ? AND status = 'approved'", now(), userId),
+    sql("UPDATE users SET current_version_id = NULL, discovery_enabled = 0 WHERE id = ?", userId),
+    sql(`DELETE FROM prechat_messages WHERE match_id IN (${pending})`, userId, userId),
+    sql(`UPDATE match_sides SET excerpt_text = '', connection = '', opener = '' WHERE match_id IN (${pending})`, userId, userId),
+    ...invalidatePendingStmts(userId, "profile_withdrawn"),
+    sql(`DELETE FROM prechat_messages WHERE match_id IN (${ended})`, userId, userId),
+    sql(`UPDATE match_sides SET excerpt_text = '', connection = '', opener = '' WHERE match_id IN (${ended})`, userId, userId),
+    sql("DELETE FROM profile_drafts WHERE user_id = ?", userId),
+  ]);
   logEvent("profile.withdrawn", { user: userId });
 }
 
-export function setDiscovery(userId: string, enabled: boolean) {
-  const cur = one<{ discovery_enabled: number }>("SELECT discovery_enabled FROM users WHERE id = ?", userId);
-  if (cur && cur.discovery_enabled === (enabled ? 1 : 0)) return; // 変化なしならスロットルも触らない
-  tx(() => {
-    run(
-      "UPDATE users SET discovery_enabled = ?, last_discovery_at = 0 WHERE id = ? AND (? = 0 OR current_version_id IS NOT NULL)",
-      enabled ? 1 : 0,
-      userId,
-      enabled ? 1 : 0,
-    );
-    if (!enabled) invalidatePendingFor(userId, "discovery_paused");
-  });
+export async function setDiscovery(userId: string, enabled: boolean) {
+  const cur = await one<{ discovery_enabled: number; current_version_id: string | null }>(
+    "SELECT discovery_enabled, current_version_id FROM users WHERE id = ?",
+    userId,
+  );
+  if (!cur || cur.discovery_enabled === (enabled ? 1 : 0)) return; // 変化なしならスロットルも触らない
+  if (enabled && !cur.current_version_id) return;
+  await batch([
+    sql("UPDATE users SET discovery_enabled = ?, last_discovery_at = 0 WHERE id = ?", enabled ? 1 : 0, userId),
+    ...(enabled ? [] : invalidatePendingStmts(userId, "discovery_paused")),
+  ]);
   logEvent(enabled ? "discovery.resumed" : "discovery.paused", { user: userId });
 }

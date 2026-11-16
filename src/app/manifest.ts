@@ -1,0 +1,17 @@
+import type { MetadataRoute } from "next";
+import { t } from "@/lib/i18n";
+
+// ホーム画面に追加できるように（PWA）
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: t.meta.title,
+    short_name: "IDA",
+    description: t.meta.description,
+    start_url: "/intro",
+    display: "standalone",
+    background_color: "#f7f5f0",
+    theme_color: "#f7f5f0",
+    lang: "ja",
+    icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" }],
+  };
+}

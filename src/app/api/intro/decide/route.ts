@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   if (!body || typeof body.matchId !== "string" || (body.decision !== "yes" && body.decision !== "skip")) {
     return json({ error: "bad_request" }, 400);
   }
-  const result = decide(user.id, body.matchId, body.decision);
+  const result = await decide(user.id, body.matchId, body.decision);
   if (result.kind === "notFound") return json({ error: "not_found" }, 404);
   return json(result);
 }

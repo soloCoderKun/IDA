@@ -8,7 +8,7 @@ export default async function EditPage({ searchParams }: { searchParams: Promise
   const user = await currentUser();
   if (!user) redirect("/join");
   const { error } = await searchParams;
-  const source: DraftItem[] = getDraft(user.id) ?? getCurrentItems(user.id).map((i) => ({ kind: i.kind, text: i.text }));
+  const source: DraftItem[] = (await getDraft(user.id)) ?? (await getCurrentItems(user.id)).map((i) => ({ kind: i.kind, text: i.text }));
   const topics = source.filter((i) => i.kind === "topic").map((i) => i.text);
   const msg = error ? (t.edit as unknown as Record<string, string>)[error] : null;
   return (

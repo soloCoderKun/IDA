@@ -6,7 +6,7 @@ import type { Gender, Intent } from "@/lib/users";
 
 export async function joinAction(form: FormData) {
   const str = (k: string) => String(form.get(k) ?? "");
-  const res = joinWithInvite({
+  const res = await joinWithInvite({
     invite: str("invite"),
     nickname: str("nickname"),
     age: Number(str("age")),

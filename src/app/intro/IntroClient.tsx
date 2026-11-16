@@ -17,12 +17,13 @@ const POLL_MS: Partial<Record<IntroState["kind"], number>> = {
   unavailable: 15000,
 };
 
-export function IntroClient({ initial }: { initial: Payload }) {
+export function IntroClient({ initial, staleDays }: { initial: Payload; staleDays: number | null }) {
   const router = useRouter();
   const [data, setData] = useState<Payload>(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [localNotice, setLocalNotice] = useState<"skipped" | null>(null);
+  const s = t.intro.states;
 
   const refresh = useCallback(async () => {
     const res = await fetch("/api/intro", { cache: "no-store" });
@@ -75,6 +76,12 @@ export function IntroClient({ initial }: { initial: Payload }) {
         <div className="notice" role="status">
           <strong>{t.intro.states[notice].title}</strong>
           {t.intro.states[notice].body}
+        </div>
+      )}
+      {staleDays !== null && state.kind !== "needsProfile" && (
+        <div className="notice" role="note">
+          <strong>{s.stale.title.replace("{days}", String(staleDays))}</strong>
+          {s.stale.body} <Link href="/profile/edit">{s.stale.action} →</Link>
         </div>
       )}
       {error && <p className="error" role="alert">{t.common.error}</p>}

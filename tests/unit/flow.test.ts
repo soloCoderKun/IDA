@@ -1,203 +1,262 @@
 import { test, beforeEach } from "node:test";
 import assert from "node:assert/strict";
-import { openDb, setDbForTests, one, all } from "../../src/lib/db.ts";
+import { setDb, one, all, run, newId, now } from "../../src/lib/db.ts";
+import { openNodeDb } from "../../src/lib/db-node.ts";
 import { resetDemo, demoUserId } from "../../src/lib/seed.ts";
-import { approveDraft, saveDraft, withdrawProfile, setDiscovery } from "../../src/lib/profile.ts";
+import { approveDraft, saveDraft, withdrawProfile, setDiscovery, currentVersionAgeDays } from "../../src/lib/profile.ts";
 import { runDiscovery, explainCandidate } from "../../src/lib/discovery.ts";
 import { getIntroState, decide } from "../../src/lib/matches.ts";
 import { getUser } from "../../src/lib/users.ts";
-import { listMessages, sendMessage, observationStats } from "../../src/lib/rooms.ts";
+import { listMessages, sendMessage, observationStats, closeRoom, reflect, getRoomFor, bothHaveSpoken } from "../../src/lib/rooms.ts";
 import { setModelServiceForTests } from "../../src/lib/ai/index.ts";
 import { DemoModelService, DEMO_TEXT } from "../../src/lib/ai/demo.ts";
 import { ModelUnavailableError } from "../../src/lib/ai/types.ts";
-
-const DEMO_SAKU = DEMO_TEXT.saku.map((text) => ({ kind: "topic" as const, text }));
 import { checkHardConditions } from "../../src/lib/conditions.ts";
 
 process.env.IDA_LOG = "off";
 
-const id = (k: string) => demoUserId(k)!;
-const u = (k: string) => getUser(id(k))!;
+const DEMO_SAKU = DEMO_TEXT.saku.map((text) => ({ kind: "topic" as const, text }));
+const ids: Record<string, string> = {};
+const id = (k: string) => ids[k];
+const u = async (k: string) => (await getUser(id(k)))!;
+const state = async (k: string) => getIntroState(await u(k), { kick: false });
 
 beforeEach(async () => {
-  setDbForTests(openDb(":memory:"));
+  setDb(openNodeDb(":memory:"));
   setModelServiceForTests(null);
   await resetDemo();
+  for (const k of ["aoi", "ren", "ken", "misaki", "saku", "chihiro", "minato"]) ids[k] = (await demoUserId(k))!;
 });
 
-test("seed creates a pending Saku × Chihiro introduction", () => {
-  const s = getIntroState(u("saku"), { kick: false });
+test("seed creates a pending Saku × Chihiro introduction", async () => {
+  const s = await state("saku");
   assert.equal(s.kind, "card");
   if (s.kind === "card") assert.equal(s.card.otherNickname, "千尋");
 });
 
-test("hard conditions and exclusions are explained", () => {
-  approveDraft(id("aoi"));
-  const aoi = u("aoi");
-  assert.equal(explainCandidate(aoi, u("ken")), "age");
-  assert.equal(explainCandidate(aoi, u("misaki")), "intent");
-  assert.equal(explainCandidate(aoi, u("minato")), "paused");
-  assert.equal(explainCandidate(aoi, u("ren")), "noProfile");
-  assert.equal(explainCandidate(aoi, u("chihiro")), "gender");
-  assert.equal(checkHardConditions(u("ren"), u("chihiro")).ok, true);
-  assert.equal(explainCandidate(u("ren"), u("chihiro")), "busy");
+test("hard conditions and exclusions are explained", async () => {
+  await approveDraft(id("aoi"));
+  const aoi = await u("aoi");
+  assert.equal(await explainCandidate(aoi, await u("ken")), "age");
+  assert.equal(await explainCandidate(aoi, await u("misaki")), "intent");
+  assert.equal(await explainCandidate(aoi, await u("minato")), "paused");
+  assert.equal(await explainCandidate(aoi, await u("ren")), "noProfile");
+  assert.equal(await explainCandidate(aoi, await u("chihiro")), "gender");
+  assert.equal(checkHardConditions(await u("ren"), await u("chihiro")).ok, true);
+  assert.equal(await explainCandidate(await u("ren"), await u("chihiro")), "busy");
 });
 
 test("full journey: approve → discover → wait → mutual → one room → first message & reply", async () => {
-  approveDraft(id("aoi"));
+  await approveDraft(id("aoi"));
   assert.equal(await runDiscovery(id("aoi")), "empty");
-  approveDraft(id("ren"));
+  await approveDraft(id("ren"));
   assert.equal(await runDiscovery(id("ren")), "matched");
 
-  const sa = getIntroState(u("aoi"), { kick: false });
-  const sr = getIntroState(u("ren"), { kick: false });
-  assert.equal(sa.kind, "card");
-  assert.equal(sr.kind, "card");
-  if (sa.kind !== "card" || sr.kind !== "card") return;
+  const sa = await state("aoi");
+  const sr = await state("ren");
+  if (sa.kind !== "card" || sr.kind !== "card") throw new Error("expected cards");
   assert.equal(sa.card.opener, "離れてみて初めて気づいた、東京の好きなところって何でしたか？");
   assert.notEqual(sa.card.opener, sr.card.opener);
-  // 抜粋は相手の承認済み項目の原文
-  assert.ok(sa.card.excerpt.startsWith("3年前に東京から福岡へ"));
+  assert.ok(sa.card.excerpt.startsWith("3年前に東京から福岡へ")); // 相手の承認済み項目の原文
 
-  assert.equal(decide(id("ren"), sr.card.matchId, "yes").kind, "waiting");
-  assert.equal(decide(id("ren"), sr.card.matchId, "yes").kind, "waiting"); // 重複同意
-  assert.equal(getIntroState(u("ren"), { kick: false }).kind, "waiting");
-  // 片方の同意は相手に伝わらない
-  const aoiView = getIntroState(u("aoi"), { kick: false });
-  assert.equal(aoiView.kind, "card");
+  assert.equal((await decide(id("ren"), sr.card.matchId, "yes")).kind, "waiting");
+  assert.equal((await decide(id("ren"), sr.card.matchId, "yes")).kind, "waiting"); // 重複同意
+  assert.equal((await state("ren")).kind, "waiting");
+  assert.equal((await state("aoi")).kind, "card"); // 片方の同意は相手に伝わらない
 
-  const opened = decide(id("aoi"), sa.card.matchId, "yes");
-  assert.equal(opened.kind, "opened");
-  const again = decide(id("aoi"), sa.card.matchId, "yes");
-  const renAgain = decide(id("ren"), sa.card.matchId, "yes");
-  assert.equal(again.kind, "opened");
-  assert.equal(renAgain.kind, "opened");
-  if (opened.kind !== "opened" || again.kind !== "opened") return;
+  // 同時に同意しても部屋は 1 つ
+  const [opened, again, renAgain] = await Promise.all([
+    decide(id("aoi"), sa.card.matchId, "yes"),
+    decide(id("aoi"), sa.card.matchId, "yes"),
+    decide(id("ren"), sa.card.matchId, "yes"),
+  ]);
+  if (opened.kind !== "opened" || again.kind !== "opened" || renAgain.kind !== "opened") throw new Error("expected opened");
   assert.equal(opened.roomId, again.roomId);
-  assert.equal((one<{ n: number }>("SELECT COUNT(*) n FROM rooms"))!.n, 1);
+  assert.equal(opened.roomId, renAgain.roomId);
+  assert.equal((await one<{ n: number }>("SELECT COUNT(*) n FROM rooms"))!.n, 1);
+  assert.equal((await one<{ n: number }>("SELECT COUNT(*) n FROM room_members"))!.n, 2);
 
   // 第三者は部屋にも紹介にもアクセスできない
-  assert.equal(listMessages(id("ken"), opened.roomId), undefined);
-  assert.equal(sendMessage(id("ken"), opened.roomId, "hi", "client-0001").kind, "notFound");
-  assert.equal(decide(id("ken"), sa.card.matchId, "yes").kind, "notFound");
+  assert.equal(await listMessages(id("ken"), opened.roomId), undefined);
+  assert.equal((await sendMessage(id("ken"), opened.roomId, "hi", "client-0001")).kind, "notFound");
+  assert.equal((await decide(id("ken"), sa.card.matchId, "yes")).kind, "notFound");
 
-  const first = sendMessage(id("aoi"), opened.roomId, "はじめまして。離れてみて気づいた東京の好きなところ、聞いてみたいです。", "client-0002");
+  const first = await sendMessage(id("aoi"), opened.roomId, "はじめまして。", "client-0002");
   assert.equal(first.kind, "ok");
-  sendMessage(id("aoi"), opened.roomId, "dup", "client-0002"); // 再送は 1 通に
-  assert.equal(listMessages(id("ren"), opened.roomId)!.length, 1);
-  sendMessage(id("ren"), opened.roomId, "はじめまして！夜の神田川沿いです。", "client-0003");
-  assert.deepEqual(observationStats(), { rooms: 1, firstSent: 1, replied: 1 });
+  await sendMessage(id("aoi"), opened.roomId, "dup", "client-0002"); // 再送は 1 通に
+  assert.equal((await listMessages(id("ren"), opened.roomId))!.length, 1);
+  assert.equal(await bothHaveSpoken(opened.roomId), false);
+  await sendMessage(id("ren"), opened.roomId, "はじめまして！", "client-0003");
+  assert.equal(await bothHaveSpoken(opened.roomId), true);
+  const stats = await observationStats();
+  assert.equal(stats.firstSent, 1);
+  assert.equal(stats.replied, 1);
 });
 
-test("withdrawal invalidates the pending introduction server-side", () => {
-  const before = getIntroState(u("saku"), { kick: false });
-  assert.equal(before.kind, "card");
-  withdrawProfile(id("chihiro"));
-  const after = getIntroState(u("saku"), { kick: false });
-  assert.notEqual(after.kind, "card");
-  if (before.kind === "card") assert.equal(decide(id("saku"), before.card.matchId, "yes").kind, "gone");
-  assert.equal(explainCandidate(u("saku"), u("chihiro")), "withdrawn");
+test("reflection is private; ending a conversation blocks new messages but keeps history", async () => {
+  await approveDraft(id("aoi"));
+  await approveDraft(id("ren"));
+  await runDiscovery(id("ren"));
+  const s = await state("aoi");
+  if (s.kind !== "card") throw new Error("expected card");
+  await decide(id("ren"), s.card.matchId, "yes");
+  const o = await decide(id("aoi"), s.card.matchId, "yes");
+  if (o.kind !== "opened") throw new Error("expected opened");
+  await sendMessage(id("aoi"), o.roomId, "こんにちは", "client-1000");
+
+  assert.equal(await reflect(id("aoi"), o.roomId, "again"), true);
+  assert.equal(await reflect(id("ken"), o.roomId, "again"), false);
+  assert.equal((await getRoomFor(id("aoi"), o.roomId))!.reflection, "again");
+  assert.equal((await getRoomFor(id("ren"), o.roomId))!.reflection, null); // 相手からは見えない
+
+  assert.equal(await closeRoom(id("ken"), o.roomId, null), false);
+  assert.equal(await closeRoom(id("ren"), o.roomId, "テスト報告"), true);
+  assert.equal((await sendMessage(id("aoi"), o.roomId, "まだ？", "client-1001")).kind, "closed");
+  assert.equal((await listMessages(id("aoi"), o.roomId))!.length, 1);
+  assert.equal((await getRoomFor(id("aoi"), o.roomId))!.closed, true);
+  assert.equal((await one<{ n: number }>("SELECT COUNT(*) n FROM reports"))!.n, 1);
+});
+
+test("withdrawal invalidates the pending introduction server-side and clears copies", async () => {
+  const before = await state("saku");
+  if (before.kind !== "card") throw new Error("expected card");
+  await withdrawProfile(id("chihiro"));
+  assert.notEqual((await state("saku")).kind, "card");
+  assert.equal((await decide(id("saku"), before.card.matchId, "yes")).kind, "gone");
+  assert.equal(await explainCandidate(await u("saku"), await u("chihiro")), "withdrawn");
+  const leftovers = await all("SELECT 1 FROM match_sides WHERE match_id = ? AND excerpt_text != ''", before.card.matchId);
+  assert.equal(leftovers.length, 0);
+  assert.equal((await all("SELECT 1 FROM prechat_messages WHERE match_id = ?", before.card.matchId)).length, 0);
 });
 
 test("editing the profile or pausing invalidates; skip is private and ends the match", async () => {
-  const s = getIntroState(u("saku"), { kick: false });
-  assert.equal(s.kind, "card");
-  if (s.kind !== "card") return;
-  decide(id("chihiro"), s.card.matchId, "yes");
-  saveDraft(id("saku"), [
+  const s = await state("saku");
+  if (s.kind !== "card") throw new Error("expected card");
+  await decide(id("chihiro"), s.card.matchId, "yes");
+  await saveDraft(id("saku"), [
     { kind: "topic", text: "パン屋で働いていた時期があります。" },
     { kind: "topic", text: "最近は陶芸を習い始めました。" },
   ]);
-  approveDraft(id("saku"));
-  assert.equal(one<{ status: string }>("SELECT status FROM matches WHERE id = ?", s.card.matchId)!.status, "invalidated");
-  assert.equal(decide(id("chihiro"), s.card.matchId, "yes").kind, "gone");
+  await approveDraft(id("saku"));
+  assert.equal((await one<{ status: string }>("SELECT status FROM matches WHERE id = ?", s.card.matchId))!.status, "invalidated");
+  assert.equal((await decide(id("chihiro"), s.card.matchId, "yes")).kind, "gone");
+  // 相手の更新で終わった側には一度だけ「終了しました」、自分で更新した側には出さない
+  const chihiroView = await state("chihiro");
+  assert.equal("notice" in chihiroView ? chihiroView.notice : undefined, "ended");
+  const sakuView = await state("saku");
+  assert.equal("notice" in sakuView ? sakuView.notice : undefined, undefined);
 
-  // 新しいバージョンで再発見 → 見送り
   assert.equal(await runDiscovery(id("saku")), "matched");
-  const s2 = getIntroState(u("saku"), { kick: false });
-  assert.equal(s2.kind, "card");
-  if (s2.kind !== "card") return;
-  assert.equal(decide(id("saku"), s2.card.matchId, "skip").kind, "skipped");
-  assert.equal(explainCandidate(u("saku"), u("chihiro")), "already");
+  const s2 = await state("saku");
+  if (s2.kind !== "card") throw new Error("expected card");
+  assert.equal((await decide(id("saku"), s2.card.matchId, "skip")).kind, "skipped");
+  assert.equal(await explainCandidate(await u("saku"), await u("chihiro")), "already");
 
-  setDiscovery(id("chihiro"), false);
-  assert.equal(getIntroState(u("chihiro"), { kick: false }).kind, "paused");
+  await setDiscovery(id("chihiro"), false);
+  assert.equal((await state("chihiro")).kind, "paused");
 });
 
 test("concurrent discovery for both sides yields exactly one live pair", async () => {
-  approveDraft(id("aoi"));
-  approveDraft(id("ren"));
+  await approveDraft(id("aoi"));
+  await approveDraft(id("ren"));
   const results = await Promise.all([runDiscovery(id("aoi")), runDiscovery(id("ren")), runDiscovery(id("aoi"))]);
   assert.ok(results.includes("matched"));
-  const live = all("SELECT * FROM matches WHERE status = 'pending' AND (user_low = ? OR user_high = ?)", id("aoi"), id("aoi"));
+  const live = await all("SELECT * FROM matches WHERE status = 'pending' AND (user_low = ? OR user_high = ?)", id("aoi"), id("aoi"));
   assert.equal(live.length, 1);
 });
 
-test("AI may decline (no basis) → no recommendation; invalid output → unavailable", async () => {
-  const demo = new DemoModelService();
-  setModelServiceForTests({
-    name: "test:no-basis",
-    turn: (i) => demo.turn(i),
-    cards: async () => ({ has_basis: false, for_a: null, for_b: null }),
-  });
-  approveDraft(id("aoi"));
-  approveDraft(id("ren"));
-  assert.equal(await runDiscovery(id("ren")), "empty");
-  assert.equal(one<{ status: string }>("SELECT status FROM matches WHERE user_low IN (?, ?) AND user_high IN (?, ?)", id("aoi"), id("ren"), id("aoi"), id("ren"))!.status, "no_basis");
+test("the database itself refuses a second pending intro for the same person", async () => {
+  // 朔さんは千尋さんと保留中。別の相手との pending を直接入れようとしてもトリガーが拒否する
+  const v = (await u("saku")).currentVersionId!;
+  const vk = (await u("ken")).currentVersionId!;
+  const [low, high, vl, vh] = id("saku") < id("ken") ? [id("saku"), id("ken"), v, vk] : [id("ken"), id("saku"), vk, v];
+  await assert.rejects(
+    run(
+      "INSERT INTO matches (id, user_low, user_high, version_low, version_high, intent, status, provider, created_at, updated_at) VALUES (?, ?, ?, ?, ?, 'friend', 'pending', 'test', ?, ?)",
+      newId("m"),
+      low,
+      high,
+      vl,
+      vh,
+      now(),
+      now(),
+    ),
+    /user_already_has_pending_match/,
+  );
+});
 
-  setModelServiceForTests({
-    name: "test:invalid",
-    turn: async () => ({ messages: [{ text: "根拠のない話", cites: ["B9"] }] }),
-    cards: async () => ({}),
-  });
-  saveDraft(id("ren"), [
+test("AI may decline (no basis); invalid output skips that pair; transport errors → unavailable", async () => {
+  const demo = new DemoModelService();
+  setModelServiceForTests({ name: "test:no-basis", turn: (i) => demo.turn(i), cards: async () => ({ has_basis: false, for_a: null, for_b: null }) });
+  await approveDraft(id("aoi"));
+  await approveDraft(id("ren"));
+  assert.equal(await runDiscovery(id("ren")), "empty");
+  const nb = await one<{ status: string }>(
+    "SELECT status FROM matches WHERE user_low IN (?, ?) AND user_high IN (?, ?)",
+    id("aoi"),
+    id("ren"),
+    id("aoi"),
+    id("ren"),
+  );
+  assert.equal(nb!.status, "no_basis");
+  // 根拠不足のときは下見の会話を保存しない（残っているのはシードの朔×千尋の 4 発言だけ）
+  assert.equal((await all("SELECT 1 FROM prechat_messages")).length, 4);
+
+  setModelServiceForTests({ name: "test:invalid", turn: async () => ({ messages: [{ text: "根拠のない話", cites: ["B9"] }] }), cards: async () => ({}) });
+  await saveDraft(id("ren"), [
     { kind: "topic", text: "最近、自転車で通勤を始めました。" },
     { kind: "topic", text: "引っ越し先を探しています。" },
   ]);
-  approveDraft(id("ren"));
-  // 同じ入力で毎回失敗する出力は、その組み合わせを記録して次へ（同じ相手で課金し続けない）
+  await approveDraft(id("ren"));
   assert.equal(await runDiscovery(id("ren")), "empty");
-  assert.ok(one("SELECT 1 FROM matches WHERE end_reason = 'model_invalid_output'"));
-  assert.equal(explainCandidate(u("ren"), u("aoi")), "already");
+  assert.ok(await one("SELECT 1 FROM matches WHERE end_reason = 'model_invalid_output'"));
+  assert.equal(await explainCandidate(await u("ren"), await u("aoi")), "already");
 
-  // 通信系のエラーは「AI が休んでいます」
-  saveDraft(id("ren"), [
+  await saveDraft(id("ren"), [
     { kind: "topic", text: "最近、自転車で通勤を始めました。" },
     { kind: "topic", text: "引っ越し先をまだ探しています。" },
   ]);
-  approveDraft(id("ren"));
+  await approveDraft(id("ren"));
   setModelServiceForTests({
     name: "test:down",
-    turn: async () => { throw new ModelUnavailableError("rate_limited"); },
+    turn: async () => {
+      throw new ModelUnavailableError("rate_limited");
+    },
     cards: async () => ({}),
   });
   assert.equal(await runDiscovery(id("ren")), "unavailable");
-  assert.equal(getIntroState(u("ren"), { kick: false }).kind, "unavailable");
+  assert.equal((await state("ren")).kind, "unavailable");
 });
 
 test("a pair that was skipped is never re-introduced, even by an in-flight run", async () => {
-  approveDraft(id("aoi"));
-  approveDraft(id("ren"));
+  await approveDraft(id("aoi"));
+  await approveDraft(id("ren"));
   assert.equal(await runDiscovery(id("ren")), "matched");
-  const s = getIntroState(u("aoi"), { kick: false });
+  const s = await state("aoi");
   if (s.kind !== "card") throw new Error("expected card");
-  decide(id("aoi"), s.card.matchId, "skip");
-  const live = () => all("SELECT 1 FROM matches WHERE status = 'pending' AND user_low IN (?, ?) AND user_high IN (?, ?)", id("aoi"), id("ren"), id("aoi"), id("ren")).length;
+  await decide(id("aoi"), s.card.matchId, "skip");
   await runDiscovery(id("aoi"));
   await runDiscovery(id("ren"));
-  assert.equal(live(), 0);
+  const live = await all(
+    "SELECT 1 FROM matches WHERE status = 'pending' AND user_low IN (?, ?) AND user_high IN (?, ?)",
+    id("aoi"),
+    id("ren"),
+    id("aoi"),
+    id("ren"),
+  );
+  assert.equal(live.length, 0);
 });
 
-test("re-approving unchanged content does not create a new version or reset matches", () => {
-  const s = getIntroState(u("saku"), { kick: false });
-  const before = u("saku").currentVersionId;
-  saveDraft(id("saku"), DEMO_SAKU);
-  approveDraft(id("saku"));
-  assert.equal(u("saku").currentVersionId, before);
-  assert.equal(getIntroState(u("saku"), { kick: false }).kind, s.kind);
+test("re-approving unchanged content does not create a new version or reset matches", async () => {
+  const s = await state("saku");
+  const before = (await u("saku")).currentVersionId;
+  await saveDraft(id("saku"), DEMO_SAKU);
+  await approveDraft(id("saku"));
+  assert.equal((await u("saku")).currentVersionId, before);
+  assert.equal((await state("saku")).kind, s.kind);
 });
 
-test("model excerpts that point at unshared or foreign items are rejected", async () => {
+test("model excerpts that point at unshared items are rejected", async () => {
   const demo = new DemoModelService();
   setModelServiceForTests({
     name: "test:bad-excerpt",
@@ -208,8 +267,23 @@ test("model excerpts that point at unshared or foreign items are rejected", asyn
       for_b: { connection: "つながりがありそうです。", excerpt_ref: "B1", reason_refs: ["B1"], opener: "どうですか？" },
     }),
   });
-  approveDraft(id("aoi"));
-  approveDraft(id("ren"));
+  await approveDraft(id("aoi"));
+  await approveDraft(id("ren"));
   assert.equal(await runDiscovery(id("ren")), "empty");
-  assert.equal(all("SELECT * FROM match_sides s JOIN matches m ON m.id = s.match_id WHERE m.status = 'pending' AND s.user_id IN (?, ?)", id("aoi"), id("ren")).length, 0);
+  const pending = await all(
+    "SELECT 1 FROM matches WHERE status = 'pending' AND (user_low IN (?, ?) OR user_high IN (?, ?))",
+    id("aoi"),
+    id("ren"),
+    id("aoi"),
+    id("ren"),
+  );
+  assert.equal(pending.length, 0);
+});
+
+test("topic freshness is measured from the approved version", async () => {
+  await approveDraft(id("aoi"));
+  assert.equal(await currentVersionAgeDays(id("aoi")), 0);
+  await run("UPDATE profile_versions SET approved_at = ? WHERE user_id = ?", now() - 40 * 86_400_000, id("aoi"));
+  assert.equal(await currentVersionAgeDays(id("aoi")), 40);
+  assert.equal(await currentVersionAgeDays(id("ren")), null);
 });

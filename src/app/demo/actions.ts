@@ -5,7 +5,7 @@ import { demoModeOn, demoUserId, resetDemo } from "@/lib/seed";
 
 export async function loginAsAction(form: FormData) {
   if (!demoModeOn()) redirect("/");
-  const id = demoUserId(String(form.get("key") ?? ""));
+  const id = await demoUserId(String(form.get("key") ?? ""));
   if (!id) redirect("/demo");
   await startSession(id);
   redirect("/intro");
