@@ -16,6 +16,7 @@ export default async function RoomPage({ params }: { params: Promise<{ id: strin
       otherNickname={room.otherNickname}
       otherIsFictional={room.otherIsFictional}
       opener={room.opener}
+      origin={room.origin}
       initial={messages}
       initialClosed={room.closed}
       initialReflection={room.reflection}

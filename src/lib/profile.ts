@@ -183,6 +183,9 @@ export async function withdrawProfile(userId: string) {
     sql(`DELETE FROM prechat_messages WHERE match_id IN (${ended})`, userId, userId),
     sql(`UPDATE match_sides SET excerpt_text = '', connection = '', opener = '' WHERE match_id IN (${ended})`, userId, userId),
     sql("DELETE FROM profile_drafts WHERE user_id = ?", userId),
+    // 公開中の問いも閉じ、まだ使われていない自分の答えは消す（会話になったものは残す）
+    sql("UPDATE questions SET status = 'closed', closed_at = ? WHERE user_id = ? AND status = 'open'", now(), userId),
+    sql("UPDATE question_deliveries SET answer = NULL, status = 'passed' WHERE user_id = ? AND room_id IS NULL", userId),
   ]);
   logEvent("profile.withdrawn", { user: userId });
 }

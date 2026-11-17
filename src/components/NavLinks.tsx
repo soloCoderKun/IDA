@@ -5,6 +5,7 @@ import { t } from "@/lib/i18n";
 
 const links = [
   ["/intro", t.nav.intro],
+  ["/questions", t.nav.questions],
   ["/rooms", t.nav.rooms],
   ["/profile/edit", t.nav.profile],
   ["/settings", t.nav.settings],

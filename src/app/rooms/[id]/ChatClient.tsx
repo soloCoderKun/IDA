@@ -12,6 +12,7 @@ interface Props {
   otherNickname: string;
   otherIsFictional: boolean;
   opener: string;
+  origin: "intro" | "question";
   initial: Message[];
   initialClosed: boolean;
   initialReflection: Reflection | null;
@@ -152,7 +153,7 @@ export function ChatClient(props: Props) {
         <div className="composer">
           {!iHaveSent && props.opener && (
             <div className="hint-chip">
-              <span className="ai-note">{r.hintLabel}</span>
+              <span className="ai-note">{props.origin === "question" ? r.hintLabelQuestion : r.hintLabel}</span>
               <p>{props.opener}</p>
               <button
                 type="button"

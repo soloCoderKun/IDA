@@ -132,10 +132,13 @@ export function personaRole(key: string | null) {
 function wipeDemoPoolStmts(): Stmt[] {
   // 事前に読まずに、条件付き DELETE だけで消す（他の招待グループには触れない）
   const users = "SELECT id FROM users WHERE pool_id = ?";
+  const questions = `SELECT id FROM questions WHERE user_id IN (${users})`;
   const matches = `SELECT id FROM matches WHERE user_low IN (${users}) OR user_high IN (${users})`;
   const rooms = `SELECT id FROM rooms WHERE match_id IN (${matches})`;
   const P = DEMO_POOL;
   return [
+    sql(`DELETE FROM question_deliveries WHERE question_id IN (${questions}) OR user_id IN (${users})`, P, P),
+    sql(`DELETE FROM questions WHERE user_id IN (${users})`, P),
     sql(`DELETE FROM reports WHERE room_id IN (${rooms})`, P, P),
     sql(`DELETE FROM messages WHERE room_id IN (${rooms})`, P, P),
     sql(`DELETE FROM room_members WHERE room_id IN (${rooms})`, P, P),
@@ -263,6 +266,25 @@ export async function resetDemo() {
   );
   const hard = checkHardConditions(A, B);
   if (hard.ok) stmts.push(...matchStmts(A, B, A.currentVersionId!, B.currentVersionId!, hard.intent, result, "demo:fixed"));
+
+  // 架空の人物が出している問い（後から紹介を有効にした人に、条件が合えば届く）
+  const demoQuestions: [string, string][] = [
+    ["chihiro", "大人になってから新しく始めたこと、ありますか？"],
+    ["misaki", "地方に住んでみて、いちばん意外だったことは何ですか？"],
+  ];
+  for (const [key, text] of demoQuestions) {
+    const u = users.get(key)!;
+    stmts.push(
+      sql(
+        "INSERT INTO questions (id, user_id, version_id, text, status, created_at) VALUES (?, ?, ?, ?, 'open', ?)",
+        newId("q"),
+        u.id,
+        u.currentVersionId,
+        text,
+        t0,
+      ),
+    );
+  }
 
   stmts.push(
     sql(

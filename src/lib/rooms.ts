@@ -18,6 +18,7 @@ export interface RoomSummary {
 
 export interface RoomDetail extends RoomSummary {
   opener: string;
+  origin: "intro" | "question";
   reflection: Reflection | null;
 }
 
@@ -31,7 +32,7 @@ export interface Message {
 /** 部屋の参加者でなければ undefined（第三者は中身も存在も分からない） */
 export async function getRoomFor(userId: string, roomId: string): Promise<RoomDetail | undefined> {
   const r = await one<Record<string, string | number | null>>(
-    `SELECT rm.room_id, rm.opener, rm.reflection, r.created_at, r.closed_at, u.nickname, u.is_fictional FROM room_members rm
+    `SELECT rm.room_id, rm.opener, rm.reflection, r.created_at, r.closed_at, r.origin, u.nickname, u.is_fictional FROM room_members rm
      JOIN rooms r ON r.id = rm.room_id
      JOIN room_members o ON o.room_id = rm.room_id AND o.user_id != rm.user_id
      JOIN users u ON u.id = o.user_id
@@ -47,6 +48,7 @@ export async function getRoomFor(userId: string, roomId: string): Promise<RoomDe
   return {
     roomId,
     opener: r.opener as string,
+    origin: (r.origin as RoomDetail["origin"]) ?? "intro",
     reflection: (r.reflection as Reflection | null) ?? null,
     otherNickname: r.nickname as string,
     otherIsFictional: r.is_fictional === 1,

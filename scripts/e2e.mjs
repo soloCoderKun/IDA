@@ -211,9 +211,27 @@ await waitForText(N.page, "美咲さんのことば", 20000);
 await shot(N, "15-newuser-card");
 log("new user: joined with invite → approved → introduced to 美咲 (friend)");
 
+// --- 7b. 問いの交換：届いた問いに答える／自分の問いを出し、答えから会話をひらく ---
+await N.page.goto(`${BASE}/questions`);
+await waitForText(N.page, "美咲さんからの問い");
+await N.page.fill('article[data-question="美咲"] textarea', "温泉が近い町に住んだら、毎日が少し旅行みたいでした。");
+await N.page.locator('article[data-question="美咲"]').getByRole("button", { name: "答える" }).click();
+await waitForText(N.page, "答えました");
+await N.page.fill("#q-text", "最近、誰かに話してみたいと思ったことは何ですか？");
+await N.page.getByRole("button", { name: "問いを届ける" }).click();
+await waitForText(N.page, "人に届きました");
+await waitForText(N.page, "デモ用の自動回答"); // 架空の美咲さんが固定の回答を返す
+await shot(N, "16-question-answers");
+await N.page.locator('button[data-talk="美咲"]').click();
+await N.page.waitForURL("**/rooms/**");
+await waitForText(N.page, "問いの交換から生まれた会話のきっかけ");
+await shot(N, "17-question-room");
+log("question exchange: answered 美咲's question; asked one, got a labelled demo answer, opened a room");
+
 // --- 8. 観察メモ ---
 await admin.page.goto(`${BASE}/demo`);
 const k = async (key) => admin.page.locator(`td[data-k="${key}"]`).innerText();
+assert.equal(Number(await k("rooms")) >= 2, true);
 assert.equal(await k("firstSent"), "1");
 assert.equal(await k("replied"), "1");
 assert.match(await k("reflections"), /また話したい 1/);
