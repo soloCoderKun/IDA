@@ -13,7 +13,8 @@
     "cf:build": "IDA_TARGET=cloudflare opennextjs-cloudflare build",
     "cf:preview": "npm run cf:build && wrangler d1 migrations apply ida --local && opennextjs-cloudflare preview",
     "cf:setup": "node scripts/cf-setup.mjs",
-    "cf:deploy": "npm run cf:build && wrangler d1 migrations apply ida --remote && opennextjs-cloudflare deploy"
+    "cf:deploy": "npm run cf:build && wrangler d1 migrations apply ida --remote && opennextjs-cloudflare deploy",
+    "cf:deploy:embedded": "npm run cf:build && wrangler d1 migrations apply ida --remote && node scripts/cf-deploy-embedded.mjs"
   },
   "engines": {
     "node": ">=22.13"

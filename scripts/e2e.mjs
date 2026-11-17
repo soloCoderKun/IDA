@@ -153,13 +153,18 @@ await loginAs(C, "ken");
 const roomId = roomUrl.split("/rooms/")[1];
 const r1 = await C.page.goto(`${BASE}/rooms/${roomId}`);
 assert.equal(r1.status(), 404);
-const api = await C.page.request.get(`${BASE}/api/rooms/${roomId}/messages`);
-assert.equal(api.status(), 404);
-const post = await C.page.request.post(`${BASE}/api/rooms/${roomId}/messages`, {
-  data: { body: "x", clientMsgId: "client-xxxxxx" },
-  headers: { origin: BASE },
-});
-assert.equal(post.status(), 404);
+// ブラウザ内の fetch で確認（プロキシ環境でもブラウザと同じ経路を通る）
+const [apiGet, apiPost] = await C.page.evaluate(async (id) => {
+  const g = await fetch(`/api/rooms/${id}/messages`);
+  const p = await fetch(`/api/rooms/${id}/messages`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ body: "x", clientMsgId: "client-xxxxxx" }),
+  });
+  return [g.status, p.status];
+}, roomId);
+assert.equal(apiGet, 404);
+assert.equal(apiPost, 404);
 log("third party: room page 404, API 404");
 
 // --- 6. 撤回：千尋が話題を取り下げる → 朔の保留中の紹介が失効 ---

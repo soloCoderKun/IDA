@@ -12,7 +12,7 @@
       "binding": "DB",
       "database_name": "ida",
       // `npm run cf:setup` で作成した ID に置き換わる
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "1f2bf200-74db-4fe5-a0c6-8dcd83006d79",
       "migrations_dir": "migrations"
     }
   ],

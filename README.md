@@ -50,6 +50,14 @@ IDA_AI_PROVIDER=anthropic ANTHROPIC_API_KEY=sk-ant-... npm run dev
 
 调用方式：`client.beta.messages.create` + `output_config.format`（JSON Schema 结构化输出）+ `effort: "low"`，并开启服务端拒答回退（`server-side-fallback-2026-07-01`，`fallbacks: "default"`）。每次输出都会再经过服务端 zod 校验和引用校验，不合格的重试一次。同一组输入一直输出不合格时，记下这对组合，换下一个候选。限流、网络等暂时性错误时，页面显示「AI がすこし休んでいます。」并退避重试。没有 key 时同样进入这个状态，不会崩溃。
 
+## 线上地址
+
+**https://ida.alpha-workspace.workers.dev** （Cloudflare Workers + D1 免费额度，部署在 ikeyang1024 的 Cloudflare 账号下，演示模式）
+
+- 首页 →「デモ用の架空メンバーで試す」，或直接打开 `/demo`，一键以虚构人物登录。
+- 招待码 `IDA-DEMO-2026` 可以用真实身份注册（会和虚构成员一起出现在演示邀请组里）。
+- 线上环境已用双浏览器 E2E 完整跑通过，跑完后已把演示数据重置为初始状态。
+
 ## 部署到 Cloudflare（免费额度）
 
 用 Workers 免费额度（每天 10 万次请求）+ D1 免费额度（5GB）。需要一个 Cloudflare 账号。
@@ -59,6 +67,14 @@ npx wrangler login            # 或设置 CLOUDFLARE_API_TOKEN（权限：Worker
 npm run cf:setup              # 创建 D1 数据库 "ida"，并把 ID 写进 wrangler.jsonc
 npm run cf:deploy             # 构建 → 应用 D1 迁移 → 部署到 https://ida.<你的子域>.workers.dev
 ```
+
+如果在会改写 `Authorization` 头的代理后面部署（例如 Claude Code 的云端环境），Workers Static Assets 的上传会返回 401，因为它用短期 JWT 鉴权。这时改用：
+
+```bash
+npm run cf:deploy:embedded    # 把静态文件（约 1MB）打包进 Worker 脚本，由 Worker 自己提供。只需要 API Token，gzip 后约 1.5MB，在免费额度的 3MB 上限内
+```
+
+目前线上版本就是用这种方式部署的。
 
 - 环境变量在 `wrangler.jsonc` 的 `vars` 里，默认 `IDA_AI_PROVIDER=demo`、`IDA_DEMO_MODE=on`。
 - 使用真实模型：`npx wrangler secret put ANTHROPIC_API_KEY`，再把 `IDA_AI_PROVIDER` 改为 `anthropic` 后重新部署。key 只保存在 Cloudflare 的 secret 中。
@@ -118,7 +134,7 @@ node --experimental-strip-types scripts/create-invite.ts pool_tokyo "東京・�
 | 单元 / 流程测试（21 项：完整旅程、硬条件、撤回并清除副本、编辑和暂停失效、跳过不再推荐、并发发现只产生一对、同时双方同意只开一个房间、触发器拒绝第二条待处理推荐、AI 判断依据不足、输出不合格与暂时不可用、越权摘录被拒、第三方访问、消息去重、私密回声、结束对话、话题保鲜、跳过在竞态下依然生效、无资料不能恢复推荐、邀请码原子消费、演示数据只初始化一次、粘贴解析、注入转义） | `npm test` | ✅ 21/21 |
 | 生产构建（Node） | `npm run build` | ✅ |
 | Cloudflare 构建 | `npm run cf:build` | ✅ |
-| 双浏览器会话 E2E（手机尺寸 390×844）：批准 → 空状态 → 硬条件说明 → 自动推荐 → 单方同意等待且对方不知情 → 双方同意 → 真人编辑并发出第一句 → 对方收到并回复 → 私密回声 → 结束对话 → 第三方 404 → 撤回后推荐失效 → 新用户凭邀请码注册并获得推荐 → 观察数据 | `BASE_URL=... npm run e2e` | ✅ 在 **Node 服务器**和 **Cloudflare 本地运行时（workerd + D1）**上都通过 |
+| 双浏览器会话 E2E（手机尺寸 390×844）：批准 → 空状态 → 硬条件说明 → 自动推荐 → 单方同意等待且对方不知情 → 双方同意 → 真人编辑并发出第一句 → 对方收到并回复 → 私密回声 → 结束对话 → 第三方 404 → 撤回后推荐失效 → 新用户凭邀请码注册并获得推荐 → 观察数据 | `BASE_URL=... npm run e2e` | ✅ 在 **Node 服务器**、**Cloudflare 本地运行时（workerd + D1）**和**线上 https://ida.alpha-workspace.workers.dev** 上都通过 |
 | 无 key 时的「AI 暂时不可用」状态 | `IDA_AI_PROVIDER=anthropic`，不设 key | ✅ |
 | 日志不含内容 | 扫描 E2E 期间的服务端日志 | ✅ 无日文 / 正文 |
 | 用真实 Claude 生成 | — | ⚠️ 开发环境没有 API key，未实际调用 |
