@@ -220,5 +220,18 @@ assert.match(await k("reflections"), /また話したい 1/);
 await shot(admin, "14-demo-observation");
 log("observation: firstSent=1 replied=1");
 
+// --- 9. ログイン中にデモデータがリセットされても、保存操作でエラー画面にならない ---
+const X = await session("期限切れ");
+await loginAs(X, "aoi");
+await X.page.goto(`${BASE}/profile/edit`);
+await admin.page.goto(`${BASE}/demo`);
+await admin.page.getByRole("button", { name: "デモデータをリセットする" }).click();
+await admin.page.waitForURL("**/demo?reset=1");
+await X.page.getByRole("button", { name: "内容を確認する" }).click();
+await X.page.waitForURL("**/demo?expired=1");
+await waitForText(X.page, "ログインの有効期限が切れました");
+assert.equal(await X.page.getByText("Application error").count(), 0);
+log("expired session: redirected to /demo with a notice (no error page)");
+
 await browser.close();
 console.log("\nE2E OK");

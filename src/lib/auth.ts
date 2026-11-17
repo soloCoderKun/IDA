@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { createHash, randomBytes } from "node:crypto";
 import { one, run, now } from "./db.ts";
 import { getUser, type User } from "./users.ts";
@@ -61,8 +62,15 @@ export class AuthError extends Error {
   }
 }
 
+/**
+ * サーバーアクション用。セッションが切れていたら（例：デモデータのリセットで消えた）
+ * 例外で落とさず、ログインし直す画面へ案内する。
+ */
 export async function requireUser(): Promise<User> {
   const u = await currentUser();
-  if (!u) throw new AuthError();
+  if (!u) {
+    const demo = process.env.IDA_DEMO_MODE !== "off";
+    redirect(demo ? "/demo?expired=1" : "/join?error=session");
+  }
   return u;
 }

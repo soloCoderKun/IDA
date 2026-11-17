@@ -7,10 +7,10 @@ import { explainWith, loadPoolContext } from "@/lib/discovery";
 import { observationStats } from "@/lib/rooms";
 import { loginAsAction, resetAction } from "./actions";
 
-export default async function DemoPage({ searchParams }: { searchParams: Promise<{ reset?: string }> }) {
+export default async function DemoPage({ searchParams }: { searchParams: Promise<{ reset?: string; expired?: string }> }) {
   if (!demoModeOn()) notFound();
   const d = t.demo;
-  const { reset } = await searchParams;
+  const { reset, expired } = await searchParams;
   const me = await currentUser();
   const stats = await observationStats();
   // プール全体を数回のクエリでまとめて読む（D1 の 1 リクエストあたりのクエリ数を抑える）
@@ -24,6 +24,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
       <h1>{d.title}</h1>
       <p className="lead">{d.lead}</p>
       {reset && <p className="notice" role="status">{d.resetDone}</p>}
+      {expired && <p className="notice" role="status">{d.expired}</p>}
       <p className="muted">
         {d.provider}：{providerName() === "demo" ? d.providerDemo : d.providerAnthropic}　／　招待コード：{DEMO_INVITE}
       </p>
