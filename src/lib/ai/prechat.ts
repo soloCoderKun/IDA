@@ -88,7 +88,7 @@ export async function runPrechat(service: ModelService, a: PrechatParty, b: Prec
         transcript.push({
           speaker: role,
           round,
-          text: m.text,
+          text: m.text.replace(/\s*\[[AB]\d+\]/g, "").trim(), // 本文に紛れた参照名は取り除く
           citeItemIds: m.cites.map((c) => self.refToId.get(c)!),
         });
       }
@@ -129,7 +129,7 @@ export async function runPrechat(service: ModelService, a: PrechatParty, b: Prec
 
   const resolve = (ref: string) => A.refToId.get(ref) ?? B.refToId.get(ref)!;
   const side = (s: NonNullable<typeof cards.for_a>): SideCard => ({
-    connection: s.connection.trim(),
+    connection: s.connection.replace(/\s*\[[AB]\d+\]/g, "").trim(),
     excerptItemId: resolve(s.excerpt_ref),
     reasonItemIds: s.reason_refs.map(resolve),
     opener: s.opener.trim(),

@@ -17,7 +17,9 @@
     }
   ],
   "vars": {
-    "IDA_AI_PROVIDER": "demo",
+    // auto: OPENAI_API_KEY（Secret）があれば GPT、なければデモ（固定出力）
+    "IDA_AI_PROVIDER": "auto",
+    "IDA_AI_MODEL_OPENAI": "gpt-5.5",
     "IDA_DEMO_MODE": "on",
     "IDA_AI_MODEL": "claude-opus-5-5"
   }

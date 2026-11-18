@@ -311,6 +311,7 @@ export const ja = {
     provider: "AI の設定",
     providerDemo: "デモ（固定出力・APIキー不要）",
     providerAnthropic: "Claude（実際に生成）",
+    providerOpenAI: "GPT（実際に生成）",
     observe: "観察メモ",
     rooms: "ひらいた会話",
     firstSent: "最初のひとことが送られた",

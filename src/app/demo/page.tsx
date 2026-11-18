@@ -26,7 +26,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
       {reset && <p className="notice" role="status">{d.resetDone}</p>}
       {expired && <p className="notice" role="status">{d.expired}</p>}
       <p className="muted">
-        {d.provider}：{providerName() === "demo" ? d.providerDemo : d.providerAnthropic}　／　招待コード：{DEMO_INVITE}
+        {d.provider}：{{ demo: d.providerDemo, anthropic: d.providerAnthropic, openai: d.providerOpenAI }[providerName()]}　／　招待コード：{DEMO_INVITE}
       </p>
 
       <hr className="rule" />

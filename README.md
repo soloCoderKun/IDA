@@ -39,14 +39,34 @@ npm run build && npm start
 
 | 变量 | 默认 | 说明 |
 |---|---|---|
-| `IDA_AI_PROVIDER` | `demo` | `demo`：固定 AI 输出，无需 key。`anthropic`：用 Claude 实际生成 |
+| `IDA_AI_PROVIDER` | `demo` | `demo`：固定 AI 输出，无需 key。`openai`：GPT。`anthropic`：Claude。`auto`：服务端有哪个 key 就用哪个，都没有就用 demo |
+| `OPENAI_API_KEY` | — | 仅 GPT 需要，**只从服务端环境变量 / Cloudflare Secret 读取** |
+| `IDA_AI_MODEL_OPENAI` | `gpt-5.5` | GPT 使用的模型 |
 | `ANTHROPIC_API_KEY` | — | 仅 `anthropic` 时需要。**只从服务端环境变量读取**，不会进入前端 |
 | `IDA_AI_MODEL` | `claude-opus-5-5` | 使用的模型 |
 | `IDA_DEMO_MODE` | `on` | 开启 `/demo`（虚构成员一键登录、重置、观察数据）。正式环境设为 `off` |
 | `IDA_DB_PATH` | `./data/ida.db` | SQLite 文件位置 |
 | `IDA_LOG` | — | 设为 `off` 关闭运行日志 |
 
-### 模型配置（验证真实生成）
+### 模型配置（真实生成）
+
+**GPT（已验证）**
+
+```bash
+IDA_AI_PROVIDER=openai OPENAI_API_KEY=sk-... npm run dev     # 默认模型 gpt-5.5，可用 IDA_AI_MODEL_OPENAI 修改
+```
+
+调用的是 OpenAI Chat Completions 接口，使用结构化输出（`json_schema`, strict），并设置 `store: false`，不让 OpenAI 保存对话和资料。拿到的输出同样要经过服务端的 zod 校验和引用校验。实测结果（2026-11，虚构成员）：
+
+| 模型 | 一次完整下見（5 次调用） | 结果 |
+|---|---|---|
+| gpt-5.5（默认） | 约 11 秒 | 日语最自然，双方拿到不同的开场问题；无关的两个人能正确判断为「依据不足」 |
+| gpt-5.4-mini | 约 10 秒 | 可用，但会把引用标记写进正文（现已由程序剔除） |
+| gpt-4.1-mini | 约 7 秒 | 可用，但双方的「联系」文字常常一样 |
+
+**Cloudflare 线上启用 GPT**：线上设置的是 `IDA_AI_PROVIDER=auto`，只要加上 Secret 就会自动切换到 GPT。添加方式：Cloudflare 控制台 → Workers & Pages → `ida` → Settings → Variables and Secrets → Add → 类型选 Secret，名称 `OPENAI_API_KEY`。或者在自己电脑上运行 `npx wrangler secret put OPENAI_API_KEY`。key 只保存在 Cloudflare。Workers 的后台处理在响应后约 30 秒被切断，一次下見约 11 秒，在限制之内。
+
+**Claude**
 
 ```bash
 IDA_AI_PROVIDER=anthropic ANTHROPIC_API_KEY=sk-ant-... npm run dev
@@ -141,7 +161,8 @@ node --experimental-strip-types scripts/create-invite.ts pool_tokyo "東京・�
 | 双浏览器会话 E2E（手机尺寸 390×844）：批准 → 空状态 → 硬条件说明 → 自动推荐 → 单方同意等待且对方不知情 → 双方同意 → 真人编辑并发出第一句 → 对方收到并回复 → 私密回声 → 结束对话 → 第三方 404 → 撤回后推荐失效 → 新用户凭邀请码注册并获得推荐 → 回答别人的问题、自己提问并从回答开聊 → 登录过期时不报错 → 观察数据 | `BASE_URL=... npm run e2e` | ✅ 在 **Node 服务器**、**Cloudflare 本地运行时（workerd + D1）**和**线上 https://ida.alpha-workspace.workers.dev** 上都通过 |
 | 无 key 时的「AI 暂时不可用」状态 | `IDA_AI_PROVIDER=anthropic`，不设 key | ✅ |
 | 日志不含内容 | 扫描 E2E 期间的服务端日志 | ✅ 无日文 / 正文 |
-| 用真实 Claude 生成 | — | ⚠️ 开发环境没有 API key，未实际调用 |
+| 用真实 GPT 生成（gpt-5.5） | 对虚构成员跑下見 + 在应用中让葵和蓮走完一次推荐 | ✅ 卡片约 12 秒出现，校验通过，日志中无内容 |
+| 用真实 Claude 生成 | — | ⚠️ 没有 Anthropic API key，未实际调用 |
 
 E2E 需要 Playwright（`npm i -D playwright && npx playwright install chromium`），截图输出到 `test-results/e2e/`。
 
