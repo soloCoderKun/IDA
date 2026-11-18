@@ -21,7 +21,7 @@ export default async function ReviewPage() {
       <p className="eyebrow">STEP 2 / 2</p>
       <h1>{t.review.title}</h1>
       <p className="lead">{isDraft ? t.review.lead : t.review.current}</p>
-      <ul className="items">
+      <ul className="items sheet" style={{ marginTop: 24 }}>
         {items.map((it, i) => (
           <li key={i}>
             <small>{kindLabel(it.kind, i)}</small>

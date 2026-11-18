@@ -4,6 +4,7 @@ import { t } from "@/lib/i18n";
 import { currentUser } from "@/lib/auth";
 import { getInbox, getMyQuestion, topUpDeliveries, QUESTION_MAX_LEN, ANSWER_MAX_LEN } from "@/lib/questions";
 import { answerAction, closeAction, postAction, talkAction } from "./actions";
+import { BracketQuote } from "@/components/Logo";
 
 export default async function QuestionsPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const user = await currentUser();
@@ -28,7 +29,9 @@ export default async function QuestionsPage({ searchParams }: { searchParams: Pr
         <h2 id="mine">{q.mine}</h2>
         {mine ? (
           <>
-            <blockquote className="quote" style={{ marginTop: 16 }}>{mine.text}</blockquote>
+            <div style={{ marginTop: 16, marginBottom: 12 }}>
+              <BracketQuote>{mine.text}</BracketQuote>
+            </div>
             <p className="muted">
               {q.delivered.replace("{n}", String(mine.deliveredCount))}
               {mine.pendingCount > 0 && `　${q.pending.replace("{n}", String(mine.pendingCount))}`}
@@ -47,12 +50,12 @@ export default async function QuestionsPage({ searchParams }: { searchParams: Pr
                     </small>
                     <span style={{ fontFamily: "var(--mincho)", fontSize: 17, display: "block", margin: "4px 0 12px" }}>{a.answer}</span>
                     {a.roomId ? (
-                      <Link className="btn ghost" href={`/rooms/${a.roomId}`}>{q.openRoom}</Link>
+                      <Link className="btn ghost small" href={`/rooms/${a.roomId}`}>{q.openRoom}</Link>
                     ) : a.openToTalk ? (
                       <form action={talkAction}>
                         <input type="hidden" name="questionId" value={mine.id} />
                         <input type="hidden" name="answererId" value={a.userId} />
-                        <button className="btn" type="submit" data-talk={a.nickname}>{q.talk}</button>
+                        <button className="btn small" type="submit" data-talk={a.nickname}>{q.talk}</button>
                         <p className="hint" style={{ marginTop: 6 }}>{q.talkNote}</p>
                       </form>
                     ) : (
@@ -96,7 +99,9 @@ export default async function QuestionsPage({ searchParams }: { searchParams: Pr
                 </h3>
                 {i.askerIsFictional && <span className="tag">{t.common.fictional}</span>}
               </div>
-              <blockquote className="quote">{i.text}</blockquote>
+              <div style={{ marginBottom: 20 }}>
+                <BracketQuote>{i.text}</BracketQuote>
+              </div>
               {i.status === "pending" ? (
                 <form action={answerAction}>
                   <input type="hidden" name="questionId" value={i.questionId} />

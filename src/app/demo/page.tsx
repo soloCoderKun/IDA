@@ -40,7 +40,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
             </strong>
             <form action={loginAsAction}>
               <input type="hidden" name="key" value={p.key} />
-              <button className="btn ghost" style={{ minHeight: 40, padding: "6px 16px", fontSize: 14 }} type="submit" data-persona={p.key}>
+              <button className="btn ghost small" type="submit" data-persona={p.key}>
                 {d.login}
               </button>
             </form>

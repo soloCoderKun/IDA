@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { t } from "@/lib/i18n";
 import type { IntroCard, IntroState } from "@/lib/matches";
+import { BracketQuote, IdaMark } from "@/components/Logo";
 
 interface Payload {
   state: IntroState;
@@ -131,10 +132,8 @@ function IntroBody({ state, busy, onDecide }: { state: IntroState; busy: boolean
 function Empty({ title, body, live, children }: { title: string; body: string; live?: boolean; children?: React.ReactNode }) {
   return (
     <section className="state" aria-live="polite">
-      <h1>
-        {live && <span className="pulse" aria-hidden="true" />}
-        {title}
-      </h1>
+      <IdaMark size={live ? 72 : 56} breathe={live} className="state-mark" />
+      <h1>{title}</h1>
       <p>{body}</p>
       {children && <div className="actions">{children}</div>}
     </section>
@@ -155,7 +154,7 @@ function Card({ card, busy, onDecide, readOnly }: { card: IntroCard; busy: boole
           {card.otherIsFictional && <span className="tag">{t.common.fictional}</span>}
         </span>
       </div>
-      <blockquote className="quote">{card.excerpt}</blockquote>
+      <BracketQuote>{card.excerpt}</BracketQuote>
       <div className="connection">
         <p className="section-label">{t.intro.connection}</p>
         <p style={{ margin: 0 }}>{card.connection}</p>

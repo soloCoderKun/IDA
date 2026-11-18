@@ -157,8 +157,7 @@ export function ChatClient(props: Props) {
               <p>{props.opener}</p>
               <button
                 type="button"
-                className="btn ghost"
-                style={{ minHeight: 40, padding: "6px 16px", fontSize: 14 }}
+                className="btn ghost small"
                 onClick={() => {
                   setDraft(props.opener);
                   requestAnimationFrame(() => inputRef.current?.focus());

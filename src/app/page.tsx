@@ -2,37 +2,40 @@ import Link from "next/link";
 import { t } from "@/lib/i18n";
 import { currentUser } from "@/lib/auth";
 import { demoModeOn } from "@/lib/seed";
+import { IdaLockup } from "@/components/Logo";
 
 export default async function Home() {
   const user = await currentUser();
   return (
     <>
       <section className="hero">
-        <p className="brandline">
-          IDA <span>— {t.brand.reading}</span>
-        </p>
+        <IdaLockup size={124} />
         <h1>{t.home.title}</h1>
         <p className="lead">{t.home.lead}</p>
         <div className="actions">
           <Link className="btn block" href={user ? "/intro" : "/join"}>
             {user ? t.home.continue : t.home.start}
           </Link>
-          <p className="muted" style={{ textAlign: "center", margin: 0 }}>
-            {t.home.note}
-            {demoModeOn() && (
-              <>
-                {"　"}
-                <Link href="/demo">デモ用の架空メンバーで試す</Link>
-              </>
-            )}
-          </p>
+          {demoModeOn() && !user && (
+            <Link className="btn ghost block" href="/demo">
+              {t.home.tryDemo}
+            </Link>
+          )}
+          <p className="muted" style={{ margin: "4px 0 0" }}>{t.home.note}</p>
         </div>
       </section>
+
       <hr className="rule" />
-      {t.home.body.map((p) => (
-        <p key={p}>{p}</p>
-      ))}
-      <section style={{ marginTop: 40 }}>
+      <p className="manifesto">
+        {t.home.body.map((p) => (
+          <span key={p} style={{ display: "block", marginBottom: "0.8em" }}>
+            {p}
+          </span>
+        ))}
+      </p>
+
+      <section className="sheet" style={{ marginTop: 36 }}>
+        <p className="eyebrow">HOW IT WORKS</p>
         <h2>{t.home.how.title}</h2>
         <ol className="steps">
           {t.home.how.steps.map(([title, body]) => (
