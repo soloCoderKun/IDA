@@ -20,6 +20,10 @@ const IDA_RIGHT = `<svg class="bq-r" viewBox="${RIGHT_VIEWBOX}" preserveAspectRa
 // 無料GEO診断（geo.attention-alpha.com）。言語ごとのパスは / ・ /ja ・ /zh
 const GEO_ORIGIN = "https://geo.attention-alpha.com";
 const geoPath = (lang, p = "") => GEO_ORIGIN + (lang === "en" ? p || "/" : `/${lang}${p}`);
+// Alpha Sign（sign.attention-alpha.com）。言語ごとのパスは /en ・ /ja ・ /zh、試用申請は #apply
+const SIGN_ORIGIN = "https://sign.attention-alpha.com";
+const signPath = (lang, hash = "") => `${SIGN_ORIGIN}/${lang}${hash}`;
+const SIGN_LINK = (lang) => `<a href="${signPath(lang)}" rel="noopener">{{t:geol}} <span aria-hidden="true">↗</span></a>`;
 const GEO_LINK = (lang) => `<a href="${geoPath(lang)}" rel="noopener">{{t:geol}} <span aria-hidden="true">↗</span></a>`;
 
 const prefix = (lang) => (lang === "en" ? "" : `/${lang}`);
@@ -32,11 +36,11 @@ const sub = (s, k, v) => s.split(k).join(v); // 置換文字列中の $ を特�
 
 function render(html, dict, lang, page, body = "") {
   const href = (l) => (prefix(l) + page) || "/";
-  let out = [["{{BODY}}", body], ["{{FONTS}}", FONTS(lang)], ["{{CONTACT}}", contactBlock(lang, (prefix(lang) + page) || "/", geoPath(lang, "/contact"))], ["{{CONTACT_JS}}", CONTACT_JS]].reduce((h, [k, v]) => sub(h, k, v), html)
+  let out = [["{{BODY}}", body], ["{{FONTS}}", FONTS(lang)], ["{{CONTACT}}", contactBlock(lang, (prefix(lang) + page) || "/", geoPath(lang, "/contact"), signPath(lang, "#apply"))], ["{{CONTACT_JS}}", CONTACT_JS]].reduce((h, [k, v]) => sub(h, k, v), html)
     .replaceAll("{{AA_MARK}}", AA_MARK).replaceAll("{{IDA_MARK}}", IDA_MARK)
     .replaceAll("{{IDA_LEFT}}", IDA_LEFT).replaceAll("{{IDA_RIGHT}}", IDA_RIGHT)
     .replaceAll("{{SEO}}", seoHead({ lang, page, title: dict[lang].title, desc: dict[lang].desc, homeDesc: HOME[lang].desc }))
-    .replaceAll("{{GEO_LINK}}", GEO_LINK(lang))
+    .replaceAll("{{GEO_LINK}}", GEO_LINK(lang)).replaceAll("{{SIGN_LINK}}", SIGN_LINK(lang))
     .replaceAll("{{lang}}", lang)
     .replaceAll("{{home}}", prefix(lang) || "/")
     .replaceAll("{{idapath}}", `https://ida.attention-alpha.com/about?lang=${lang}`);

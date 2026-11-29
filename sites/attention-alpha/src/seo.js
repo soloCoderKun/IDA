@@ -129,7 +129,7 @@ Motto: "Attention is all we have."
 
 - [IDA (あいだ)](https://ida.attention-alpha.com/about): Introductions that start from what you want to talk about. Write two or three lines about what is on your mind; IDA finds one person a conversation could grow from and shows you a single introduction card. A conversation opens only if both people choose to talk, and the first word is always sent by a person, not by AI. Introductions use only text the user approved. Invite-only, 18+, currently in Japanese. Demo: https://ida.attention-alpha.com/
 - [Free GEO report](https://geo.attention-alpha.com/) (無料GEO診断): a free check of how visible a website is in AI search, with a report and suggestions. Japanese: https://geo.attention-alpha.com/ja, Chinese: https://geo.attention-alpha.com/zh
-- Alpha Sign (coming soon): e-signatures paid per document, connected to Slack and other tools.
+- [Alpha Sign](https://sign.attention-alpha.com/en): e-signatures paid per document, with no monthly fee, connected to Slack and other tools. Japanese: https://sign.attention-alpha.com/ja, Chinese: https://sign.attention-alpha.com/zh
 - Exploring: an intent inbox where people tell their own AI what they are looking for or can offer, and only what they approve is shared (for example IDA Market, for what people need and can offer).
 - Research: an open, consent-first network where people's agents can meet without sharing private conversations.
 
