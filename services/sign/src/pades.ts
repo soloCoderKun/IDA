@@ -4,7 +4,7 @@
 // 私钥在哪里签由 DocumentSigner 决定：现在是 Worker secret 里的密钥（预览用自签证书）；
 // 正式的 AATL 证书私钥必须放在 HSM 里，届时换成调用远程签名服务的实现，这里的其余部分不变。
 import * as asn1js from "asn1js";
-import { PDFArray, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFString } from "pdf-lib";
+import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFString } from "pdf-lib";
 import * as pkijs from "pkijs";
 import { type Env, Fault, need } from "./core";
 
@@ -74,12 +74,25 @@ export async function localSigner(keyText: string, certPem: string): Promise<Doc
   };
 }
 
-/** 按环境变量给出签名器；没开就返回 null（成品不带电子签名）。 */
-export async function signerFromEnv(env: Env): Promise<{ signer: DocumentSigner; tsaUrl?: string } | null> {
-  if ((env.PDF_SIGNING ?? "off") === "off") return null;
-  need(env.PDF_SIGNING === "local", 503, "pdf_signing_mode_unknown");
+/**
+ * 成品的封印方式（PDF_SIGNING）：
+ * - off：不加（默认）
+ * - doc-timestamp：只加文档时间戳（需要 TSA_URL；不需要私钥）
+ * - local：本服务的证书签名（PAdES；TSA_URL 有就加时间戳 → B-T）。私钥在 Worker secret，只用于预览／测试
+ */
+export type Sealing =
+  | { mode: "doc-timestamp"; tsaUrl: string }
+  | { mode: "local"; signer: DocumentSigner; tsaUrl?: string };
+export async function sealingFromEnv(env: Env): Promise<Sealing | null> {
+  const mode = env.PDF_SIGNING ?? "off";
+  if (mode === "off") return null;
+  if (mode === "doc-timestamp") {
+    need(env.TSA_URL, 503, "tsa_not_configured");
+    return { mode, tsaUrl: env.TSA_URL };
+  }
+  need(mode === "local", 503, "pdf_signing_mode_unknown");
   need(env.SIGNING_KEY && env.SIGNING_CERT, 503, "signing_key_not_configured");
-  return { signer: await localSigner(env.SIGNING_KEY, env.SIGNING_CERT), tsaUrl: env.TSA_URL || undefined };
+  return { mode, signer: await localSigner(env.SIGNING_KEY, env.SIGNING_CERT), tsaUrl: env.TSA_URL || undefined };
 }
 
 function signingCertificateV2(cert: pkijs.Certificate, certHash: Uint8Array) {
@@ -99,7 +112,10 @@ function signingCertificateV2(cert: pkijs.Certificate, certHash: Uint8Array) {
 
 /** 向 TSA 要 RFC 3161 时间戳，核对印记和 nonce 后返回 TimeStampToken（ContentInfo）。 */
 export async function requestTimestamp(url: string, signature: Uint8Array, fetcher: typeof fetch = fetch) {
-  const imprint = await sha256(signature);
+  return timestampDigest(url, await sha256(signature), fetcher);
+}
+/** 对给定的 SHA-256 摘要要时间戳。 */
+export async function timestampDigest(url: string, imprint: Uint8Array, fetcher: typeof fetch = fetch) {
   const nonce = crypto.getRandomValues(new Uint8Array(8));
   nonce[0] &= 0x7f;
   const request = new pkijs.TimeStampReq({
@@ -169,18 +185,20 @@ async function buildCms(digest: Uint8Array, options: SignOptions) {
   return { der: new Uint8Array(info.toSchema().toBER()), timestamp, certificateSha256: hex(certHash) };
 }
 
-/** 给（已经盖好手写签名的）PDF 加一个不可见的签名域并签名。整份重新保存（不是增量），签名覆盖全部内容。 */
-export async function signPdf(pdf: PDFDocument, options: SignOptions): Promise<SignResult> {
+/** 在 PDF 里加一个不可见的签名域，按 ByteRange 算摘要，把 contents(digest) 的 DER 填进 /Contents。整份重新保存（不是增量）。 */
+async function embed(
+  pdf: PDFDocument,
+  entries: Record<string, string>,
+  fill: (sig: PDFDict) => void,
+  contents: (digest: Uint8Array) => Promise<Uint8Array>,
+) {
   const { context } = pdf;
-  const sig = context.obj({ Type: "Sig", Filter: "Adobe.PPKLite", SubFilter: "ETSI.CAdES.detached" });
+  const sig = context.obj(entries) as PDFDict;
   sig.set(PDFName.of("ByteRange"), PDFArray.withContext(context));
   const range = sig.lookup(PDFName.of("ByteRange"), PDFArray);
   for (const n of [0, 9999999999, 9999999999, 9999999999]) range.push(PDFNumber.of(n));
   sig.set(PDFName.of("Contents"), PDFHexString.of("0".repeat(RESERVED * 2)));
-  sig.set(PDFName.of("M"), PDFString.fromDate(options.now ?? new Date()));
-  sig.set(PDFName.of("Name"), PDFHexString.fromText(options.name));
-  sig.set(PDFName.of("Reason"), PDFHexString.fromText(options.reason));
-  if (options.location) sig.set(PDFName.of("Location"), PDFHexString.fromText(options.location));
+  fill(sig);
   const sigRef = context.register(sig);
   const page = pdf.getPage(0);
   const widget = context.obj({
@@ -192,7 +210,7 @@ export async function signPdf(pdf: PDFDocument, options: SignOptions): Promise<S
     P: page.ref,
   });
   widget.set(PDFName.of("V"), sigRef);
-  widget.set(PDFName.of("T"), PDFHexString.fromText("AlphaSign"));
+  widget.set(PDFName.of("T"), PDFHexString.fromText(entries.Type === "DocTimeStamp" ? "AlphaSignTimestamp" : "AlphaSign"));
   const widgetRef = context.register(widget);
   page.node.addAnnot(widgetRef);
   const form = pdf.catalog.getOrCreateAcroForm();
@@ -212,8 +230,48 @@ export async function signPdf(pdf: PDFDocument, options: SignOptions): Promise<S
   const signedPart = new Uint8Array(ranges[1] + ranges[3]);
   signedPart.set(bytes.subarray(0, gapStart), 0);
   signedPart.set(bytes.subarray(gapEnd), gapStart);
-  const cms = await buildCms(await sha256(signedPart), options);
-  need(cms.der.length <= RESERVED, 500, "signature_too_large");
-  bytes.set(new TextEncoder().encode(hex(cms.der)), gapStart + 1);
-  return { bytes, level: options.tsaUrl ? "B-T" : "B-B", timestamp: cms.timestamp, certificateSha256: cms.certificateSha256 };
+  const der = await contents(await sha256(signedPart));
+  need(der.length <= RESERVED, 500, "signature_too_large");
+  bytes.set(new TextEncoder().encode(hex(der)), gapStart + 1);
+  return bytes;
+}
+
+/** 给（已经盖好手写签名的）PDF 加一个不可见的签名域并签名（PAdES B-B／B-T，需要签名私钥）。 */
+export async function signPdf(pdf: PDFDocument, options: SignOptions): Promise<SignResult> {
+  let meta = { timestamp: null as string | null, certificateSha256: "" };
+  const bytes = await embed(
+    pdf,
+    { Type: "Sig", Filter: "Adobe.PPKLite", SubFilter: "ETSI.CAdES.detached" },
+    (sig) => {
+      sig.set(PDFName.of("M"), PDFString.fromDate(options.now ?? new Date()));
+      sig.set(PDFName.of("Name"), PDFHexString.fromText(options.name));
+      sig.set(PDFName.of("Reason"), PDFHexString.fromText(options.reason));
+      if (options.location) sig.set(PDFName.of("Location"), PDFHexString.fromText(options.location));
+    },
+    async (digest) => {
+      const cms = await buildCms(digest, options);
+      meta = { timestamp: cms.timestamp, certificateSha256: cms.certificateSha256 };
+      return cms.der;
+    },
+  );
+  return { bytes, level: options.tsaUrl ? "B-T" : "B-B", ...meta };
+}
+
+/**
+ * 文档时间戳（PAdES 的 DocTimeStamp，/SubFilter /ETSI.RFC3161）：/Contents 直接是 TSA 的 TimeStampToken，
+ * 证明这份成品在这个时刻已经存在且之后没被改过。不需要我们自己的签名私钥——正式环境的最小方案（用认定 TSA）。
+ */
+export async function timestampPdf(pdf: PDFDocument, options: { tsaUrl: string; fetcher?: typeof fetch }) {
+  let time = "";
+  const bytes = await embed(
+    pdf,
+    { Type: "DocTimeStamp", Filter: "Adobe.PPKLite", SubFilter: "ETSI.RFC3161" },
+    () => {},
+    async (digest) => {
+      const stamp = await timestampDigest(options.tsaUrl, digest, options.fetcher);
+      time = stamp.time;
+      return new Uint8Array(stamp.token.toSchema().toBER());
+    },
+  );
+  return { bytes, level: "DocTimeStamp" as const, timestamp: time, certificateSha256: null };
 }
