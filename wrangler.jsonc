@@ -18,6 +18,8 @@
       "migrations_dir": "migrations"
     }
   ],
+  // フォント（約 20MB）は Worker に同梱できないので KV に置き、Worker が配信する（cf-deploy-embedded.mjs）
+  "kv_namespaces": [{ "binding": "FONTS", "id": "4293d1507f3c41c595525ba2de0cf1d6" }],
   "vars": {
     // auto: OPENAI_API_KEY（Secret）があれば GPT、なければデモ（固定出力）
     "IDA_AI_PROVIDER": "auto",
@@ -27,6 +29,39 @@
     "IDA_AI_IP_DAILY_BUDGET_USD": "2",
     "IDA_AI_TOTAL_BUDGET_USD": "0",
     "IDA_DEMO_MODE": "on",
-    "IDA_AI_MODEL": "claude-opus-5-5"
+    "IDA_AI_MODEL": "claude-opus-5-5",
+    // 正規 URL と、検索エンジンに載せるかどうか（/、/about のみ。ほかは常に noindex）
+    "IDA_SITE_URL": "https://ida.attention-alpha.com",
+    "IDA_INDEXING": "on"
+  },
+  "env": {
+    // プレビュー環境：画面の変更はまずここに出して確認してもらい、了承後に本番へ。
+    // 本番とは別の Worker・別の D1。AI は固定出力（demo）なので実 GPT の課金は発生しない。
+    // デプロイ: npm run cf:deploy:preview
+    "preview": {
+      "name": "ida-preview",
+      "routes": [{ "pattern": "preview-ida.attention-alpha.com", "custom_domain": true }],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "ida-preview",
+          // `npm run cf:setup -- --env preview` で作成した ID に置き換わる
+          "database_id": "5299c402-f71b-4e57-9d1e-7c8665841aeb",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "kv_namespaces": [{ "binding": "FONTS", "id": "4293d1507f3c41c595525ba2de0cf1d6" }],
+      "vars": {
+        "IDA_AI_PROVIDER": "demo",
+        "IDA_AI_MODEL_OPENAI": "gpt-5.5",
+        "IDA_AI_DAILY_BUDGET_USD": "5",
+        "IDA_AI_IP_DAILY_BUDGET_USD": "2",
+        "IDA_AI_TOTAL_BUDGET_USD": "0",
+        "IDA_DEMO_MODE": "on",
+        "IDA_AI_MODEL": "claude-opus-5-5",
+        "IDA_SITE_URL": "https://preview-ida.attention-alpha.com",
+        "IDA_INDEXING": "off"
+      }
+    }
   }
 }

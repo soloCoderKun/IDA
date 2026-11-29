@@ -12,7 +12,7 @@ export function IdaMark({ size = 32, breathe = false, className }: { size?: numb
       focusable="false"
     >
       <path d={LEFT_BRACKET + RIGHT_BRACKET} fill="var(--brand-ink)" />
-      <circle cx={DOT.cx} cy={DOT.cy} r={DOT.r} fill="var(--dot)" className={breathe ? "dot-breathe" : undefined} />
+      <circle cx={DOT.cx} cy={DOT.cy} r={DOT.r} fill="var(--rose)" className={breathe ? "dot-breathe" : undefined} />
     </svg>
   );
 }

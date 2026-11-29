@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { CONTACT_EMAIL } from "@/lib/i18n/legal";
 import { t } from "@/lib/i18n";
 import { currentUser } from "@/lib/auth";
 import { logoutAction, pauseAction, resumeAction, withdrawAction } from "./actions";
@@ -46,6 +48,15 @@ export default async function SettingsPage() {
         <form action={logoutAction} className="actions">
           <button className="btn text" type="submit">{s.logout}</button>
         </form>
+      </section>
+      <hr className="rule" />
+      <section>
+        <h2>{s.about}</h2>
+        <ul className="settings-links">
+          <li><Link href="/privacy">{t.consent.privacyLink}</Link></li>
+          <li><Link href="/terms">{t.consent.termsLink}</Link></li>
+          <li><a href={`mailto:${CONTACT_EMAIL}`}>{s.contact}</a></li>
+        </ul>
       </section>
     </>
   );

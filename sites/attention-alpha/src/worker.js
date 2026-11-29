@@ -1,8 +1,14 @@
 import home from "./home.html";
-import ida from "./ida.html";
+import doc from "./doc.html";
+import { PRIVACY, CONTACT, EMAIL, TOPICS } from "./i18n-doc.js";
+import { FONT_FILES, FONT_CSS, FONT_PRELOAD } from "./fonts.gen.js";
 import { AA_MARK } from "./mark.js";
 import { LANGS, COMMON, HOME } from "./i18n.js";
-import { IDA } from "./i18n-ida.js";
+import { seoHead, robotsTxt, sitemapXml, LLMS_TXT } from "./seo.js";
+import OG from "./assets/og.png";
+import OG_IDA from "./assets/og-ida.png";
+import LOGO from "./assets/logo.png";
+import TOUCH from "./assets/apple-touch-icon.png";
 import { LEFT_BRACKET, RIGHT_BRACKET, MARK_VIEWBOX, LEFT_VIEWBOX, RIGHT_VIEWBOX, DOT } from "../../../src/components/brand.ts";
 
 // IDA のロゴは IDA アプリと同じパス（src/components/brand.ts）を使う
@@ -13,32 +19,52 @@ const IDA_RIGHT = `<svg class="bq-r" viewBox="${RIGHT_VIEWBOX}" preserveAspectRa
 const prefix = (lang) => (lang === "en" ? "" : `/${lang}`);
 
 /** テンプレートを言語ごとに埋める。{{t:key}} が辞書にない場合は例外（翻訳漏れを公開しない） */
-function render(html, dict, lang, page) {
+const FONTS = (lang) =>
+  FONT_PRELOAD.map((f) => `<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin>`).join("") +
+  `<style>${FONT_CSS.all}${lang === "zh" ? FONT_CSS.zh : ""}</style>`;
+const sub = (s, k, v) => s.split(k).join(v); // 置換文字列中の $ を特別扱いしない
+
+function render(html, dict, lang, page, body = "") {
   const href = (l) => (prefix(l) + page) || "/";
-  let out = html
+  let out = sub(sub(html, "{{BODY}}", body), "{{FONTS}}", FONTS(lang))
     .replaceAll("{{AA_MARK}}", AA_MARK).replaceAll("{{IDA_MARK}}", IDA_MARK)
     .replaceAll("{{IDA_LEFT}}", IDA_LEFT).replaceAll("{{IDA_RIGHT}}", IDA_RIGHT)
+    .replaceAll("{{SEO}}", seoHead({ lang, page, title: dict[lang].title, desc: dict[lang].desc, homeDesc: HOME[lang].desc }))
     .replaceAll("{{lang}}", lang)
     .replaceAll("{{home}}", prefix(lang) || "/")
-    .replaceAll("{{idapath}}", prefix(lang) + "/ida");
+    .replaceAll("{{idapath}}", `https://ida.attention-alpha.com/about?lang=${lang}`);
   for (const l of LANGS) out = out.replaceAll(`{{href:${l}}}`, href(l)).replaceAll(`{{cur:${l}}}`, l === lang ? 'aria-current="true"' : "");
-  return out.replace(/\{\{t:([a-zA-Z0-9]+)\}\}/g, (_, k) => {
+  out = out.replace(/\{\{t:([a-zA-Z0-9]+)\}\}/g, (_, k) => {
     const v = dict[lang][k] ?? COMMON[lang][k];
     if (v === undefined) throw new Error(`missing i18n key ${lang}.${k}`);
     return v;
   });
+  return out.replaceAll("{{privacy}}", prefix(lang) + "/privacy").replaceAll("{{contact}}", prefix(lang) + "/contact");
 }
+
+const PRIVACY_BODY = (lang) => `<p class="meta">{{t:updated}}</p><div class="prose">${sub(sub(PRIVACY[lang].body, "<table>", '<div class="table"><table>'), "</table>", "</table></div>")}</div>`;
+const CONTACT_BODY = (lang) => `<p class="lead">{{t:lead}}</p>
+      <div class="mail"><a class="addr" href="mailto:${EMAIL}">${EMAIL}</a><button class="copy" type="button" data-copy="${EMAIL}" data-label="{{t:copy}}" data-done="{{t:copied}}">{{t:copy}}</button></div>
+      <h2 class="th">${TOPICS[lang].h}</h2>
+      <ul class="topics">${TOPICS[lang].items.map(([t, d, subj]) => `<li><a href="mailto:${EMAIL}?subject=${encodeURIComponent(subj)}"><b>${t}</b><span>${d}</span><i aria-hidden="true">→</i></a></li>`).join("")}</ul>
+      <div class="small"><p>{{t:langs}}</p><p>{{t:privacy}}</p></div>`;
 
 const PAGES = {};
 for (const lang of LANGS) {
   PAGES[(prefix(lang) || "") + "/" === "/" ? "/" : prefix(lang)] = render(home, HOME, lang, "");
-  PAGES[prefix(lang) + "/ida"] = render(ida, IDA, lang, "/ida");
+  PAGES[prefix(lang) + "/privacy"] = render(doc, PRIVACY, lang, "/privacy", PRIVACY_BODY(lang));
+  PAGES[prefix(lang) + "/contact"] = render(doc, CONTACT, lang, "/contact", CONTACT_BODY(lang));
 }
 PAGES["/"] = render(home, HOME, "en", "");
 
 const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round"><rect width="48" height="48" rx="11" fill="#f5f4f2"/><path d="M24 24C30 13 43 13 43 24S30 35 24 24 5 13 5 24 18 35 24 24Z" stroke="#7f93a0" stroke-width="2.8"/><path d="M24 24C29 31 40 32 40 24S29 17 24 24 8 31 8 24 19 17 24 24Z" stroke="#c48b7e" stroke-width="2.8"/></svg>`;
 
+const PNG = { "/og.png": OG, "/og-ida.png": OG_IDA, "/logo.png": LOGO, "/apple-touch-icon.png": TOUCH, "/favicon.ico": TOUCH };
+const SECURITY_TXT = `Contact: mailto:${EMAIL}\nExpires: 2027-11-29T00:00:00.000Z\nPreferred-Languages: ja, en, zh\nCanonical: https://attention-alpha.com/.well-known/security.txt\n`;
+const LASTMOD = "2026-11-29"; // 内容を大きく変えたら更新する
+
 let PREVIEW = false; // preview.attention-alpha.com では検索エンジンに載せない
+const STATIC = (type, cache) => { const h = headers(type, cache); delete h.vary; return h; }; // 言語で変わらないもの
 const headers = (type, cache = "public, max-age=300") => ({
   ...(PREVIEW ? { "x-robots-tag": "noindex, nofollow" } : {}),
   "content-type": type,
@@ -69,7 +95,20 @@ export default {
     }
     const path = url.pathname.replace(/\/+$/, "") || "/";
     if (path === "/favicon.svg") return new Response(FAVICON, { headers: headers("image/svg+xml", "public, max-age=86400") });
+    if (PNG[path]) return new Response(PNG[path], { headers: STATIC("image/png", "public, max-age=604800") });
+    if (FONT_FILES[path]) return new Response(FONT_FILES[path], { headers: { ...STATIC("font/woff2", "public, max-age=31536000, immutable"), "access-control-allow-origin": "*" } });
+    if (path === "/.well-known/security.txt") return new Response(SECURITY_TXT, { headers: headers("text/plain; charset=utf-8", "public, max-age=86400") });
+    if (path === "/robots.txt") return new Response(robotsTxt(PREVIEW), { headers: headers("text/plain; charset=utf-8", "public, max-age=3600") });
+    if (path === "/sitemap.xml") return new Response(sitemapXml(LASTMOD), { headers: headers("application/xml; charset=utf-8", "public, max-age=3600") });
+    if (path === "/llms.txt") return new Response(LLMS_TXT, { headers: headers("text/plain; charset=utf-8", "public, max-age=3600") });
     if (path === "/app" || path === "/ida/app") return Response.redirect("https://ida.attention-alpha.com/", 302);
+    const idaAbout = { "/ida": "en", "/en/ida": "en", "/ja/ida": "ja", "/zh/ida": "zh" }[path];
+    if (idaAbout) {
+      // /ida は言語を選んだ cookie / ブラウザ言語に従う
+      const l = path === "/ida" ? preferredLang(request) : idaAbout;
+      return new Response(null, { status: 301, headers: { location: `https://ida.attention-alpha.com/about?lang=${l}`, vary: "Accept-Language, Cookie", "cache-control": "public, max-age=300" } });
+    }
+    if (path === "/en/privacy" || path === "/en/contact") return Response.redirect(new URL(path.slice(3), url).toString(), 301);
     if (path === "/en" || path === "/en/ida") return Response.redirect(new URL(path.slice(3) || "/", url).toString(), 301);
     if (path === "/" || path === "/ida") {
       const lang = preferredLang(request);
@@ -81,7 +120,7 @@ export default {
     const base = PAGES[prefix(lang) || "/"];
     return new Response(base.replace("<!--404-->", `<p class="lost">${COMMON[lang].lost} ↩ <a href="${prefix(lang) || "/"}">${COMMON[lang].lostHome}</a></p>`), {
       status: 404,
-      headers: headers("text/html; charset=utf-8"),
+      headers: { ...headers("text/html; charset=utf-8"), "x-robots-tag": "noindex" },
     });
   },
 };

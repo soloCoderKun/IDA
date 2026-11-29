@@ -3,18 +3,20 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 3000",
-    "build": "next build",
+    "fonts": "node scripts/fonts.mjs",
+    "dev": "npm run fonts && next dev -p 3000",
+    "build": "npm run fonts && next build",
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit",
     "test": "node --test --experimental-strip-types tests/unit/*.test.ts",
     "demo:reset": "node --no-warnings --experimental-strip-types scripts/reset-demo.ts",
     "e2e": "node scripts/e2e.mjs",
-    "cf:build": "IDA_TARGET=cloudflare opennextjs-cloudflare build",
+    "cf:build": "npm run fonts && IDA_TARGET=cloudflare opennextjs-cloudflare build",
     "cf:preview": "npm run cf:build && wrangler d1 migrations apply ida --local && opennextjs-cloudflare preview",
     "cf:setup": "node scripts/cf-setup.mjs",
     "cf:deploy": "npm run cf:build && wrangler d1 migrations apply ida --remote && opennextjs-cloudflare deploy",
-    "cf:deploy:embedded": "npm run cf:build && wrangler d1 migrations apply ida --remote && node scripts/cf-deploy-embedded.mjs"
+    "cf:deploy:embedded": "npm run cf:build && wrangler d1 migrations apply ida --remote && node scripts/cf-deploy-embedded.mjs",
+    "cf:deploy:preview": "npm run cf:build && wrangler d1 migrations apply ida-preview --remote --env preview && node scripts/cf-deploy-embedded.mjs --env preview"
   },
   "engines": {
     "node": ">=22.13"
@@ -27,6 +29,10 @@
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@fontsource/instrument-serif": "^5.3.0",
+    "@fontsource/noto-sans-jp": "^5.3.1",
+    "@fontsource/noto-serif-sc": "^5.3.1",
+    "@fontsource/shippori-mincho": "^5.3.0",
     "@opennextjs/cloudflare": "^1.20.17",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",

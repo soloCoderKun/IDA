@@ -3,19 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Attention Alpha</title>
+<title>{{t:title}}</title>
 <meta name="description" content="{{t:desc}}">
 <meta name="theme-color" content="#f5f4f2">
-<meta property="og:title" content="Attention Alpha">
-<meta property="og:description" content="{{t:og}}">
-<link rel="alternate" hreflang="en" href="https://attention-alpha.com{{href:en}}">
-<link rel="alternate" hreflang="ja" href="https://attention-alpha.com{{href:ja}}">
-<link rel="alternate" hreflang="zh" href="https://attention-alpha.com{{href:zh}}">
+{{SEO}}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500&family=Zen+Old+Mincho:wght@400;500{{t:fonts}}&display=swap" onload="this.onload=null;this.rel='stylesheet'">
-<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500&family=Zen+Old+Mincho:wght@400;500{{t:fonts}}&display=swap"></noscript>
+{{FONTS}}
 <style>
   /* 静かな紙の上に、点（ひと）。色は「灯る」ときにだけ現れる */
   :root {
@@ -23,7 +16,7 @@
     --bg-2: #ecebe7;
     --ink: #1e1d1f;
     --ink-soft: #57545a;
-    --muted: #8d8a8f;
+    --muted: #6b686d;
     --line: #dedcd8;
     --rose: #c48b7e;
     --slate: #7f93a0;
@@ -197,6 +190,10 @@
   footer { border-top: 1px solid var(--line); padding: 36px 0 44px; }
   footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
   footer .brand-name { font-size: 18px; color: var(--ink); }
+  .flinks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
+  .flinks a { text-decoration: none; color: var(--ink-soft); }
+  .flinks a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--rose); }
+  .studio-cta { margin-top: 48px; }
   .lost { text-align: center; padding: 140px 20px 0; font-family: var(--serif); font-size: 28px; }
 
   /* 現れ方（JS が動くときだけ） */
@@ -386,6 +383,7 @@
     <div><h3>{{t:sc}}</h3><p>{{t:scp}}</p></div>
     <div><h3>{{t:sd}}</h3><p>{{t:sdp}}</p></div>
   </div>
+  <div class="wrap studio-cta reveal"><a class="btn ghost" href="{{contact}}">{{t:studiocta}} <span aria-hidden="true">→</span></a></div>
 </section>
 
 <section class="closing" id="closing">
@@ -404,7 +402,12 @@
 <footer>
   <div class="wrap">
     <a class="brand" href="{{home}}">{{AA_MARK}}<span class="brand-name">Attention Alpha</span></a>
-    <span>{{t:foot}}</span>
+    <nav class="flinks" aria-label="Footer">
+      <a href="{{privacy}}">{{t:fprivacy}}</a>
+      <a href="{{privacy}}#cookies">{{t:fcookies}}</a>
+      <a href="{{contact}}">{{t:fcontact}}</a>
+      <span>{{t:copyright}}</span>
+    </nav>
   </div>
 </footer>
 

@@ -84,6 +84,18 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
             <span>{t.join.ageTo}</span>
           </div>
         </div>
+        <div className="field">
+          <label className="check">
+            <input type="checkbox" name="terms" required />
+            <span>{t.join.termsAgree}</span>
+          </label>
+          <span className="hint">
+            {t.join.termsNote}{" "}
+            <a href="/terms" target="_blank" rel="noopener">{t.consent.termsLink}</a>
+            {" ・ "}
+            <a href="/privacy" target="_blank" rel="noopener">{t.consent.privacyLink}</a>
+          </span>
+        </div>
         <div className="actions">
           <button className="btn block" type="submit">{t.join.submit}</button>
         </div>
