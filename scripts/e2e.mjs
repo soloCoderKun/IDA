@@ -1,6 +1,6 @@
 // 2 つの独立したブラウザセッションで IDA v0.1 の主要な流れを確認する。
 // 使い方: サーバーを起動したうえで  BASE_URL=http://localhost:3000 npm run e2e
-// 前提: IDA_DEMO_MODE=on / IDA_AI_PROVIDER=demo（固定出力）
+// 前提: IDA_DEMO_MODE=on。AI は demo（固定出力）でも実モデルでもよい（AI の文言には依存しない）
 import { createRequire } from "node:module";
 // プロジェクトに playwright があればそれを、なければ環境にあるものを使う（npm i -D playwright でも可）
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -93,7 +93,7 @@ await loginAs(B, "ren");
 await B.page.goto(`${BASE}/profile/review`);
 await B.page.getByRole("button", { name: "紹介を受け取る" }).click();
 await B.page.waitForURL("**/intro");
-await waitForText(B.page, "葵さんのことば");
+await waitForText(B.page, "葵さんのことば", 45000); // 実モデルでは生成に時間がかかる
 await waitForText(B.page, "AIが提案した会話のきっかけ");
 const bodyText = await B.page.locator("main").innerText();
 assert.ok(!/%|％/.test(bodyText), "no match percentage");
@@ -106,7 +106,10 @@ await waitForText(B.page, "相手の返事を待っています。");
 await shot(B, "07-ren-waiting");
 await A.page.goto(`${BASE}/intro`);
 await waitForText(A.page, "蓮さんのことば");
-await waitForText(A.page, "離れてみて初めて気づいた、東京の好きなところって何でしたか？");
+// 最初の問いは AI が生成する（demo では固定文、実モデルでは毎回違う）ので、文言ではなく存在を確かめる
+await A.page.locator(".opener p").first().waitFor();
+const opener = (await A.page.locator(".opener p").first().innerText()).trim();
+assert.ok(opener.length > 0, "opener is shown");
 assert.equal(await A.page.getByText("相手の返事を待っています。").count(), 0);
 await shot(A, "08-aoi-card");
 log("葵: sees card with opener; 蓮's yes is private");
@@ -119,7 +122,8 @@ await waitForText(A.page, "AIが提案した会話のきっかけ");
 await shot(A, "09-aoi-room");
 // 開場の問いは入力欄に入るだけ。本人が直してから送る
 await A.page.getByRole("button", { name: "入力欄に入れる" }).click();
-assert.equal(await A.page.inputValue("#composer"), "離れてみて初めて気づいた、東京の好きなところって何でしたか？");
+assert.ok((await A.page.inputValue("#composer")).trim().length > 0, "opener copied into the composer (not sent)");
+assert.equal(await A.page.locator(".msg").count(), 0, "nothing is sent automatically");
 await A.page.fill("#composer", "はじめまして、葵です。離れてみて初めて気づいた東京の好きなところ、ぜひ聞いてみたいです。");
 await A.page.getByRole("button", { name: "送る" }).click();
 await waitForText(A.page, "はじめまして、葵です。");
@@ -214,7 +218,7 @@ await N.page.waitForURL("**/profile/review");
 await N.page.getByRole("button", { name: "紹介を受け取る" }).click();
 await N.page.waitForURL("**/intro");
 // 友人どうしで条件の合う美咲さん（架空）が紹介される
-await waitForText(N.page, "美咲さんのことば", 20000);
+await waitForText(N.page, "美咲さんのことば", 45000);
 await shot(N, "15-newuser-card");
 log("new user: joined with invite → approved → introduced to 美咲 (friend)");
 

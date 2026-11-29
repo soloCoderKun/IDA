@@ -4,13 +4,19 @@ import { t } from "@/lib/i18n";
 import { Header } from "@/components/Header";
 import { ensureDemoSeeded } from "@/lib/seed";
 import { currentUser } from "@/lib/auth";
+import { siteUrl } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: t.meta.title,
-  description: t.meta.description,
-  icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
-  appleWebApp: { capable: true, title: "IDA", statusBarStyle: "default" },
-};
+// 既定では検索エンジンに載せない（ログイン後の画面など）。公開ページ（/、/about）だけが個別に index を許可する
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    metadataBase: new URL(siteUrl()),
+    title: t.meta.title,
+    description: t.meta.description,
+    icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
+    appleWebApp: { capable: true, title: "IDA", statusBarStyle: "default" },
+    robots: { index: false, follow: false },
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",

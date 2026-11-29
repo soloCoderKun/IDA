@@ -27,7 +27,10 @@
     "IDA_AI_IP_DAILY_BUDGET_USD": "2",
     "IDA_AI_TOTAL_BUDGET_USD": "0",
     "IDA_DEMO_MODE": "on",
-    "IDA_AI_MODEL": "claude-opus-5-5"
+    "IDA_AI_MODEL": "claude-opus-5-5",
+    // 正規 URL と、検索エンジンに載せるかどうか（/、/about のみ。ほかは常に noindex）
+    "IDA_SITE_URL": "https://ida.attention-alpha.com",
+    "IDA_INDEXING": "on"
   },
   "env": {
     // プレビュー環境：画面の変更はまずここに出して確認してもらい、了承後に本番へ。
@@ -52,7 +55,9 @@
         "IDA_AI_IP_DAILY_BUDGET_USD": "2",
         "IDA_AI_TOTAL_BUDGET_USD": "0",
         "IDA_DEMO_MODE": "on",
-        "IDA_AI_MODEL": "claude-opus-5-5"
+        "IDA_AI_MODEL": "claude-opus-5-5",
+        "IDA_SITE_URL": "https://preview-ida.attention-alpha.com",
+        "IDA_INDEXING": "off"
       }
     }
   }

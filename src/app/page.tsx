@@ -3,6 +3,15 @@ import { t } from "@/lib/i18n";
 import { currentUser } from "@/lib/auth";
 import { demoModeOn } from "@/lib/seed";
 import { IdaLockup } from "@/components/Logo";
+import type { Metadata } from "next";
+import { indexingOn } from "@/lib/site";
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    alternates: { canonical: "/" },
+    robots: indexingOn() ? { index: true, follow: true } : { index: false, follow: false },
+  };
+}
 
 export default async function Home() {
   const user = await currentUser();
