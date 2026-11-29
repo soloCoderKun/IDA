@@ -1,0 +1,37 @@
+/* 颜色、字体取自仓库根目录 DESIGN.md 的 token，不另造配色。 */
+:root {
+  --panel: #ffffff; --surface-2: #fafafb; --surface-3: #eff1f4;
+  --ink: #1f232a; --ink-2: #454b55; --muted: #6e757f; --line: #e7e9ed; --line-strong: #d2d6dc;
+  --accent: #3e5482; --accent-ink: #2c4066; --accent-soft: #ebeff7; --accent-line: #b7c5de;
+  --warn: #8a6a1e; --warn-soft: #faf3dc; --warn-line: #e2d09e;
+  --danger: #9c4634; --danger-soft: #f9ede8; --danger-line: #dfc0b3;
+  --btn: #1f232a; --btn-ink: #ffffff;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--surface-3); color: var(--ink);
+  font: 14px/1.7 "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", sans-serif; letter-spacing: 0.015em; }
+h1 { font-size: 18px; margin: 0; line-height: 1.5; overflow-wrap: anywhere; }
+h2 { font-size: 15px; margin: 0 0 8px; }
+p { margin: 0 0 8px; }
+button, .file { font: inherit; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+button.primary { background: var(--btn); border-color: var(--btn); color: var(--btn-ink); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+button.danger { color: var(--danger); border-color: var(--danger-line); }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, canvas:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input, select, textarea { font: inherit; font-size: 16px; min-height: 44px; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--panel); color: var(--ink); width: 100%; }
+label { display: block; color: var(--ink-2); }
+small, .muted { color: var(--muted); font-size: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.note { border: 1px solid var(--accent-line); background: var(--accent-soft); color: var(--accent-ink); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; }
+.note.warn { border-color: var(--warn-line); background: var(--warn-soft); color: var(--warn); }
+.note.error { border-color: var(--danger-line); background: var(--danger-soft); color: var(--danger); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.tag { border: 1px solid var(--line-strong); border-radius: 999px; padding: 0 10px; font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.pages { display: grid; gap: 12px; }
+.page { position: relative; background: var(--panel); border: 1px solid var(--line-strong); width: 100%; }
+.page canvas { display: block; width: 100%; height: auto; }
+.mark { position: absolute; border: 2px dashed var(--accent); background: rgb(62 84 130 / 12%); color: var(--accent-ink); font-size: 11px; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2; padding: 0; min-height: 0; border-radius: 2px; }
+.mark svg { width: 100%; height: 100%; color: var(--ink); }
+canvas { color: var(--ink); }
+[hidden] { display: none !important; }

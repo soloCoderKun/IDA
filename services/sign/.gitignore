@@ -1,0 +1,5 @@
+.dev.vars
+.dev.demo.json
+public/vendor/
+dist/
+coverage/
