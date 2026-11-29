@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="ja">
+<html lang="{{lang}}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IDA（あいだ）— Attention Alpha</title>
-<meta name="description" content="IDA（あいだ）：あなたが話したいことから、会話のきっかけを見つけます。招待制・18歳以上。">
+<meta name="description" content="{{t:desc}}">
 <meta name="theme-color" content="#f6f3f1">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400&family=Noto+Sans+JP:wght@400;500&family=Shippori+Mincho:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=JetBrains+Mono:wght@400&family=Noto+Sans+JP:wght@400;500&family=Zen+Old+Mincho:wght@500;600{{t:fonts}}&display=swap">
 <style>
   :root {
     --paper: #f6f3f1;
@@ -23,8 +23,8 @@
     --ida-dot: #b5776a;
     --dot-wash: #f3e6e1;
     --moss: #9a5f53;
-    --serif: "Instrument Serif", "Times New Roman", serif;
-    --mincho: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    --serif: "EB Garamond", Garamond, serif;
+    --mincho: "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
     --sans: "Noto Sans JP", "Hiragino Sans", system-ui, sans-serif;
     --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
     --page: min(100% - 40px, 1040px);
@@ -51,6 +51,14 @@
   header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
   .back { text-decoration: none; display: inline-flex; gap: 10px; align-items: center; }
   .back .aa-mark { width: 22px; height: 22px; color: var(--ink); --accent: var(--ida-dot); }
+  html:lang(zh) { --mincho: "Noto Serif SC", "Songti SC", serif; --sans: "Noto Sans SC", "PingFang SC", system-ui, sans-serif; }
+  html:lang(en) h1, html:lang(en) h2, html:lang(en) h3 { font-family: var(--serif); font-weight: 500; letter-spacing: 0; }
+  html:lang(en) .hero h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.15; }
+  .hright { display: flex; align-items: center; gap: 20px; }
+  .langs { display: flex; gap: 12px; }
+  .langs a { text-decoration: none; font-size: 13px; color: var(--ink-soft); }
+  .langs a[aria-current="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; }
+  @media (max-width: 560px) { .hright .mono { display: none; } }
   .back span { font-family: var(--serif); font-size: 18px; letter-spacing: 0.01em; }
 
   .hero { padding: 96px 0 72px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
@@ -125,8 +133,13 @@
 <body>
 <header>
   <div class="wrap">
-    <a class="back" href="/" aria-label="Attention Alpha">{{AA_MARK}}<span>Attention Alpha</span></a>
-    <span class="mono">Product · 01</span>
+    <a class="back" href="{{home}}" aria-label="Attention Alpha">{{AA_MARK}}<span>Attention Alpha</span></a>
+    <div class="hright"><span class="mono">Product · 01</span>
+      <div class="langs" aria-label="Language">
+        <a href="{{href:en}}" hreflang="en" lang="en" data-lang="en" {{cur:en}}>EN</a>
+        <a href="{{href:ja}}" hreflang="ja" lang="ja" data-lang="ja" {{cur:ja}}>日本語</a>
+        <a href="{{href:zh}}" hreflang="zh" lang="zh" data-lang="zh" {{cur:zh}}>中文</a>
+      </div></div>
   </div>
 </header>
 
@@ -138,22 +151,22 @@
       <span class="k">あいだ</span>
     </div>
     <div>
-      <span class="mono">Invite-only · 18+ · Tokyo</span>
-      <h1>誰かと、<br>話してみたくなる。</h1>
-      <p class="en">Introductions that start from what you want to talk about.</p>
-      <p class="lead">IDA は、写真や数字ではなく「いま話したいこと」から人をつなぐ、招待制の場所です。AI が手伝うのは、話しはじめる手前まで。最初のひとことは、あなた自身が送ります。</p>
+      <span class="mono">{{t:meta}}</span>
+      <h1>{{t:h1}}</h1>
+      <p class="en">{{t:sub}}</p>
+      <p class="lead">{{t:lead}}</p>
       <div class="ctas">
-        <a class="btn" href="https://ida.attention-alpha.com/" rel="noopener">デモを試す ↗</a>
-        <a class="btn ghost" href="#how">しくみを見る</a>
+        <a class="btn" href="https://ida.attention-alpha.com/" rel="noopener">{{t:try}}</a>
+        <a class="btn ghost" href="#how">{{t:how}}</a>
       </div>
     </div>
   </div>
 
   <section id="how">
     <div class="wrap">
-      <div class="head"><span class="mono">How it works</span><h2>ひとりだけ、ご紹介します。</h2></div>
+      <div class="head"><span class="mono">How it works</span><h2>{{t:howh}}</h2></div>
       <div class="demo">
-        <div class="card" aria-label="紹介カードの例（架空の人物）">
+        <div class="card" aria-label="{{t:cardlbl}}">
           <div class="eyebrow">ひとりだけ、ご紹介します</div>
           <h3>蓮さんのことば</h3>
           <div class="tags"><span class="tag">恋愛として</span><span class="tag">デモ用の架空の人物</span></div>
@@ -161,15 +174,15 @@
           <div class="conn"><div class="lbl">ふたりのつながり</div>あなたが迷っている「東京を離れること」を、蓮さんは一度経験して、また戻ってきています。</div>
           <div class="lbl">あなたからの最初の問いに</div>
           <div class="opener">離れてみて初めて気づいた、東京の好きなところって何でしたか？</div>
-          <div class="ai">AIが提案した会話のきっかけ</div>
+          <div class="ai">{{t:cardnote}}</div>
           <div class="fake-btn" aria-hidden="true">話してみたい</div>
         </div>
         <div class="demo-copy">
           <ol>
-            <li><h3>話したいことを書く</h3><p>最近迷っていること、話せる経験、誰かに聞いてみたいことを二、三行。いつもの AI と一緒に下書きしても大丈夫です。</p></li>
-            <li><h3>IDA が一人だけ探す</h3><p>条件の合う人のなかから、会話が生まれそうな相手を。AI 同士が短い「下見の会話」をしますが、相手には公開しません。</p></li>
-            <li><h3>カードを受け取る</h3><p>相手のひとこと（本人が承認した原文）、ふたりのつながり、あなたのための最初の問い。点数や相性％はありません。</p></li>
-            <li><h3>本人どうしで話す</h3><p>お互いが「話してみたい」を選んだときだけ会話がひらきます。見送っても相手には伝わりません。</p></li>
+            <li><h3>{{t:d1h}}</h3><p>{{t:d1}}</p></li>
+            <li><h3>{{t:d2h}}</h3><p>{{t:d2}}</p></li>
+            <li><h3>{{t:d3h}}</h3><p>{{t:d3}}</p></li>
+            <li><h3>{{t:d4h}}</h3><p>{{t:d4}}</p></li>
           </ol>
         </div>
       </div>
@@ -178,32 +191,32 @@
 
   <section>
     <div class="wrap">
-      <div class="head"><span class="mono">Also in IDA</span><h2>小さな勇気を、仕組みで支える。</h2></div>
+      <div class="head"><span class="mono">Also in IDA</span><h2>{{t:alsoh}}</h2></div>
       <div class="grid3">
-        <article class="tile"><span class="n">問</span><h3>問いの交換</h3><p>本当に聞いてみたい問いをひとつ。答えてくれそうな最大 3 人に届き、答えはあなたにだけ見えます。</p></article>
-        <article class="tile"><span class="n">余</span><h3>会話のあとの、自分だけの記録</h3><p>「また話したい」「ゆっくり続けたい」「ここまでにしたい」。相手には伝わりません。</p></article>
-        <article class="tile"><span class="n">結</span><h3>やさしく終える</h3><p>理由を伝えずに会話を閉じられます。必要なら運営にだけ知らせることもできます。</p></article>
+        <article class="tile"><span class="n">問</span><h3>{{t:t1h}}</h3><p>{{t:t1}}</p></article>
+        <article class="tile"><span class="n">余</span><h3>{{t:t2h}}</h3><p>{{t:t2}}</p></article>
+        <article class="tile"><span class="n">結</span><h3>{{t:t3h}}</h3><p>{{t:t3}}</p></article>
       </div>
     </div>
   </section>
 
   <section>
     <div class="wrap">
-      <div class="head"><span class="mono">Principles</span><h2>AI は、話しはじめる手前まで。</h2></div>
+      <div class="head"><span class="mono">Principles</span><h2>{{t:prh}}</h2></div>
       <div class="grid3">
-        <article class="tile"><span class="n">i.</span><h3>同意が先</h3><p>お互いが選ぶまで、名前も会話も開きません。</p></article>
-        <article class="tile"><span class="n">ii.</span><h3>承認したことばだけ</h3><p>紹介に使うのは、あなたが確認した文章だけ。AI との会話履歴は受け取りません。</p></article>
-        <article class="tile"><span class="n">iii.</span><h3>最初のひとことは本人</h3><p>AI は問いを提案するだけ。送るのはいつも、あなたです。</p></article>
+        <article class="tile"><span class="n">i.</span><h3>{{t:r1h}}</h3><p>{{t:r1}}</p></article>
+        <article class="tile"><span class="n">ii.</span><h3>{{t:r2h}}</h3><p>{{t:r2}}</p></article>
+        <article class="tile"><span class="n">iii.</span><h3>{{t:r3h}}</h3><p>{{t:r3}}</p></article>
       </div>
     </div>
   </section>
 
   <div class="closing">
     <div class="wrap">
-      <p class="q">人と人のあいだには、すこしの距離があります。<br>その距離を、話しはじめるきっかけに。</p>
+      <p class="q">{{t:q}}</p>
       <div class="ctas">
-        <a class="btn" href="https://ida.attention-alpha.com/" rel="noopener">IDA をひらく ↗</a>
-        <a class="btn ghost" href="/">Attention Alpha へ戻る</a>
+        <a class="btn" href="https://ida.attention-alpha.com/" rel="noopener">{{t:open}}</a>
+        <a class="btn ghost" href="{{home}}">{{t:back}}</a>
       </div>
     </div>
   </div>
@@ -215,5 +228,6 @@
     <span class="mono">Tokyo · © 2026</span>
   </div>
 </footer>
+<script>document.querySelectorAll(".langs a").forEach((a) => a.addEventListener("click", () => { document.cookie = "aa_lang=" + a.dataset.lang + "; path=/; max-age=31536000; samesite=lax"; }));</script>
 </body>
 </html>
