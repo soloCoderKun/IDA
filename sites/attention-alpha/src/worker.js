@@ -1,8 +1,6 @@
 import home from "./home.html";
-import ida from "./ida.html";
 import { AA_MARK } from "./mark.js";
 import { LANGS, COMMON, HOME } from "./i18n.js";
-import { IDA } from "./i18n-ida.js";
 import { seoHead, robotsTxt, sitemapXml, LLMS_TXT } from "./seo.js";
 import OG from "./assets/og.png";
 import OG_IDA from "./assets/og-ida.png";
@@ -26,7 +24,7 @@ function render(html, dict, lang, page) {
     .replaceAll("{{SEO}}", seoHead({ lang, page, title: dict[lang].title, desc: dict[lang].desc, homeDesc: HOME[lang].desc }))
     .replaceAll("{{lang}}", lang)
     .replaceAll("{{home}}", prefix(lang) || "/")
-    .replaceAll("{{idapath}}", prefix(lang) + "/ida");
+    .replaceAll("{{idapath}}", `https://ida.attention-alpha.com/about?lang=${lang}`);
   for (const l of LANGS) out = out.replaceAll(`{{href:${l}}}`, href(l)).replaceAll(`{{cur:${l}}}`, l === lang ? 'aria-current="true"' : "");
   return out.replace(/\{\{t:([a-zA-Z0-9]+)\}\}/g, (_, k) => {
     const v = dict[lang][k] ?? COMMON[lang][k];
@@ -38,7 +36,6 @@ function render(html, dict, lang, page) {
 const PAGES = {};
 for (const lang of LANGS) {
   PAGES[(prefix(lang) || "") + "/" === "/" ? "/" : prefix(lang)] = render(home, HOME, lang, "");
-  PAGES[prefix(lang) + "/ida"] = render(ida, IDA, lang, "/ida");
 }
 PAGES["/"] = render(home, HOME, "en", "");
 
@@ -83,6 +80,12 @@ export default {
     if (path === "/sitemap.xml") return new Response(sitemapXml(LASTMOD), { headers: headers("application/xml; charset=utf-8", "public, max-age=3600") });
     if (path === "/llms.txt") return new Response(LLMS_TXT, { headers: headers("text/plain; charset=utf-8", "public, max-age=3600") });
     if (path === "/app" || path === "/ida/app") return Response.redirect("https://ida.attention-alpha.com/", 302);
+    const idaAbout = { "/ida": "en", "/en/ida": "en", "/ja/ida": "ja", "/zh/ida": "zh" }[path];
+    if (idaAbout) {
+      // /ida は言語を選んだ cookie / ブラウザ言語に従う
+      const l = path === "/ida" ? preferredLang(request) : idaAbout;
+      return new Response(null, { status: 301, headers: { location: `https://ida.attention-alpha.com/about?lang=${l}`, vary: "Accept-Language, Cookie", "cache-control": "public, max-age=300" } });
+    }
     if (path === "/en" || path === "/en/ida") return Response.redirect(new URL(path.slice(3) || "/", url).toString(), 301);
     if (path === "/" || path === "/ida") {
       const lang = preferredLang(request);

@@ -9,7 +9,7 @@ const LOCALE = { en: "en_US", ja: "ja_JP", zh: "zh_CN" };
 const HREFLANG = { en: "en", ja: "ja", zh: "zh-Hans" };
 
 /** 公開しているページ（sitemap と hreflang の元） */
-export const PAGES_LIST = ["", "/ida"];
+export const PAGES_LIST = [""];
 
 const text = (s) => s.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&nbsp;/g, " ");
 const attr = (s) => s.replace(/"/g, "&quot;");
@@ -125,7 +125,7 @@ Motto: "Attention is all we have."
 
 ## Products
 
-- [IDA (あいだ)](${ORIGIN}/ida): Introductions that start from what you want to talk about. Write two or three lines about what is on your mind; IDA finds one person a conversation could grow from and shows you a single introduction card. A conversation opens only if both people choose to talk, and the first word is always sent by a person, not by AI. Introductions use only text the user approved. Invite-only, 18+, currently in Japanese. Demo: https://ida.attention-alpha.com/
+- [IDA (あいだ)](https://ida.attention-alpha.com/about): Introductions that start from what you want to talk about. Write two or three lines about what is on your mind; IDA finds one person a conversation could grow from and shows you a single introduction card. A conversation opens only if both people choose to talk, and the first word is always sent by a person, not by AI. Introductions use only text the user approved. Invite-only, 18+, currently in Japanese. Demo: https://ida.attention-alpha.com/
 - Exploring: an intent inbox where people tell their own AI what they are looking for or can offer, and only what they approve is shared (for example IDA Market, for what people need and can offer).
 - Research: an open, consent-first network where people's agents can meet without sharing private conversations.
 
@@ -143,7 +143,7 @@ Alongside our own products, we work with teams on:
 - [Home (English)](${ORIGIN}/)
 - [ホーム（日本語）](${ORIGIN}/ja)
 - [首页（中文）](${ORIGIN}/zh)
-- [IDA (English)](${ORIGIN}/ida)
-- [IDA（日本語）](${ORIGIN}/ja/ida)
-- [IDA（中文）](${ORIGIN}/zh/ida)
+- [About IDA (English)](https://ida.attention-alpha.com/about?lang=en)
+- [IDA について（日本語）](https://ida.attention-alpha.com/about?lang=ja)
+- [关于 IDA（中文）](https://ida.attention-alpha.com/about?lang=zh)
 `;
