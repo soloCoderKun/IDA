@@ -21,6 +21,9 @@ export default async function Home() {
               {t.home.tryDemo}
             </Link>
           )}
+          <Link className="btn text" href="/about">
+            {t.home.about}
+          </Link>
           <p className="muted" style={{ margin: "4px 0 0" }}>{t.home.note}</p>
         </div>
       </section>

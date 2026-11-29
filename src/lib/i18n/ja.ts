@@ -49,6 +49,7 @@ export const ja = {
     continue: "つづきへ",
     note: "招待制・18歳以上の方のみ",
     tryDemo: "架空のメンバーで試してみる",
+    about: "IDA のしくみを見る",
     how: {
       title: "IDA のながれ",
       steps: [

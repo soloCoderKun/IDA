@@ -41,6 +41,13 @@ async function waitForText(page, text, timeout = 20000) {
 const admin = await session("admin");
 await admin.page.goto(`${BASE}/`);
 await shot(admin, "00-home");
+// 紹介ページ（/about）：3 言語で表示でき、体験への導線がある
+for (const [lang, line] of [["ja", "最初のひとことは、あなたから。"], ["en", "The first word is yours."], ["zh", "第一句话，由你来说。"]]) {
+  await admin.page.goto(`${BASE}/about?lang=${lang}`);
+  await admin.page.locator(".story-lines p", { hasText: line }).waitFor({ state: "attached" });
+  await admin.page.locator('.about-cta a[href="/demo"]').waitFor();
+}
+log("about page: ja / en / zh");
 await admin.page.goto(`${BASE}/demo`);
 await admin.page.getByRole("button", { name: "デモデータをリセットする" }).click();
 await admin.page.waitForURL("**/demo?reset=1");

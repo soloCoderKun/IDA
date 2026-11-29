@@ -1,0 +1,599 @@
+/* /about — IDA の紹介体験。余白多め・情報少なめ・動きでつなぐ。 */
+
+.about {
+  padding-top: 4px;
+}
+.about h2 {
+  font-size: clamp(22px, 6vw, 28px);
+}
+.about-big {
+  font-size: clamp(24px, 7vw, 34px) !important;
+  line-height: 1.6;
+}
+
+/* ---- 言語 ---- */
+.about-lang {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px 16px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.about-lang a {
+  color: var(--ink-faint);
+  text-decoration: none;
+  padding: 10px 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.about-lang a[aria-current="true"] {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* ---- 開幕 ---- */
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+  color: var(--brand-ink);
+  transition: opacity 0.5s ease;
+}
+.opening.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+.opening-mark {
+  width: 132px;
+  height: 132px;
+  overflow: visible;
+}
+.opening-l,
+.opening-r,
+.opening-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.opening-l {
+  animation: op-left 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.opening-r {
+  animation: op-right 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.opening-dot {
+  animation: op-dot 0.9s 1.05s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes op-left {
+  from {
+    opacity: 0;
+    transform: translateX(-120px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes op-right {
+  from {
+    opacity: 0;
+    transform: translateX(120px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes op-dot {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.opening-word {
+  font-family: var(--serif-latin);
+  font-size: 34px;
+  letter-spacing: 0.42em;
+  padding-left: 0.42em;
+  line-height: 1;
+  margin: 24px 0 0;
+  animation: op-fade 0.8s 1.4s ease both;
+}
+.opening-tagline {
+  font-family: var(--mincho);
+  font-size: 14px;
+  letter-spacing: 0.24em;
+  color: var(--ink-soft);
+  margin: 14px 0 0;
+  animation: op-fade 0.8s 1.7s ease both;
+}
+@keyframes op-fade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.opening-skip {
+  position: absolute;
+  right: 16px;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  appearance: none;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+  min-height: 44px;
+  padding: 8px 12px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* ---- スクロールのストーリー ---- */
+.story {
+  position: relative;
+}
+.story-sticky {
+  position: sticky;
+  top: 61px; /* ヘッダーの高さ */
+  height: calc(100dvh - 61px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+  text-align: center;
+  background: var(--paper);
+  z-index: 1;
+}
+.story-mark {
+  width: 112px;
+  height: 112px;
+  overflow: visible;
+}
+.story-l,
+.story-r,
+.story-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.7s ease, fill 0.7s ease;
+}
+.story-l {
+  transform: translateX(-44px);
+}
+.story-r {
+  opacity: 0;
+  transform: translateX(44px);
+}
+.story-dot {
+  opacity: 0;
+  transform: scale(0.3);
+  fill: var(--slate);
+}
+.story[data-step="1"] .story-r,
+.story[data-step="2"] .story-r,
+.story[data-step="3"] .story-r {
+  opacity: 1;
+}
+/* 3 文目：AI が理由に気づく（灰青の点） */
+.story[data-step="2"] .story-dot {
+  opacity: 1;
+  transform: scale(0.8);
+}
+/* 4 文目：二人が近づき、点がローズに灯る */
+.story[data-step="3"] .story-l,
+.story[data-step="3"] .story-r {
+  transform: none;
+}
+.story[data-step="3"] .story-dot {
+  opacity: 1;
+  transform: scale(1.1);
+  fill: var(--rose);
+}
+.story-lines {
+  position: relative;
+  width: 100%;
+  min-height: 7.5em;
+  font-family: var(--mincho);
+  font-size: clamp(22px, 6.4vw, 30px);
+  line-height: 1.75;
+  letter-spacing: 0.06em;
+}
+.story-lines p {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  word-break: auto-phrase;
+  text-wrap: balance;
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.story-lines p.is-active {
+  opacity: 1;
+  transform: none;
+}
+.story-progress {
+  list-style: none;
+  display: flex;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+}
+.story-progress li {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1px solid var(--slate);
+  transition: background-color 0.4s ease, border-color 0.4s ease;
+}
+.story-progress li.is-on {
+  background: var(--slate);
+}
+.story[data-step="3"] .story-progress li.is-on {
+  background: var(--rose);
+  border-color: var(--rose);
+}
+.story-hint {
+  position: absolute;
+  bottom: 18px;
+  margin: 0;
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  color: var(--ink-faint);
+  transition: opacity 0.4s ease;
+}
+.story:not([data-step="0"]) .story-hint {
+  opacity: 0;
+}
+.story-step {
+  height: 70vh;
+}
+.story-step:last-child {
+  height: 90vh;
+}
+/* 中国語の見出しは句読点でだけ折り返す（auto-phrase は日本語のみ） */
+.about[lang="zh-Hans"] h2,
+.about[lang="zh-Hans"] .story-lines p {
+  word-break: keep-all;
+}
+
+/* ---- セクション ---- */
+.about-section {
+  padding: 72px 0 24px;
+  border-top: 1px solid var(--line-soft);
+}
+.about-section .lead {
+  margin-bottom: 28px;
+}
+
+/* ---- ながれのデモ ---- */
+.hd-dots {
+  list-style: none;
+  display: flex;
+  gap: 6px;
+  padding: 0;
+  margin: 0 0 18px;
+}
+.hd-dots li {
+  flex: 1;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--line);
+  transition: background-color 0.3s ease;
+}
+.hd-dots li.is-done {
+  background: var(--slate);
+}
+.hd-dots li.is-current {
+  background: var(--rose);
+}
+.hd-copy {
+  min-height: 10.5em;
+}
+.hd-count {
+  font-family: var(--serif-latin);
+  font-size: 22px;
+  color: var(--rose);
+  margin: 0 0 4px;
+  letter-spacing: 0.04em;
+}
+.hd-count span {
+  color: var(--ink-faint);
+  font-size: 15px;
+}
+.hd-copy h3 {
+  font-size: 18px;
+}
+.hd-copy p {
+  color: var(--ink-soft);
+  font-size: 14px;
+  margin: 6px 0 0;
+}
+.hd-stage {
+  min-height: 420px;
+  margin-top: 12px;
+  animation: hd-in 0.45s ease both;
+}
+@keyframes hd-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.hd-pane {
+  background: var(--surface);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-lg);
+  padding: 24px 20px;
+}
+.hd-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 16px;
+  padding-block: 40px;
+}
+.hd-textarea {
+  min-height: 116px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  line-height: 1.8;
+  margin-bottom: 16px;
+}
+.hd-caret {
+  display: inline-block;
+  width: 1px;
+  height: 1.1em;
+  margin-left: 1px;
+  vertical-align: -0.15em;
+  background: var(--ink);
+  animation: hd-blink 1s steps(1) infinite;
+}
+@keyframes hd-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.hd-fake {
+  pointer-events: none;
+}
+.hd-status {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+  letter-spacing: 0.08em;
+}
+.hd-preview {
+  width: 100%;
+  text-align: left;
+  border: 1px dashed var(--slate);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+.hd-preview-label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--slate-ink);
+  margin: 0 0 8px;
+}
+.hd-ai {
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--slate-soft);
+  color: var(--slate-ink);
+  max-width: 88%;
+  animation: hd-in 0.5s ease both;
+}
+.hd-ai-a {
+  animation-delay: 0.6s;
+}
+.hd-ai-b {
+  margin-left: auto;
+  animation-delay: 1.6s;
+}
+.hd-card {
+  padding: 24px 20px 20px;
+}
+.hd-mutual {
+  display: grid;
+  grid-template-columns: 1fr 96px 1fr;
+  align-items: center;
+  width: 100%;
+}
+.hd-person {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.hd-person strong {
+  font-family: var(--mincho);
+  font-weight: 600;
+}
+.hd-person small {
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+.hd-person-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--slate);
+  transition: background-color 0.4s ease, border-color 0.4s ease;
+}
+.hd-person.is-yes .hd-person-dot {
+  background: var(--rose);
+  border-color: var(--rose);
+}
+.hd-link {
+  width: 96px;
+}
+.hd-link line {
+  stroke: var(--line);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  transition: stroke 0.5s ease;
+}
+.hd-link circle {
+  fill: var(--surface);
+  stroke: var(--line);
+  transition: fill 0.5s ease, stroke 0.5s ease;
+}
+.hd-mutual.is-both .hd-link line {
+  stroke: var(--rose);
+  stroke-dasharray: none;
+}
+.hd-mutual.is-both .hd-link circle {
+  fill: var(--rose);
+  stroke: var(--rose);
+}
+.hd-room {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 360px;
+}
+.hd-room-title {
+  font-family: var(--mincho);
+  font-weight: 600;
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.hd-log {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.hd-sent {
+  margin: 0;
+  animation: hd-in 0.4s ease both;
+}
+.hd-compose {
+  flex: 1;
+  min-height: 52px;
+  margin: 0;
+  border-radius: 22px;
+  font-size: 14px;
+}
+.hd-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+
+/* ---- 原則 ---- */
+.principles {
+  list-style: none;
+  padding: 0;
+  margin: 36px 0 0;
+}
+.principles li {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 4px 6px;
+  padding: 22px 0;
+  border-top: 1px solid var(--line-soft);
+}
+.principles-n {
+  grid-row: span 2;
+  font-family: var(--serif-latin);
+  font-size: 20px;
+  color: var(--rose);
+  line-height: 1.4;
+}
+.principles h3 {
+  font-size: 17px;
+}
+.principles p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+
+/* ---- 体験への導線 ---- */
+.about-cta {
+  text-align: center;
+  padding: 88px 0 24px;
+  border-top: 1px solid var(--line-soft);
+}
+.about-cta .actions {
+  max-width: 360px;
+  margin-inline: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-sticky {
+    position: static;
+    height: auto;
+    padding: 48px 0;
+  }
+  .story-steps {
+    display: none;
+  }
+  .story-lines {
+    min-height: 0;
+  }
+  .story-lines p {
+    position: static;
+    opacity: 1;
+    transform: none;
+    margin-bottom: 0.6em;
+  }
+  .story-r,
+  .story-dot {
+    opacity: 1;
+  }
+  .story-l,
+  .story-r {
+    transform: none;
+  }
+  .story-dot {
+    transform: none;
+    fill: var(--rose);
+  }
+  .story-progress,
+  .story-hint {
+    display: none;
+  }
+  .hd-stage,
+  .hd-ai,
+  .hd-sent {
+    animation: none;
+  }
+}
