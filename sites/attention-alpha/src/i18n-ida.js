@@ -1,5 +1,6 @@
 export const IDA = {
  "ja": {
+  "title": "IDA（あいだ）｜話したいことから始まる紹介 — Attention Alpha",
   "desc": "IDA（あいだ）：あなたが話したいことから、会話のきっかけを見つけます。招待制・18歳以上。",
   "meta": "Invite-only · 18+ · Tokyo",
   "h1": "誰かと、<br>話してみたくなる。",
@@ -37,6 +38,7 @@ export const IDA = {
   "back": "Attention Alpha へ戻る"
  },
  "en": {
+  "title": "IDA (あいだ) — introductions that start from a topic | Attention Alpha",
   "desc": "IDA: introductions that start from what you want to talk about. Invite-only, 18+.",
   "meta": "Invite-only · 18+ · Tokyo",
   "h1": "Someone you'll<br>want to talk to.",
@@ -74,6 +76,7 @@ export const IDA = {
   "back": "Back to Attention Alpha"
  },
  "zh": {
+  "title": "IDA（あいだ）｜从想聊的话题开始的介绍 — Attention Alpha",
   "desc": "IDA（あいだ）：从你想聊的事出发，找到开始对话的契机。邀请制，18 岁以上。",
   "meta": "邀请制 · 18 岁以上 · 东京",
   "h1": "想和某个人，<br>聊一聊。",
