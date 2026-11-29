@@ -1,6 +1,7 @@
 import home from "./home.html";
 import doc from "./doc.html";
-import { PRIVACY, CONTACT, EMAIL, contactBlock } from "./i18n-doc.js";
+import { PRIVACY, CONTACT, EMAIL, contactBlock, CONTACT_JS } from "./i18n-doc.js";
+import { handleContact } from "./contact-api.js";
 import { FONT_FILES, FONT_CSS, FONT_PRELOAD } from "./fonts.gen.js";
 import { AA_MARK } from "./mark.js";
 import { LANGS, COMMON, HOME } from "./i18n.js";
@@ -30,7 +31,7 @@ const sub = (s, k, v) => s.split(k).join(v); // 置換文字列中の $ を特�
 
 function render(html, dict, lang, page, body = "") {
   const href = (l) => (prefix(l) + page) || "/";
-  let out = sub(sub(sub(html, "{{BODY}}", body), "{{FONTS}}", FONTS(lang)), "{{CONTACT}}", contactBlock(lang))
+  let out = [["{{BODY}}", body], ["{{FONTS}}", FONTS(lang)], ["{{CONTACT}}", contactBlock(lang, (prefix(lang) + page) || "/")], ["{{CONTACT_JS}}", CONTACT_JS]].reduce((h, [k, v]) => sub(h, k, v), html)
     .replaceAll("{{AA_MARK}}", AA_MARK).replaceAll("{{IDA_MARK}}", IDA_MARK)
     .replaceAll("{{IDA_LEFT}}", IDA_LEFT).replaceAll("{{IDA_RIGHT}}", IDA_RIGHT)
     .replaceAll("{{SEO}}", seoHead({ lang, page, title: dict[lang].title, desc: dict[lang].desc, homeDesc: HOME[lang].desc }))
@@ -49,14 +50,14 @@ function render(html, dict, lang, page, body = "") {
 }
 
 const PRIVACY_BODY = (lang) => `<p class="meta">{{t:updated}}</p><div class="prose">${sub(sub(PRIVACY[lang].body, "<table>", '<div class="table"><table>'), "</table>", "</table></div>")}</div>`;
-const CONTACT_BODY = (lang) => `<p class="lead">{{t:lead}}</p>
-      ${contactBlock(lang)}`;
+const CONTACT_BODY = `<p class="lead">{{t:lead}}</p>
+      <div class="cblock">{{CONTACT}}</div>`;
 
 const PAGES = {};
 for (const lang of LANGS) {
   PAGES[(prefix(lang) || "") + "/" === "/" ? "/" : prefix(lang)] = render(home, HOME, lang, "");
   PAGES[prefix(lang) + "/privacy"] = render(doc, PRIVACY, lang, "/privacy", PRIVACY_BODY(lang));
-  PAGES[prefix(lang) + "/contact"] = render(doc, CONTACT, lang, "/contact", CONTACT_BODY(lang));
+  PAGES[prefix(lang) + "/contact"] = render(doc, CONTACT, lang, "/contact", CONTACT_BODY);
 }
 PAGES["/"] = render(home, HOME, "en", "");
 
@@ -89,7 +90,7 @@ function preferredLang(request) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
     PREVIEW = url.hostname.startsWith("preview.") || url.hostname.includes("-preview.");
     if (url.hostname === "www.attention-alpha.com") {
@@ -97,6 +98,11 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
     const path = url.pathname.replace(/\/+$/, "") || "/";
+    if (path === "/api/contact") {
+      if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405, headers: { allow: "POST" } });
+      try { return await handleContact(request, env); }
+      catch (e) { console.error("contact failed", String(e?.message || e)); return new Response(JSON.stringify({ ok: false, code: "fail" }), { status: 500, headers: { "content-type": "application/json" } }); }
+    }
     if (path === "/favicon.svg") return new Response(FAVICON, { headers: headers("image/svg+xml", "public, max-age=86400") });
     if (PNG[path]) return new Response(PNG[path], { headers: STATIC("image/png", "public, max-age=604800") });
     if (FONT_FILES[path]) return new Response(FONT_FILES[path], { headers: { ...STATIC("font/woff2", "public, max-age=31536000, immutable"), "access-control-allow-origin": "*" } });

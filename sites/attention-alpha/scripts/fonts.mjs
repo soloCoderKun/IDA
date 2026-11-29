@@ -8,7 +8,7 @@ import { writeFileSync, readFileSync, mkdirSync, rmSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { HOME, COMMON } from "../src/i18n.js";
-import { PRIVACY, CONTACT, TOPICS } from "../src/i18n-doc.js";
+import { PRIVACY, CONTACT } from "../src/i18n-doc.js";
 
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const OUT = here("../src/assets/fonts/");
@@ -17,8 +17,8 @@ const css = (q) => fetch(`https://fonts.googleapis.com/css2?${q}&display=swap`, 
 
 const templates = ["home.html", "doc.html"].map((f) => readFileSync(here(`../src/${f}`), "utf8")).join("");
 const vals = (o) => JSON.stringify(o);
-const jaText = templates + vals([HOME.ja, HOME.en, COMMON.ja, COMMON.en, PRIVACY.ja, PRIVACY.en, CONTACT.ja, CONTACT.en, TOPICS.ja, TOPICS.en]);
-const zhText = templates + vals([HOME.zh, COMMON.zh, PRIVACY.zh, CONTACT.zh, TOPICS.zh]);
+const jaText = templates + vals([HOME.ja, HOME.en, COMMON.ja, COMMON.en, PRIVACY.ja, PRIVACY.en, CONTACT.ja, CONTACT.en]);
+const zhText = templates + vals([HOME.zh, COMMON.zh, PRIVACY.zh, CONTACT.zh]);
 const cjk = (s) => [...new Set([...s].filter((c) => c.codePointAt(0) >= 0x2e80))].sort().join("");
 const ascii = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join("");
 

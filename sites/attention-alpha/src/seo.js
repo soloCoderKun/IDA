@@ -23,7 +23,7 @@ const ORG = (lang, desc) => ({
   image: `${ORIGIN}/og.png`,
   slogan: "Attention is all we have.",
   email: "hello@attention-alpha.com",
-  contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: "hello@attention-alpha.com", availableLanguage: ["en", "ja", "zh"] },
+  contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: "hello@attention-alpha.com" },
   description: desc,
   address: { "@type": "PostalAddress", addressLocality: "Tokyo", addressCountry: "JP" },
   knowsAbout: ["Artificial intelligence", "Human connection", "AI product engineering", "Web design", "Search engine optimization", "Generative engine optimization"],
@@ -88,7 +88,7 @@ export function seoHead({ lang, page, title, desc, homeDesc }) {
 
 export function robotsTxt(preview) {
   if (preview) return "User-agent: *\nDisallow: /\n";
-  return `# Attention Alpha — search engines and AI assistants are welcome.\nUser-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`;
+  return `# Attention Alpha — search engines and AI assistants are welcome.\nUser-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${ORIGIN}/sitemap.xml\n`;
 }
 
 export function sitemapXml(lastmod) {
@@ -123,7 +123,7 @@ Motto: "Attention is all we have."
 - People spark people: new ideas, courage and chances usually arrive through someone else.
 - AI should connect, not replace: good AI widens the channels between people instead of standing in the middle of them.
 - Attention is the scarce resource: we design for attention given well, measured in people met and ideas sparked, not time on a screen.
-- Based in Tokyo, Japan. Website in English, Japanese and Chinese.
+- Based in Tokyo, Japan.
 
 ## Products
 
@@ -145,7 +145,7 @@ Alongside our own products, we work with teams on:
 - [Home (English)](${ORIGIN}/)
 - [ホーム（日本語）](${ORIGIN}/ja)
 - [首页（中文）](${ORIGIN}/zh)
-- [Contact](${ORIGIN}/contact) — hello@attention-alpha.com
+- [Contact](${ORIGIN}/contact) — contact form, or email hello@attention-alpha.com
 - [Privacy Policy](${ORIGIN}/privacy) (Japanese version authoritative: ${ORIGIN}/ja/privacy)
 - [About IDA (English)](https://ida.attention-alpha.com/about?lang=en)
 - [IDA について（日本語）](https://ida.attention-alpha.com/about?lang=ja)
