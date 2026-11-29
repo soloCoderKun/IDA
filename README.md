@@ -12,8 +12,8 @@
 
 ### 视觉设计（logo 05）
 
-- 采用 logo 方案 05：两侧括弧是两个各自生活的人，中间的橄榄绿点是「最初のひとこと」，毛笔般的粗细变化带来人的温度。这个 logo 是从设计稿直接矢量化得到的（`src/components/brand.ts`），不是手工近似。
-- 颜色：墨色 `#4C3F31` 和点的绿 `#728345` 取自 logo。主按钮仍用深苔绿 `#385248`，保证白字清楚可读。
+- 采用 logo 方案 05：两侧括弧是两个各自生活的人，中间的点是「最初のひとこと」，毛笔般的粗细变化带来人的温度。这个 logo 是从设计稿直接矢量化得到的（`src/components/brand.ts`），不是手工近似。
+- 颜色：玫瑰（偏陶土色）× 灰蓝，两条线代表两个人，交点是相遇。logo 括弧 `#3E3436`、中间的点 `#B5776A`；主按钮用深玫瑰 `#9A5F53`（白字对比度 5.1:1）；淡玫瑰 `#F3E6E1` 只用于开场白框（玫瑰色不在大面积上多用，主要用于主按钮和"连接"的强调）；灰蓝 `#7D8A92` / `#E8ECEE` 用于标签、提示、非激活元素。变量见 `src/app/globals.css`。
 - 对方的话放在 logo 的两个括弧之间展示（`BracketQuote`），等待和搜索时，logo 中间的点会缓慢呼吸（尊重「减少动态效果」的系统设置）。
 - 手机上，主要操作放在底部标签栏，拇指够得到；聊天页面里隐藏标签栏，不挡输入框。
 - 图标（favicon、iPhone 主屏幕、PWA）都由 logo 生成。
@@ -107,6 +107,15 @@ npm run cf:deploy:embedded    # 把静态文件（约 1MB）打包进 Worker 脚
 ```
 
 目前线上版本就是用这种方式部署的。
+
+### 预览环境（先预览，确认后再上线）
+
+画面的改动先部署到预览环境 **https://preview-ida.attention-alpha.com**，确认「上线」后再部署到正式环境。预览环境是独立的 Worker（`ida-preview`）和独立的 D1（`ida-preview`），AI 固定为 `demo`（固定输出，不调用真实 GPT，不产生费用）。
+
+```bash
+npm run cf:setup -- --env preview   # 第一次：创建 D1 "ida-preview"，把 ID 写进 wrangler.jsonc 的 env.preview
+npm run cf:deploy:preview           # 构建 → 应用迁移 → 以嵌入方式部署到预览环境
+```
 
 - 环境变量在 `wrangler.jsonc` 的 `vars` 里，默认 `IDA_AI_PROVIDER=demo`、`IDA_DEMO_MODE=on`。
 - 使用真实模型：`npx wrangler secret put ANTHROPIC_API_KEY`，再把 `IDA_AI_PROVIDER` 改为 `anthropic` 后重新部署。key 只保存在 Cloudflare 的 secret 中。

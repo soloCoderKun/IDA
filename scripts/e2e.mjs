@@ -13,7 +13,7 @@ mkdirSync(SHOTS, { recursive: true });
 
 const log = (...a) => console.log("•", ...a);
 const browser = await chromium.launch();
-const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, locale: "ja-JP", isMobile: true, hasTouch: true };
+const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: Number(process.env.E2E_DSF ?? 1), locale: "ja-JP", isMobile: true, hasTouch: true };
 
 async function session(name) {
   const ctx = await browser.newContext(phone);
@@ -41,6 +41,13 @@ async function waitForText(page, text, timeout = 20000) {
 const admin = await session("admin");
 await admin.page.goto(`${BASE}/`);
 await shot(admin, "00-home");
+// 紹介ページ（/about）：3 言語で表示でき、体験への導線がある
+for (const [lang, line] of [["ja", "最初のひとことは、あなたから。"], ["en", "The first word is yours."], ["zh", "第一句话，由你来说。"]]) {
+  await admin.page.goto(`${BASE}/about?lang=${lang}`);
+  await admin.page.locator(".story-lines p", { hasText: line }).waitFor({ state: "attached" });
+  await admin.page.locator('.about-cta a[href="/demo"]').waitFor();
+}
+log("about page: ja / en / zh");
 await admin.page.goto(`${BASE}/demo`);
 await admin.page.getByRole("button", { name: "デモデータをリセットする" }).click();
 await admin.page.waitForURL("**/demo?reset=1");
