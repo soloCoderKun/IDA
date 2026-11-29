@@ -37,7 +37,7 @@ const at = process.argv.indexOf("--upload");
 if (at > 0) {
   const { execFileSync } = await import("node:child_process");
   const env = process.argv[at + 1];
-  const bucket = { preview: "alpha-sign-preview-files" }[env];
+  const bucket = { preview: "alpha-sign-preview-files", production: "alpha-sign-files" }[env];
   if (!bucket) throw new Error(`unknown env ${env}`);
   for (const f of files.filter(IN_R2)) {
     execFileSync("npx", ["wrangler", "r2", "object", "put", `${bucket}/static/${f}`, "--file", join(pub, f), "--content-type", "application/octet-stream", "--remote"], { stdio: "inherit" });

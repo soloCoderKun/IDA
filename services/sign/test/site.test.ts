@@ -59,6 +59,23 @@ describe("产品页", () => {
       expect(html).not.toMatch(/準拠|合规|compliant/i);
     }
   });
+  it("产品页允许 Cloudflare Web Analytics，签署页不允许", async () => {
+    expect((await get("/ja")).headers.get("content-security-policy")).toContain("script-src https://static.cloudflareinsights.com");
+    expect((await get("/sign/")).headers.get("content-security-policy")).not.toContain("cloudflareinsights");
+  });
+  it("通知邮件：主题、回信地址、预览前缀；头部不能被注入", async () => {
+    const { buildApplicationMail } = await import("../src/site/notify");
+    const m = buildApplicationMail(
+      { id: "a1", company: "テスト\r\nBcc: x@evil.test", name: "山田", email: "y@example.test", volume: "4-30", tools: ["slack"], lang: "en", pageLang: "ja", message: "よろしく" },
+      { preview: true, now: new Date("2026-11-29T00:00:00Z") },
+    );
+    expect(m.subject).toBe("[preview] [Alpha Sign] 試用申請: テスト Bcc: x@evil.test");
+    expect([m.from, m.to]).toEqual(["noreply@attention-alpha.com", "kunjob1024@gmail.com"]);
+    const head = m.raw.split("\r\n\r\n")[0];
+    expect(head).toContain("Reply-To: =?UTF-8?B?");
+    expect(head).toContain("<y@example.test>");
+    expect(head.split("\r\n").some((l) => l.startsWith("Bcc"))).toBe(false);
+  });
   it("robots.txt 在非正式环境禁止抓取", async () => {
     expect(await (await get("/robots.txt")).text()).toContain("Disallow: /");
   });
@@ -72,6 +89,7 @@ describe("试用申请", () => {
     const row = list.applications.find((a: any) => a.company === "正常商事");
     expect(row).toMatchObject({ name: "山田 花子", email: "hanako@example.test", volume: "4-30", tools: ["slack", "kintone"], lang: "en", status: "new" });
     expect(JSON.stringify(row)).not.toContain("192.0.2");
+    expect([row.mailOk, row.mailError]).toEqual([1, null]);
     expect((await admin(`/applications/${row.id}`, "PATCH", { status: "contacted", note: "电话已联系" })).status).toBe(200);
     expect((await admin("/applications/none", "PATCH", { status: "contacted" })).status).toBe(404);
   });

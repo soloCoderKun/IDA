@@ -15,12 +15,15 @@
     "fonts": "node scripts/fonts.mjs",
     "deploy:preview": "wrangler d1 migrations apply DIRECTORY --remote --env preview && wrangler deploy --env preview",
     "pretest": "npm run assets",
-    "precheck": "npm run assets"
+    "precheck": "npm run assets",
+    "deploy:production": "wrangler d1 migrations apply DIRECTORY --remote --env production && wrangler deploy --env production"
   },
   "dependencies": {
+    "asn1js": "4.1.0",
     "hono": "4.13.18",
     "pdf-lib": "1.17.1",
     "pdfjs-dist": "6.5.438",
+    "pkijs": "4.0.1",
     "zod": "4.6.7"
   },
   "devDependencies": {

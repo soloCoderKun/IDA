@@ -21,7 +21,8 @@ import {
   webhookSecret,
 } from "./core";
 import { type MailFacts, mailReady, renderMail, sendMail } from "./mail";
-import { type Ink, type Mark, inkLength, sealPdf } from "./pdf";
+import { signPdf, signerFromEnv } from "./pades";
+import { type Ink, type Mark, inkLength, stampPdf } from "./pdf";
 import { migrate } from "./schema";
 
 // 同意文言（三语同义）。签署时记下签署人看到的是哪种语言的哪句。改文言要换版本号。
@@ -1102,7 +1103,9 @@ export class TenantSigning extends DurableObject<Env> {
         id,
       ).map((s) => [`${s.recipient_id}/${s.document_id}`, JSON.parse(s.ink) as Ink]),
     );
-    const results: { id: string; key: string; sha256: string }[] = [];
+    // 开了 PDF 签名就每份成品都签（PAdES）；时间戳拿不到就整次作废，alarm 稍后重试。
+    const signing = await signerFromEnv(this.env);
+    const results: { id: string; key: string; sha256: string; signature: { level: string; timestamp: string | null; certificateSha256: string } | null }[] = [];
     for (const d of docs.filter((x) => x.kind === "sign")) {
       const object = await this.env.FILES.get(checkKey(tenantId, d.sealed_key!));
       need(object, 503, "document_missing");
@@ -1118,14 +1121,26 @@ export class TenantSigning extends DurableObject<Env> {
           height: f.height,
           ink: inks.get(`${f.recipient_id}/${d.id}`)!,
         }));
-      const output = await sealPdf(bytes, marks, docs.length > 1 ? `${c.title} ${d.name}` : c.title);
+      const stamped = await stampPdf(bytes, marks, docs.length > 1 ? `${c.title} ${d.name}` : c.title);
+      let output: Uint8Array;
+      let signature: (typeof results)[number]["signature"] = null;
+      if (signing) {
+        const signed = await signPdf(stamped, {
+          ...signing,
+          name: "Alpha Sign",
+          reason: "Alpha Sign: all signatures completed / 全員の署名完了",
+          location: this.env.PUBLIC_ORIGIN || undefined,
+        });
+        output = signed.bytes;
+        signature = { level: signed.level, timestamp: signed.timestamp, certificateSha256: signed.certificateSha256 };
+      } else output = await stamped.save({ updateFieldAppearances: false });
       const digest = sha256(output);
       const key = fileKey("sealed", tenantId, `${id}/final-${d.id}-${digest}.pdf`);
       await this.env.FILES.put(key, output, {
         onlyIf: new Headers({ "If-None-Match": "*" }),
         httpMetadata: { contentType: "application/pdf" },
       });
-      results.push({ id: d.id, key, sha256: digest });
+      results.push({ id: d.id, key, sha256: digest, signature });
     }
     this.ctx.storage.transactionSync(() => {
       const now = this.contract(id);
@@ -1143,7 +1158,7 @@ export class TenantSigning extends DurableObject<Env> {
         id,
       );
       this.record(id, "contract.concluded", { type: "system", id: "system", name: "system" }, {
-        documents: results.map((r) => ({ id: r.id, finalSha256: r.sha256 })),
+        documents: results.map((r) => ({ id: r.id, finalSha256: r.sha256, ...(r.signature ? { pades: r.signature } : {}) })),
         attachments: docs
           .filter((d) => d.kind === "attachment")
           .map((d) => ({ id: d.id, sha256: d.sha256 })),

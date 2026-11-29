@@ -194,7 +194,7 @@ app.get("/admin/applications", async (c) => {
     .safeParse(c.req.query());
   need(q.success, 422, "invalid_input");
   const { results } = await c.env.DIRECTORY.prepare(
-    `SELECT id,created_at AS createdAt,company,name,email,volume,tools,lang,message,page_lang AS pageLang,status,note,updated_at AS updatedAt
+    `SELECT id,created_at AS createdAt,company,name,email,volume,tools,lang,message,page_lang AS pageLang,status,note,updated_at AS updatedAt,mail_ok AS mailOk,mail_error AS mailError
      FROM applications WHERE (?1 IS NULL OR status=?1) ORDER BY created_at DESC LIMIT ?2`,
   )
     .bind(q.data.status ?? null, q.data.limit)

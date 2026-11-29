@@ -20,14 +20,14 @@ type Dict = Record<string, string>;
 
 const ja: Dict = {
   htmlTitle: "Alpha Sign — 月額なし、1件ずつ払う電子契約",
-  desc: "Alpha Sign は、使った分だけ払う電子契約サービスです。いつものツールから送れて、相手は日本語・English・中文で署名できます。現在 Beta・申請制。",
+  desc: "Alpha Sign は、使った分だけ払う電子契約サービスです。月額なしで、いつものツールから送れます。署名ページは多言語対応。現在 Beta・申請制。",
   langName: "日本語",
   navPricing: "料金",
   navSecurity: "安全性",
   navApply: "申し込む",
   badge: "Beta・申請制",
   h1: "電子契約に、<em>月額</em>はいらない。",
-  lead: "1件ずつの料金で、いつものツールから送る。署名する方は、日本語・English・中文から選べます。",
+  lead: "1件ずつの料金で、いつものツールから送る。小さな会社のための、シンプルな電子契約です。",
   ctaApply: "試用を申し込む",
   ctaPricing: "料金を見る",
 
@@ -35,8 +35,8 @@ const ja: Dict = {
   p1Body: "月額の基本料金はありません。毎月3件までは無料。それを超えた分だけ、1件ずつお支払いいただく予定です。契約の少ない月は、ほとんどかかりません。",
   p2Title: "いつものツールから",
   p2Body: "Slack、Microsoft Teams、Chatwork、LINE WORKS、kintone との連携を準備しています。開発者向けの API は、Beta 版で提供中です。",
-  p3Title: "3つの言語で署名",
-  p3Body: "署名する方の画面は、日本語・English・中文に対応しています。外国籍の方との契約や、海外の取引先とのやり取りにも。",
+  p3Title: "小さな会社に、ちょうどいい",
+  p3Body: "署名する方は、アカウント登録もアプリも不要。届いたリンクを開いて、スマートフォンでもそのまま署名できます。署名ページは多言語（日本語・英語など）に対応しています。",
 
   pricingEyebrow: "Pricing",
   pricingTitle: "料金（予定）",
@@ -102,14 +102,14 @@ const ja: Dict = {
 
 const en: Dict = {
   htmlTitle: "Alpha Sign — e-signatures, paid per document",
-  desc: "Alpha Sign is an e-signature service you pay for per document, with no monthly fee. Send from the tools you already use; signers can choose Japanese, English or Chinese. Now in beta, by application.",
+  desc: "Alpha Sign is an e-signature service you pay for per document, with no monthly fee. Send from the tools you already use; the signing page is multilingual. Now in beta, by application.",
   langName: "English",
   navPricing: "Pricing",
   navSecurity: "Security",
   navApply: "Apply",
   badge: "Beta · by application",
   h1: "E-signatures, without the <em>monthly fee</em>.",
-  lead: "Pay per document and send from the tools you already use. Signers choose 日本語, English or 中文.",
+  lead: "Pay per document and send from the tools you already use. Simple e-signatures for small companies.",
   ctaApply: "Apply for a trial",
   ctaPricing: "See pricing",
 
@@ -117,8 +117,8 @@ const en: Dict = {
   p1Body: "No base monthly fee. Your first 3 documents each month are free; beyond that, you will pay per document. In a quiet month, it costs next to nothing.",
   p2Title: "From the tools you use",
   p2Body: "Integrations with Slack, Microsoft Teams, Chatwork, LINE WORKS and kintone are in preparation. The developer API is available in the beta.",
-  p3Title: "Signing in three languages",
-  p3Body: "The signing page is available in Japanese, English and Chinese — for contracts with people who don't read Japanese, and for business across borders.",
+  p3Title: "Simple enough for small teams",
+  p3Body: "Signers need no account and no app: they open the link they received and sign, even on a phone. The signing page is multilingual (Japanese, English and more).",
 
   pricingEyebrow: "Pricing",
   pricingTitle: "Pricing (planned)",
@@ -184,14 +184,14 @@ const en: Dict = {
 
 const zh: Dict = {
   htmlTitle: "Alpha Sign — 不收月费、按份付费的电子签约",
-  desc: "Alpha Sign 是按份付费、没有月费的电子签约服务。从常用的工具里发起，对方可以用日语、英语或中文签署。目前为 Beta 版，采用申请制。",
+  desc: "Alpha Sign 是按份付费、没有月费的电子签约服务。从常用的工具里发起，签署页面支持多语言。目前为 Beta 版，采用申请制。",
   langName: "中文",
   navPricing: "价格",
   navSecurity: "安全",
   navApply: "申请",
   badge: "Beta・申请制",
   h1: "电子签约，不必付<em>月费</em>。",
-  lead: "按份付费，从你常用的工具里发起。签署人可以选择 日本語、English 或 中文。",
+  lead: "按份付费，从你常用的工具里发起。为小公司准备的简单电子签约。",
   ctaApply: "申请试用",
   ctaPricing: "查看价格",
 
@@ -199,8 +199,8 @@ const zh: Dict = {
   p1Body: "没有基本月费。每月前 3 份免费，超出的部分按份计费（计划中）。签约少的月份，几乎没有费用。",
   p2Title: "从常用的工具里发起",
   p2Body: "我们正在准备与 Slack、Microsoft Teams、Chatwork、LINE WORKS、kintone 的连接。面向开发者的 API 已在 Beta 版中提供。",
-  p3Title: "三种语言签署",
-  p3Body: "签署页面支持日语、英语和中文。适合与外籍员工、在日外国人签约，也适合跨境交易。",
+  p3Title: "小公司也用得顺手",
+  p3Body: "签署人无需注册账户，也不用安装应用，打开收到的链接就能签署，手机上也可以。签署页面支持多语言（日语、英语等）。",
 
   pricingEyebrow: "Pricing",
   pricingTitle: "价格（计划）",
