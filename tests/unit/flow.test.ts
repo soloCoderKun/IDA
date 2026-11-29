@@ -318,11 +318,15 @@ test("invites are consumed atomically and respect their limit", async () => {
   const { joinWithInvite } = await import("../../src/lib/account.ts");
   await run("INSERT INTO pools (id, name) VALUES ('p_small', 'small')");
   await run("INSERT INTO invites (code, pool_id, max_uses) VALUES ('ONE-SEAT', 'p_small', 1)");
-  const base = { invite: "one-seat", nickname: "テスト", age: 30, adult: true, intents: ["friend" as const], gender: null, seeking: [], ageMin: 20, ageMax: 50 };
+  const base = { invite: "one-seat", nickname: "テスト", age: 30, adult: true, intents: ["friend" as const], gender: null, seeking: [], ageMin: 20, ageMax: 50, terms: true };
   const [r1, r2] = await Promise.all([joinWithInvite(base), joinWithInvite({ ...base, nickname: "テスト2" })]);
   assert.equal([r1, r2].filter((r) => "userId" in r).length, 1);
   assert.equal((await one<{ uses: number }>("SELECT uses FROM invites WHERE code = 'ONE-SEAT'"))!.uses, 1);
   assert.equal((await one<{ n: number }>("SELECT COUNT(*) n FROM users WHERE pool_id = 'p_small'"))!.n, 1);
+  // 参加時に、同意した規約の版が記録される
+  const { TERMS_VERSION } = await import("../../src/lib/i18n/legal.ts");
+  const joined = (await one<{ terms_version: string }>("SELECT terms_version FROM users WHERE pool_id = 'p_small'"))!;
+  assert.equal(joined.terms_version, TERMS_VERSION);
 });
 
 test("demo seeding is claimed once and resetting restores the initial state", async () => {

@@ -30,6 +30,12 @@
   --tabbar-h: 64px;
 }
 
+/* 中国語のページ：簡体字の明朝（Noto Serif SC）と、中国語のゴシック（端末のもの）を先に */
+html[lang="zh-Hans"] {
+  --mincho: "Noto Serif SC", "Songti SC", "STSong", "Shippori Mincho", serif;
+  --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans JP", system-ui, sans-serif;
+}
+
 *,
 *::before,
 *::after {
@@ -893,6 +899,97 @@ details.byoai[open] summary::before {
   background: var(--surface);
   padding: 16px;
   margin-top: 8px;
+}
+
+/* ---- footer ---- */
+.site-footer {
+  border-top: 1px solid var(--line-soft);
+  padding: 22px 0 28px;
+  font-size: 12px;
+  color: var(--ink-faint);
+  letter-spacing: 0.06em;
+}
+body.has-tabbar .site-footer {
+  padding-bottom: calc(var(--tabbar-h) + 28px + env(safe-area-inset-bottom));
+}
+body.has-tabbar main {
+  padding-bottom: 48px;
+}
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 18px;
+}
+.site-footer a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.site-footer a:hover {
+  text-decoration: underline;
+}
+.site-footer p {
+  margin: 4px 0 0;
+}
+
+.settings-links {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+.settings-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink-soft);
+}
+
+/* ---- 言語の切り替え（/about・/privacy・/terms） ---- */
+.about-lang {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px 16px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.about-lang a {
+  color: var(--ink-faint);
+  text-decoration: none;
+  padding: 10px 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.about-lang a[aria-current="true"] {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+/* ---- legal ---- */
+.legal h1 {
+  margin-top: 8px;
+}
+.legal h2 {
+  font-size: 17px;
+  margin: 36px 0 10px;
+}
+.legal p,
+.legal li {
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+.legal ul {
+  padding-left: 1.3em;
+  margin: 0 0 1em;
+}
+.legal li {
+  margin-bottom: 6px;
+}
+.legal section a,
+.legal > p a {
+  color: var(--rose-deep);
 }
 
 /* ---- demo ---- */

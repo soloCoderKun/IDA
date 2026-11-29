@@ -20,6 +20,8 @@ export interface UserRow {
   last_discovery_at: number;
   last_discovery_outcome: string | null;
   created_at: number;
+  terms_version: string | null;
+  terms_accepted_at: number | null;
 }
 
 export interface User {
@@ -38,6 +40,8 @@ export interface User {
   currentVersionId: string | null;
   lastDiscoveryAt: number;
   lastDiscoveryOutcome: string | null;
+  /** 同意した利用規約・プライバシーポリシーの版（未同意なら null） */
+  termsVersion: string | null;
 }
 
 export function toUser(r: UserRow): User {
@@ -57,6 +61,7 @@ export function toUser(r: UserRow): User {
     currentVersionId: r.current_version_id,
     lastDiscoveryAt: r.last_discovery_at,
     lastDiscoveryOutcome: r.last_discovery_outcome,
+    termsVersion: r.terms_version ?? null,
   };
 }
 

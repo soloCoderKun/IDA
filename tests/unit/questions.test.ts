@@ -96,7 +96,7 @@ test("fictional members' questions reach newly approved members; demo auto-answe
   await withdrawProfile(id("saku")); // 朔の保留中の紹介を外す（千尋を空ける）
   await setDiscovery(id("chihiro"), true);
   const { joinWithInvite } = await import("../../src/lib/account.ts");
-  const j = await joinWithInvite({ invite: "IDA-DEMO-2026", nickname: "テスト", age: 30, adult: true, intents: ["friend"], gender: null, seeking: [], ageMin: 20, ageMax: 50 });
+  const j = await joinWithInvite({ invite: "IDA-DEMO-2026", nickname: "テスト", age: 30, adult: true, intents: ["friend"], gender: null, seeking: [], ageMin: 20, ageMax: 50, terms: true });
   if (!("userId" in j)) throw new Error("join failed");
   const { saveDraft } = await import("../../src/lib/profile.ts");
   await saveDraft(j.userId, [{ kind: "topic", text: "最近、地方移住について調べています。" }, { kind: "topic", text: "銭湯めぐりが好きです。" }]);
