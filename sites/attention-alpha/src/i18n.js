@@ -4,13 +4,14 @@
 export const LANGS = ["en", "ja", "zh"];
 
 export const COMMON = {
-  en: { fonts: "", lost: "This page drifted out of attention.", lostHome: "Home" },
-  ja: { fonts: "", lost: "このページは、注意の外へ漂っていきました。", lostHome: "ホームへ" },
-  zh: { fonts: "&family=Noto+Serif+SC:wght@400;500&family=Noto+Sans+SC:wght@400;500", lost: "这个页面飘出了注意力之外。", lostHome: "回到首页" },
+  en: { fonts: "", lost: "This page drifted out of attention.", lostHome: "Home", fprivacy: "Privacy", fcookies: "Cookies", fcontact: "Contact", copyright: "© 2026 Attention Alpha" },
+  ja: { fonts: "", lost: "このページは、注意の外へ漂っていきました。", lostHome: "ホームへ", fprivacy: "プライバシー", fcookies: "Cookie", fcontact: "お問い合わせ", copyright: "© 2026 Attention Alpha" },
+  zh: { fonts: "&family=Noto+Serif+SC:wght@400;500&family=Noto+Sans+SC:wght@400;500", lost: "这个页面飘出了注意力之外。", lostHome: "回到首页", fprivacy: "隐私政策", fcookies: "Cookie", fcontact: "联系我们", copyright: "© 2026 Attention Alpha" },
 };
 
 export const HOME = {
   en: {
+    studiocta: "Get in touch",
     title: "Attention Alpha — AI lab &amp; studio in Tokyo",
     desc: "Attention Alpha is an AI lab and studio in Tokyo. We build ways for people to pay attention to each other.",
     og: "Attention is all we have. AI that brings people closer.",
@@ -47,7 +48,6 @@ export const HOME = {
     scp: "Websites and product pages with clear structure and considered motion, fast and easy to maintain.",
     close: "As AI grows smarter, people can grow <em>closer</em>.",
     closesub: "AIが賢くなるほど、人はもっと近くなれる。",
-    foot: "Tokyo · © 2026 Attention Alpha",
     diagA: "Everyone talks to AI, not to each other",
     diagB: "AI helps people find each other",
     more: "More products are on the way: each one a new way for people to find each other, like IDA Market for what people need and can offer.",
@@ -81,6 +81,7 @@ export const HOME = {
     sdp: "Be found by search engines and by AI assistants: structured content, technical SEO and generative engine optimization.",
   },
   ja: {
+    studiocta: "お問い合わせ",
     title: "Attention Alpha｜東京の AI ラボ＆スタジオ",
     desc: "Attention Alpha は東京の AI ラボ＆スタジオです。人が互いに注意を向けあうための仕組みをつくっています。",
     og: "Attention is all we have. 人と人を近づけるAIを。",
@@ -117,7 +118,6 @@ export const HOME = {
     scp: "明快な構成と、ほどよい動き。速くて保守しやすいサイトとプロダクトページ。",
     close: "AIが賢くなるほど、<br>人はもっと<em>近く</em>なれる。",
     closesub: "Attention is all we have.",
-    foot: "東京 · © 2026 Attention Alpha",
     diagA: "誰もが、AIとだけ話す",
     diagB: "AIが、人と人をつなぐ",
     more: "次のプロダクトも準備中です。必要なものと差し出せるものから人をつなぐ IDA Market など、人が互いを見つける新しい方法を。",
@@ -151,6 +151,7 @@ export const HOME = {
     sdp: "検索エンジンにも、AIアシスタントにも見つけてもらう。構造化されたコンテンツ、テクニカルSEO、生成AI向けの最適化（GEO）。",
   },
   zh: {
+    studiocta: "联系我们",
     title: "Attention Alpha｜东京的 AI 实验室与工作室",
     desc: "Attention Alpha 是位于东京的 AI 实验室与工作室。我们打造让人与人彼此关注的方式。",
     og: "Attention is all we have. 让人与人更靠近的 AI。",
@@ -187,7 +188,6 @@ export const HOME = {
     scp: "结构清晰、动效克制的网站与产品页面，加载快，也易于维护。",
     close: "AI 越聪明，<br>人就能越<em>靠近</em>。",
     closesub: "Attention is all we have.",
-    foot: "东京 · © 2026 Attention Alpha",
     diagA: "每个人只和 AI 说话",
     diagB: "AI 帮人找到彼此",
     more: "更多产品正在路上：每一个，都是人们找到彼此的新方式，比如从「需要什么、能提供什么」连接人的 IDA Market。",
