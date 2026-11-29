@@ -635,6 +635,12 @@ export class TenantSigning extends DurableObject<Env> {
   async send(tenantId: string, actor: Actor, id: string, byEmail: boolean, passcode: boolean) {
     return this.guard(tenantId, async () => {
       const c = this.draft(id);
+      // 演示环境：每个租户每天发起次数有上限，避免被当作免费的正式服务用。
+      const cap = Number(this.env.DEMO_SENDS_PER_DAY ?? 0);
+      if (cap > 0) {
+        const [{ n }] = this.rows<{ n: number }>("SELECT COUNT(*) AS n FROM usage WHERE at>=?", new Date().toISOString().slice(0, 10));
+        need(n < cap, 429, "demo_daily_limit", { perDay: cap });
+      }
       const docs = this.documents(id);
       const people = this.recipients(id);
       const fields = this.fields(id);
@@ -1121,14 +1127,17 @@ export class TenantSigning extends DurableObject<Env> {
           height: f.height,
           ink: inks.get(`${f.recipient_id}/${d.id}`)!,
         }));
-      const stamped = await stampPdf(bytes, marks, docs.length > 1 ? `${c.title} ${d.name}` : c.title);
+      const demo = this.env.DEMO === "true";
+      const stamped = await stampPdf(bytes, marks, docs.length > 1 ? `${c.title} ${d.name}` : c.title, { demo });
       let output: Uint8Array;
       let signature: (typeof results)[number]["signature"] = null;
       if (signing) {
         const signed = await signPdf(stamped, {
           ...signing,
-          name: "Alpha Sign",
-          reason: "Alpha Sign: all signatures completed / 全員の署名完了",
+          name: demo ? "Alpha Sign (DEMO)" : "Alpha Sign",
+          reason: demo
+            ? "DEMO - test only, no legal effect / デモ・テスト用（法的効力なし）"
+            : "Alpha Sign: all signatures completed / 全員の署名完了",
           location: this.env.PUBLIC_ORIGIN || undefined,
         });
         output = signed.bytes;

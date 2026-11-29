@@ -69,6 +69,7 @@ function shell(env: Env, lang: Lang, page: string, title: string, desc: string, 
 ${head(env, lang, page, title, desc)}
 </head>
 <body>
+${env.DEMO === "true" ? `<p class="demo" role="note">${t(lang, "demoNotice")}</p>` : ""}
 <header class="top"><div class="wrap"><a class="brand" href="/${lang}">${MARK}<span class="brand-name">Alpha Sign</span></a><div class="right">${links}<div class="langs">${langs}</div></div></div></header>
 ${main}
 <footer class="foot"><div class="wrap"><p>${t(lang, "footerBy").replace("Attention Alpha", `<a href="${HOMEPAGE[lang]}">Attention Alpha</a>`)}</p><nav><a href="/${lang}/privacy">${t(lang, "footerPrivacy")}</a><a href="/${lang}/terms">${t(lang, "footerTerms")}</a><a href="mailto:${EMAIL}">${t(lang, "footerContact")}</a></nav></div></footer>
@@ -357,6 +358,7 @@ textarea{resize:vertical}
 .consent{font-size:14px;color:var(--ink-soft)}
 .apply button{justify-self:start;margin-top:4px}
 .error{border-left:3px solid var(--rose);background:#f6ece9;padding:12px 16px;margin:0;color:var(--rose-ink);border-radius:0 8px 8px 0}
+.demo{margin:0;padding:10px 24px;background:#efe6dd;border-bottom:1px solid #e0d2c5;color:#6e4b3c;font-size:13px;text-align:center;line-height:1.6}
 .hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 main.doc{padding:80px 0 140px}
 main.doc h1{font-family:var(--serif);font-weight:400;font-size:clamp(36px,4.6vw,58px);line-height:1.15;margin:0 0 12px}

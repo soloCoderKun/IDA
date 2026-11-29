@@ -81,7 +81,7 @@ app.onError((cause, c) => {
 });
 app.notFound(
   async (c) =>
-    staticFile(c.req.path, c.req.method) ??
+    staticFile(c.req.path, c.req.method, c.env.DEMO === "true") ??
     (c.req.method === "GET" ? await r2Static(c.env.FILES, c.req.path) : null) ??
     c.json({ error: { code: "not_found" } }, 404),
 );
@@ -305,6 +305,7 @@ app.post("/v1/contracts/:id/documents", async (c) => {
     .safeParse(c.req.query());
   need(q.success, 422, "invalid_input");
   need((c.req.header("Content-Type") ?? "").startsWith("application/pdf"), 415, "pdf_only");
+  if (c.env.UPLOAD_LIMIT) need((await c.env.UPLOAD_LIMIT.limit({ key: tid(c) })).success, 429, "too_many_requests");
   unwrap(await stub(c).canAttach(tid(c), id));
   const bytes = await readBounded(c.req.raw, Number(c.env.MAX_PDF_BYTES));
   const { pageCount } = await inspectPdf(bytes);
@@ -551,7 +552,7 @@ registerSite(app);
 // ---------- 测试台：默认关闭 ----------
 app.get("/console/*", async (c) => {
   need(c.env.CONSOLE_ENABLED === "true", 404, "not_found");
-  return staticFile(c.req.path, c.req.method) ?? c.json({ error: { code: "not_found" } }, 404);
+  return staticFile(c.req.path, c.req.method, c.env.DEMO === "true") ?? c.json({ error: { code: "not_found" } }, 404);
 });
 app.get("/console", (c) => {
   need(c.env.CONSOLE_ENABLED === "true", 404, "not_found");

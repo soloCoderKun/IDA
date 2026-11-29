@@ -52,6 +52,8 @@ const ERRORS = {
   not_a_pdf: "不是 PDF",
   too_large: "文件太大",
   unauthorized: "密钥不对或已失效，请重新粘贴",
+  demo_daily_limit: "演示版：这个租户今天的发起次数已到上限",
+  too_many_requests: "操作太频繁，请稍后再试",
 };
 let contract;
 let docId;

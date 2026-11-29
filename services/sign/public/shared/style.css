@@ -38,3 +38,4 @@ small, .muted { color: var(--muted); font-size: 12px; }
 .mark svg { width: 100%; height: 100%; color: var(--ink); }
 canvas { color: var(--ink); }
 [hidden] { display: none !important; }
+.demo { margin: 0; padding: 8px 16px; background: #f3ece4; border-bottom: 1px solid #e3d4c4; color: #6e4b3c; font-size: 13px; text-align: center; }
