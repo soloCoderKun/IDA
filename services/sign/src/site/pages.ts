@@ -136,7 +136,7 @@ export function homePage(env: Env, lang: Lang, state: FormState = {}) {
 export function legalPage(env: Env, lang: Lang, page: "/privacy" | "/terms") {
   const doc: LegalDoc = (page === "/privacy" ? PRIVACY : TERMS)[lang];
   const main = `<main class="doc"><div class="wrap grid"><p class="eyebrow">${page === "/privacy" ? "Privacy" : "Terms"}</p><article>
-<h1>${doc.h1}</h1><p class="small">${doc.updated}${lang === "ja" ? "" : `<br>${t(lang, "legalNote")}`}</p>
+<h1>${doc.h1}</h1><p class="small">${doc.updated}<br>${t(lang, "legalNote")}</p>
 <div class="prose">${doc.body.replaceAll("{{privacy}}", `/${lang}/privacy`)}</div></article></div></main>`;
   return shell(env, lang, page, doc.title, doc.h1, main, false);
 }
@@ -273,8 +273,8 @@ export function registerSite<T extends { Bindings: Env }>(app: Hono<T>) {
 
 const CSS = `
 :root{--bg:#f5f4f2;--bg-2:#ecebe7;--ink:#1e1d1f;--ink-soft:#57545a;--muted:#6b686d;--line:#dedcd8;--rose:#c48b7e;--rose-ink:#9a5f53;--slate:#7f93a0;
---serif:"EB Garamond","Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--sans:"Inter","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic",system-ui,sans-serif;--page:min(100% - 48px,1080px)}
-html:lang(zh-Hans){--serif:"EB Garamond","Noto Serif SC","Songti SC","STSong",serif;--sans:"Inter","PingFang SC","Noto Sans SC","Microsoft YaHei",system-ui,sans-serif}
+--serif:"EB Garamond","Zen Old Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--sans:"Inter","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic",system-ui,sans-serif;--page:min(100% - 48px,1080px)}
+html:lang(zh-Hans){--serif:"EB Garamond","Noto Serif SC","Songti SC","STSong",serif;--sans:"Inter","PingFang SC","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif}
 html:lang(en){--serif:"EB Garamond","Hiragino Mincho ProN",serif}
 html:lang(ja) em,html:lang(zh-Hans) em,html:lang(ja) .hero h1 em,html:lang(zh-Hans) .hero h1 em{font-style:normal}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
