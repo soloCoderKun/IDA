@@ -137,6 +137,14 @@
   .phone .yes { text-align: center; background: #9a5f53; color: #fff; border-radius: 999px; padding: 10px; font-family: var(--mincho); font-size: 14px; letter-spacing: .1em; }
   .phone .ai { text-align: center; font-size: 10px; color: var(--muted); margin-top: 10px; font-family: var(--mincho); }
 
+  .lineup { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 0 56px; margin-top: 96px; padding-top: 28px; border-top: 1px solid #d6d3cf; }
+  .lineup .li { display: flex; flex-direction: column; gap: 6px; }
+  .lineup .st { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); display: inline-flex; align-items: center; gap: 8px; }
+  .lineup .st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; border: 1px solid var(--muted); }
+  .lineup .now .st::before { background: var(--rose); border-color: var(--rose); }
+  .lineup b { font-family: var(--serif); font-weight: 400; font-size: 26px; letter-spacing: .12em; }
+  .lineup p { margin: 0; color: var(--ink-soft); max-width: 56ch; }
+  @media (max-width: 860px) { .lineup { grid-template-columns: 1fr; gap: 28px; margin-top: 72px; } }
   .studio-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 64px; border-top: 1px solid var(--line); }
   .studio-list div { padding: 28px 28px 0 0; }
   .studio-list div + div { padding-left: 28px; border-left: 1px solid var(--line); }
@@ -248,7 +256,7 @@
 <section class="block band" id="ida">
   <div class="wrap product">
     <div>
-      <span class="eyebrow reveal">{{t:first}}</span>
+      <span class="eyebrow reveal">{{t:first}} · 01</span>
       <h2 class="reveal">IDA</h2>
       <p class="kana reveal">あいだ</p>
       <p class="desc reveal">{{t:idap}}</p>
@@ -266,6 +274,10 @@
       <div class="yes">話してみたい</div>
       <div class="ai">AIが提案した会話のきっかけ</div>
     </div>
+  </div>
+  <div class="wrap lineup reveal">
+    <div class="li now"><span class="st">{{t:live}}</span><b>IDA</b></div>
+    <div class="li"><span class="st">{{t:soon}}</span><p>{{t:more}}</p></div>
   </div>
 </section>
 
