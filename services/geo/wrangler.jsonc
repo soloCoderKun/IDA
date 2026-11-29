@@ -1,0 +1,21 @@
+{
+  // Attention Alpha GEO — free AI-search visibility report (geo.attention-alpha.com).
+  // Rule-based only: no LLM calls. See README.md.
+  "name": "geo",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+  "observability": { "enabled": true },
+  "vars": { "ENVIRONMENT": "production" },
+  // Production is created only after the user approves ("上线"). database_id is filled in then.
+  "d1_databases": [{ "binding": "DB", "database_name": "geo", "database_id": "TO_BE_CREATED", "migrations_dir": "migrations" }],
+  "routes": [{ "pattern": "geo.attention-alpha.com", "custom_domain": true }],
+  // Preview: npx wrangler deploy --env preview → https://preview-geo.attention-alpha.com
+  "env": {
+    "preview": {
+      "name": "geo-preview",
+      "vars": { "ENVIRONMENT": "preview" },
+      "d1_databases": [{ "binding": "DB", "database_name": "geo-preview", "database_id": "0ba342c9-c303-44cc-8fec-5f0b0e47d7da", "migrations_dir": "migrations" }],
+      "routes": [{ "pattern": "preview-geo.attention-alpha.com", "custom_domain": true }]
+    }
+  }
+}

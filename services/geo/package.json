@@ -1,0 +1,19 @@
+{
+  "name": "geo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Attention Alpha GEO — free AI-search visibility report (Cloudflare Worker, rule-based, no LLM calls)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "test": "node --test test/unit/*.test.js",
+    "e2e": "node test/e2e/run.mjs",
+    "db:local": "wrangler d1 migrations apply geo-preview --local --env preview",
+    "deploy:preview": "wrangler d1 migrations apply geo-preview --remote --env preview && wrangler deploy --env preview",
+    "deploy:production": "wrangler d1 migrations apply geo --remote && wrangler deploy"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": {
+    "wrangler": "^4.163.0"
+  }
+}
