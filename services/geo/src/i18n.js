@@ -60,7 +60,9 @@ export const UI = {
     send: "Request a plan & quote",
     sending: "Sending…",
     sent: "Thank you — we'll get back to you within two business days.",
-    privacy: "We use these details only to reply to you. They are stored on Cloudflare (D1), never sold or shared, and deleted on request. We do not store the pages we analyse — only the domain, the score and the time.",
+    privacy: "We use these details only to reply to your inquiry and send a plan and quote. Never sold or shared; deleted on request.",
+    privacyMore: "Privacy policy",
+    fPrivacy: "Privacy", fContact: "Contact", fServices: "Services by Attention Alpha",
     // errors
     err: {
       invalid: "That doesn't look like a website address. Try something like example.com.",
@@ -138,7 +140,9 @@ export const UI = {
     send: "改善プランと見積りを依頼する",
     sending: "送信中…",
     sent: "ありがとうございます。2営業日以内にご連絡します。",
-    privacy: "ご入力いただいた情報は、ご返信のためだけに使います。Cloudflare（D1）に保存し、販売・共有することはなく、ご依頼があれば削除します。診断したページの内容は保存しません（保存するのはドメイン・スコア・日時のみ）。",
+    privacy: "ご入力いただいた情報は、お問い合わせへの返信と、改善プラン・お見積りのご提案にのみ使います。販売・共有はせず、ご依頼があれば削除します。",
+    privacyMore: "プライバシーポリシー",
+    fPrivacy: "プライバシーポリシー", fContact: "お問い合わせ", fServices: "Attention Alpha のサービス",
     err: {
       invalid: "URLの形式ではないようです。example.co.jp のように入力してください。",
       blocked: "診断できるのは公開されているサイトだけです（ローカル・プライベートアドレスや特殊なポートは不可）。",
@@ -215,7 +219,9 @@ export const UI = {
     send: "获取优化方案与报价",
     sending: "发送中…",
     sent: "谢谢！我们会在两个工作日内回复你。",
-    privacy: "这些信息只用于回复你。数据保存在 Cloudflare（D1），不会出售或共享，可应要求删除。我们不保存所分析页面的内容——只保存域名、得分和时间。",
+    privacy: "这些信息只用于回复你的咨询并提供优化方案与报价，不会出售或共享，可应要求删除。",
+    privacyMore: "隐私政策",
+    fPrivacy: "隐私政策", fContact: "联系我们", fServices: "Attention Alpha 的服务",
     err: {
       invalid: "这看起来不像网址，请输入类似 example.com 的地址。",
       blocked: "只能检查公开网站（不支持本地或内网地址、非标准端口）。",

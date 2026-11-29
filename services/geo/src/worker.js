@@ -4,13 +4,14 @@
 import { analyze } from "./analyze.js";
 import { checkUrl, normalizeInput } from "./ssrf.js";
 import { hit, prune } from "./ratelimit.js";
+import { FONT_FILES, FONT_CSS } from "./fonts/index.js";
 import { UI, LANGS } from "./i18n.js";
-import { renderHome, renderReport, renderMessage, FAVICON, esc, prefix } from "./page.js";
+import { renderHome, renderReport, renderMessage, renderPrivacy, FAVICON, esc, prefix } from "./page.js";
 
 const CACHE_TTL = 3600; // seconds a computed report is reused (no page content, just the result)
 const ANALYZE_DEADLINE = 25000;
 
-const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
 
 function headers(env, type, extra = {}) {
   return {
@@ -117,11 +118,17 @@ function siteFiles(path, origin, env) {
     return text(`# Attention Alpha GEO\nUser-agent: *\nAllow: /\nDisallow: /report\nDisallow: /ja/report\nDisallow: /zh/report\n\nSitemap: ${origin}/sitemap.xml\n`);
   }
   if (path === "/sitemap.xml") {
-    const urls = ["/", "/ja", "/zh"].map((p) => `<url><loc>${origin}${p}</loc>${LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${origin}${prefix(l) || "/"}"/>`).join("")}</url>`).join("");
+    const urls = ["", "/privacy"].flatMap((pg) => LANGS.map((cur) => `<url><loc>${origin}${prefix(cur) + pg || "/"}</loc>${LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${origin}${prefix(l) + pg || "/"}"/>`).join("")}</url>`)).join("");
     return text(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls}</urlset>\n`, "application/xml; charset=utf-8");
   }
   if (path === "/llms.txt") {
     return text(`# Attention Alpha GEO\n\n> A free, rule-based report on how visible a website is to AI search engines (ChatGPT, Claude, Perplexity, Google AI). Made by Attention Alpha, an AI lab and studio in Tokyo.\n\n## Pages\n- [GEO report (English)](${origin}/): enter a URL, get a score out of 100 and fixes\n- [GEO 診断（日本語）](${origin}/ja): 日本語版\n- [GEO 报告（中文）](${origin}/zh): 中文版\n\n## About\n- [Attention Alpha](https://attention-alpha.com/): the company behind this tool, including SEO & GEO studio services\n`, "text/markdown; charset=utf-8");
+  }
+  if (path.startsWith("/fonts/")) {
+    const name = path.slice(7);
+    const immutable = { "cache-control": "public, max-age=31536000, immutable", "access-control-allow-origin": "*" };
+    if (FONT_CSS[name]) return new Response(FONT_CSS[name], { headers: headers(env, "text/css; charset=utf-8", immutable) });
+    if (FONT_FILES[name]) return new Response(FONT_FILES[name], { headers: headers(env, "font/woff2", immutable) });
   }
   if (path === "/favicon.svg") return new Response(FAVICON, { headers: headers(env, "image/svg+xml", { "cache-control": "public, max-age=86400" }) });
   if (path === "/healthz") return text("ok");
@@ -152,13 +159,15 @@ export default {
       if (LANGS.includes(q)) lang = q;
       else {
         const pref = negotiate(request);
-        if (pref !== "en" && (path === "/" || path === "/report")) {
+        if (pref !== "en" && (path === "/" || path === "/report" || path === "/privacy")) {
           return new Response(null, { status: 302, headers: { location: `/${pref}${path === "/" ? "" : path}${url.search}`, vary: "Accept-Language, Cookie", "cache-control": "no-store" } });
         }
       }
     }
 
     if (path === "/") return html(env, renderHome(lang, { origin }), 200, { vary: "Accept-Language, Cookie", ...extra });
+
+    if (path === "/privacy") return html(env, renderPrivacy(lang, { origin }), 200, { "cache-control": "public, max-age=3600", ...extra });
 
     if (path === "/report") {
       const raw = url.searchParams.get("url") || "";

@@ -166,6 +166,25 @@ try {
     assert.deepEqual(Object.keys(rows[0].results[0]).sort(), ["created_at", "domain", "id", "lang", "score"]);
   });
 
+  await step("privacy policy in three languages, linked from form and footer; fonts self-hosted", async () => {
+    await page.goto(BASE + "/en");
+    assert.ok(await page.locator('form.lead ~ * a[href="/privacy"], .contact .privacy a[href="/privacy"]').count() >= 1);
+    assert.ok(await page.locator('footer a[href="/privacy"]').count() === 1);
+    assert.ok(await page.locator('footer .flinks a[href="https://attention-alpha.com"]').count() === 1);
+    const html = await page.content();
+    assert.ok(!/googleapis|gstatic/.test(html), "no Google Fonts");
+    const css = await fetch(BASE + "/fonts/base.css");
+    assert.equal(css.status, 200);
+    const font = /url\((\/fonts\/[^)]+)\)/.exec(await css.text())[1];
+    assert.equal((await fetch(BASE + font)).status, 200);
+    for (const [path, re] of [["/privacy", /Privacy policy/], ["/ja/privacy", /プライバシーポリシー/], ["/zh/privacy", /隐私政策/]]) {
+      await page.goto(BASE + path);
+      assert.match(await page.locator("h1").innerText(), re);
+      assert.match(await page.locator(".policy").innerText(), /hello@attention-alpha\.com/);
+    }
+    assert.match(await page.locator(".policy").innerText(), /以日文版为准/);
+  });
+
   await step("mobile layout has no horizontal scroll", async () => {
     const m = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
     const p = await m.newPage();

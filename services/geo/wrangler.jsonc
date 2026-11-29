@@ -5,6 +5,8 @@
   "main": "src/worker.js",
   "compatibility_date": "2025-09-01",
   "observability": { "enabled": true },
+  // Self-hosted fonts are bundled into the Worker (src/fonts, built by `npm run fonts`).
+  "rules": [{ "type": "Data", "globs": ["**/*.woff2"], "fallthrough": false }],
   "vars": { "ENVIRONMENT": "production" },
   // Production is created only after the user approves ("上线"). database_id is filled in then.
   "d1_databases": [{ "binding": "DB", "database_name": "geo", "database_id": "TO_BE_CREATED", "migrations_dir": "migrations" }],

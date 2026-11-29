@@ -36,4 +36,6 @@ export async function prune(db, now = new Date()) {
   if (!db) return;
   const y = today(new Date(now.getTime() - 86400000));
   await db.prepare("DELETE FROM usage WHERE day < ?").bind(y).run();
+  // Report records are kept at most 12 months (see the privacy policy).
+  await db.prepare("DELETE FROM reports WHERE created_at < datetime('now', '-12 months')").run();
 }

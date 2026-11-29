@@ -10,7 +10,10 @@ export const prefix = (lang) => (lang === "en" ? "" : `/${lang}`);
 const AA_MARK = `<svg class="aa-mark" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke-linecap="round"><path d="M24 24C30 13 43 13 43 24S30 35 24 24 5 13 5 24 18 35 24 24Z" stroke="#7f93a0" stroke-width="2.2"/><path d="M24 24C29 31 40 32 40 24S29 17 24 24 8 31 8 24 19 17 24 24Z" stroke="#c48b7e" stroke-width="2.2"/></svg>`;
 export const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round"><rect width="48" height="48" rx="11" fill="#f5f4f2"/><path d="M24 24C30 13 43 13 43 24S30 35 24 24 5 13 5 24 18 35 24 24Z" stroke="#7f93a0" stroke-width="2.8"/><path d="M24 24C29 31 40 32 40 24S29 17 24 24 8 31 8 24 19 17 24 24Z" stroke="#c48b7e" stroke-width="2.8"/></svg>`;
 
-const FONTS = (lang) => `https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500&family=Zen+Old+Mincho:wght@400;500${lang === "zh" ? "&family=Noto+Serif+SC:wght@400;500" : ""}&display=swap`;
+import { PRIVACY } from "./privacy.js";
+import { FONT_VERSION } from "./fonts/version.js";
+// Fonts are self-hosted and served by this Worker (src/fonts, built by scripts/build-fonts.mjs) — no external font service.
+const FONTS = (lang) => `<link rel="stylesheet" href="/fonts/base.css?v=${FONT_VERSION}">${lang === "zh" ? `\n<link rel="stylesheet" href="/fonts/zh.css?v=${FONT_VERSION}">` : ""}`;
 
 const CSS = `
 :root{--bg:#f5f4f2;--bg-2:#ecebe7;--card:#fbfaf8;--ink:#1e1d1f;--ink-soft:#57545a;--muted:#8d8a8f;--line:#dedcd8;--rose:#c48b7e;--slate:#7f93a0;
@@ -33,7 +36,7 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;g
 .langs{display:flex;gap:12px}
 .langs a{text-decoration:none;font-size:13px;color:var(--ink-soft)}.langs a:hover{color:var(--ink)}
 .langs a[aria-current="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--rose)}
-h1,h2,h3{font-weight:400}
+h1,h2,h3{font-weight:400;text-wrap:balance}
 .hero{padding:120px 0 110px}
 .hero h1{font-family:var(--serif);font-size:clamp(46px,7vw,96px);line-height:1;letter-spacing:-.015em;margin:18px 0 26px}
 .hero h1:lang(ja),.hero h1:lang(zh){font-size:clamp(34px,5vw,66px);line-height:1.3;letter-spacing:.02em}
@@ -156,6 +159,13 @@ table.bots td:first-child{font-family:var(--mono);font-size:13px;color:var(--ink
 footer{border-top:1px solid var(--line);padding:36px 0 44px;margin-top:40px}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 footer .brand-name{font-size:18px;color:var(--ink)}
+.flinks{display:flex;flex-wrap:wrap;gap:8px 22px}.flinks a{text-decoration:none;color:var(--ink-soft)}.flinks a:hover{color:var(--ink)}
+.contact .privacy a{color:var(--ink-soft);text-underline-offset:3px;text-decoration-color:var(--rose)}
+.policy{max-width:760px;padding:72px 0 40px}.policy h1{font-family:var(--serif);font-size:clamp(36px,5vw,60px);line-height:1.1;margin:14px 0 22px}
+html:lang(ja) .policy h1,html:lang(zh) .policy h1{font-size:clamp(28px,3.6vw,44px);line-height:1.4}
+.policy .lead{color:var(--ink-soft);font-size:17px;margin:0 0 40px}.policy section{padding:26px 0;border-top:1px solid var(--line)}
+.policy h2{font-family:var(--serif);font-size:24px;margin:0 0 10px}html:lang(ja) .policy h2,html:lang(zh) .policy h2{font-size:20px}
+.policy p,.policy li{color:var(--ink-soft);font-size:15px}.policy p{margin:0}.policy ul{margin:0;padding-left:1.2em}.policy li+li{margin-top:6px}.policy .meta{margin-top:32px;font-size:13px;color:var(--muted)}
 .js .reveal{opacity:0;transform:translateY(14px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
 .js .reveal.in{opacity:1;transform:none}
 .ring circle.arc{transition:stroke-dashoffset 1.4s cubic-bezier(.2,.7,.2,1)}
@@ -204,9 +214,7 @@ ${indexable ? LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${or
 <meta property="og:description" content="${esc(desc || t.desc)}">
 <meta property="og:type" content="website">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="${FONTS(lang)}">
+${FONTS(lang)}
 <style>${CSS}</style>
 ${jsonld}
 </head>
@@ -221,7 +229,8 @@ ${body}
 </main>
 <footer><div class="wrap">
   <a class="brand" href="https://attention-alpha.com${prefix(lang)}">${AA_MARK}<span class="brand-name">Attention Alpha</span></a>
-  <span>${t.footer} · <a href="https://attention-alpha.com${prefix(lang)}">${t.home}</a></span>
+  <nav class="flinks" aria-label="Footer"><a href="${prefix(lang)}/privacy">${t.fPrivacy}</a><a href="${prefix(lang) || ""}/#contact">${t.fContact}</a><a href="https://attention-alpha.com${prefix(lang)}">${t.fServices} ↗</a></nav>
+  <span>${t.footer}</span>
 </div></footer>
 <script>
 (() => {
@@ -275,7 +284,7 @@ function contactBlock(lang, { website = "", score = "" } = {}) {
     <p class="eyebrow">${t.contactEyebrow}</p>
     <h2>${t.contactH}</h2>
     <p>${t.contactP}</p>
-    <p class="privacy">${t.privacy}</p>
+    <p class="privacy">${t.privacy} <a href="${prefix(lang)}/privacy">${t.privacyMore} →</a></p>
   </div>
   <form class="lead reveal" action="/contact" method="post" data-err="${esc(t.err.generic)}">
     <input type="hidden" name="lang" value="${lang}">
@@ -408,4 +417,16 @@ export function renderMessage(lang, { origin, title, text, status = 200 }) {
   const t = UI[lang];
   const body = `<section class="hero"><div class="wrap"><p class="eyebrow">Attention Alpha GEO</p><h1>${title}</h1><p class="lede">${text}</p><p style="margin-top:36px"><a class="btn ghost" href="${prefix(lang) || "/"}">${t.back}</a></p></div></section>`;
   return layout({ lang, title: `${title.replace(/<[^>]+>/g, "")} | Attention Alpha GEO`, body, indexable: false, origin });
+}
+
+export function renderPrivacy(lang, { origin }) {
+  const p = PRIVACY[lang];
+  const body = `<div class="wrap"><article class="policy">
+  <p class="eyebrow">Attention Alpha GEO</p>
+  <h1>${p.title}</h1>
+  <p class="lead">${p.lead}</p>
+  ${p.sections.map(([h, b]) => `<section><h2>${h}</h2>${b.startsWith("<ul>") ? b : `<p>${b}</p>`}</section>`).join("\n  ")}
+  <p class="meta">${p.updated}<br>${p.note}</p>
+</article></div>`;
+  return layout({ lang, title: `${p.title} | Attention Alpha GEO`, desc: p.lead, body, path: "/privacy", origin });
 }
