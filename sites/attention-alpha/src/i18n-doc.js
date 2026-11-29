@@ -256,6 +256,7 @@ export const CONTACT = {
     links: "Please include no more than 3 links.",
     rate: "Too many messages in a short time. Please try again later, or email us.",
     fail: "We couldn't send your message. Please email us instead:",
+    geohint: "For a GEO quote, you can also use <a href=\"{{geo}}\" rel=\"noopener\">the form on the Free GEO report site ↗</a>.",
     alt: "Prefer email?", copy: "Copy", copied: "Copied",
   },
   ja: {
@@ -273,6 +274,7 @@ export const CONTACT = {
     links: "リンクは 3 件までにしてください。",
     rate: "短時間に送信が続いたため、受け付けを一時停止しています。しばらくしてからお試しいただくか、メールでご連絡ください。",
     fail: "送信できませんでした。お手数ですが、メールでお送りください：",
+    geohint: "GEO のお見積もりは<a href=\"{{geo}}\" rel=\"noopener\">こちら（無料GEO診断のお問い合わせ）↗</a>からもどうぞ。",
     alt: "メールでも受け付けています", copy: "コピー", copied: "コピーしました",
   },
   zh: {
@@ -290,6 +292,7 @@ export const CONTACT = {
     links: "留言中的链接请不要超过 3 个。",
     rate: "短时间内提交次数过多，请稍后再试，或直接发邮件给我们。",
     fail: "发送失败。请直接发邮件给我们：",
+    geohint: "GEO 报价也可以<a href=\"{{geo}}\" rel=\"noopener\">在免费 GEO 报告网站上咨询 ↗</a>。",
     alt: "也可以直接发邮件", copy: "复制", copied: "已复制",
   },
 };
@@ -297,7 +300,7 @@ export const CONTACT = {
 const TOPIC_KEYS = ["studio", "ida", "geo", "sign", "other"];
 
 /** お問い合わせフォーム＋メールアドレス（コピー可）。ホームと /contact で共通 */
-export function contactBlock(lang, page) {
+export function contactBlock(lang, page, geoContact) {
   const c = CONTACT[lang];
   const msgs = JSON.stringify({ ok: c.ok, invalid: c.invalid, links: c.links, rate: c.rate, fail: c.fail, sending: c.sending, send: c.send, email: EMAIL }).replace(/</g, "\\u003c").replace(/'/g, "&#39;");
   return `<form class="cform" action="/api/contact" method="post" data-msgs='${msgs}'>
@@ -308,6 +311,7 @@ export function contactBlock(lang, page) {
           <label><span>${c.email}</span><input name="email" type="email" required maxlength="254" autocomplete="email"></label>
           <label><span>${c.company} <small>${c.optional}</small></span><input name="company" maxlength="200" autocomplete="organization"></label>
           <label><span>${c.topic}</span><select name="topic">${TOPIC_KEYS.map((k, i) => `<option value="${k}">${c.topics[i]}</option>`).join("")}</select></label>
+          <p class="geo-hint full">${c.geohint.replace("{{geo}}", geoContact)}</p>
           <label class="full"><span>${c.message}</span><textarea name="message" required maxlength="4000" rows="6"></textarea></label>
         </div>
         <p class="note">${c.note}</p>

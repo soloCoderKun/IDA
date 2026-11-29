@@ -17,9 +17,10 @@ const IDA_MARK = `<svg class="ida-mark" viewBox="${MARK_VIEWBOX}" aria-hidden="t
 const IDA_LEFT = `<svg class="bq-l" viewBox="${LEFT_VIEWBOX}" preserveAspectRatio="none" aria-hidden="true"><path d="${LEFT_BRACKET}" fill="var(--ida-ink)"/></svg>`;
 const IDA_RIGHT = `<svg class="bq-r" viewBox="${RIGHT_VIEWBOX}" preserveAspectRatio="none" aria-hidden="true"><path d="${RIGHT_BRACKET}" fill="var(--ida-ink)"/></svg>`;
 
-// 無料GEO診断の正式 URL。正式公開までは空（ホームでは「近日公開」と表示）。公開したら "https://geo.attention-alpha.com/" に
-const GEO_URL = "";
-const GEO_LINK = (lang) => (GEO_URL ? `<a href="${GEO_URL}?lang=${lang}" rel="noopener">{{t:geol}} <span aria-hidden="true">↗</span></a>` : `<em class="soon">{{t:soonl}}</em>`);
+// 無料GEO診断（geo.attention-alpha.com）。言語ごとのパスは / ・ /ja ・ /zh
+const GEO_ORIGIN = "https://geo.attention-alpha.com";
+const geoPath = (lang, p = "") => GEO_ORIGIN + (lang === "en" ? p || "/" : `/${lang}${p}`);
+const GEO_LINK = (lang) => `<a href="${geoPath(lang)}" rel="noopener">{{t:geol}} <span aria-hidden="true">↗</span></a>`;
 
 const prefix = (lang) => (lang === "en" ? "" : `/${lang}`);
 
@@ -31,7 +32,7 @@ const sub = (s, k, v) => s.split(k).join(v); // 置換文字列中の $ を特�
 
 function render(html, dict, lang, page, body = "") {
   const href = (l) => (prefix(l) + page) || "/";
-  let out = [["{{BODY}}", body], ["{{FONTS}}", FONTS(lang)], ["{{CONTACT}}", contactBlock(lang, (prefix(lang) + page) || "/")], ["{{CONTACT_JS}}", CONTACT_JS]].reduce((h, [k, v]) => sub(h, k, v), html)
+  let out = [["{{BODY}}", body], ["{{FONTS}}", FONTS(lang)], ["{{CONTACT}}", contactBlock(lang, (prefix(lang) + page) || "/", geoPath(lang, "/contact"))], ["{{CONTACT_JS}}", CONTACT_JS]].reduce((h, [k, v]) => sub(h, k, v), html)
     .replaceAll("{{AA_MARK}}", AA_MARK).replaceAll("{{IDA_MARK}}", IDA_MARK)
     .replaceAll("{{IDA_LEFT}}", IDA_LEFT).replaceAll("{{IDA_RIGHT}}", IDA_RIGHT)
     .replaceAll("{{SEO}}", seoHead({ lang, page, title: dict[lang].title, desc: dict[lang].desc, homeDesc: HOME[lang].desc }))
@@ -117,6 +118,8 @@ export default {
       const l = path === "/ida" ? preferredLang(request) : idaAbout;
       return new Response(null, { status: 301, headers: { location: `https://ida.attention-alpha.com/about?lang=${l}`, vary: "Accept-Language, Cookie", "cache-control": "public, max-age=300" } });
     }
+    const geo = { "/geo": "en", "/en/geo": "en", "/ja/geo": "ja", "/zh/geo": "zh" }[path];
+    if (geo) return Response.redirect(geoPath(geo), 301);
     if (path === "/en/privacy" || path === "/en/contact") return Response.redirect(new URL(path.slice(3), url).toString(), 301);
     if (path === "/en" || path === "/en/ida") return Response.redirect(new URL(path.slice(3) || "/", url).toString(), 301);
     if (path === "/" || path === "/ida") {
