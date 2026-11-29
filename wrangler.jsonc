@@ -41,7 +41,7 @@
           "binding": "DB",
           "database_name": "ida-preview",
           // `npm run cf:setup -- --env preview` で作成した ID に置き換わる
-          "database_id": "00000000-0000-0000-0000-000000000000",
+          "database_id": "5299c402-f71b-4e57-9d1e-7c8665841aeb",
           "migrations_dir": "migrations"
         }
       ],
