@@ -18,6 +18,8 @@
       "migrations_dir": "migrations"
     }
   ],
+  // フォント（約 20MB）は Worker に同梱できないので KV に置き、Worker が配信する（cf-deploy-embedded.mjs）
+  "kv_namespaces": [{ "binding": "FONTS", "id": "4293d1507f3c41c595525ba2de0cf1d6" }],
   "vars": {
     // auto: OPENAI_API_KEY（Secret）があれば GPT、なければデモ（固定出力）
     "IDA_AI_PROVIDER": "auto",
@@ -48,6 +50,7 @@
           "migrations_dir": "migrations"
         }
       ],
+      "kv_namespaces": [{ "binding": "FONTS", "id": "4293d1507f3c41c595525ba2de0cf1d6" }],
       "vars": {
         "IDA_AI_PROVIDER": "demo",
         "IDA_AI_MODEL_OPENAI": "gpt-5.5",
