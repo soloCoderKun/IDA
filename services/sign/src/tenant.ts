@@ -4,6 +4,7 @@ import {
   type Actor,
   type Env,
   Fault,
+  type Locale,
   type Reply,
   checkKey,
   fileKey,
@@ -23,8 +24,13 @@ import { type MailFacts, mailReady, renderMail, sendMail } from "./mail";
 import { type Ink, type Mark, inkLength, sealPdf } from "./pdf";
 import { migrate } from "./schema";
 
-export const CONSENT_VERSION = "ja-2026-11-25";
-export const CONSENT_TEXT = "契約の内容を確認し、電子署名することに同意します";
+// 同意文言（三语同义）。签署时记下签署人看到的是哪种语言的哪句。改文言要换版本号。
+export const CONSENT_VERSION = "2026-11-29";
+export const CONSENT_TEXTS: Record<Locale, string> = {
+  ja: "契約の内容を確認し、電子署名することに同意します",
+  en: "I have reviewed the contents of this agreement and agree to sign it electronically.",
+  zh: "我已确认合同内容，同意以电子方式签署。",
+};
 export const MAX_DOCUMENTS = 10;
 const RETRY_MAX = 10;
 export const PASSCODE_HOURS = 72;
@@ -35,10 +41,7 @@ type Row = Record<string, SqlStorageValue>;
 interface Contract extends Row {
   id: string;
   title: string;
-  property: string;
-  amount: string;
-  contract_date: string;
-  special_terms: string;
+  metadata: string;
   external_ref: string | null;
   status: string;
   rev: number;
@@ -74,6 +77,7 @@ interface Recipient extends Row {
   email: string | null;
   link_nonce: string | null;
   link_by_email: number;
+  locale: string | null;
   status: string;
   viewed_at: string | null;
   signed_at: string | null;
@@ -110,12 +114,10 @@ interface EventRow extends Row {
   prev_hash: string;
   hash: string;
 }
+export type Metadata = Record<string, string>;
 export interface DraftInput {
   title: string;
-  property: string;
-  amount: string;
-  contractDate: string;
-  specialTerms: string;
+  metadata: Metadata;
   externalRef: string | null;
 }
 export interface RecipientInput {
@@ -123,6 +125,7 @@ export interface RecipientInput {
   role: string;
   name: string;
   email: string | null;
+  locale: string | null;
 }
 export interface FieldInput {
   documentId: string;
@@ -289,10 +292,7 @@ export class TenantSigning extends DurableObject<Env> {
     return {
       id: row.id,
       title: row.title,
-      property: row.property,
-      amount: row.amount,
-      contractDate: row.contract_date,
-      specialTerms: row.special_terms,
+      metadata: JSON.parse(row.metadata) as Metadata,
       externalRef: row.external_ref,
       status: row.status,
       passcode: !!row.passcode,
@@ -322,6 +322,7 @@ export class TenantSigning extends DurableObject<Env> {
           role: r.role,
           name: r.name,
           email: r.email,
+          locale: r.locale,
           // 进度只对签署人有定义（CONTRACT-01）；只读共享人怎么显示是规格缺口。
           status: r.role === "signer" ? r.status : null,
           viewedAt: r.viewed_at,
@@ -444,14 +445,11 @@ export class TenantSigning extends DurableObject<Env> {
       const id = uuid();
       this.ctx.storage.transactionSync(() => {
         this.ctx.storage.sql.exec(
-          `INSERT INTO contracts(id,title,property,amount,contract_date,special_terms,external_ref,status,created_at)
-           VALUES(?,?,?,?,?,?,?,'draft',?)`,
+          `INSERT INTO contracts(id,title,property,amount,contract_date,special_terms,metadata,external_ref,status,created_at)
+           VALUES(?,?,'','','','',?,?,'draft',?)`,
           id,
           input.title,
-          input.property,
-          input.amount,
-          input.contractDate,
-          input.specialTerms,
+          JSON.stringify(input.metadata),
           input.externalRef,
           nowIso(),
         );
@@ -465,12 +463,9 @@ export class TenantSigning extends DurableObject<Env> {
       const c = this.draft(id);
       this.ctx.storage.transactionSync(() => {
         this.ctx.storage.sql.exec(
-          `UPDATE contracts SET title=?,property=?,amount=?,contract_date=?,special_terms=?,external_ref=?,rev=rev+1 WHERE id=?`,
+          `UPDATE contracts SET title=?,metadata=?,external_ref=?,rev=rev+1 WHERE id=?`,
           input.title ?? c.title,
-          input.property ?? c.property,
-          input.amount ?? c.amount,
-          input.contractDate ?? c.contract_date,
-          input.specialTerms ?? c.special_terms,
+          input.metadata === undefined ? c.metadata : JSON.stringify(input.metadata),
           input.externalRef === undefined ? c.external_ref : input.externalRef,
           id,
         );
@@ -553,22 +548,24 @@ export class TenantSigning extends DurableObject<Env> {
             if (r.role === "viewer")
               this.ctx.storage.sql.exec("DELETE FROM fields WHERE recipient_id=?", r.id);
             this.ctx.storage.sql.exec(
-              "UPDATE recipients SET position=?,role=?,name=?,email=? WHERE id=?",
+              "UPDATE recipients SET position=?,role=?,name=?,email=?,locale=? WHERE id=?",
               position,
               r.role,
               r.name,
               r.email,
+              r.locale,
               r.id,
             );
           } else
             this.ctx.storage.sql.exec(
-              "INSERT INTO recipients(id,contract_id,position,role,name,email) VALUES(?,?,?,?,?,?)",
+              "INSERT INTO recipients(id,contract_id,position,role,name,email,locale) VALUES(?,?,?,?,?,?,?)",
               random(),
               id,
               position,
               r.role,
               r.name,
               r.email,
+              r.locale,
             );
         });
         this.touch(id);
@@ -704,6 +701,13 @@ export class TenantSigning extends DurableObject<Env> {
           for (const r of people) codes.push({ recipientId: r.id, name: r.name, passcode: this.issue(r, actor) });
         else this.record(id, "passcode.disabled", this.operator(actor));
         if (byEmail) for (const r of people) this.queue("invite", id, r.id);
+        // 按件计量：一次发起记 1 件（含多份文件也是 1 件）。和发起同一个事务，不会漏记、多记。
+        this.ctx.storage.sql.exec(
+          "INSERT INTO usage(id,contract_id,kind,quantity,at) VALUES(?,?,'envelope.sent',1,?)",
+          uuid(),
+          id,
+          nowIso(),
+        );
       });
       await this.env.FILES.delete(docs.map((d) => d.object_key)).catch(() => undefined);
       await this.wake();
@@ -730,7 +734,7 @@ export class TenantSigning extends DurableObject<Env> {
       contractId: r.contract_id,
       recipientId: r.id,
       nonce: r.link_nonce!,
-    });
+    }, r.locale);
   }
   async regenerate(
     tenantId: string,
@@ -943,7 +947,8 @@ export class TenantSigning extends DurableObject<Env> {
         name: r.name,
         role: r.role,
         contractStatus: c.status,
-        consent: { version: CONSENT_VERSION, text: CONSENT_TEXT },
+        locale: r.locale,
+        consent: { version: CONSENT_VERSION, text: CONSENT_TEXTS[(r.locale ?? "ja") as Locale], texts: CONSENT_TEXTS },
       };
       // 取消后不再给看内容；只剩状态。
       if (c.status === "cancelled") return { ...base, status: null, documents: [] };
@@ -989,7 +994,7 @@ export class TenantSigning extends DurableObject<Env> {
     recipientId: string,
     mac: string,
     pass: string | null,
-    input: { documentId: string; documentSha256: string; consentVersion: string; ink: Ink },
+    input: { documentId: string; documentSha256: string; consentVersion: string; consentLocale: Locale; ink: Ink },
     client: Client,
   ) {
     return this.guard(tenantId, async () => {
@@ -1045,7 +1050,8 @@ export class TenantSigning extends DurableObject<Env> {
             documentId: target.id,
             documentSha256: target.sha256,
             inkSha256: sha256(JSON.stringify(input.ink)),
-            consent: CONSENT_TEXT,
+            consent: CONSENT_TEXTS[input.consentLocale],
+            consentLocale: input.consentLocale,
             consentVersion: CONSENT_VERSION,
             ip: client.ip,
             userAgent: client.userAgent,
@@ -1148,8 +1154,45 @@ export class TenantSigning extends DurableObject<Env> {
     await this.wake();
   }
 
+  // ---------- 按件计量 ----------
+  /** 本租户的用量（按月）。D1 同步失败也不影响这里的数字。 */
+  async usage(tenantId: string, month: string | null) {
+    return this.guard(tenantId, () =>
+      this.rows<{ month: string; kind: string; quantity: number }>(
+        `SELECT substr(at,1,7) AS month, kind, SUM(quantity) AS quantity FROM usage
+         WHERE (?1 IS NULL OR substr(at,1,7)=?1) GROUP BY month, kind ORDER BY month DESC`,
+        month,
+      ),
+    );
+  }
+  /** 把还没同步的用量写进 D1（按 id 去重，重复写不会多算）。 */
+  private async syncUsage() {
+    const rows = this.rows<{ id: string; contract_id: string; kind: string; quantity: number; at: string }>(
+      "SELECT id,contract_id,kind,quantity,at FROM usage WHERE synced_at IS NULL ORDER BY at LIMIT 50",
+    );
+    if (!rows.length) return false;
+    const tenantId = this.tenantId;
+    const now = nowIso();
+    await this.env.DIRECTORY.batch(
+      rows.map((r) =>
+        this.env.DIRECTORY.prepare(
+          "INSERT OR IGNORE INTO usage(id,tenant_id,contract_id,kind,quantity,at,recorded_at) VALUES(?,?,?,?,?,?,?)",
+        ).bind(r.id, tenantId, r.contract_id, r.kind, r.quantity, r.at, now),
+      ),
+    );
+    for (const r of rows) this.ctx.storage.sql.exec("UPDATE usage SET synced_at=? WHERE id=?", now, r.id);
+    return rows.length === 50;
+  }
+
   // ---------- 发件箱：邮件与 webhook，至少一次 ----------
   async alarm() {
+    let retryUsage = false;
+    try {
+      retryUsage = await this.syncUsage();
+    } catch (cause) {
+      retryUsage = true;
+      console.error("usage", cause instanceof Error ? cause.message : "unknown");
+    }
     const pending = this.rows<{ id: string }>("SELECT id FROM contracts WHERE status='awaiting_signature'").filter(
       (c) => this.allSigned(c.id),
     );
@@ -1190,7 +1233,7 @@ export class TenantSigning extends DurableObject<Env> {
       }
     }
     const [next] = this.rows<{ at: number | null }>("SELECT MIN(next_at) AS at FROM outbox WHERE status='queued'");
-    const times = [next?.at, retryFinal ? Date.now() + 30_000 : null].filter((t): t is number => t != null);
+    const times = [next?.at, retryFinal || retryUsage ? Date.now() + 30_000 : null].filter((t): t is number => t != null);
     if (times.length) await this.wake(Math.min(...times));
   }
   private async deliverMail(
@@ -1215,6 +1258,7 @@ export class TenantSigning extends DurableObject<Env> {
       role: r.role,
       link: this.linkOf(tenant.route, r),
       passcode: !!c.passcode,
+      locale: (r.locale ?? "ja") as Locale,
     };
   }
   private async deliverWebhook(seq: number, url: string | null) {
@@ -1230,8 +1274,8 @@ export class TenantSigning extends DurableObject<Env> {
       signal: AbortSignal.timeout(10_000),
       headers: {
         "content-type": "application/json",
-        "x-signflow-event": String(seq),
-        "x-signflow-signature": `t=${t},v1=${signature}`,
+        "x-alpha-sign-event": String(seq),
+        "x-alpha-sign-signature": `t=${t},v1=${signature}`,
       },
       body,
     });

@@ -36,7 +36,7 @@ describe("CONTRACT-01 状态与签署人进度", () => {
     const d = await draft(t);
     const [a] = await send(t, d.id);
     const sha = (await t.ok(`/contracts/${d.id}`)).documents[0].sha256;
-    const body = { consent: true, consentVersion: "ja-2026-11-25", documentId: d.documentIds[0], documentSha256: sha, ink: INK };
+    const body = { consent: true, consentVersion: "2026-11-29", documentId: d.documentIds[0], documentSha256: sha, ink: INK };
     expect(await code(await signing(a, "/sign", "POST", body))).toEqual([409, "open_first"]);
     await signAll(a);
     expect(await code(await signing(a, "/sign", "POST", body))).toEqual([409, "already_signed"]);
@@ -64,7 +64,7 @@ describe("CONTRACT-02 可修改的范围", () => {
   it("草稿能改填写项，正文不在可改字段里", async () => {
     const t = await tenant();
     const d = await draft(t);
-    expect((await t.ok(`/contracts/${d.id}`, "PATCH", { amount: "¥185,000", contractDate: "2026-12-01" })).amount).toBe("¥185,000");
+    expect((await t.ok(`/contracts/${d.id}`, "PATCH", { metadata: { amount: "¥185,000", contractDate: "2026-12-01" } })).metadata.amount).toBe("¥185,000");
     expect((await t.call(`/contracts/${d.id}`, "PATCH", { body: "条文" })).status).toBe(422);
   });
   it("发起后全部锁定", async () => {
@@ -72,7 +72,7 @@ describe("CONTRACT-02 可修改的范围", () => {
     const d = await draft(t);
     await send(t, d.id);
     for (const [path, method, body] of [
-      ["", "PATCH", { amount: "1" }],
+      ["", "PATCH", { metadata: { amount: "1" } }],
       ["/fields", "PUT", { fields: [] }],
       ["/recipients", "PUT", { recipients: [] }],
       ["/documents?name=x", "POST", await makePdf()],
@@ -187,7 +187,7 @@ describe("CONTRACT-04 发起", () => {
     await runDurableObjectAlarm(store(t.id));
     const { mail } = await t.ok("/dev/mail");
     expect(mail.map((m: any) => m.to).sort()).toEqual(["suzuki@example.test", "wang@example.test"]);
-    expect(mail[0].subject).toBe("【電子署名のお願い】建物賃貸借契約書");
+    expect(mail[0].subject).toBe("【電子署名のお願い】業務委託契約書");
     expect((await t.ok(`/contracts/${e.id}`)).recipients[0].inviteMail).toBe("local_only");
   });
   it("要发邮件却没邮箱：点名，不发起", async () => {
@@ -549,11 +549,11 @@ describe("CONTRACT-11 签署口令", () => {
   it("通过之前什么都看不到、什么都做不了，也不算打开过", async () => {
     const t = await tenant();
     const d = await locked(t);
-    for (const [path, method, body] of [["/open", "POST", {}], [`/documents/${d.documentIds[0]}`, "GET", undefined], ["/sign", "POST", { consent: true, consentVersion: "ja-2026-11-25", documentId: d.documentIds[0], documentSha256: "0".repeat(64), ink: INK }]] as const) {
+    for (const [path, method, body] of [["/open", "POST", {}], [`/documents/${d.documentIds[0]}`, "GET", undefined], ["/sign", "POST", { consent: true, consentVersion: "2026-11-29", documentId: d.documentIds[0], documentSha256: "0".repeat(64), ink: INK }]] as const) {
       const r = await signing(d.token, path, method, body);
       const text = await r.text();
       expect([r.status, JSON.parse(text).error.code]).toEqual([403, "passcode_required"]);
-      for (const secret of ["建物賃貸借", "王様", "テスト不動産", "doc1"]) expect(text).not.toContain(secret);
+      for (const secret of ["業務委託", "王様", "テスト商事", "doc1"]) expect(text).not.toContain(secret);
     }
     expect((await t.ok(`/contracts/${d.id}`)).recipients[0].status).toBe("unopened");
   });

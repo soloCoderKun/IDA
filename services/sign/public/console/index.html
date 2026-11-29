@@ -9,7 +9,7 @@
 <style>
 main { max-width: 1180px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: minmax(0,1fr) 400px; gap: 16px; align-items: start; }
 header { background: var(--panel); border-bottom: 1px solid var(--line); padding: 12px 16px; }
-.person { display: grid; grid-template-columns: 110px 1fr 1fr; gap: 6px; margin-bottom: 8px; }
+.person { display: grid; grid-template-columns: 96px 1fr 1fr 110px; gap: 6px; margin-bottom: 8px; }
 .list button { width: 100%; justify-content: space-between; margin-bottom: 6px; gap: 8px; text-align: left; }
 .list .name { overflow-wrap: anywhere; }
 .page.placing { cursor: crosshair; }
@@ -20,7 +20,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 <script type="module" src="/console/console.js"></script>
 </head>
 <body>
-<header><h1>电子签测试台</h1><small>只在本地和测试环境打开。真实使用时由 REAGENT 的后端调用同样的接口。</small></header>
+<header><h1>电子签测试台</h1><small>Alpha Sign 测试台，只在本地和预览环境打开（正式环境关闭）。真实使用时由客户的后端或插件调用同样的接口。</small></header>
 <main>
   <div>
     <div class="note" id="msg" role="status" aria-live="polite">读取中…</div>
@@ -30,7 +30,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
     <div class="pages" id="pages"></div>
   </div>
   <div>
-    <div class="card"><h2>新建合同</h2><div class="row"><input id="newTitle" aria-label="合同名" value="建物賃貸借契約書"><button class="primary" id="create">新建</button></div></div>
+    <div class="card"><h2>新建合同</h2><div class="row"><input id="newTitle" aria-label="合同名" value="業務委託契約書"><button class="primary" id="create">新建</button></div></div>
     <div class="card list"><h2>合同</h2><div id="list"></div></div>
     <div class="card" id="side" hidden></div>
     <div class="card"><h2>会发出的邮件</h2><small>本地模式不会真的发送，这里显示内容。</small><div id="mail"></div></div>

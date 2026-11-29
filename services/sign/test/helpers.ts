@@ -1,6 +1,8 @@
 import { env as rawEnv, SELF } from "cloudflare:test";
 import { PDFDocument, degrees } from "pdf-lib";
-import migration from "../migrations/0001_directory.sql?raw";
+import m1 from "../migrations/0001_directory.sql?raw";
+import m2 from "../migrations/0002_applications.sql?raw";
+const migration = [m1, m2].join(";\n").replace(/^--.*$/gm, "");
 import type { Env } from "../src/core";
 
 export const env = rawEnv as unknown as Env;
@@ -35,7 +37,7 @@ export async function admin(path: string, method: string, body?: unknown) {
 let n = 0;
 export async function tenant(extra: Record<string, unknown> = {}) {
   const id = `tenant-${Date.now()}-${++n}`;
-  const made = (await (await admin("/tenants", "POST", { id, name: `テスト不動産${n}`, ...extra })).json()) as {
+  const made = (await (await admin("/tenants", "POST", { id, name: `テスト商事${n}`, ...extra })).json()) as {
     apiKey: string;
     keyId: string;
     webhookSecret: string;
@@ -81,7 +83,7 @@ export const code = async (r: Response) => [r.status, ((await r.json()) as any).
 
 /** 草稿：docs 份要签的文件，两个签署人，每人在每份文件上各一个签名框。 */
 export async function draft(t: Tenant, docs = 1, options: { viewer?: boolean; emails?: boolean } = {}) {
-  const { id } = await t.ok("/contracts", "POST", { title: "建物賃貸借契約書", externalRef: "case-1" });
+  const { id } = await t.ok("/contracts", "POST", { title: "業務委託契約書", externalRef: "case-1" });
   const documentIds: string[] = [];
   for (let i = 0; i < docs; i++)
     documentIds.push(

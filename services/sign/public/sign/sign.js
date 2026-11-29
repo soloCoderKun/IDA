@@ -1,21 +1,16 @@
 import { InkPad, inkSvg } from "/shared/ink-pad.js";
 import { placeMark, renderPdf } from "/shared/pdf-view.js";
+import { HTML_LANG, LABEL, LANGS, TEXT, fill, pickLang } from "/sign/i18n.js";
 import { createViewer } from "/sign/viewer.js";
 
 const $ = (id) => document.getElementById(id);
 const token = location.hash.slice(1);
-const MESSAGES = {
-  link_invalid: "このリンクは無効です。再発行された場合は、新しいリンクからお開きください。",
-  not_signable: "この文書は、現在署名できません。",
-  cancelled: "この署名依頼は取り消されました。",
-  already_signed: "この文書はすでに署名済みです。",
-  document_changed: "文書を確認できませんでした。送信元の会社へお問い合わせください。",
-  signature_blank: "署名を書いてください。",
-  passcode_wrong: "暗証番号が正しくありません。",
-  passcode_locked: "入力の誤りが続いたため、ロックされました。担当者に新しい暗証番号をご依頼ください。",
-  passcode_expired: "この暗証番号は使用済み、または期限切れです。担当者に新しい暗証番号をご依頼ください。",
-  too_many_requests: "アクセスが集中しています。しばらくしてからお試しください。",
-};
+// 语言：网址 ?lang= ＞ 签署人设定（打开后才知道）＞ 浏览器。用户在页面上切换后写回 ?lang=。
+let lang = pickLang(location.search, null, navigator.languages ?? [navigator.language]);
+const T = (key, vars) => fill(TEXT[lang][key] ?? TEXT.ja[key] ?? key, vars);
+const KNOWN = new Set(["link_invalid", "not_signable", "cancelled", "already_signed", "document_changed", "signature_blank", "passcode_wrong", "passcode_locked", "passcode_expired", "too_many_requests"]);
+// 最近一次状态提示：换语言时按 key 重新显示。
+let said = null;
 async function api(path, options = {}) {
   const r = await fetch(`/sign-api${path}`, {
     ...options,
@@ -25,12 +20,9 @@ async function api(path, options = {}) {
   const { code, detail } = (await r.json().catch(() => null))?.error ?? {};
   if (code === "passcode_required") {
     gate(detail?.state);
-    throw Object.assign(new Error("暗証番号を入力してください。"), { known: true, gate: true });
+    throw Object.assign(new Error(T("codePrompt")), { known: true, gate: true });
   }
-  throw Object.assign(
-    new Error(MESSAGES[code] ?? "うまく処理できませんでした。時間をおいてもう一度お試しください。"),
-    { known: true, code },
-  );
+  throw Object.assign(new Error(T(KNOWN.has(code) ? code : "generic")), { known: true, code });
 }
 let info;
 let current;
@@ -50,20 +42,26 @@ const viewer = createViewer({
     renderPdf(host, bytes.slice(0), (el, n) => {
       if (info.contractStatus === "concluded") return;
       for (const f of d.fields.filter((x) => x.page === n))
-        placeMark(el, f, d.signedAt ? "署名済み" : "署名欄").classList.toggle("mine", !d.signedAt);
+        placeMark(el, f, d.signedAt ? T("fieldDone") : T("field")).classList.toggle("mine", !d.signedAt);
     }, { onFail, width: $("pages").clientWidth }),
 });
 // 正文画不出来：收起签名区，给「もう一度表示」；重新显示成功才能签。
-function failed(text = "文書を表示できませんでした。もう一度表示してください。") {
+function failed(text) {
   $("signBox").hidden = true;
   $("retry").hidden = false;
-  say(text, "error");
+  if (text) say(text, "error");
+  else sayKey("renderFailed", {}, "error");
   refresh();
 }
 
 function say(text, kind = "") {
+  said = null;
   $("state").textContent = text;
   $("state").className = `note ${kind}`;
+}
+function sayKey(key, vars = {}, kind = "") {
+  say(T(key, vars), kind);
+  said = { key, vars, kind };
 }
 const todo = () => (info?.documents ?? []).filter((d) => d.fields.length && !d.signedAt);
 const canSign = (d) =>
@@ -72,20 +70,20 @@ const canSign = (d) =>
 function refresh() {
   $("sign").disabled = busy || !viewer.shown || pad.length < 0.3 || !$("agree").checked;
   for (const mark of document.querySelectorAll(".mark.mine"))
-    mark.replaceChildren(pad.strokes.length ? inkSvg(pad.ink) : "署名欄");
+    mark.replaceChildren(pad.strokes.length ? inkSvg(pad.ink) : T("field"));
 }
 function summary() {
-  if (info.contractStatus === "cancelled") return say("この署名依頼は取り消されました。署名はできません。", "warn");
-  if (info.contractStatus === "concluded")
-    return say("すべての署名が完了し、締結済みです。文書の確認と保存ができます。");
-  if (info.role === "viewer") return say("この文書は閲覧のみです。");
+  if (info.contractStatus === "cancelled") return sayKey("cancelledSummary", {}, "warn");
+  if (info.contractStatus === "concluded") return sayKey("concludedSummary");
+  if (info.role === "viewer") return sayKey("viewerSummary");
   const left = todo().length;
-  say(left ? `内容を確認し、署名してください。未署名の文書：${left} 件` : "署名が完了しました。ほかの方の署名をお待ちください。");
+  if (left) sayKey("todoSummary", { n: left });
+  else sayKey("doneSummary");
 }
 function label(d) {
-  if (d.kind === "attachment") return "添付";
-  if (d.signedAt) return "署名済み";
-  return d.fields.length ? (info.contractStatus === "awaiting_signature" ? "未署名" : "") : "閲覧";
+  if (d.kind === "attachment") return T("tagAttachment");
+  if (d.signedAt) return T("tagSigned");
+  return d.fields.length ? (info.contractStatus === "awaiting_signature" ? T("tagUnsigned") : "") : T("tagView");
 }
 function tabs() {
   $("docs").hidden = info.documents.length < 2;
@@ -126,7 +124,7 @@ async function show(id) {
     if (!(await viewer.open(d))) return;
     $("agree").checked = false;
     $("signBox").hidden = !canSign(d);
-    $("signTitle").textContent = info.documents.length > 1 ? `署名：${d.name}` : "署名";
+    $("signTitle").textContent = info.documents.length > 1 ? T("signFor", { name: d.name }) : T("sign");
     pad.resize();
     refresh();
   } catch (cause) {
@@ -157,7 +155,7 @@ $("sign").addEventListener("click", async () => {
   if (!shown || busy) return;
   busy = true;
   refresh();
-  $("sign").textContent = "送信しています…";
+  $("sign").textContent = T("sending");
   $("error").hidden = true;
   try {
     await api("/sign", {
@@ -165,6 +163,7 @@ $("sign").addEventListener("click", async () => {
       body: JSON.stringify({
         consent: $("agree").checked,
         consentVersion: info.consent.version,
+        consentLocale: lang,
         documentId: shown.id,
         documentSha256: shown.sha256,
         ink: pad.ink,
@@ -179,17 +178,21 @@ $("sign").addEventListener("click", async () => {
     $("error").hidden = false;
   } finally {
     busy = false;
-    $("sign").textContent = "署名する";
+    $("sign").textContent = T("submit");
     refresh();
   }
 });
 async function load() {
   info = await (await api("/open", { method: "POST" })).json();
+  // 网址里没指定语言时，按发起方给这位签署人设的语言。
+  if (!new URLSearchParams(location.search).has("lang") && LANGS.includes(info.locale) && info.locale !== lang) {
+    lang = info.locale;
+    applyStatic();
+  }
   $("company").textContent = info.company;
   $("title").textContent = info.title;
   document.title = info.title;
-  $("who").textContent = `${info.name} 様`;
-  $("consent").textContent = info.consent.text;
+  personal();
   summary();
   const next = todo()[0] ?? info.documents.find((d) => d.id === current) ?? info.documents[0];
   if (next) await show(next.id);
@@ -201,14 +204,15 @@ function gate(state) {
   info = null;
   viewer.close();
   pad.clear();
-  for (const id of ["company", "title", "who"]) $(id).textContent = id === "title" ? "電子署名" : "";
-  document.title = "電子署名";
+  for (const id of ["company", "title", "who"]) $(id).textContent = id === "title" ? T("pageTitle") : "";
+  document.title = T("pageTitle");
   for (const id of ["signBox", "docHead", "docs", "retry"]) $(id).hidden = true;
   $("docs").replaceChildren();
   $("docName").textContent = $("signTitle").textContent = "";
   $("gate").hidden = false;
   const dead = { locked: "passcode_locked", used: "passcode_expired", expired: "passcode_expired" }[state];
-  say(dead ? MESSAGES[dead] : "内容を確認するには、暗証番号の入力が必要です。", dead ? "warn" : "");
+  if (dead) sayKey(dead, {}, "warn");
+  else sayKey("codeNeeded");
 }
 $("gate").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -216,7 +220,7 @@ $("gate").addEventListener("submit", async (e) => {
   const passcode = $("code").value.normalize("NFKC").replace(/[\s-]/g, "");
   $("gateError").hidden = true;
   try {
-    if (!/^\d{8}$/.test(passcode)) throw new Error("数字 8 桁で入力してください。");
+    if (!/^\d{8}$/.test(passcode)) throw new Error(T("codeFormat"));
     await api("/passcode", { method: "POST", body: JSON.stringify({ passcode }) });
     $("code").value = "";
     $("gate").hidden = true;
@@ -229,4 +233,56 @@ $("gate").addEventListener("submit", async (e) => {
   }
 });
 addEventListener("hashchange", () => location.reload());
+
+/** 页面上固定的文字（data-t：正文，data-t-aria：aria-label）。 */
+function applyStatic() {
+  document.documentElement.lang = HTML_LANG[lang];
+  for (const el of document.querySelectorAll("[data-t]")) el.textContent = T(el.dataset.t);
+  for (const el of document.querySelectorAll("[data-t-aria]")) el.setAttribute("aria-label", T(el.dataset.tAria));
+  for (const b of document.querySelectorAll("#langs button")) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+  if (!info) {
+    $("title").textContent = T("pageTitle");
+    document.title = T("pageTitle");
+  }
+}
+/** 和签署人、文件有关的文字：换语言时重画。 */
+function personal() {
+  if (!info) return;
+  $("who").textContent = T("honorific", { name: info.name });
+  $("consent").textContent = info.consent.texts?.[lang] ?? info.consent.text;
+}
+function relabel() {
+  applyStatic();
+  personal();
+  if (said) sayKey(said.key, said.vars, said.kind);
+  if (info) {
+    tabs();
+    const d = info.documents.find((x) => x.id === current);
+    if (d && !$("signBox").hidden) $("signTitle").textContent = info.documents.length > 1 ? T("signFor", { name: d.name }) : T("sign");
+    for (const mark of document.querySelectorAll(".mark:not(.mine)")) mark.textContent = T("fieldDone");
+    refresh();
+  }
+}
+$("langs").replaceChildren(
+  ...LANGS.map((l) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.lang = l;
+    b.lang = HTML_LANG[l];
+    b.textContent = LABEL[l];
+    b.addEventListener("click", () => {
+      if (l === lang) return;
+      // 同意的文字跟着语言变，所以换语言要重新勾选。
+      $("agree").checked = false;
+      lang = l;
+      const url = new URL(location.href);
+      url.searchParams.set("lang", l);
+      history.replaceState(null, "", url);
+      relabel();
+    });
+    return b;
+  }),
+);
+applyStatic();
+sayKey("loading");
 load().catch((cause) => cause.gate || say(cause.message, "error"));

@@ -37,7 +37,7 @@ describe("CONTRACT-07 webhook 投递", () => {
       expect(url).toBe(URL_);
       expect(init.redirect).toBe("manual");
       const body = init.body as string;
-      const [, at, v1] = /^t=(\d+),v1=([0-9a-f]+)$/.exec((init.headers as any)["x-signflow-signature"])!;
+      const [, at, v1] = /^t=(\d+),v1=([0-9a-f]+)$/.exec((init.headers as any)["x-alpha-sign-signature"])!;
       expect(v1).toBe(createHmac("sha256", t.webhookSecret).update(`${at}.${body}`).digest("hex"));
       for (const secret of ["王様", "example.test\"", "203.0.113."]) expect(body).not.toContain(secret);
     }
@@ -245,7 +245,7 @@ describe("并发", () => {
   it("发起时草稿被同时改了：不发，或改不了；不会发出没看过的内容", async () => {
     const t = await tenant();
     const d = await draft(t);
-    const [s, u] = await Promise.all([t.call(`/contracts/${d.id}/send`, "POST", {}), t.call(`/contracts/${d.id}`, "PATCH", { amount: "¥1" })]);
+    const [s, u] = await Promise.all([t.call(`/contracts/${d.id}/send`, "POST", {}), t.call(`/contracts/${d.id}`, "PATCH", { metadata: { amount: "¥1" } })]);
     const c = await t.ok(`/contracts/${d.id}`);
     if (s.status === 200) expect([u.status === 200 || u.status === 409, c.status]).toEqual([true, "awaiting_signature"]);
     else expect([s.status, u.status, c.status]).toEqual([409, 200, "draft"]);
@@ -261,7 +261,7 @@ describe("并发", () => {
         ...target.env,
         FILES: {
           get: async (key: string) => {
-            await target.update(t.id, { id: "u2", name: "別の担当" }, d.id, { amount: "¥1" });
+            await target.update(t.id, { id: "u2", name: "別の担当" }, d.id, { metadata: { amount: "¥1" } });
             return files.get(key);
           },
           put: (...x: unknown[]) => files.put(...x),
@@ -301,13 +301,35 @@ describe("数据库升级", () => {
       expect(q.exec("SELECT COUNT(*) AS n FROM passcodes").one()).toEqual({ n: 0 });
     });
   });
+  it("旧的不动产填写项搬进 metadata，已缔结的合同也搬，搬完照样锁定", async () => {
+    const t = await tenant();
+    await t.ok("/contracts");
+    await runInDurableObject(store(t.id), async (_, state) => {
+      await state.storage.deleteAll();
+      migrate(state.storage, 3);
+      const q = state.storage.sql;
+      q.exec("INSERT INTO contracts(id,title,property,amount,contract_date,special_terms,status,created_at) VALUES('c1','旧','物件A','¥1','2026-12-01','','draft','2026-11-25')");
+      q.exec("INSERT INTO contracts(id,title,property,amount,contract_date,special_terms,status,created_at) VALUES('c2','旧2','','','','','draft','2026-11-25')");
+      q.exec("UPDATE contracts SET status='cancelled' WHERE id='c2'");
+      migrate(state.storage);
+      const rows = q.exec<{ id: string; metadata: string }>("SELECT id,metadata FROM contracts ORDER BY id").toArray();
+      expect(rows.map((r) => [r.id, JSON.parse(r.metadata)])).toEqual([
+        ["c1", { property: "物件A", amount: "¥1", contractDate: "2026-12-01" }],
+        ["c2", {}],
+      ]);
+      expect(() => q.exec("UPDATE contracts SET metadata='{\"x\":\"1\"}' WHERE id='c2'")).toThrow();
+      q.exec("INSERT INTO usage(id,contract_id,kind,quantity,at) VALUES('u1','c1','envelope.sent',1,'')");
+      expect(() => q.exec("DELETE FROM usage")).toThrow();
+      expect(() => q.exec("UPDATE usage SET quantity=2")).toThrow();
+    });
+  });
   it("版本比代码新就拒绝启动，不硬跑", async () => {
     const t = await tenant();
     await t.ok("/contracts");
     await runInDurableObject(store(t.id), (_, state) => {
       state.storage.sql.exec("UPDATE metadata SET value='99' WHERE key='schema_version'");
       expect(() => migrate(state.storage)).toThrow("unsupported_schema_version");
-      state.storage.sql.exec("UPDATE metadata SET value='3' WHERE key='schema_version'");
+      state.storage.sql.exec("UPDATE metadata SET value='4' WHERE key='schema_version'");
     });
   });
 });
@@ -382,18 +404,22 @@ describe("接口边界", () => {
     expect(await code(await t.call(`/contracts/${id}/documents?name=x`, "POST", { a: 1 }))).toEqual([415, "pdf_only"]);
   });
   it("测试台：页面、跳转、404 照原样给，都带安全头，不会变成空白页", async () => {
-    const get = (path: string, asset: Response) =>
-      worker.fetch(new Request(`https://sign.test${path}`), { ...env, CONSOLE_ENABLED: "true", ASSETS: { fetch: async () => asset } as any });
-    const page = await get("/console/", new Response("<html>", { headers: { "Content-Type": "text/html; charset=utf-8" } }));
-    expect([page.status, await page.text(), page.headers.get("Content-Type")]).toEqual([200, "<html>", "text/html; charset=utf-8"]);
-    const moved = await get("/console", new Response(null, { status: 307, headers: { Location: "/console/" } }));
-    expect([moved.status, moved.headers.get("Location")]).toEqual([307, "/console/"]);
-    expect((await get("/console/nope.js", new Response(null, { status: 404 }))).status).toBe(404);
-    for (const r of [page, moved]) {
+    const get = (path: string) => worker.fetch(new Request(`https://sign.test${path}`), { ...env, CONSOLE_ENABLED: "true" });
+    const page = await get("/console/");
+    expect([page.status, page.headers.get("Content-Type")]).toEqual([200, "text/html; charset=utf-8"]);
+    expect(await page.text()).toContain("console.js");
+    const moved = await get("/console");
+    expect([moved.status, moved.headers.get("Location")]).toEqual([308, "/console/"]);
+    expect((await get("/console/nope.js")).status).toBe(404);
+    expect((await worker.fetch(new Request("https://sign.test/console/"), env)).status).toBe(404);
+    for (const r of [page]) {
       expect(r.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
       expect(r.headers.get("Cache-Control")).toBe("no-store");
       expect(r.headers.get("X-Frame-Options")).toBe("DENY");
     }
+    const sign = await worker.fetch(new Request("https://sign.test/sign/"), env);
+    expect([sign.status, sign.headers.get("X-Robots-Tag")]).toEqual([200, "noindex, nofollow"]);
+    expect((await worker.fetch(new Request("https://sign.test/vendor/pdfjs/pdf.min.mjs"), env)).headers.get("Content-Type")).toContain("javascript");
   });
   it("健康检查和安全响应头", async () => {
     const r = await SELF.fetch("https://sign.test/health/ready");

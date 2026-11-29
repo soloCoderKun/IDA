@@ -11,3 +11,8 @@ main { max-width: 860px; margin: 0 auto; padding: 16px; padding-bottom: calc(24p
 .agree input { width: 22px; height: 22px; min-height: 22px; flex: none; margin-top: 2px; }
 .wide { width: 100%; }
 #code { margin: 4px 0 8px; font-variant-numeric: tabular-nums; letter-spacing: 0.1em; }
+.top .bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.langs { display: flex; gap: 4px; }
+.langs button { min-height: 32px; padding: 0 10px; font-size: 13px; border-color: transparent; background: transparent; color: var(--muted); }
+.langs button[aria-pressed="true"] { color: var(--ink); border-color: var(--line-strong); background: var(--panel); }
+.top > * { max-width: 828px; margin-left: auto; margin-right: auto; }

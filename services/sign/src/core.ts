@@ -6,7 +6,6 @@ export interface Env {
   DIRECTORY: D1Database;
   FILES: R2Bucket;
   TENANTS: DurableObjectNamespace<TenantSigning>;
-  ASSETS: Fetcher;
   EMAIL?: SendEmail;
   PUBLIC_LIMIT?: RateLimit;
   ENVIRONMENT: string;
@@ -17,11 +16,18 @@ export interface Env {
   MAX_PDF_BYTES: string;
   MASTER_KEY: string;
   ADMIN_TOKEN: string;
+  APPLY_LIMIT?: RateLimit;
+  PDF_SIGNING?: string;
+  TSA_URL?: string;
+  SIGNING_KEY?: string;
+  SIGNING_CERT?: string;
 }
 
 // 状态与角色只从 data/enums.json 取，不在代码里另写一份。
 export const CONTRACT_STATUS = enums.contract_status as string[];
 export const RECIPIENT_ROLE = enums.contract_recipient_role as string[];
+export const LOCALES = enums.locale as ["ja", "en", "zh"];
+export type Locale = (typeof LOCALES)[number];
 
 export class Fault extends Error {
   constructor(
@@ -87,13 +93,22 @@ export interface LinkParts {
 export const linkMac = (env: Env, p: LinkParts) =>
   derive(env, "link", [p.tenantId, p.contractId, p.recipientId, p.nonce].join("\n"));
 // token 放在 # 后面：不会发给服务器，也就不会进日志和 Referer。
-export const linkUrl = (env: Env, route: string, p: LinkParts) =>
-  `${env.PUBLIC_ORIGIN}/sign/#${route}.${p.recipientId}.${linkMac(env, p)}`;
+// 签署人设了语言时加 ?lang=（不是秘密），口令页在打开前就能用对的语言。
+export const linkUrl = (env: Env, route: string, p: LinkParts, locale: string | null = null) =>
+  `${env.PUBLIC_ORIGIN}/sign/${locale ? `?lang=${locale}` : ""}#${route}.${p.recipientId}.${linkMac(env, p)}`;
 // 口令只有 8 位数字，混入主密钥算哈希，数据库单独泄露也试不出来；明文不保存（CONTRACT-11）。
 export const newPasscode = () => String(randomInt(0, 100_000_000)).padStart(8, "0");
 export const passcodeHash = (env: Env, tenantId: string, recipientId: string, epoch: number, code: string) =>
   derive(env, "passcode", [tenantId, recipientId, epoch, code].join("\n"));
 export const webhookSecret = (env: Env, tenantId: string) => derive(env, "webhook", tenantId);
+// 产品页：IP 只以哈希保存（限流用）；表单带签过名的发出时间，挡掉机器人秒填和重放旧页面。
+export const ipHash = (env: Env, ip: string) => derive(env, "apply-ip", ip);
+export const formStamp = (env: Env, at = Date.now()) => `${at}.${derive(env, "form", String(at))}`;
+export function stampAge(env: Env, stamp: string) {
+  const [at, mac] = stamp.split(".");
+  if (!/^\d{13}$/.test(at ?? "") || !mac || !sameText(mac, derive(env, "form", at))) return null;
+  return Date.now() - Number(at);
+}
 
 // work/ 放草稿文件，sealed/ 放发起后的原文件和成品；sealed/ 可以单独加 R2 保留锁。
 export const fileKey = (zone: "work" | "sealed", tenantId: string, rest: string) =>

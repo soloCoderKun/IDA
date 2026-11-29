@@ -234,17 +234,20 @@ function drawSide() {
   side.hidden = false;
   if (c.status === "draft") {
     const people = el("div");
-    const add = (r = { role: "signer", name: "", email: "" }) => {
+    const add = (r = { role: "signer", name: "", email: "", locale: null }) => {
       const role = el("select", { ariaLabel: "角色" }, el("option", { value: "signer", textContent: "签署人" }), el("option", { value: "viewer", textContent: "只看" }));
       role.value = r.role;
-      const row = el("div", { className: "person" }, role, el("input", { placeholder: "姓名", value: r.name, ariaLabel: "姓名" }), el("input", { placeholder: "邮箱（可空）", value: r.email ?? "", ariaLabel: "邮箱", type: "email" }));
+      // 签署页和邮件的语言；空＝按签署人的浏览器
+      const lang = el("select", { ariaLabel: "语言" }, el("option", { value: "", textContent: "语言：按浏览器" }), el("option", { value: "ja", textContent: "日本語" }), el("option", { value: "en", textContent: "English" }), el("option", { value: "zh", textContent: "中文" }));
+      lang.value = r.locale ?? "";
+      const row = el("div", { className: "person" }, role, el("input", { placeholder: "姓名", value: r.name, ariaLabel: "姓名" }), el("input", { placeholder: "邮箱（可空）", value: r.email ?? "", ariaLabel: "邮箱", type: "email" }), lang);
       row.dataset.id = r.id ?? "";
       people.append(row);
     };
     c.recipients.forEach(add);
     if (!c.recipients.length) add();
     const rows = () =>
-      [...people.children].map((row) => ({ ...(row.dataset.id ? { id: row.dataset.id } : {}), role: row.children[0].value, name: row.children[1].value.trim(), email: row.children[2].value.trim() || null }));
+      [...people.children].map((row) => ({ ...(row.dataset.id ? { id: row.dataset.id } : {}), role: row.children[0].value, name: row.children[1].value.trim(), email: row.children[2].value.trim() || null, locale: row.children[3].value || null }));
     const changed = () => participantsChanged(c.recipients, rows());
     const save = async () => {
       const recipients = rows().filter((r) => r.name);

@@ -117,6 +117,34 @@ const migrations: readonly (readonly string[])[] = [
       hash TEXT PRIMARY KEY, recipient_id TEXT NOT NULL REFERENCES recipients(id), epoch INTEGER NOT NULL, expires_at INTEGER NOT NULL)`,
     `CREATE INDEX passes_recipient ON passes(recipient_id)`,
   ],
+  [
+    // Alpha Sign：不动产专用的填写项（物件、金额、契约日、特约）改为通用的 metadata（键值对）。
+    // 旧列留着不删（触发器引用它们），旧值搬进 metadata；之后只读写 metadata。
+    `ALTER TABLE contracts ADD COLUMN metadata TEXT NOT NULL DEFAULT '{}'`,
+    `DROP TRIGGER contracts_terminal`,
+    `DROP TRIGGER contracts_locked`,
+    `UPDATE contracts SET metadata=(SELECT COALESCE(json_group_object(k,v),'{}') FROM (
+      SELECT 'property' AS k, property AS v WHERE property<>'' UNION ALL
+      SELECT 'amount', amount WHERE amount<>'' UNION ALL
+      SELECT 'contractDate', contract_date WHERE contract_date<>'' UNION ALL
+      SELECT 'specialTerms', special_terms WHERE special_terms<>''))`,
+    `CREATE TRIGGER contracts_terminal BEFORE UPDATE ON contracts WHEN OLD.status IN ('concluded','cancelled')
+      BEGIN SELECT RAISE(ABORT,'terminal contract'); END`,
+    `CREATE TRIGGER contracts_locked BEFORE UPDATE OF title,property,amount,contract_date,special_terms,metadata,external_ref ON contracts
+      WHEN OLD.status<>'draft' BEGIN SELECT RAISE(ABORT,'content locked'); END`,
+    // 签署页和邮件的语言（ja／en／zh）；NULL 表示按浏览器。
+    `ALTER TABLE recipients ADD COLUMN locale TEXT CHECK(locale IN ('ja','en','zh'))`,
+    `DROP TRIGGER recipients_identity`,
+    `CREATE TRIGGER recipients_identity BEFORE UPDATE OF role,name,email,position,locale ON recipients
+      WHEN (SELECT status FROM contracts WHERE id=OLD.contract_id)<>'draft' BEGIN SELECT RAISE(ABORT,'content locked'); END`,
+    // 按件计量：每次发起记一条，和发起在同一个事务里；alarm 再同步到 D1（按 id 去重）。
+    `CREATE TABLE usage (
+      id TEXT PRIMARY KEY, contract_id TEXT NOT NULL, kind TEXT NOT NULL, quantity INTEGER NOT NULL,
+      at TEXT NOT NULL, synced_at TEXT)`,
+    `CREATE INDEX usage_unsynced ON usage(synced_at)`,
+    `CREATE TRIGGER usage_no_delete BEFORE DELETE ON usage BEGIN SELECT RAISE(ABORT,'usage is append only'); END`,
+    `CREATE TRIGGER usage_fixed BEFORE UPDATE OF id,contract_id,kind,quantity,at ON usage BEGIN SELECT RAISE(ABORT,'usage is append only'); END`,
+  ],
 ];
 
 /** upTo 只给升级测试用：先停在旧版本，再升到最新。 */

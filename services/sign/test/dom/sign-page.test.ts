@@ -25,11 +25,12 @@ const doc = (id: string) => ({
   signedAt: signed.has(id) ? "2026-11-25T00:00:00Z" : null,
   fields: [{ page: 1, x: 0.1, y: 0.1, width: 0.3, height: 0.1 }],
 });
-async function start(ids: string[]) {
+async function start(ids: string[], opts: { search?: string; locale?: string | null } = {}) {
   vi.resetModules();
   const fresh: any = await import("./fake-pdfjs.mjs" as string);
   Object.assign(fresh.control, { pages: control.pages, fail: control.fail, painted: control.painted });
   document.body.innerHTML = html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
+  history.replaceState(null, "", `/sign/${opts.search ?? "?lang=ja"}`);
   location.hash = "#route-route-ro.recipient-rec.mac-mac-mac-m";
   vi.stubGlobal("fetch", async (url: string, options: any = {}) => {
     const json = (v: unknown) => new Response(JSON.stringify(v));
@@ -41,7 +42,7 @@ async function start(ids: string[]) {
     }
     if (gated) return new Response(JSON.stringify({ error: { code: "passcode_required", detail: { state: "issued" } } }), { status: 403 });
     if (url.endsWith("/open"))
-      return json({ company: "c", title: "t", name: "n", role: "signer", contractStatus: "awaiting_signature", status: "viewed", consent: { version: "v", text: "同意" }, documents: ids.map(doc) });
+      return json({ company: "c", title: "t", name: "n", role: "signer", contractStatus: "awaiting_signature", status: "viewed", locale: opts.locale ?? null, consent: { version: "v", text: "同意", texts: { ja: "同意", en: "I agree", zh: "我同意" } }, documents: ids.map(doc) });
     if (url.endsWith("/sign")) {
       const body = JSON.parse(options.body);
       posts.push(body);
@@ -275,5 +276,36 @@ describe("CONTRACT-11 口令页", () => {
     await tick();
     await submit("12345678");
     expect([$("gate").hidden, $("docName").textContent, document.querySelectorAll("#pages .page").length]).toEqual([true, "A", 1]);
+  });
+});
+
+describe("签署页三语", () => {
+  it("三种语言的键一致", async () => {
+    const { TEXT } = await import("../../public/sign/i18n.js" as string);
+    for (const l of ["en", "zh"]) expect(Object.keys(TEXT[l]).sort()).toEqual(Object.keys(TEXT.ja).sort());
+  });
+  it("网址 ?lang=en：英文；没指定时按签署人设定（zh）", async () => {
+    await start(["A"], { search: "?lang=en", locale: "zh" });
+    expect([document.documentElement.lang, $("save").textContent, $("who").textContent, $("consent").textContent]).toEqual(["en", "Save PDF", "n", "I agree"]);
+    await start(["A"], { search: "", locale: "zh" });
+    expect([document.documentElement.lang, $("save").textContent, $("consent").textContent]).toEqual(["zh-Hans", "保存 PDF", "我同意"]);
+    expect($("state").textContent).toContain("尚未签名的文件");
+  });
+  it("切换语言：文字、网址都变，已勾的同意要重勾；提交带上看到的语言", async () => {
+    await start(["A"]);
+    draw();
+    agree();
+    [...document.querySelectorAll<HTMLButtonElement>("#langs button")].find((b) => b.dataset.lang === "en")!.click();
+    expect([$("sign").textContent, $("agree").checked, $("sign").disabled, location.search, $("consent").textContent]).toEqual(["Sign", false, true, "?lang=en", "I agree"]);
+    expect($("state").textContent).toContain("Documents left to sign: 1");
+    agree();
+    $("sign").click();
+    await tick();
+    expect(posts[0].consentLocale).toBe("en");
+  });
+  it("口令页在打开前就用网址里的语言", async () => {
+    gated = true;
+    await start(["A"], { search: "?lang=zh" });
+    expect([$("gate").hidden, $("title").textContent, $("state").textContent]).toEqual([false, "电子签名", "需要输入口令才能查看内容。"]);
   });
 });

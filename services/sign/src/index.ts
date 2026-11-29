@@ -5,6 +5,7 @@ import {
   type Actor,
   CONTRACT_STATUS,
   type Env,
+  LOCALES,
   Fault,
   RECIPIENT_ROLE,
   checkKey,
@@ -21,6 +22,8 @@ import {
   webhookSecret,
 } from "./core";
 import { inspectPdf } from "./pdf";
+import { registerSite } from "./site/pages";
+import { r2Static, staticFile } from "./static";
 import { PASS_HOURS, TenantSigning } from "./tenant";
 
 export { TenantSigning };
@@ -62,9 +65,10 @@ app.use("*", async (c, next) => {
   h.set("X-Content-Type-Options", "nosniff");
   h.set("Referrer-Policy", "no-referrer");
   h.set("X-Frame-Options", "DENY");
-  h.set("X-Robots-Tag", "noindex, nofollow");
   h.set("Strict-Transport-Security", "max-age=31536000");
-  if (!c.req.path.startsWith("/console")) {
+  // 产品页自己定 CSP、缓存和 robots；其余（接口）一律最严。
+  if (!h.has("X-Robots-Tag")) h.set("X-Robots-Tag", "noindex, nofollow");
+  if (!c.req.path.startsWith("/console") && !h.has("Content-Security-Policy")) {
     h.set("Cache-Control", "no-store");
     h.set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'");
   }
@@ -75,9 +79,14 @@ app.onError((cause, c) => {
   console.error("signflow", cause instanceof Error ? cause.message : "unknown");
   return c.json({ error: { code: "internal" } }, 500);
 });
-app.notFound((c) => c.json({ error: { code: "not_found" } }, 404));
+app.notFound(
+  async (c) =>
+    staticFile(c.req.path, c.req.method) ??
+    (c.req.method === "GET" ? await r2Static(c.env.FILES, c.req.path) : null) ??
+    c.json({ error: { code: "not_found" } }, 404),
+);
 
-app.get("/health/live", (c) => c.json({ ok: true, service: "signflow" }));
+app.get("/health/live", (c) => c.json({ ok: true, service: "alpha-sign" }));
 app.get("/health/ready", async (c) => {
   const checks = {
     directory: await c.env.DIRECTORY.prepare("SELECT 1 FROM tenants LIMIT 1")
@@ -179,7 +188,43 @@ app.delete("/admin/tenants/:id/keys/:keyId", async (c) => {
   return c.json({ ok: true });
 });
 
-// ---------- 调用方接口（REAGENT 等后端用；租户只由密钥决定） ----------
+app.get("/admin/applications", async (c) => {
+  const q = z
+    .object({ status: z.enum(["new", "contacted", "approved", "rejected"]).optional(), limit: z.coerce.number().int().min(1).max(200).default(50) })
+    .safeParse(c.req.query());
+  need(q.success, 422, "invalid_input");
+  const { results } = await c.env.DIRECTORY.prepare(
+    `SELECT id,created_at AS createdAt,company,name,email,volume,tools,lang,message,page_lang AS pageLang,status,note,updated_at AS updatedAt
+     FROM applications WHERE (?1 IS NULL OR status=?1) ORDER BY created_at DESC LIMIT ?2`,
+  )
+    .bind(q.data.status ?? null, q.data.limit)
+    .all<Record<string, string>>();
+  return c.json({ applications: results.map((r) => ({ ...r, tools: JSON.parse(r.tools) })) });
+});
+app.patch("/admin/applications/:id", async (c) => {
+  const input = await json(c, z.object({ status: z.enum(["new", "contacted", "approved", "rejected"]), note: block(2000).optional() }));
+  const done = await c.env.DIRECTORY.prepare("UPDATE applications SET status=?,note=COALESCE(?,note),updated_at=? WHERE id=?")
+    .bind(input.status, input.note ?? null, nowIso(), c.req.param("id"))
+    .run();
+  need(done.meta.changes, 404, "not_found");
+  return c.json({ ok: true });
+});
+// 按件计量（为以后 Stripe 按件收费准备）：按租户、按月汇总 D1 里已同步的记录。
+const month = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+app.get("/admin/usage", async (c) => {
+  const q = z.object({ month: month.optional(), tenant: z.string().max(64).optional() }).safeParse(c.req.query());
+  need(q.success, 422, "invalid_input");
+  const { results } = await c.env.DIRECTORY.prepare(
+    `SELECT tenant_id AS tenantId, substr(at,1,7) AS month, kind, SUM(quantity) AS quantity, COUNT(*) AS records
+     FROM usage WHERE (?1 IS NULL OR substr(at,1,7)=?1) AND (?2 IS NULL OR tenant_id=?2)
+     GROUP BY tenant_id, month, kind ORDER BY month DESC, tenant_id`,
+  )
+    .bind(q.data.month ?? null, q.data.tenant ?? null)
+    .all();
+  return c.json({ usage: results });
+});
+
+// ---------- 调用方接口（客户的后端、插件用；租户只由密钥决定） ----------
 app.use("/v1/*", async (c, next) => {
   const key = bearer(c, "Bearer");
   need(/^sfk_[\w-]{20,120}$/.test(key), 401, "unauthorized");
@@ -208,12 +253,14 @@ function actor(c: Context<App>): Actor {
   return parsed.data;
 }
 
+// 通用的键值对（例如 amount、counterparty、contractDate），由调用方自己定义；整体替换。
+const metadata = z
+  .record(z.string().regex(/^[A-Za-z][A-Za-z0-9_.-]{0,39}$/), block(2000))
+  .refine((m) => Object.keys(m).length <= 30, { message: "too_many_keys" })
+  .refine((m) => JSON.stringify(m).length <= 16_000, { message: "metadata_too_large" });
 const draftFields = {
   title: line(120),
-  property: line(200, 0),
-  amount: line(120, 0),
-  contractDate: z.union([z.literal(""), z.iso.date()]),
-  specialTerms: block(4000),
+  metadata,
   externalRef: line(200).nullable(),
 };
 app.get("/v1/contracts", async (c) => {
@@ -235,10 +282,7 @@ app.post("/v1/contracts", async (c) => {
     c,
     z.object({
       title: draftFields.title,
-      property: draftFields.property.default(""),
-      amount: draftFields.amount.default(""),
-      contractDate: draftFields.contractDate.default(""),
-      specialTerms: draftFields.specialTerms.default(""),
+      metadata: draftFields.metadata.default({}),
       externalRef: draftFields.externalRef.default(null),
     }),
   );
@@ -316,6 +360,7 @@ app.put("/v1/contracts/:id/recipients", async (c) => {
             role: z.enum(RECIPIENT_ROLE as [string, ...string[]]),
             name: line(80),
             email: z.email().max(254).nullable().default(null),
+            locale: z.enum(LOCALES).nullable().default(null),
           }),
         )
         .max(20),
@@ -414,6 +459,11 @@ app.get("/v1/events", async (c) => {
   need(q.success, 422, "invalid_input");
   return c.json({ events: unwrap(await stub(c).feed(tid(c), q.data.after, q.data.limit)) });
 });
+app.get("/v1/usage", async (c) => {
+  const q = z.object({ month: month.optional() }).safeParse(c.req.query());
+  need(q.success, 422, "invalid_input");
+  return c.json({ usage: unwrap(await stub(c).usage(tid(c), q.data.month ?? null)) });
+});
 app.get("/v1/dev/mail", async (c) =>
   c.json({ mail: unwrap(await stub(c).localMail(tid(c), c.get("tenant"))) }),
 );
@@ -483,6 +533,7 @@ app.post("/sign-api/sign", async (c) => {
     z.object({
       consent: z.literal(true),
       consentVersion: z.string().max(40),
+      consentLocale: z.enum(LOCALES).default("ja"),
       documentId: z.string().max(64),
       documentSha256: z.string().regex(/^[0-9a-f]{64}$/),
       ink: z.object({
@@ -494,18 +545,17 @@ app.post("/sign-api/sign", async (c) => {
   return c.json(unwrap(await s.store.sign(s.tenant.id, s.recipientId, s.mac, s.pass, input, client(c))));
 });
 
+// ---------- 产品页、法律页、申请表单 ----------
+registerSite(app);
+
 // ---------- 测试台：默认关闭 ----------
 app.get("/console/*", async (c) => {
   need(c.env.CONSOLE_ENABLED === "true", 404, "not_found");
-  // 跳转（/console → /console/）和 404 要照原样给出去，不能变成空白的 200。
-  const asset = await c.env.ASSETS.fetch(c.req.raw);
-  const page = new Response(asset.body, asset);
-  page.headers.set("Cache-Control", "no-store");
-  page.headers.set(
-    "Content-Security-Policy",
-    "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; img-src 'self' blob: data:; font-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self' blob:; frame-src blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
-  );
-  return page;
+  return staticFile(c.req.path, c.req.method) ?? c.json({ error: { code: "not_found" } }, 404);
+});
+app.get("/console", (c) => {
+  need(c.env.CONSOLE_ENABLED === "true", 404, "not_found");
+  return c.redirect("/console/", 308);
 });
 
 export default app;

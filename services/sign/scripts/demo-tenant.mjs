@@ -7,7 +7,7 @@ const vars = Object.fromEntries(
     .filter((l) => l.includes("="))
     .map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]),
 );
-const name = process.argv[2] ?? "テスト不動産";
+const name = process.argv[2] ?? "テスト株式会社";
 const id = `demo-${Date.now().toString(36)}`;
 const response = await fetch(`${vars.PUBLIC_ORIGIN}/admin/tenants`, {
   method: "POST",

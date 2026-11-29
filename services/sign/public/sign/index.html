@@ -11,27 +11,27 @@
 <script type="module" src="/sign/sign.js"></script>
 </head>
 <body>
-<header class="top"><small id="company"></small><h1 id="title">電子署名</h1><p class="muted" id="who"></p></header>
+<header class="top"><div class="bar"><small id="company"></small><nav class="langs" id="langs" aria-label="Language / 言語 / 语言"></nav></div><h1 id="title">電子署名</h1><p class="muted" id="who"></p></header>
 <main>
   <div class="note" id="state" role="status" aria-live="polite">読み込んでいます…</div>
   <form class="card" id="gate" hidden>
-    <label for="code">暗証番号（数字 8 桁）</label>
+    <label for="code" data-t="codeLabel">暗証番号（数字 8 桁）</label>
     <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="20" aria-describedby="gateNote">
-    <p class="muted" id="gateNote">担当者から電話などでお知らせした番号を入力してください。</p>
+    <p class="muted" id="gateNote" data-t="codeNote">担当者から電話などでお知らせした番号を入力してください。</p>
     <p class="note error" id="gateError" role="alert" hidden></p>
-    <button type="submit" class="primary wide">確認する</button>
+    <button type="submit" class="primary wide" data-t="codeSubmit">確認する</button>
   </form>
-  <button type="button" id="retry" hidden>もう一度表示</button>
-  <nav class="row docs" id="docs" aria-label="文書" hidden></nav>
-  <section aria-label="文書の内容"><div class="row doc-head" id="docHead" hidden><b id="docName"></b><button type="button" id="save">PDF を保存</button></div><div class="pages" id="pages"></div></section>
-  <section class="card sign" id="signBox" aria-label="署名" hidden>
+  <button type="button" id="retry" hidden data-t="retry">もう一度表示</button>
+  <nav class="row docs" id="docs" data-t-aria="docsNav" aria-label="文書" hidden></nav>
+  <section data-t-aria="docContent" aria-label="文書の内容"><div class="row doc-head" id="docHead" hidden><b id="docName"></b><button type="button" id="save" data-t="save">PDF を保存</button></div><div class="pages" id="pages"></div></section>
+  <section class="card sign" id="signBox" data-t-aria="signRegion" aria-label="署名" hidden>
     <h2 id="signTitle">署名</h2>
-    <p class="muted">下の枠の中に、指またはマウスで署名を書いてください。</p>
-    <canvas id="pad" aria-label="署名を書く枠"></canvas>
-    <div class="row"><button type="button" id="clear">書き直す</button></div>
+    <p class="muted" data-t="signHint">下の枠の中に、指またはマウスで署名を書いてください。</p>
+    <canvas id="pad" data-t-aria="padLabel" aria-label="署名を書く枠"></canvas>
+    <div class="row"><button type="button" id="clear" data-t="clear">書き直す</button></div>
     <label class="agree"><input type="checkbox" id="agree"><span id="consent"></span></label>
     <p class="note error" id="error" role="alert" hidden></p>
-    <button type="button" class="primary wide" id="sign" disabled>署名する</button>
+    <button type="button" class="primary wide" id="sign" disabled data-t="submit">署名する</button>
   </section>
 </main>
 </body>

@@ -3,3 +3,4 @@
 public/vendor/
 dist/
 coverage/
+src/static.gen.ts

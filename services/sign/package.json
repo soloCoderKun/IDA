@@ -1,9 +1,9 @@
 {
-  "name": "@reagent/signflow",
+  "name": "alpha-sign",
   "private": true,
   "type": "module",
   "scripts": {
-    "assets": "node scripts/copy-pdfjs.mjs",
+    "assets": "node scripts/copy-pdfjs.mjs && node scripts/static.mjs",
     "migrate:local": "wrangler d1 migrations apply DIRECTORY --local",
     "dev": "node scripts/dev-vars.mjs && npm run migrate:local && wrangler dev --port 8799",
     "demo": "node scripts/demo-tenant.mjs",
@@ -12,7 +12,10 @@
     "test": "vitest run",
     "coverage": "vitest run --coverage",
     "smoke": "node test/smoke.mjs",
-    "deploy:staging": "wrangler d1 migrations apply DIRECTORY --remote --env staging && wrangler deploy --env staging"
+    "fonts": "node scripts/fonts.mjs",
+    "deploy:preview": "wrangler d1 migrations apply DIRECTORY --remote --env preview && wrangler deploy --env preview",
+    "pretest": "npm run assets",
+    "precheck": "npm run assets"
   },
   "dependencies": {
     "hono": "4.13.18",
