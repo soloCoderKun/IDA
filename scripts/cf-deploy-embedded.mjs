@@ -5,7 +5,7 @@
 // （例：Claude Code のクラウド環境）では 401 になる。この方式では静的ファイル（約 1MB）を Worker の
 // スクリプトに同梱し、Worker 自身が配信する。API トークンだけで完結し、無料枠の上限（圧縮後 3MB）に収まる。
 //
-// 使い方: npm run cf:build && node scripts/cf-deploy-embedded.mjs [--dry-run]
+// 使い方: npm run cf:build && node scripts/cf-deploy-embedded.mjs [--env preview] [--dry-run]
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
@@ -68,12 +68,14 @@ const src = readFileSync(path.join(root, "wrangler.jsonc"), "utf8").replace(/^\s
 const cfg = JSON.parse(src);
 delete cfg.assets;
 cfg.main = "embedded-worker.mjs";
-for (const d of cfg.d1_databases ?? []) d.migrations_dir = "../migrations";
+for (const d of [...(cfg.d1_databases ?? []), ...Object.values(cfg.env ?? {}).flatMap((e) => e.d1_databases ?? [])]) d.migrations_dir = "../migrations";
 delete cfg.$schema;
 const cfgPath = path.join(root, ".open-next", "wrangler.embedded.json");
 writeFileSync(cfgPath, JSON.stringify(cfg, null, 2));
 console.log(`embedded ${Object.keys(files).length} static files`);
 
 const args = ["wrangler", "deploy", "--config", cfgPath];
+const envIdx = process.argv.indexOf("--env");
+if (envIdx > 0) args.push("--env", process.argv[envIdx + 1]);
 if (process.argv.includes("--dry-run")) args.push("--dry-run", "--outdir", path.join(root, ".open-next", "dry-run"));
 execFileSync("npx", args, { stdio: "inherit" });

@@ -28,5 +28,32 @@
     "IDA_AI_TOTAL_BUDGET_USD": "0",
     "IDA_DEMO_MODE": "on",
     "IDA_AI_MODEL": "claude-opus-5-5"
+  },
+  "env": {
+    // プレビュー環境：画面の変更はまずここに出して確認してもらい、了承後に本番へ。
+    // 本番とは別の Worker・別の D1。AI は固定出力（demo）なので実 GPT の課金は発生しない。
+    // デプロイ: npm run cf:deploy:preview
+    "preview": {
+      "name": "ida-preview",
+      "routes": [{ "pattern": "preview-ida.attention-alpha.com", "custom_domain": true }],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "ida-preview",
+          // `npm run cf:setup -- --env preview` で作成した ID に置き換わる
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "vars": {
+        "IDA_AI_PROVIDER": "demo",
+        "IDA_AI_MODEL_OPENAI": "gpt-5.5",
+        "IDA_AI_DAILY_BUDGET_USD": "5",
+        "IDA_AI_IP_DAILY_BUDGET_USD": "2",
+        "IDA_AI_TOTAL_BUDGET_USD": "0",
+        "IDA_DEMO_MODE": "on",
+        "IDA_AI_MODEL": "claude-opus-5-5"
+      }
+    }
   }
 }

@@ -108,6 +108,15 @@ npm run cf:deploy:embedded    # 把静态文件（约 1MB）打包进 Worker 脚
 
 目前线上版本就是用这种方式部署的。
 
+### 预览环境（先预览，确认后再上线）
+
+画面的改动先部署到预览环境 **https://preview-ida.attention-alpha.com**，确认「上线」后再部署到正式环境。预览环境是独立的 Worker（`ida-preview`）和独立的 D1（`ida-preview`），AI 固定为 `demo`（固定输出，不调用真实 GPT，不产生费用）。
+
+```bash
+npm run cf:setup -- --env preview   # 第一次：创建 D1 "ida-preview"，把 ID 写进 wrangler.jsonc 的 env.preview
+npm run cf:deploy:preview           # 构建 → 应用迁移 → 以嵌入方式部署到预览环境
+```
+
 - 环境变量在 `wrangler.jsonc` 的 `vars` 里，默认 `IDA_AI_PROVIDER=demo`、`IDA_DEMO_MODE=on`。
 - 使用真实模型：`npx wrangler secret put ANTHROPIC_API_KEY`，再把 `IDA_AI_PROVIDER` 改为 `anthropic` 后重新部署。key 只保存在 Cloudflare 的 secret 中。
 - 正式邀请码：`npx wrangler d1 execute ida --remote --command "INSERT INTO pools (id,name) VALUES ('pool_tokyo','東京・第1期'); INSERT INTO invites (code,pool_id,max_uses) VALUES ('IDA-TOKYO-01','pool_tokyo',30);"`
