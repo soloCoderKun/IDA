@@ -1,4 +1,5 @@
 import { SELF, runInDurableObject } from "cloudflare:test";
+import worker from "../src/index";
 import { beforeAll, describe, expect, it } from "vitest";
 import { formStamp } from "../src/core";
 import { LANGS, SITE } from "../src/site/i18n";
@@ -178,5 +179,47 @@ describe("签署人语言（服务端）", () => {
     expect(mail.find((m: any) => m.to === "alex@example.test").subject).toBe("[Signature requested] NDA");
     expect(mail.find((m: any) => m.to === "wang@example.test").subject).toBe("【電子署名のお願い】NDA");
     expect((await t.ok(`/contracts/${id}`)).metadata).toEqual({ counterparty: "ACME" });
+  });
+});
+
+describe("演示版", () => {
+  const demoEnv = { ...env, DEMO: "true" } as any;
+  const fetchDemo = (path: string) => worker.fetch(new Request(`https://sign.test${path}`), demoEnv);
+  it("产品页、签署页顶部有「演示、无法律效力」提示；不是演示环境就没有", async () => {
+    for (const l of LANGS) expect(await (await fetchDemo(`/${l}`)).text()).toContain(SITE[l].demoNotice);
+    expect(await (await fetchDemo("/ja/privacy")).text()).toContain(SITE.ja.demoNotice);
+    const sign = await (await fetchDemo("/sign/")).text();
+    expect(sign).toContain('class="demo"');
+    expect(sign).not.toContain("<!--DEMO-->");
+    expect(await (await get("/ja")).text()).not.toContain(SITE.ja.demoNotice);
+    expect(await (await get("/sign/")).text()).not.toContain('class="demo"');
+  });
+  it("成品 PDF 每页写明 DEMO；每个租户每天发起次数有上限", async () => {
+    const t = await tenant();
+    await runInDurableObject(env.TENANTS.getByName(t.id), (instance) => {
+      const target = instance as any;
+      target.env = { ...target.env, DEMO: "true", DEMO_SENDS_PER_DAY: "1" };
+    });
+    const d = await draft(t);
+    const { signAll } = await import("./helpers");
+    for (const token of await send(t, d.id)) await signAll(token);
+    const pdf = await (await t.call(`/contracts/${d.id}/documents/${d.documentIds[0]}/final.pdf`)).arrayBuffer();
+    const { PDFDocument, PDFArray, PDFName, PDFRawStream, decodePDFRawStream } = await import("pdf-lib");
+    const doc = await PDFDocument.load(pdf);
+    // 标准字体的文字以十六进制写进内容流："Alpha Sign DEMO"
+    const marker = [..."Alpha Sign DEMO"].map((ch) => ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, "0")).join("");
+    for (const page of doc.getPages()) {
+      const contents = page.node.get(PDFName.of("Contents"));
+      const refs = contents instanceof PDFArray ? contents.asArray() : [contents];
+      const text = refs
+        .map((ref) => doc.context.lookup(ref))
+        .map((stream) => (stream instanceof PDFRawStream ? new TextDecoder("latin1").decode(decodePDFRawStream(stream).decode()) : ""))
+        .join("");
+      expect(text.toUpperCase()).toContain(marker);
+    }
+    const e = await draft(t);
+    const r = await t.call(`/contracts/${e.id}/send`, "POST", { passcode: false });
+    expect(r.status).toBe(429);
+    expect(((await r.json()) as any).error.code).toBe("demo_daily_limit");
   });
 });

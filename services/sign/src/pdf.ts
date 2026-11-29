@@ -6,6 +6,9 @@ import {
   PDFDocument,
   PDFName,
   type PDFObject,
+  StandardFonts,
+  degrees,
+  rgb,
   PDFStream,
   lineTo,
   moveTo,
@@ -137,8 +140,9 @@ export async function sealPdf(source: ArrayBuffer, marks: Mark[], title: string)
 }
 
 /** 把手写签名画进 PDF，返回还没保存的文档（要加电子签名时由 pades.ts 接着签、保存）。 */
-export async function stampPdf(source: ArrayBuffer, marks: Mark[], title: string) {
+export async function stampPdf(source: ArrayBuffer, marks: Mark[], title: string, options: { demo?: boolean } = {}) {
   const pdf = await PDFDocument.load(source, { updateMetadata: false });
+  if (options.demo) await demoFooter(pdf);
   for (const mark of marks) {
     const page = pdf.getPage(mark.page - 1);
     const crop = page.getCropBox();
@@ -193,4 +197,14 @@ export async function stampPdf(source: ArrayBuffer, marks: Mark[], title: string
   pdf.setTitle(title);
   pdf.setModificationDate(new Date());
   return pdf;
+}
+
+/** 演示环境的成品：每页底部写一行「演示、无法律效力」（标准字体只有拉丁字母，所以用英文）。 */
+async function demoFooter(pdf: PDFDocument) {
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const text = "Alpha Sign DEMO - test signature and timestamp only, no legal effect";
+  for (const page of pdf.getPages()) {
+    const box = page.getCropBox();
+    page.drawText(text, { x: box.x + 18, y: box.y + 10, size: 7, font, color: rgb(0.55, 0.35, 0.3), rotate: degrees(0) });
+  }
 }

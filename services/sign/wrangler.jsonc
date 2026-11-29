@@ -56,11 +56,14 @@
       "preview_urls": false,
       "vars": {
         "ENVIRONMENT": "preview",
+        // 预览站同时是对外的演示版：页面和成品 PDF 标明「演示、无法律效力」；上传 3 MB、每租户每天发起 20 次
+        "DEMO": "true",
+        "DEMO_SENDS_PER_DAY": "20",
         "PUBLIC_ORIGIN": "https://preview-sign.attention-alpha.com",
         "MAIL_MODE": "off",
         "MAIL_FROM": "",
         "CONSOLE_ENABLED": "true",
-        "MAX_PDF_BYTES": "10485760",
+        "MAX_PDF_BYTES": "3145728",
         "PDF_SIGNING": "local",
         "TSA_URL": "https://freetsa.org/tsr"
       },
@@ -76,7 +79,8 @@
       "durable_objects": { "bindings": [{ "name": "TENANTS", "class_name": "TenantSigning" }] },
       "ratelimits": [
         { "name": "PUBLIC_LIMIT", "namespace_id": "7110", "simple": { "limit": 120, "period": 60 } },
-        { "name": "APPLY_LIMIT", "namespace_id": "7111", "simple": { "limit": 5, "period": 60 } }
+        { "name": "APPLY_LIMIT", "namespace_id": "7111", "simple": { "limit": 5, "period": 60 } },
+        { "name": "UPLOAD_LIMIT", "namespace_id": "7112", "simple": { "limit": 20, "period": 60 } }
       ],
       // NOTIFY：试用申请通知，只能发到 Email Routing 已验证的地址
       "send_email": [{ "name": "EMAIL" }, { "name": "NOTIFY", "destination_address": "kunjob1024@gmail.com" }]

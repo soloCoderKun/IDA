@@ -18,6 +18,9 @@ export interface Env {
   ADMIN_TOKEN: string;
   APPLY_LIMIT?: RateLimit;
   NOTIFY?: SendEmail;
+  UPLOAD_LIMIT?: RateLimit;
+  DEMO?: string;
+  DEMO_SENDS_PER_DAY?: string;
   PDF_SIGNING?: string;
   TSA_URL?: string;
   SIGNING_KEY?: string;

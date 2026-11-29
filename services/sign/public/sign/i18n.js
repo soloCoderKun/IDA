@@ -6,6 +6,7 @@ export const LABEL = { ja: "日本語", en: "English", zh: "中文" };
 export const TEXT = {
   ja: {
     pageTitle: "電子署名",
+    demoNotice: "デモ版です。この環境の署名・タイムスタンプはテスト用で、法的な効力はありません。",
     loading: "読み込んでいます…",
     codeLabel: "暗証番号（数字 8 桁）",
     codeNote: "担当者から電話などでお知らせした番号を入力してください。",
@@ -52,6 +53,7 @@ export const TEXT = {
   },
   en: {
     pageTitle: "E-signature",
+    demoNotice: "This is a demo. Signatures and timestamps in this environment are for testing only and have no legal effect.",
     loading: "Loading…",
     codeLabel: "Passcode (8 digits)",
     codeNote: "Enter the number the sender gave you by phone or another channel.",
@@ -98,6 +100,7 @@ export const TEXT = {
   },
   zh: {
     pageTitle: "电子签名",
+    demoNotice: "这是演示版。此环境中的签名和时间戳仅用于测试，不具有法律效力。",
     loading: "正在加载…",
     codeLabel: "口令（8 位数字）",
     codeNote: "请输入对方通过电话等方式告诉你的号码。",

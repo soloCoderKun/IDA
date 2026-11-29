@@ -47,11 +47,16 @@ export async function r2Static(bucket: R2Bucket, pathname: string): Promise<Resp
 }
 
 /** 找不到返回 null。目录（/sign、/sign/）给 index.html，不带斜杠的先跳转。 */
-export function staticFile(pathname: string, method: string): Response | null {
+// 演示环境：签署页和测试台顶部加「演示版、无法律效力」的提示（文字由页面脚本按语言换）。
+const DEMO_BANNER =
+  '<p class="demo" role="note" data-t="demoNotice">デモ版です。この環境の署名・タイムスタンプはテスト用で、法的な効力はありません。</p>';
+
+export function staticFile(pathname: string, method: string, demo = false): Response | null {
   if (method !== "GET" && method !== "HEAD") return null;
   if (STATIC[`${pathname}/index.html`]) return new Response(null, { status: 308, headers: { Location: `${pathname}/`, "Cache-Control": "no-store" } });
   const path = pathname.endsWith("/") ? `${pathname}index.html` : pathname;
   const body = STATIC[path];
   if (!body) return null;
-  return new Response(method === "HEAD" ? null : body, { headers: headersFor(path) });
+  const out = typeof body === "string" && path.endsWith(".html") ? body.replace("<!--DEMO-->", demo ? DEMO_BANNER : "") : body;
+  return new Response(method === "HEAD" ? null : out, { headers: headersFor(path) });
 }
