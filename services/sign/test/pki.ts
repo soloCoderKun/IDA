@@ -44,7 +44,7 @@ export async function makeCert(commonName: string, opts: { tsa?: boolean } = {})
   await cert.subjectPublicKeyInfo.importKey(keys.publicKey);
   await cert.sign(keys.privateKey, "SHA-256");
   const der = new Uint8Array(cert.toSchema(true).toBER());
-  const pkcs8 = await crypto.subtle.exportKey("pkcs8", keys.privateKey);
+  const pkcs8 = (await crypto.subtle.exportKey("pkcs8", keys.privateKey)) as ArrayBuffer;
   return { cert, der, certPem: pem("CERTIFICATE", der), keyPkcs8: b64(pkcs8), privateKey: keys.privateKey };
 }
 

@@ -26,7 +26,7 @@ async function inspect(pdf: Uint8Array) {
   const padded = Uint8Array.from(text.slice(b + 1, c - 1).match(/../g)!.map((x) => parseInt(x, 16)));
   const info = new pkijs.ContentInfo({ schema: asn1js.fromBER(padded).result });
   const signed = new pkijs.SignedData({ schema: info.content });
-  const ok = await signed.verify({ signer: 0, data: covered, checkChain: false }).catch(() => false);
+  const ok = await signed.verify({ signer: 0, data: covered.buffer, checkChain: false }).catch(() => false);
   const attrs = signed.signerInfos[0].unsignedAttrs?.attributes.map((x) => x.type) ?? [];
   return { wholeFile: a === 0 && c + d === pdf.length, ok, attrs, subFilter: /\/SubFilter \/ETSI\.CAdES\.detached/.test(text) };
 }
