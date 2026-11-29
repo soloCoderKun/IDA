@@ -107,6 +107,7 @@ export default {
     if (path === "/favicon.svg") return new Response(FAVICON, { headers: headers("image/svg+xml", "public, max-age=86400") });
     if (PNG[path]) return new Response(PNG[path], { headers: STATIC("image/png", "public, max-age=604800") });
     if (FONT_FILES[path]) return new Response(FONT_FILES[path], { headers: { ...STATIC("font/woff2", "public, max-age=31536000, immutable"), "access-control-allow-origin": "*" } });
+    if (path === "/security.txt") return Response.redirect(new URL("/.well-known/security.txt", url).toString(), 301);
     if (path === "/.well-known/security.txt") return new Response(SECURITY_TXT, { headers: headers("text/plain; charset=utf-8", "public, max-age=86400") });
     if (path === "/robots.txt") return new Response(robotsTxt(PREVIEW), { headers: headers("text/plain; charset=utf-8", "public, max-age=3600") });
     if (path === "/sitemap.xml") return new Response(sitemapXml(LASTMOD), { headers: headers("application/xml; charset=utf-8", "public, max-age=3600") });
