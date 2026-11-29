@@ -25,27 +25,29 @@ export const PRIVACY = {
 <ul>
 <li><b>アクセスログ</b>：本サイトを表示する際、IP アドレス、ブラウザの種類、参照元、アクセス日時、表示したページなどが、ホスティング事業者の Cloudflare によって処理・記録されます。</li>
 <li><b>お問い合わせ</b>：メールでご連絡いただいた場合、メールアドレス、お名前、ご連絡の内容。</li>
+<li><b>アクセス統計</b>：Cloudflare Web Analytics により、閲覧されたページ、参照元、国・地域、端末やブラウザの種類などを、個人を特定しない集計データとして取得します。Cookie は使用しません。</li>
 <li><b>ブラウザに保存する設定</b>：後述の「Cookie などについて」をご覧ください。</li>
 </ul>
-<p>本サイトには会員登録や入力フォームはなく、広告やアクセス解析のツールも使用していません。</p>
+<p>本サイトには会員登録や入力フォームはなく、広告も掲載していません。</p>
 
 <h2>3. 利用目的</h2>
 <ul>
 <li>本サイトを表示し、安全に運営するため（障害対応、不正アクセスの防止など）</li>
 <li>お問い合わせに回答するため</li>
+<li>アクセス状況を把握し、本サイトを改善するため（集計データのみ）</li>
 </ul>
 <p>これ以外の目的で利用する場合は、あらかじめお知らせします。</p>
 
 <h2>4. 第三者への提供と委託</h2>
 <p>法令に基づく場合を除き、ご本人の同意なく個人情報を第三者に提供しません。本サイトの運営のため、次の事業者に取り扱いを委託しています。</p>
 <ul>
-<li><b>Cloudflare, Inc.</b>（米国）：ウェブサイトのホスティング、配信、アクセスログ、メール転送。データは米国その他の国で処理されることがあります。同社の取り扱いは <a href="${CF_PRIVACY}" rel="noopener">Cloudflare のプライバシーポリシー</a> をご覧ください。</li>
+<li><b>Cloudflare, Inc.</b>（米国）：ウェブサイトのホスティング、配信、アクセスログ、アクセス統計（Cloudflare Web Analytics）、メール転送。データは米国その他の国で処理されることがあります。同社の取り扱いは <a href="${CF_PRIVACY}" rel="noopener">Cloudflare のプライバシーポリシー</a> をご覧ください。</li>
 <li><b>運営者が利用するメールサービス</b>：お問い合わせのメールは、転送先のメールサービスで保管されます。</li>
 </ul>
 <p>本サイトで使用するフォントは本サイトのサーバーから配信しており、閲覧時に外部のフォントサービスへ情報は送られません。</p>
 
 <h2 id="cookies">5. Cookie などについて</h2>
-<p>本サイトがブラウザに保存するのは、次の 2 つだけです。どちらもあなたの閲覧を便利にするためのもので、広告、アクセス解析、サイトをまたいだ追跡には使用しません。そのため、同意を求めるバナーは表示していません。</p>
+<p>本サイトがブラウザに保存するのは、次の 2 つだけです。どちらもあなたの閲覧を便利にするためのもので、広告やサイトをまたいだ追跡には使用しません。アクセス統計（Cloudflare Web Analytics）も Cookie を使わず、個人を特定しません。そのため、同意を求めるバナーは表示していません。</p>
 <table>
 <thead><tr><th>名前</th><th>種類</th><th>目的</th><th>保存期間</th></tr></thead>
 <tbody>
@@ -58,6 +60,7 @@ export const PRIVACY = {
 <h2>6. 保存期間</h2>
 <ul>
 <li>アクセスログ：Cloudflare の設定に従い、短期間（通常 30 日以内）で削除されます。</li>
+<li>アクセス統計：個人を特定しない集計データとして、Cloudflare の定める期間保存されます。</li>
 <li>お問い合わせ：対応に必要な期間保管し、原則として最後のやり取りから 3 年以内に削除します。</li>
 </ul>
 
@@ -98,27 +101,29 @@ export const PRIVACY = {
 <ul>
 <li><b>Access logs</b>: when you view the Site, your IP address, browser type, referrer, time of access and the pages you view are processed and logged by our hosting provider, Cloudflare.</li>
 <li><b>Enquiries</b>: if you email us, your email address, name and the content of your message.</li>
+<li><b>Visit statistics</b>: Cloudflare Web Analytics collects aggregated data that does not identify you, such as the pages viewed, referrer, country or region, and device and browser type. It does not use cookies.</li>
 <li><b>Settings stored in your browser</b>: see “Cookies and similar storage” below.</li>
 </ul>
-<p>The Site has no sign-up or forms, and uses no advertising or analytics tools.</p>
+<p>The Site has no sign-up or forms, and shows no advertising.</p>
 
 <h2>3. Why we use it</h2>
 <ul>
 <li>To show the Site and keep it running safely (troubleshooting, preventing abuse)</li>
 <li>To reply to your enquiries</li>
+<li>To understand how the Site is used and improve it (aggregated data only)</li>
 </ul>
 <p>If we ever want to use information for another purpose, we will tell you first.</p>
 
 <h2>4. Sharing and service providers</h2>
 <p>We do not share personal information with third parties without your consent, except where required by law. We use the following providers to run the Site:</p>
 <ul>
-<li><b>Cloudflare, Inc.</b> (United States): hosting, content delivery, access logs and email forwarding. Data may be processed in the United States and other countries. See <a href="${CF_PRIVACY}" rel="noopener">Cloudflare’s privacy policy</a>.</li>
+<li><b>Cloudflare, Inc.</b> (United States): hosting, content delivery, access logs, visit statistics (Cloudflare Web Analytics) and email forwarding. Data may be processed in the United States and other countries. See <a href="${CF_PRIVACY}" rel="noopener">Cloudflare’s privacy policy</a>.</li>
 <li><b>The email service used by the operator</b>: enquiry emails are stored in the mailbox they are forwarded to.</li>
 </ul>
 <p>Our fonts are served from our own server, so no information is sent to an external font service when you browse the Site.</p>
 
 <h2 id="cookies">5. Cookies and similar storage</h2>
-<p>The Site stores only the two items below in your browser. Both exist to make browsing easier; neither is used for advertising, analytics or cross-site tracking, which is why we do not show a consent banner.</p>
+<p>The Site stores only the two items below in your browser. Both exist to make browsing easier; neither is used for advertising or cross-site tracking. Our visit statistics (Cloudflare Web Analytics) use no cookies and do not identify you either, which is why we do not show a consent banner.</p>
 <table>
 <thead><tr><th>Name</th><th>Type</th><th>Purpose</th><th>Kept for</th></tr></thead>
 <tbody>
@@ -131,6 +136,7 @@ export const PRIVACY = {
 <h2>6. How long we keep it</h2>
 <ul>
 <li>Access logs: deleted after a short period under Cloudflare’s settings (normally within 30 days).</li>
+<li>Visit statistics: kept by Cloudflare as aggregated data that does not identify you, for the period Cloudflare sets.</li>
 <li>Enquiries: kept as long as needed to respond, and as a rule deleted within 3 years of our last exchange.</li>
 </ul>
 
@@ -171,27 +177,29 @@ export const PRIVACY = {
 <ul>
 <li><b>访问日志</b>：您浏览本网站时，IP 地址、浏览器类型、来源页面、访问时间及浏览的页面等，会由托管服务商 Cloudflare 处理和记录。</li>
 <li><b>咨询</b>：如您通过邮件联系我们，我们会获得您的邮箱地址、姓名及来信内容。</li>
+<li><b>访问统计</b>：通过 Cloudflare Web Analytics，以无法识别个人的汇总形式，收集浏览的页面、来源页面、国家或地区、设备与浏览器类型等数据，不使用 Cookie。</li>
 <li><b>保存在浏览器中的设置</b>：请见下文“关于 Cookie 等”。</li>
 </ul>
-<p>本网站没有注册功能和表单，也不使用任何广告或访问统计工具。</p>
+<p>本网站没有注册功能和表单，也不展示任何广告。</p>
 
 <h2>3. 使用目的</h2>
 <ul>
 <li>显示本网站并保障其安全运行（故障处理、防止滥用等）</li>
 <li>回复您的咨询</li>
+<li>了解网站的访问情况并加以改进（仅限汇总数据）</li>
 </ul>
 <p>如需用于其他目的，我们会事先告知。</p>
 
 <h2>4. 向第三方提供与委托</h2>
 <p>除法律规定的情形外，未经您本人同意，我们不会向第三方提供个人信息。为运营本网站，我们委托以下服务商处理：</p>
 <ul>
-<li><b>Cloudflare, Inc.</b>（美国）：网站托管、内容分发、访问日志与邮件转发。数据可能在美国及其他国家处理。详情请见 <a href="${CF_PRIVACY}" rel="noopener">Cloudflare 隐私政策</a>。</li>
+<li><b>Cloudflare, Inc.</b>（美国）：网站托管、内容分发、访问日志、访问统计（Cloudflare Web Analytics）与邮件转发。数据可能在美国及其他国家处理。详情请见 <a href="${CF_PRIVACY}" rel="noopener">Cloudflare 隐私政策</a>。</li>
 <li><b>运营者使用的邮件服务</b>：咨询邮件会保存在转发目标的邮箱中。</li>
 </ul>
 <p>本网站使用的字体由本网站自己的服务器提供，浏览时不会向外部字体服务发送任何信息。</p>
 
 <h2 id="cookies">5. 关于 Cookie 等</h2>
-<p>本网站只会在您的浏览器中保存以下两项内容，均用于方便浏览，不用于广告、访问统计或跨站追踪，因此不显示征求同意的横幅。</p>
+<p>本网站只会在您的浏览器中保存以下两项内容，均用于方便浏览，不用于广告或跨站追踪。访问统计（Cloudflare Web Analytics）同样不使用 Cookie、不识别个人，因此不显示征求同意的横幅。</p>
 <table>
 <thead><tr><th>名称</th><th>类型</th><th>用途</th><th>保存期限</th></tr></thead>
 <tbody>
@@ -204,6 +212,7 @@ export const PRIVACY = {
 <h2>6. 保存期限</h2>
 <ul>
 <li>访问日志：按 Cloudflare 的设置，在短期内（通常 30 天以内）删除。</li>
+<li>访问统计：以无法识别个人的汇总数据形式，按 Cloudflare 规定的期限保存。</li>
 <li>咨询：在处理所需期间内保存，原则上自最后一次往来起 3 年内删除。</li>
 </ul>
 
