@@ -3,6 +3,9 @@
 export const EMAIL = "hello@attention-alpha.com";
 const mail = `<a href="mailto:${EMAIL}">${EMAIL}</a>`;
 const IDA_PRIVACY = "https://ida.attention-alpha.com/privacy";
+// IDA のプライバシーポリシーが公開されたら true にする（それまではリンクしない）
+const IDA_PRIVACY_LIVE = false;
+const idaPolicy = (soon) => (IDA_PRIVACY_LIVE ? `<a href="${IDA_PRIVACY}">${IDA_PRIVACY.replace("https://", "")}</a>` : soon);
 const CF_PRIVACY = "https://www.cloudflare.com/privacypolicy/";
 
 export const PRIVACY = {
@@ -67,7 +70,7 @@ export const PRIVACY = {
 <h2>9. 各プロダクトについて</h2>
 <p>私たちのプロダクトには、それぞれ専用のプライバシーポリシーがあります。</p>
 <ul>
-<li>IDA（あいだ）：<a href="${IDA_PRIVACY}">${IDA_PRIVACY.replace("https://", "")}</a></li>
+<li>IDA（あいだ）：${idaPolicy("準備中です。公開時にこのページからリンクします。")}</li>
 <li>GEO 分析ツール（準備中）：公開時に専用のポリシーを掲載します。</li>
 </ul>
 
@@ -140,7 +143,7 @@ export const PRIVACY = {
 <h2>9. Our products</h2>
 <p>Each of our products has its own privacy policy.</p>
 <ul>
-<li>IDA (あいだ): <a href="${IDA_PRIVACY}">${IDA_PRIVACY.replace("https://", "")}</a></li>
+<li>IDA (あいだ): ${idaPolicy("coming soon; it will be linked here once published.")}</li>
 <li>GEO analysis tool (coming soon): its policy will be published at launch.</li>
 </ul>
 
@@ -213,7 +216,7 @@ export const PRIVACY = {
 <h2>9. 关于各产品</h2>
 <p>我们的各个产品都有各自的隐私政策。</p>
 <ul>
-<li>IDA（あいだ）：<a href="${IDA_PRIVACY}">${IDA_PRIVACY.replace("https://", "")}</a></li>
+<li>IDA（あいだ）：${idaPolicy("筹备中，发布后将在此处提供链接。")}</li>
 <li>GEO 分析工具（筹备中）：上线时将公布专门的隐私政策。</li>
 </ul>
 
@@ -261,4 +264,11 @@ export const CONTACT = {
     langs: "我们可以用中文、日文和英文交流。",
     privacy: "我们如何处理您的邮件，请见<a href=\"{{privacy}}\">隐私政策</a>。",
   },
+};
+
+// お問い合わせの種類：[見出し, 説明, メールの件名]。GEO の見積もりは geo.attention-alpha.com 公開時に追加（フォームは GEO 側）
+export const TOPICS = {
+  en: { h: "What's it about?", items: [["Studio work &amp; partnerships", "AI products, generative systems, web design, SEO &amp; GEO.", "Studio enquiry"], ["IDA feedback", "Thoughts, bugs or questions about IDA.", "IDA feedback"], ["Anything else", "Press, research, or just saying hello.", "Hello"]] },
+  ja: { h: "ご用件", items: [["制作・協業のご相談", "AIプロダクト、生成システム、Webデザイン、SEO・GEO など。", "制作・協業のご相談"], ["IDA へのご意見", "IDA についての感想、不具合、ご質問。", "IDA へのご意見"], ["そのほか", "取材、研究、ちょっとしたご挨拶も。", "お問い合わせ"]] },
+  zh: { h: "您想聊什么？", items: [["项目与合作", "AI 产品、生成式系统、网页设计、SEO 与 GEO。", "项目与合作咨询"], ["IDA 反馈", "关于 IDA 的想法、问题或建议。", "IDA 反馈"], ["其他", "媒体采访、研究交流，或者只是打个招呼。", "你好"]] },
 };

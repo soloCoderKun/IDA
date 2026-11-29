@@ -1,6 +1,6 @@
 import home from "./home.html";
 import doc from "./doc.html";
-import { PRIVACY, CONTACT, EMAIL } from "./i18n-doc.js";
+import { PRIVACY, CONTACT, EMAIL, TOPICS } from "./i18n-doc.js";
 import { FONT_FILES, FONT_CSS, FONT_PRELOAD } from "./fonts.gen.js";
 import { AA_MARK } from "./mark.js";
 import { LANGS, COMMON, HOME } from "./i18n.js";
@@ -43,15 +43,17 @@ function render(html, dict, lang, page, body = "") {
 }
 
 const PRIVACY_BODY = (lang) => `<p class="meta">{{t:updated}}</p><div class="prose">${sub(sub(PRIVACY[lang].body, "<table>", '<div class="table"><table>'), "</table>", "</table></div>")}</div>`;
-const CONTACT_BODY = `<p class="lead">{{t:lead}}</p>
+const CONTACT_BODY = (lang) => `<p class="lead">{{t:lead}}</p>
       <div class="mail"><a class="addr" href="mailto:${EMAIL}">${EMAIL}</a><button class="copy" type="button" data-copy="${EMAIL}" data-label="{{t:copy}}" data-done="{{t:copied}}">{{t:copy}}</button></div>
+      <h2 class="th">${TOPICS[lang].h}</h2>
+      <ul class="topics">${TOPICS[lang].items.map(([t, d, subj]) => `<li><a href="mailto:${EMAIL}?subject=${encodeURIComponent(subj)}"><b>${t}</b><span>${d}</span><i aria-hidden="true">→</i></a></li>`).join("")}</ul>
       <div class="small"><p>{{t:langs}}</p><p>{{t:privacy}}</p></div>`;
 
 const PAGES = {};
 for (const lang of LANGS) {
   PAGES[(prefix(lang) || "") + "/" === "/" ? "/" : prefix(lang)] = render(home, HOME, lang, "");
   PAGES[prefix(lang) + "/privacy"] = render(doc, PRIVACY, lang, "/privacy", PRIVACY_BODY(lang));
-  PAGES[prefix(lang) + "/contact"] = render(doc, CONTACT, lang, "/contact", CONTACT_BODY);
+  PAGES[prefix(lang) + "/contact"] = render(doc, CONTACT, lang, "/contact", CONTACT_BODY(lang));
 }
 PAGES["/"] = render(home, HOME, "en", "");
 

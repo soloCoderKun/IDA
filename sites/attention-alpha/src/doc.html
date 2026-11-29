@@ -67,6 +67,15 @@
   .copy { font: inherit; font-size: 13px; color: var(--ink); background: transparent; border: 1px solid #c9c6c2; border-radius: 999px; padding: 8px 18px; min-height: 40px; cursor: pointer; }
   .copy:hover { border-color: var(--ink); }
   .copy.done { border-color: var(--rose); color: var(--rose); }
+  .th { font-size: 12px; font-weight: 400; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin: 56px 0 8px; }
+  html:lang(ja) .th, html:lang(zh) .th { letter-spacing: .12em; }
+  .topics { list-style: none; margin: 0; padding: 0; }
+  .topics a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 18px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .topics b { font-family: var(--serif); font-weight: 400; font-size: 21px; }
+  html:lang(ja) .topics b, html:lang(zh) .topics b { font-size: 18px; }
+  .topics span { grid-column: 1; color: var(--ink-soft); font-size: 14px; }
+  .topics i { grid-column: 2; grid-row: 1 / 3; align-self: center; font-style: normal; color: var(--muted); transition: transform .2s ease, color .2s ease; }
+  .topics a:hover i { transform: translateX(4px); color: var(--rose); }
   .small { margin-top: 28px; color: var(--muted); font-size: 14px; }
   .small p { margin: 4px 0; }
 
