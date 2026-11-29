@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IDA（あいだ）— Attention Alpha</title>
+<meta name="description" content="IDA（あいだ）：あなたが話したいことから、会話のきっかけを見つけます。招待制・18歳以上。">
+<meta name="theme-color" content="#f7f5f0">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400&family=Noto+Sans+JP:wght@400;500&family=Shippori+Mincho:wght@500;600&display=swap">
+<style>
+  :root {
+    --paper: #f7f5f0;
+    --paper-deep: #efebe3;
+    --surface: #fcfbf8;
+    --ink: #262421;
+    --ink-soft: #5b564e;
+    --ink-faint: #8a847a;
+    --line: #e3ded4;
+    --ida-ink: #4c3f31;
+    --ida-dot: #728345;
+    --dot-wash: #eef1e6;
+    --moss: #385248;
+    --serif: "Instrument Serif", "Times New Roman", serif;
+    --mincho: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    --sans: "Noto Sans JP", "Hiragino Sans", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+    --page: min(100% - 40px, 1040px);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.85;
+    letter-spacing: 0.04em;
+    font-feature-settings: "palt" 1;
+    line-break: strict;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--moss); outline-offset: 3px; border-radius: 4px; }
+  .wrap { width: var(--page); margin-inline: auto; }
+  .mono { font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--ink-faint); }
+  h1, h2, h3 { font-family: var(--mincho); font-weight: 600; letter-spacing: 0.08em; line-height: 1.5; margin: 0; word-break: auto-phrase; text-wrap: balance; }
+
+  header { padding: 22px 0; border-bottom: 1px solid var(--line); }
+  header .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  .back { text-decoration: none; display: inline-flex; gap: 10px; align-items: center; }
+  .back .aa-mark { width: 22px; height: 22px; color: var(--ink); --accent: var(--ida-dot); }
+  .back span { font-family: var(--serif); font-size: 18px; letter-spacing: 0.01em; }
+
+  .hero { padding: 96px 0 72px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .lockup { display: flex; flex-direction: column; align-items: center; color: var(--ida-ink); }
+  .ida-mark { width: 180px; height: 180px; }
+  .ida-mark circle { transform-box: fill-box; transform-origin: center; animation: breathe 3.2s ease-in-out infinite; }
+  @keyframes breathe { 0%,100% { opacity: .55; transform: scale(.86); } 50% { opacity: 1; transform: scale(1); } }
+  .lockup .w { font-family: var(--serif); font-size: 54px; letter-spacing: 0.42em; padding-left: 0.42em; line-height: 1; margin-top: 28px; }
+  .lockup .k { font-family: var(--mincho); font-size: 18px; letter-spacing: 0.6em; padding-left: 0.6em; margin-top: 12px; }
+  .hero h1 { font-size: clamp(30px, 4.4vw, 46px); line-height: 1.55; }
+  .hero .en { font-family: var(--serif); font-style: italic; font-size: 22px; color: var(--ink-soft); margin: 10px 0 0; letter-spacing: 0.01em; }
+  .hero p.lead { color: var(--ink-soft); margin: 22px 0 0; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 12px 26px; border-radius: 999px; background: var(--moss); color: #fff; text-decoration: none; font-weight: 500; letter-spacing: 0.1em; border: 1px solid var(--moss); }
+  .btn.ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+
+  section { padding: 88px 0; border-top: 1px solid var(--line); }
+  .head { display: grid; grid-template-columns: 200px 1fr; gap: 20px; margin-bottom: 44px; align-items: baseline; }
+  .head h2 { font-size: clamp(24px, 3vw, 32px); }
+  .head .mono::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ida-dot); margin-right: 10px; vertical-align: middle; }
+
+  /* 紹介カードの見本 */
+  .demo { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 30px 28px 26px;
+    box-shadow: 0 24px 48px -32px rgba(38, 36, 33, 0.35); max-width: 420px; justify-self: center; width: 100%;
+  }
+  .card .eyebrow { font-size: 11px; letter-spacing: 0.2em; color: var(--ink-faint); display: flex; gap: 8px; align-items: center; }
+  .card .eyebrow::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--ida-dot); }
+  .card h3 { font-size: 19px; margin: 8px 0 12px; }
+  .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tag { font-size: 11px; letter-spacing: 0.1em; padding: 3px 10px; border-radius: 999px; background: var(--paper-deep); color: var(--ink-soft); }
+  .bq { display: grid; grid-template-columns: 13px 1fr 13px; gap: 12px; margin: 0; }
+  .bq-l, .bq-r { width: 13px; height: 100%; min-height: 56px; }
+  .bq-text { font-family: var(--mincho); font-size: 18px; line-height: 1.95; align-self: center; padding: 4px 0; }
+  .lbl { font-size: 11px; letter-spacing: 0.16em; color: var(--ink-faint); margin: 20px 0 4px; display: flex; gap: 8px; align-items: center; }
+  .lbl::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--ida-dot); }
+  .conn { padding-top: 14px; border-top: 1px dashed var(--line); margin-top: 18px; font-size: 14px; }
+  .opener { background: var(--dot-wash); border-radius: 10px; padding: 14px 16px; font-family: var(--mincho); font-size: 16px; }
+  .ai { font-size: 10px; color: var(--ink-faint); letter-spacing: 0.08em; margin-top: 6px; }
+  .fake-btn { margin-top: 18px; text-align: center; background: var(--moss); color: #fff; border-radius: 999px; padding: 12px; font-size: 14px; letter-spacing: 0.12em; }
+  .demo-copy ol { list-style: none; padding: 0; margin: 0; counter-reset: s; }
+  .demo-copy li { counter-increment: s; display: grid; grid-template-columns: 48px 1fr; gap: 4px; padding: 18px 0; border-top: 1px solid var(--line); }
+  .demo-copy li::before { content: counter(s, decimal-leading-zero); font-family: var(--serif); font-size: 24px; color: var(--ida-dot); grid-row: span 2; line-height: 1.2; }
+  .demo-copy li h3 { font-size: 16px; }
+  .demo-copy li p { margin: 0; color: var(--ink-soft); font-size: 14px; }
+
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 26px 24px; }
+  .tile .n { font-family: var(--serif); font-size: 26px; color: var(--ida-dot); line-height: 1; }
+  .tile h3 { font-size: 17px; margin: 14px 0 8px; }
+  .tile p { margin: 0; color: var(--ink-soft); font-size: 14px; }
+
+  .closing { text-align: center; padding: 110px 0; }
+  .closing p.q { font-family: var(--mincho); font-size: clamp(22px, 3.2vw, 32px); line-height: 1.8; margin: 0 auto 30px; max-width: 22em; word-break: auto-phrase; }
+  .closing .ctas { justify-content: center; }
+  footer { border-top: 1px solid var(--line); padding: 30px 0 44px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+  @media (max-width: 860px) {
+    .hero, .demo { grid-template-columns: 1fr; }
+    .hero { padding: 56px 0 40px; text-align: center; }
+    .hero .ctas { justify-content: center; }
+    .ida-mark { width: 132px; height: 132px; }
+    .head { grid-template-columns: 1fr; gap: 8px; }
+    .grid3 { grid-template-columns: 1fr; }
+    section { padding: 64px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .ida-mark circle { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="back" href="/" aria-label="Attention Alpha">{{AA_MARK}}<span>Attention Alpha</span></a>
+    <span class="mono">Product · 01</span>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <div class="lockup" role="img" aria-label="IDA（あいだ）">
+      {{IDA_MARK}}
+      <span class="w">IDA</span>
+      <span class="k">あいだ</span>
+    </div>
+    <div>
+      <span class="mono">Invite-only · 18+ · Tokyo</span>
+      <h1>誰かと、<br>話してみたくなる。</h1>
+      <p class="en">Introductions that start from what you want to talk about.</p>
+      <p class="lead">IDA は、写真や数字ではなく「いま話したいこと」から人をつなぐ、招待制の場所です。AI が手伝うのは、話しはじめる手前まで。最初のひとことは、あなた自身が送ります。</p>
+      <div class="ctas">
+        <a class="btn" href="https://ida.attention-alpha.com/" rel="noopener">デモを試す ↗</a>
+        <a class="btn ghost" href="#how">しくみを見る</a>
+      </div>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="head"><span class="mono">How it works</span><h2>ひとりだけ、ご紹介します。</h2></div>
+      <div class="demo">
+        <div class="card" aria-label="紹介カードの例（架空の人物）">
+          <div class="eyebrow">ひとりだけ、ご紹介します</div>
+          <h3>蓮さんのことば</h3>
+          <div class="tags"><span class="tag">恋愛として</span><span class="tag">デモ用の架空の人物</span></div>
+          <blockquote class="bq">{{IDA_LEFT}}<span class="bq-text">3年前に東京から福岡へ移って、去年また東京に戻ってきました。</span>{{IDA_RIGHT}}</blockquote>
+          <div class="conn"><div class="lbl">ふたりのつながり</div>あなたが迷っている「東京を離れること」を、蓮さんは一度経験して、また戻ってきています。</div>
+          <div class="lbl">あなたからの最初の問いに</div>
+          <div class="opener">離れてみて初めて気づいた、東京の好きなところって何でしたか？</div>
+          <div class="ai">AIが提案した会話のきっかけ</div>
+          <div class="fake-btn" aria-hidden="true">話してみたい</div>
+        </div>
+        <div class="demo-copy">
+          <ol>
+            <li><h3>話したいことを書く</h3><p>最近迷っていること、話せる経験、誰かに聞いてみたいことを二、三行。いつもの AI と一緒に下書きしても大丈夫です。</p></li>
+            <li><h3>IDA が一人だけ探す</h3><p>条件の合う人のなかから、会話が生まれそうな相手を。AI 同士が短い「下見の会話」をしますが、相手には公開しません。</p></li>
+            <li><h3>カードを受け取る</h3><p>相手のひとこと（本人が承認した原文）、ふたりのつながり、あなたのための最初の問い。点数や相性％はありません。</p></li>
+            <li><h3>本人どうしで話す</h3><p>お互いが「話してみたい」を選んだときだけ会話がひらきます。見送っても相手には伝わりません。</p></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="head"><span class="mono">Also in IDA</span><h2>小さな勇気を、仕組みで支える。</h2></div>
+      <div class="grid3">
+        <article class="tile"><span class="n">問</span><h3>問いの交換</h3><p>本当に聞いてみたい問いをひとつ。答えてくれそうな最大 3 人に届き、答えはあなたにだけ見えます。</p></article>
+        <article class="tile"><span class="n">余</span><h3>会話のあとの、自分だけの記録</h3><p>「また話したい」「ゆっくり続けたい」「ここまでにしたい」。相手には伝わりません。</p></article>
+        <article class="tile"><span class="n">結</span><h3>やさしく終える</h3><p>理由を伝えずに会話を閉じられます。必要なら運営にだけ知らせることもできます。</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <div class="head"><span class="mono">Principles</span><h2>AI は、話しはじめる手前まで。</h2></div>
+      <div class="grid3">
+        <article class="tile"><span class="n">i.</span><h3>同意が先</h3><p>お互いが選ぶまで、名前も会話も開きません。</p></article>
+        <article class="tile"><span class="n">ii.</span><h3>承認したことばだけ</h3><p>紹介に使うのは、あなたが確認した文章だけ。AI との会話履歴は受け取りません。</p></article>
+        <article class="tile"><span class="n">iii.</span><h3>最初のひとことは本人</h3><p>AI は問いを提案するだけ。送るのはいつも、あなたです。</p></article>
+      </div>
+    </div>
+  </section>
+
+  <div class="closing">
+    <div class="wrap">
+      <p class="q">人と人のあいだには、すこしの距離があります。<br>その距離を、話しはじめるきっかけに。</p>
+      <div class="ctas">
+        <a class="btn" href="https://ida.attention-alpha.com/" rel="noopener">IDA をひらく ↗</a>
+        <a class="btn ghost" href="/">Attention Alpha へ戻る</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span class="mono">IDA（あいだ）· an Attention Alpha product</span>
+    <span class="mono">Tokyo · © 2026</span>
+  </div>
+</footer>
+</body>
+</html>

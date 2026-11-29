@@ -1,0 +1,12 @@
+{
+  // Attention Alpha のホームページ（attention-alpha.com）。静的ページを Worker が直接返す。
+  "name": "attention-alpha",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+  "observability": { "enabled": true },
+  "routes": [
+    { "pattern": "attention-alpha.com", "custom_domain": true },
+    { "pattern": "www.attention-alpha.com", "custom_domain": true }
+  ],
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }]
+}

@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attention Alpha</title>
+<meta name="description" content="AI learned to pay attention. We build ways for people to pay attention to each other. Tokyo.">
+<meta name="theme-color" content="#12110f">
+<meta property="og:title" content="Attention Alpha">
+<meta property="og:description" content="Attention is all we have. AI that brings people closer.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Shippori+Mincho:wght@500&display=swap">
+<style>
+  :root {
+    --bg: #12110f;
+    --bg-2: #191815;
+    --paper: #ece6da;
+    --paper-soft: #b9b2a4;
+    --muted: #7f786c;
+    --line: rgba(236, 230, 218, 0.12);
+    --accent: #a9b977;
+    --accent-soft: rgba(169, 185, 119, 0.14);
+    --ida-ink: #4c3f31;
+    --ida-dot: #728345;
+    --serif: "Instrument Serif", "Times New Roman", serif;
+    --sans: "Inter", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+    --mincho: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    --page: min(100% - 48px, 1120px);
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--paper);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  /* 紙のような微かな粒子 */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+  .wrap { width: var(--page); margin-inline: auto; }
+  .mono { font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .ja { font-family: var(--mincho); letter-spacing: 0.12em; }
+
+  /* ---- header ---- */
+  header.top {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 20;
+    padding: 22px 0;
+    transition: background 0.3s ease, padding 0.3s ease;
+  }
+  header.top.scrolled { background: rgba(18, 17, 15, 0.86); padding: 14px 0; border-bottom: 1px solid var(--line); }
+  header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+  .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
+  .aa-mark { width: 30px; height: 30px; color: var(--paper); }
+  .brand-name { font-family: var(--serif); font-size: 22px; letter-spacing: 0.01em; }
+  .brand-name i { color: var(--accent); }
+  nav.links { display: flex; gap: 28px; }
+  nav.links a { text-decoration: none; font-family: var(--mono); font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--paper-soft); }
+  nav.links a:hover { color: var(--paper); }
+
+  /* ---- hero ---- */
+  .hero { position: relative; min-height: 100svh; display: flex; align-items: flex-end; overflow: hidden; }
+  #field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(120% 80% at 20% 100%, rgba(18, 17, 15, 0.92) 10%, rgba(18, 17, 15, 0.2) 60%, transparent 80%);
+    pointer-events: none;
+  }
+  .hero-copy { position: relative; z-index: 2; padding: 0 0 16vh; pointer-events: none; }
+  .hero-copy a { pointer-events: auto; }
+  .hero h1 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(54px, 11vw, 168px);
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    margin: 18px 0 0;
+  }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .hero .lede { max-width: 30em; margin: 40px 0 0; font-size: clamp(16px, 1.6vw, 19px); color: var(--paper-soft); }
+  .hero .ja-line { margin: 14px 0 0; color: var(--muted); font-size: 15px; }
+  .hero .hint { position: absolute; right: max(24px, calc((100vw - 1120px) / 2)); bottom: 12vh; z-index: 2; text-align: right; max-width: 19em; }
+  .scroll-cue { display: inline-flex; align-items: center; gap: 10px; margin-top: 56px; text-decoration: none; }
+  .scroll-cue span.line { width: 46px; height: 1px; background: var(--paper-soft); display: inline-block; }
+
+  /* ---- sections ---- */
+  section.block { padding: 200px 0; border-top: 1px solid var(--line); }
+  .sec-head { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; align-items: baseline; margin-bottom: 104px; }
+  .sec-head h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(36px, 5.2vw, 72px);
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  .sec-head h2 em { font-style: italic; color: var(--accent); }
+
+  /* between：スクロールで二人が近づく */
+  .between { position: relative; height: 340vh; border-top: 1px solid var(--line); }
+  .between-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; place-items: center; }
+  .between svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .between .label { position: absolute; top: 14vh; left: 50%; transform: translateX(-50%); text-align: center; }
+  .between .label .ja { display: block; font-size: 15px; color: var(--paper-soft); margin-top: 10px; transition: opacity .6s ease; }
+  .between .lines { position: absolute; left: 50%; bottom: 14vh; transform: translateX(-50%); width: min(92vw, 760px); height: 3.4em; text-align: center; }
+  .between .lines p {
+    position: absolute; inset: 0; margin: 0;
+    font-family: var(--serif); font-size: clamp(26px, 3.4vw, 46px); line-height: 1.15;
+    opacity: 0; transform: translateY(14px); transition: opacity .7s ease, transform .7s ease;
+  }
+  .between .lines p.on { opacity: 1; transform: none; }
+  .between .lines p em { color: var(--accent); }
+  .who { font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; fill: var(--muted); }
+
+  /* thesis */
+  .thesis { display: grid; grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1fr); gap: 24px 48px; }
+  .thesis p { margin: 0; color: var(--paper-soft); font-size: 17px; }
+  .thesis p strong { color: var(--paper); font-weight: 500; }
+  .thesis .big {
+    grid-column: 2 / 4;
+    font-family: var(--serif);
+    font-size: clamp(26px, 3.2vw, 42px);
+    line-height: 1.25;
+    color: var(--paper);
+    margin-bottom: 24px;
+  }
+  .thesis .big em { color: var(--accent); }
+
+  /* formula */
+  .formula-wrap { margin-top: 160px; display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 24px; }
+  .formula {
+    font-family: var(--serif);
+    font-size: clamp(26px, 4.9vw, 70px);
+    line-height: 1;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow-x: auto;
+    padding-bottom: 12px;
+  }
+  .formula .q { color: var(--accent); }
+  .formula sup, .formula sub { font-size: 0.42em; }
+  .legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin-top: 36px; background: var(--line); border: 1px solid var(--line); }
+  .legend div { background: var(--bg); padding: 26px 24px 28px; }
+  .legend b { font-family: var(--serif); font-weight: 400; font-size: 40px; line-height: 1; display: block; }
+  .legend b.q { color: var(--accent); }
+  .legend p { margin: 12px 0 0; color: var(--paper-soft); font-size: 15px; }
+  .legend .mono { display: block; margin-top: 8px; }
+
+  /* principles */
+  .principles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+  .principle { background: var(--bg); padding: 40px 30px 46px; min-height: 340px; display: flex; flex-direction: column; transition: background 0.3s ease; }
+  .principle:hover { background: var(--bg-2); }
+  .principle .n { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.14em; }
+  .principle h3 { font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.1; margin: auto 0 14px; }
+  .principle p { margin: 0; color: var(--paper-soft); font-size: 15px; }
+
+  /* product */
+  .product {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    border: 1px solid var(--line);
+    background: var(--bg-2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .product-visual {
+    background: #f7f5f0;
+    color: #262421;
+    padding: 56px 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 26px;
+    min-height: 460px;
+    position: relative;
+  }
+  .ida-mark { width: 120px; height: 120px; }
+  .ida-word { font-family: var(--serif); font-size: 40px; letter-spacing: 0.42em; padding-left: 0.42em; color: var(--ida-ink); line-height: 1; }
+  .ida-kana { font-family: var(--mincho); font-size: 15px; letter-spacing: 0.6em; padding-left: 0.6em; color: var(--ida-ink); margin-top: -12px; }
+  .product-visual .tag { position: absolute; top: 20px; left: 22px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: #8a847a; display: inline-flex; align-items: center; gap: 8px; }
+  .live-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ida-dot); box-shadow: 0 0 0 0 rgba(114, 131, 69, 0.5); animation: live 2.4s infinite; }
+  @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(114,131,69,.5); } 70% { box-shadow: 0 0 0 9px rgba(114,131,69,0); } 100% { box-shadow: 0 0 0 0 rgba(114,131,69,0); } }
+  .product-copy { padding: 56px 52px; display: flex; flex-direction: column; }
+  .product-copy h3 { font-family: var(--serif); font-weight: 400; font-size: clamp(34px, 3.6vw, 52px); line-height: 1.04; margin: 14px 0 0; }
+  .product-copy h3 .ja { font-size: 0.55em; display: block; margin-top: 12px; color: var(--paper-soft); }
+  .product-copy p { color: var(--paper-soft); margin: 24px 0 0; }
+  .steps { list-style: none; padding: 0; margin: 28px 0 0; border-top: 1px solid var(--line); }
+  .steps li { display: grid; grid-template-columns: 36px 1fr; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--paper-soft); }
+  .steps li b { font-family: var(--mono); font-weight: 400; font-size: 12px; color: var(--accent); padding-top: 3px; }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: auto; padding-top: 32px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    min-height: 48px; padding: 12px 24px; border-radius: 999px;
+    text-decoration: none; font-size: 15px; font-weight: 500; letter-spacing: 0.02em;
+    border: 1px solid var(--paper); background: var(--paper); color: var(--bg);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.ghost { background: transparent; color: var(--paper); border-color: rgba(236, 230, 218, 0.35); }
+  .btn.ghost:hover { border-color: var(--paper); }
+
+  /* future */
+  .horizons { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; position: relative; }
+  .horizons::before { content: ""; position: absolute; top: 9px; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, var(--accent), var(--line) 40%, transparent); }
+  .horizon { position: relative; padding-top: 44px; }
+  .horizon::before { content: ""; position: absolute; top: 4px; left: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--bg); border: 1px solid var(--paper-soft); }
+  .horizon.now::before { background: var(--accent); border-color: var(--accent); }
+  .horizon h3 { font-family: var(--serif); font-weight: 400; font-size: 32px; line-height: 1.1; margin: 10px 0 14px; }
+  .horizon p { margin: 0; color: var(--paper-soft); font-size: 15px; }
+  .horizon .status { display: inline-block; margin-top: 18px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+  .horizon.now .status { color: var(--accent); border-color: rgba(169, 185, 119, 0.4); }
+
+  /* closing */
+  .closing { padding: 240px 0 200px; border-top: 1px solid var(--line); text-align: center; }
+  .closing .quote { font-family: var(--serif); font-size: clamp(38px, 6.4vw, 96px); line-height: 1.02; letter-spacing: -0.01em; margin: 0 auto; max-width: 13em; }
+  .closing .quote em { color: var(--accent); }
+  .closing .ja { margin-top: 26px; color: var(--paper-soft); }
+  footer { border-top: 1px solid var(--line); padding: 36px 0 48px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px; align-items: center; }
+  .lost { text-align: center; padding: 140px 20px 0; font-family: var(--serif); font-size: 28px; }
+
+  /* reveal */
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.9s ease, transform 0.9s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  .reveal[data-d="1"] { transition-delay: 0.12s; } .reveal[data-d="2"] { transition-delay: 0.24s; } .reveal[data-d="3"] { transition-delay: 0.36s; }
+
+  @media (max-width: 900px) {
+    nav.links { display: none; }
+    .sec-head, .formula-wrap { grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 40px; }
+    .thesis { grid-template-columns: 1fr; }
+    .thesis .big { grid-column: auto; }
+    .legend { grid-template-columns: 1fr; }
+    .principles { grid-template-columns: 1fr 1fr; }
+    .product { grid-template-columns: 1fr; }
+    .product-visual { min-height: 320px; }
+    .product-copy { padding: 40px 28px; }
+    .horizons { grid-template-columns: 1fr; gap: 0; }
+    .horizons::before { top: 0; bottom: 0; left: 5px; right: auto; width: 1px; height: auto; background: linear-gradient(180deg, var(--accent), var(--line) 40%, transparent); }
+    .horizon { padding: 0 0 40px 36px; }
+    .horizon::before { top: 6px; }
+    .hero .hint { display: none; }
+    section.block { padding: 128px 0; }
+    .closing { padding: 160px 0 140px; }
+  }
+  @media (max-width: 520px) {
+    .principles { grid-template-columns: 1fr; }
+    .principle { min-height: 220px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .live-dot { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="Attention Alpha">{{AA_MARK}}<span class="brand-name">Attention <i>Alpha</i></span></a>
+    <nav class="links" aria-label="Main">
+      <a href="#thesis">Thesis</a>
+      <a href="#principles">Principles</a>
+      <a href="#ida">IDA</a>
+      <a href="#future">Future</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!--404-->
+<section class="hero" aria-label="Attention Alpha">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="wrap hero-copy">
+    <span class="mono">Attention Alpha — Tokyo</span>
+    <h1>Attention is<br>all <em>we</em> have.</h1>
+    <p class="lede">AI learned to pay attention. We build ways for people to pay attention to each other — so the age of intelligent machines becomes an age of closer humans.</p>
+    <p class="ja-line ja">AIの時代に、人と人のあいだを。</p>
+    <a class="scroll-cue mono" href="#thesis"><span class="line"></span>Read the thesis</a>
+  </div>
+  <p class="hint mono" aria-hidden="true">Move your cursor.<br>Each point is a person.<br>Lines are attention.</p>
+</section>
+
+<section class="between" id="between" aria-label="The space between two people">
+  <div class="between-stage">
+    <svg class="scene" id="scene" aria-hidden="true">
+      <defs>
+        <radialGradient id="glow"><stop offset="0" stop-color="#a9b977" stop-opacity=".45"/><stop offset="1" stop-color="#a9b977" stop-opacity="0"/></radialGradient>
+      </defs>
+      <line id="bond" stroke="#a9b977" stroke-width="1.5" stroke-linecap="round"/>
+      <circle id="gA" r="70" fill="url(#glow)" opacity="0"/>
+      <circle id="gB" r="70" fill="url(#glow)" opacity="0"/>
+      <circle id="pA" r="7" fill="#ece6da"/>
+      <circle id="pB" r="7" fill="#ece6da"/>
+      <circle id="msg" r="3.5" fill="#a9b977" opacity="0"/>
+      <text id="tA" class="who" text-anchor="middle">you</text>
+      <text id="tB" class="who" text-anchor="middle">someone</text>
+    </svg>
+    <div class="label"><span class="mono" id="gapLabel">The space between</span><span class="ja" id="gapJa">あいだ</span></div>
+    <div class="lines" aria-live="polite">
+      <p data-step="0">Everyone carries something<br>they want to talk about.</p>
+      <p data-step="1">Somewhere, someone has<br>a reason to <em>listen</em>.</p>
+      <p data-step="2">AI notices the reason —<br>then steps aside.</p>
+      <p data-step="3">The first word<br>is <em>yours</em>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="thesis">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="mono">01 — Thesis</span>
+      <h2>Intelligence is abundant.<br><em>Attention</em> is not.</h2>
+    </div>
+    <div class="thesis">
+      <span></span>
+      <p class="big reveal">One idea changed AI: let every token decide what deserves its attention. The same idea, pointed at people, could change how we find each other.</p>
+      <span></span>
+      <p class="reveal"><strong>We talk to machines more than ever.</strong> Questions that once went to forums, friends and strangers now go to a private assistant. Many are simply answered. But some needs can only be met by another person — a companion for a winter hike, a co-founder, someone who left Tokyo and came back.</p>
+      <p class="reveal"><strong>Alpha is the return the market misses.</strong> Ours is the connection that would not otherwise have happened: two people with a reason to meet, who never would have found each other. We use AI to notice that reason — and then step aside.</p>
+    </div>
+
+    <div class="formula-wrap">
+      <span class="mono reveal">The mechanism</span>
+      <div>
+        <div class="formula reveal" aria-label="Attention of Q, K, V equals softmax of Q K transpose over root d, times V">
+          Attention(<span class="q">Q</span>, K, V) = softmax(<span class="q">Q</span>K<sup>⊤</sup>/√d)V
+        </div>
+        <div class="legend reveal">
+          <div><b class="q">Q</b><span class="mono">Query</span><p>What you are looking for — said in your own words, kept private until you choose.</p></div>
+          <div><b>K</b><span class="mono">Key</span><p>What others can offer: an experience, a skill, a question worth answering.</p></div>
+          <div><b>V</b><span class="mono">Value</span><p>What happens when two people actually meet. Only humans can produce it.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="principles">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="mono">02 — Principles</span>
+      <h2>AI that brings us <em>closer</em>,<br>then lets go.</h2>
+    </div>
+    <div class="principles">
+      <article class="principle reveal"><span class="n">i.</span><h3>The first word stays human.</h3><p>AI may find the reason to talk. The first message is always written and sent by a person.</p></article>
+      <article class="principle reveal" data-d="1"><span class="n">ii.</span><h3>Consent before connection.</h3><p>Nothing is revealed until both people say yes. A no is private and never announced.</p></article>
+      <article class="principle reveal" data-d="2"><span class="n">iii.</span><h3>Intents, not transcripts.</h3><p>You share a few approved sentences — never your conversations with your AI.</p></article>
+      <article class="principle reveal" data-d="3"><span class="n">iv.</span><h3>Meetings, not minutes.</h3><p>We measure conversations started and people met — not time spent staring at a screen.</p></article>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="ida">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="mono">03 — First product</span>
+      <h2>IDA — the space<br><em>between</em> us.</h2>
+    </div>
+    <article class="product reveal">
+      <div class="product-visual">
+        <span class="tag"><span class="live-dot"></span>Live demo · Tokyo</span>
+        {{IDA_MARK}}
+        <span class="ida-word">IDA</span>
+        <span class="ida-kana">あいだ</span>
+      </div>
+      <div class="product-copy">
+        <span class="mono">Invite-only · Japanese · 18+</span>
+        <h3>Introductions that start from what you want to talk about.<span class="ja">誰かと、話してみたくなる。</span></h3>
+        <p>Write two or three things on your mind. IDA quietly finds one person with a reason to talk to you, lets two AI stand-ins hold a short private rehearsal, and hands you a single card: their own words, the connection, and a first question. If you both say yes, a room opens — and you write the first word.</p>
+        <ol class="steps">
+          <li><b>01</b>Share what you want to talk about — in your words, or drafted with your own AI.</li>
+          <li><b>02</b>IDA finds one person, under clear conditions, with consent.</li>
+          <li><b>03</b>A card: their words, why you two, and a first question.</li>
+          <li><b>04</b>Both say yes. You send the first message.</li>
+        </ol>
+        <div class="ctas">
+          <a class="btn" href="/ida">About IDA <span aria-hidden="true">→</span></a>
+          <a class="btn ghost" href="https://ida.attention-alpha.com/" rel="noopener">Open the demo <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="block" id="future">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="mono">04 — Future</span>
+      <h2>From one introduction<br>to an <em>intent network</em>.</h2>
+    </div>
+    <div class="horizons">
+      <div class="horizon now reveal"><span class="mono">Now</span><h3>IDA</h3><p>Topic-first introductions and a weekly question exchange, built on consent and a human first word.</p><span class="status">Live demo</span></div>
+      <div class="horizon reveal" data-d="1"><span class="mono">Next</span><h3>Intent inbox</h3><p>Tell your own AI what you are looking for or can offer. It sends only what you approve; we find the person — a companion, a buyer, a collaborator.</p><span class="status">Exploring</span></div>
+      <div class="horizon reveal" data-d="2"><span class="mono">Later</span><h3>An open network</h3><p>A consent-first layer where people's agents can meet, so private intentions can become shared experiences — without sharing private conversations.</p><span class="status">Research</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="closing">
+  <div class="wrap">
+    <p class="quote reveal">Not a smarter AI for everyone — but <em>more of each other</em>, for everyone with an AI.</p>
+    <p class="ja reveal">AIが賢くなるほど、人はもっと近くなれる。</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="/">{{AA_MARK}}<span class="brand-name">Attention <i>Alpha</i></span></a>
+    <span class="mono">Tokyo · © 2026 Attention Alpha</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const header = document.getElementById("top");
+  const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 40);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  // スクロールでふわっと現れる
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+
+  // ---- 注意の場（attention field）----
+  // 点 = 人。クエリ（カーソル、または自動でさまよう点）が、近い人に softmax で注意を配る。
+  const canvas = document.getElementById("field");
+  const ctx = canvas.getContext("2d");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W = 0, H = 0, DPR = 1, points = [], bonds = [], lastBond = 0;
+  const query = { x: 0, y: 0, tx: 0, ty: 0, active: false, t: 0 };
+  const ACCENT = [169, 185, 119], PAPER = [236, 230, 218];
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const n = Math.round(Math.min(110, Math.max(46, (W * H) / 15000)));
+    points = Array.from({ length: n }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - 0.5) * 0.18, vy: (Math.random() - 0.5) * 0.18,
+      r: 1.2 + Math.random() * 1.6, w: 0, phase: Math.random() * Math.PI * 2,
+    }));
+    bonds = [];
+    if (!query.active) { query.x = query.tx = W * 0.68; query.y = query.ty = H * 0.38; }
+  }
+
+  // ときどき、まだつながっていない二人のあいだに「縁」が生まれる
+  function spawnBond(time) {
+    const free = points.filter((p) => !p.bonded);
+    for (let tries = 0; tries < 30; tries++) {
+      const a = free[Math.floor(Math.random() * free.length)];
+      const b = free[Math.floor(Math.random() * free.length)];
+      if (!a || !b || a === b) continue;
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 140 || d > 340) continue;
+      a.bonded = b.bonded = true;
+      bonds.push({ a, b, born: time, life: 9000 + Math.random() * 3000 });
+      return;
+    }
+  }
+
+  function drawBonds(time) {
+    for (const bd of bonds) {
+      const age = time - bd.born;
+      const grow = Math.min(1, age / 1600);          // 線が伸びる
+      const fade = Math.max(0, Math.min(1, (bd.life - age) / 1500)); // 終わりにほどける
+      const s = grow * fade;
+      const { a, b } = bd;
+      // 二人はゆっくり引き寄せられる
+      if (!reduce && fade > 0.5) {
+        const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
+        const pull = d > 70 ? 0.0009 : 0;
+        a.vx += dx * pull / d * 0.6; a.vy += dy * pull / d * 0.6;
+        b.vx -= dx * pull / d * 0.6; b.vy -= dy * pull / d * 0.6;
+      }
+      const ex = a.x + (b.x - a.x) * grow, ey = a.y + (b.y - a.y) * grow;
+      ctx.strokeStyle = `rgba(${ACCENT.join(",")},${0.55 * fade})`;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(ex, ey); ctx.stroke();
+      // ことばが行き来する光
+      if (grow >= 1 && fade > 0) {
+        const t = ((age - 1600) / 2200) % 2;
+        const u = t < 1 ? t : 2 - t;
+        const mx = a.x + (b.x - a.x) * u, my = a.y + (b.y - a.y) * u;
+        ctx.fillStyle = `rgba(${ACCENT.join(",")},${0.95 * fade})`;
+        ctx.beginPath(); ctx.arc(mx, my, 2.6, 0, Math.PI * 2); ctx.fill();
+      }
+      for (const p of [a, b]) {
+        ctx.fillStyle = `rgba(${ACCENT.join(",")},${0.16 * s})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 14 + 6 * Math.sin(time * 0.003), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(${ACCENT.join(",")},${0.5 + 0.5 * s})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 1.4 * s, 0, Math.PI * 2); ctx.fill();
+      }
+      if (age > bd.life) { a.bonded = b.bonded = false; bd.done = true; }
+    }
+    bonds = bonds.filter((bd) => !bd.done);
+    // 速度が上がりすぎないように
+    for (const p of points) { p.vx *= 0.995; p.vy *= 0.995; const v = Math.hypot(p.vx, p.vy); if (v < 0.06) { p.vx += (Math.random() - 0.5) * 0.02; p.vy += (Math.random() - 0.5) * 0.02; } }
+  }
+
+  function step(time) {
+    ctx.clearRect(0, 0, W, H);
+    // クエリの移動（操作がないときは、ゆっくり円を描いてさまよう）
+    if (!query.active) {
+      query.t += 0.0026;
+      query.tx = W * (0.62 + 0.2 * Math.cos(query.t)) ;
+      query.ty = H * (0.42 + 0.22 * Math.sin(query.t * 1.3));
+    }
+    query.x += (query.tx - query.x) * 0.06;
+    query.y += (query.ty - query.y) * 0.06;
+
+    // softmax(-d^2 / τ) で注意の重み
+    const tau = Math.pow(Math.min(W, H) * 0.2, 2);
+    let sum = 0;
+    for (const p of points) {
+      if (!reduce) { p.x += p.vx; p.y += p.vy; }
+      if (p.x < -20) p.x = W + 20; if (p.x > W + 20) p.x = -20;
+      if (p.y < -20) p.y = H + 20; if (p.y > H + 20) p.y = -20;
+      const dx = p.x - query.x, dy = p.y - query.y;
+      p.e = Math.exp(-(dx * dx + dy * dy) / tau);
+      sum += p.e;
+    }
+    const top = [];
+    for (const p of points) {
+      p.w = p.e / (sum || 1);
+      top.push(p);
+    }
+    top.sort((a, b) => b.w - a.w);
+    const k = top.slice(0, 7);
+    const maxW = k[0]?.w || 1;
+
+    // 人と人のあいだの淡い線（近い者どうし）
+    ctx.lineWidth = 1;
+    for (let i = 0; i < points.length; i++) {
+      for (let j = i + 1; j < points.length; j++) {
+        const a = points[i], b = points[j];
+        const dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
+        const lim = 120 * 120;
+        if (d2 < lim) {
+          const o = (1 - d2 / lim) * 0.07;
+          ctx.strokeStyle = `rgba(${PAPER.join(",")},${o})`;
+          ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+        }
+      }
+    }
+    // クエリから上位 k 人への注意（重みに応じた濃さ・太さ）
+    for (const p of k) {
+      const rel = p.w / maxW;
+      ctx.strokeStyle = `rgba(${ACCENT.join(",")},${0.12 + rel * 0.6})`;
+      ctx.lineWidth = 0.6 + rel * 1.8;
+      ctx.beginPath();
+      const mx = (query.x + p.x) / 2, my = (query.y + p.y) / 2 - 18 * rel;
+      ctx.moveTo(query.x, query.y); ctx.quadraticCurveTo(mx, my, p.x, p.y); ctx.stroke();
+    }
+    // 点
+    for (const p of points) {
+      const inTop = k.includes(p);
+      const rel = inTop ? p.w / maxW : 0;
+      const pulse = reduce ? 0 : Math.sin(time * 0.0012 + p.phase) * 0.15;
+      if (inTop) {
+        ctx.fillStyle = `rgba(${ACCENT.join(",")},${0.12 * rel})`;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 10 + 16 * rel, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = inTop ? `rgba(${ACCENT.join(",")},${0.6 + 0.4 * rel})` : `rgba(${PAPER.join(",")},${0.32 + pulse})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r + rel * 2.2, 0, Math.PI * 2); ctx.fill();
+    }
+    // 人と人のあいだに生まれる縁
+    if (!reduce && time - lastBond > 2300 && bonds.length < 3) { spawnBond(time); lastBond = time; }
+    drawBonds(time);
+
+    // クエリ点
+    ctx.strokeStyle = `rgba(${PAPER.join(",")},0.8)`;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(query.x, query.y, 7, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = `rgba(${PAPER.join(",")},0.95)`;
+    ctx.beginPath(); ctx.arc(query.x, query.y, 2, 0, Math.PI * 2); ctx.fill();
+
+    if (!reduce) requestAnimationFrame(step);
+  }
+
+  const hero = canvas.parentElement;
+  hero.addEventListener("pointermove", (e) => {
+    const r = canvas.getBoundingClientRect();
+    query.active = true; query.tx = e.clientX - r.left; query.ty = e.clientY - r.top;
+  });
+  hero.addEventListener("pointerleave", () => { query.active = false; });
+  window.addEventListener("resize", resize);
+  resize();
+  requestAnimationFrame(step);
+
+  // ---- between：スクロールに合わせて二人が近づき、最後につながる ----
+  const between = document.getElementById("between");
+  const scene = document.getElementById("scene");
+  const $ = (id) => document.getElementById(id);
+  const pA = $("pA"), pB = $("pB"), gA = $("gA"), gB = $("gB"), bond = $("bond"), msg = $("msg"), tA = $("tA"), tB = $("tB");
+  const lines = [...between.querySelectorAll(".lines p")];
+  const ease = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  let prog = reduce ? 1 : 0, shown = -1;
+  function layoutBetween(now) {
+    const r = between.getBoundingClientRect();
+    if (!reduce) prog = Math.max(0, Math.min(1, -r.top / (r.height - window.innerHeight)));
+    const w = scene.clientWidth, h = scene.clientHeight, cy = h * 0.48;
+    const gap = (w * 0.38) * (1 - ease(Math.min(1, prog / 0.82))) + 46; // 半分の距離
+    const ax = w / 2 - gap, bx = w / 2 + gap;
+    pA.setAttribute("cx", ax); pA.setAttribute("cy", cy); pB.setAttribute("cx", bx); pB.setAttribute("cy", cy);
+    gA.setAttribute("cx", ax); gA.setAttribute("cy", cy); gB.setAttribute("cx", bx); gB.setAttribute("cy", cy);
+    tA.setAttribute("x", ax); tA.setAttribute("y", cy + 34); tB.setAttribute("x", bx); tB.setAttribute("y", cy + 34);
+    const link = Math.max(0, Math.min(1, (prog - 0.62) / 0.22));
+    bond.setAttribute("x1", ax); bond.setAttribute("y1", cy);
+    bond.setAttribute("x2", ax + (bx - ax) * link); bond.setAttribute("y2", cy);
+    bond.setAttribute("opacity", link > 0 ? 0.9 : 0);
+    const glow = Math.max(0, Math.min(1, (prog - 0.8) / 0.15));
+    gA.setAttribute("opacity", glow); gB.setAttribute("opacity", glow);
+    pA.setAttribute("fill", glow > 0.5 ? "#a9b977" : "#ece6da"); pB.setAttribute("fill", glow > 0.5 ? "#a9b977" : "#ece6da");
+    if (link >= 1) {
+      const t = ((now || 0) / 1600) % 2, u = t < 1 ? t : 2 - t;
+      msg.setAttribute("cx", ax + (bx - ax) * u); msg.setAttribute("cy", cy); msg.setAttribute("opacity", 1);
+    } else msg.setAttribute("opacity", 0);
+    const step = prog < 0.2 ? 0 : prog < 0.45 ? 1 : prog < 0.7 ? 2 : 3;
+    if (step !== shown) { lines.forEach((p, i) => p.classList.toggle("on", i === step)); shown = step; }
+    $("gapLabel").style.opacity = 1 - glow * 0.6;
+  }
+  function loopBetween(now) {
+    const r = between.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < window.innerHeight) layoutBetween(now);
+    if (!reduce) requestAnimationFrame(loopBetween);
+  }
+  window.addEventListener("resize", () => layoutBetween(performance.now()));
+  layoutBetween(0);
+  requestAnimationFrame(loopBetween);
+})();
+</script>
+</body>
+</html>
