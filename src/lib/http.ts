@@ -22,3 +22,8 @@ export function sameOrigin(req: Request): boolean {
     return false;
   }
 }
+
+/** 利用者の IP（Cloudflare では cf-connecting-ip）。利用額の上限を IP ごとに数えるためだけに使う */
+export function clientIp(h: Headers): string | null {
+  return h.get("cf-connecting-ip") ?? h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? h.get("x-real-ip") ?? null;
+}

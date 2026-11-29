@@ -5,6 +5,7 @@ import { DEMO_INVITE, DEMO_POOL, PERSONAS, demoModeOn } from "@/lib/seed";
 import { providerName } from "@/lib/ai";
 import { explainWith, loadPoolContext } from "@/lib/discovery";
 import { observationStats } from "@/lib/rooms";
+import { spendSummary } from "@/lib/ai/budget";
 import { loginAsAction, resetAction } from "./actions";
 
 export default async function DemoPage({ searchParams }: { searchParams: Promise<{ reset?: string; expired?: string }> }) {
@@ -13,6 +14,7 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
   const { reset, expired } = await searchParams;
   const me = await currentUser();
   const stats = await observationStats();
+  const spend = await spendSummary();
   // プール全体を数回のクエリでまとめて読む（D1 の 1 リクエストあたりのクエリ数を抑える）
   const ctx = await loadPoolContext(DEMO_POOL);
   const explained =
@@ -77,6 +79,13 @@ export default async function DemoPage({ searchParams }: { searchParams: Promise
           <tr><th>{d.rooms}</th><td data-k="rooms">{stats.rooms}</td></tr>
           <tr><th>{d.firstSent}</th><td data-k="firstSent">{stats.firstSent}</td></tr>
           <tr><th>{d.replied}</th><td data-k="replied">{stats.replied}</td></tr>
+          <tr>
+            <th>{d.aiSpend}</th>
+            <td data-k="spend">
+              ${spend.todayUsd.toFixed(3)} / ${spend.config.daily}（{spend.todayCalls} calls・{spend.day}）　IP ${spend.config.perIpDaily}/day
+              {spend.config.total > 0 ? `　total $${spend.totalUsd.toFixed(2)} / $${spend.config.total}` : ""}
+            </td>
+          </tr>
           <tr>
             <th>{d.reflections}</th>
             <td data-k="reflections">

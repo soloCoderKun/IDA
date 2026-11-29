@@ -155,7 +155,7 @@ export async function isSearching(userId: string): Promise<boolean> {
 
 export type DiscoveryOutcome = "matched" | "empty" | "unavailable" | "skipped" | "locked";
 
-export async function runDiscovery(userId: string): Promise<DiscoveryOutcome> {
+export async function runDiscovery(userId: string, ctx: { ip?: string | null } = {}): Promise<DiscoveryOutcome> {
   const token = await acquireLock(userId);
   if (token === null) return "locked";
   let outcome: DiscoveryOutcome = "empty";
@@ -170,7 +170,7 @@ export async function runDiscovery(userId: string): Promise<DiscoveryOutcome> {
       outcome = (initial.lastDiscoveryOutcome as DiscoveryOutcome) ?? "empty";
       return outcome;
     }
-    const service = getModelService();
+    const service = getModelService(ctx);
     const candidates = (await rankCandidates(initial)).slice(0, MAX_ATTEMPTS_PER_RUN);
     for (const listed of candidates) {
       // モデル呼び出しの間に状況が変わりうるので、毎回読み直してから相手の資料を送る

@@ -1,6 +1,7 @@
 import { CARDS_SYSTEM, TURN_SYSTEM, cardsUserPrompt, turnUserPrompt } from "./prompts.ts";
 import { CARDS_SCHEMA, TURN_SCHEMA } from "./schemas.ts";
 import { ModelUnavailableError, type CardsInput, type ModelService, type TurnInput } from "./types.ts";
+import type { Meter } from "./budget.ts";
 
 // OpenAI（GPT）用。Chat Completions の構造化出力（json_schema, strict）で JSON を受け取り、
 // 内容はサーバー側の zod と参照チェックで再検証する（prechat.ts）。
@@ -13,8 +14,10 @@ export class OpenAIModelService implements ModelService {
   private key: string;
   private model: string;
   private timeoutMs: number;
+  private meter?: Meter;
 
-  constructor() {
+  constructor(meter?: Meter) {
+    this.meter = meter;
     const key = process.env.OPENAI_API_KEY;
     if (!key) throw new ModelUnavailableError("missing_api_key");
     this.key = key;
@@ -38,6 +41,7 @@ export class OpenAIModelService implements ModelService {
     };
     if (reasoning) body.reasoning_effort = process.env.IDA_AI_REASONING ?? "low";
 
+    await this.meter?.check(); // 利用額の上限を超えていたら呼ばない
     let res: Response | undefined;
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
@@ -63,7 +67,9 @@ export class OpenAIModelService implements ModelService {
 
     const data = (await res.json()) as {
       choices?: { finish_reason?: string; message?: { content?: string | null; refusal?: string | null } }[];
+      usage?: { prompt_tokens?: number; completion_tokens?: number };
     };
+    await this.meter?.record(data.usage?.prompt_tokens ?? 0, data.usage?.completion_tokens ?? 0);
     const choice = data.choices?.[0];
     if (choice?.message?.refusal) throw new ModelUnavailableError("refusal");
     if (choice?.finish_reason === "length") throw new ModelUnavailableError("max_tokens");

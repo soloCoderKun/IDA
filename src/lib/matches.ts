@@ -109,16 +109,16 @@ const defaultDefer: Defer = (task) => {
   void task().catch(() => undefined);
 };
 
-export function kickDiscovery(userId: string, defer: Defer = defaultDefer) {
+export function kickDiscovery(userId: string, defer: Defer = defaultDefer, ip?: string | null) {
   // レスポンスを待たせない。失敗しても次のポーリングで再試行される。
   defer(() =>
-    runDiscovery(userId).catch((e) =>
+    runDiscovery(userId, { ip }).catch((e) =>
       logEvent("discovery.error", { user: userId, error: String((e as Error)?.message ?? e).slice(0, 40) }),
     ),
   );
 }
 
-export async function getIntroState(user: User, opts: { kick?: boolean; defer?: Defer } = {}): Promise<IntroState> {
+export async function getIntroState(user: User, opts: { kick?: boolean; defer?: Defer; ip?: string | null } = {}): Promise<IntroState> {
   if (!user.currentVersionId) return { kind: "needsProfile" };
   if (!user.discoveryEnabled) return { kind: "paused" };
 
@@ -139,7 +139,7 @@ export async function getIntroState(user: User, opts: { kick?: boolean; defer?: 
   const due = now() - fresh.lastDiscoveryAt > wait;
   if (fresh.lastDiscoveryOutcome === "unavailable" && !due) return { kind: "unavailable" };
   if (due && opts.kick !== false) {
-    kickDiscovery(user.id, opts.defer);
+    kickDiscovery(user.id, opts.defer, opts.ip);
     return { kind: "searching", notice };
   }
   return { kind: "empty", notice };

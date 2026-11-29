@@ -3,13 +3,16 @@ import { CARDS_SYSTEM, TURN_SYSTEM, cardsUserPrompt, turnUserPrompt } from "./pr
 import { ModelUnavailableError, type CardsInput, type ModelService, type TurnInput } from "./types.ts";
 
 import { CARDS_SCHEMA, TURN_SCHEMA } from "./schemas.ts";
+import type { Meter } from "./budget.ts";
 
 export class AnthropicModelService implements ModelService {
   name: string;
   private client: Anthropic;
   private model: string;
+  private meter?: Meter;
 
-  constructor() {
+  constructor(meter?: Meter) {
+    this.meter = meter;
     const apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey) throw new ModelUnavailableError("missing_api_key");
     // logLevel は固定：debug にするとリクエスト本文（プロフィール）がログに出るため
@@ -21,6 +24,7 @@ export class AnthropicModelService implements ModelService {
   }
 
   private async callJson(system: string, user: string, schema: Record<string, unknown>): Promise<unknown> {
+    await this.meter?.check(); // 利用額の上限を超えていたら呼ばない
     let res;
     try {
       res = await this.client.beta.messages.create({
@@ -46,6 +50,7 @@ export class AnthropicModelService implements ModelService {
                 : "unknown";
       throw new ModelUnavailableError(code);
     }
+    await this.meter?.record(res.usage?.input_tokens ?? 0, res.usage?.output_tokens ?? 0);
     if (res.stop_reason === "refusal") throw new ModelUnavailableError("refusal");
     if (res.stop_reason === "max_tokens") throw new ModelUnavailableError("max_tokens");
     const text = res.content

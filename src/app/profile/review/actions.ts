@@ -1,6 +1,8 @@
 "use server";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
+import { headers } from "next/headers";
+import { clientIp } from "@/lib/http";
 import { requireUser } from "@/lib/auth";
 import { approveDraft, clearDraft } from "@/lib/profile";
 import { topUpDeliveries } from "@/lib/questions";
@@ -13,6 +15,7 @@ export async function approveAction() {
   // 承認後の下書きは不要（次に編集するときは承認済みの内容から始める）
   await clearDraft(user.id);
   await topUpDeliveries(user.id); // 条件の合う公開中の問いを届ける
-  after(() => runDiscovery(user.id).catch(() => undefined));
+  const ip = clientIp(await headers());
+  after(() => runDiscovery(user.id, { ip }).catch(() => undefined));
   redirect("/intro");
 }

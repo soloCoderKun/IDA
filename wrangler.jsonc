@@ -22,6 +22,10 @@
     // auto: OPENAI_API_KEY（Secret）があれば GPT、なければデモ（固定出力）
     "IDA_AI_PROVIDER": "auto",
     "IDA_AI_MODEL_OPENAI": "gpt-5.5",
+    // AI 利用額の上限（USD）。全体 1 日 5 ドル、同じ IP から 1 日 2 ドル。累計上限は 0 = 無効
+    "IDA_AI_DAILY_BUDGET_USD": "5",
+    "IDA_AI_IP_DAILY_BUDGET_USD": "2",
+    "IDA_AI_TOTAL_BUDGET_USD": "0",
     "IDA_DEMO_MODE": "on",
     "IDA_AI_MODEL": "claude-opus-5-5"
   }

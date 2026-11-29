@@ -319,6 +319,7 @@ export const ja = {
     firstSent: "最初のひとことが送られた",
     replied: "相手が返信した",
     reflections: "本人の振り返り（相手には非公開）",
+    aiSpend: "AI 利用額（今日・見積もり）",
     explain: "いまのあなたから見た候補",
     reasons: {
       eligible: "候補になれます",
