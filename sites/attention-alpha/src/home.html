@@ -29,8 +29,10 @@
   }
   html:lang(zh) {
     --serif: "EB Garamond", "Noto Serif SC", "Songti SC", serif;
-    --sans: "Inter", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+    --sans: "ZhPunct", "Inter", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
   }
+  /* 中文の引用符・全角記号は欧文の Inter ではなく中文フォントで（端末にあるものを使う） */
+  @font-face { font-family: "ZhPunct"; src: local("PingFang SC"), local("Noto Sans CJK SC"), local("Noto Sans SC"), local("Microsoft YaHei"), local("Source Han Sans SC"); unicode-range: U+2018-201D, U+2026; }
   em:lang(ja), em:lang(zh) { font-style: normal !important; }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
@@ -194,6 +196,50 @@
   .flinks a { text-decoration: none; color: var(--ink-soft); }
   .flinks a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--rose); }
   .studio-cta { margin-top: 48px; }
+  section.contact { border-top: 1px solid var(--line); }
+  .cblock { margin-top: 56px; }
+  /* お問い合わせフォーム（ホームと /contact で共通） */
+  .cform .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .cform .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; }
+  .cform label { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--ink-soft); }
+  .cform label.full, .cform .full { grid-column: 1 / -1; }
+  .cform .geo-hint { display: none; margin: -6px 0 0; font-size: 13px; color: var(--ink-soft); max-width: none; }
+  .cform .geo-hint a { color: var(--ink); text-underline-offset: 4px; text-decoration-color: var(--rose); }
+  .cform:has(option[value="geo"]:checked) .geo-hint { display: block; }
+  .cform small { color: var(--muted); font-size: 12px; margin-left: 4px; }
+  .cform input, .cform select, .cform textarea { font: inherit; font-size: 16px; color: var(--ink); background: transparent; border: 0; border-bottom: 1px solid #c9c6c2; border-radius: 0; padding: 8px 0 10px; width: 100%; transition: border-color .2s ease; }
+  .cform select { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 10px) 55%, calc(100% - 5px) 55%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 24px; }
+  .cform textarea { resize: vertical; min-height: 140px; line-height: 1.7; }
+  .cform input:focus, .cform select:focus, .cform textarea:focus { outline: none; border-bottom-color: var(--ink); }
+  .cform input:focus-visible, .cform select:focus-visible, .cform textarea:focus-visible { box-shadow: 0 2px 0 var(--slate); }
+  .cform .note { font-size: 13px; color: var(--muted); margin: 22px 0 0; max-width: none; }
+  .cform .note a, .cform .status a { color: inherit; text-underline-offset: 4px; text-decoration-color: var(--rose); }
+  .cform .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 26px; }
+  .cform .btn { cursor: pointer; font-family: inherit; }
+  .cform .btn:disabled { opacity: .6; cursor: default; }
+  .cform .status { margin: 0; font-size: 14px; max-width: none; }
+  .cform .status.ok { color: var(--ink); }
+  .cform .status.ok::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--rose); margin-right: 10px; vertical-align: middle; }
+  .cform .status.err { color: #9a4a3f; }
+  .mail { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 44px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .mail a.addr { font-family: var(--serif); font-size: 21px; color: var(--ink); text-decoration: none; }
+  .mail a.addr:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--rose); }
+  .copy { font: inherit; font-size: 12px; color: var(--ink); background: transparent; border: 1px solid #c9c6c2; border-radius: 999px; padding: 6px 14px; min-height: 34px; cursor: pointer; }
+  .copy:hover { border-color: var(--ink); }
+  .copy.done { border-color: var(--rose); color: var(--rose); }
+  @media (max-width: 860px) { .cform .grid { grid-template-columns: 1fr; } }
+  /* 小さなツール：IDA より目立たせない一行ずつのリスト */
+  .tools { margin-top: 72px; }
+  .tools h3 { margin: 0 0 6px; font-weight: 400; }
+  .tools ul { list-style: none; margin: 0; padding: 0; }
+  .tools li { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 4px 28px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .tools b { font-family: var(--serif); font-weight: 400; font-size: 20px; }
+  html:lang(ja) .tools b, html:lang(zh) .tools b { font-size: 17px; }
+  .tools li > span { color: var(--ink-soft); font-size: 15px; }
+  .tools a { font-size: 13px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .tools a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--rose); }
+  .tools .soon { font-style: normal; font-size: 12px; letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
+  @media (max-width: 860px) { .tools li { grid-template-columns: 1fr; } }
   .lost { text-align: center; padding: 140px 20px 0; font-family: var(--serif); font-size: 28px; }
 
   /* 現れ方（JS が動くときだけ） */
@@ -280,6 +326,7 @@
         <a href="#ida">IDA</a>
         <a href="#future">{{t:nav3}}</a>
         <a href="#studio">{{t:nav2}}</a>
+        <a href="#contact">{{t:fcontact}}</a>
       </nav>
       <div class="langs" aria-label="Language">
         <a href="{{href:en}}" hreflang="en" lang="en" data-lang="en" {{cur:en}}>EN</a>
@@ -383,7 +430,25 @@
     <div><h3>{{t:sc}}</h3><p>{{t:scp}}</p></div>
     <div><h3>{{t:sd}}</h3><p>{{t:sdp}}</p></div>
   </div>
-  <div class="wrap studio-cta reveal"><a class="btn ghost" href="{{contact}}">{{t:studiocta}} <span aria-hidden="true">→</span></a></div>
+  <div class="wrap tools reveal">
+    <h3 class="eyebrow">{{t:toolsh}}</h3>
+    <ul>
+      <li><b>{{t:geon}}</b><span>{{t:geod}}</span>{{GEO_LINK}}</li>
+      <li><b>Alpha Sign</b><span>{{t:signd}}</span><em class="soon">{{t:soonl}}</em></li>
+    </ul>
+  </div>
+  <div class="wrap studio-cta reveal"><a class="btn ghost" href="#contact">{{t:studiocta}} <span aria-hidden="true">→</span></a></div>
+</section>
+
+<section class="block contact" id="contact">
+  <div class="wrap statement">
+    <span class="eyebrow reveal">{{t:fcontact}}</span>
+    <div>
+      <h2 class="reveal">{{c:h1}}</h2>
+      <p class="reveal">{{c:lead}}</p>
+      <div class="cblock reveal">{{CONTACT}}</div>
+    </div>
+  </div>
 </section>
 
 <section class="closing" id="closing">
@@ -420,6 +485,10 @@
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
   // 言語の選択を覚える（/ に来たとき、その言語へ）
+  {{CONTACT_JS}}
+  document.querySelectorAll(".copy").forEach((b) => b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = b.dataset.done; b.classList.add("done"); setTimeout(() => { b.textContent = b.dataset.label; b.classList.remove("done"); }, 2000); } catch (e) {}
+  }));
   document.querySelectorAll(".langs a").forEach((a) => a.addEventListener("click", () => {
     document.cookie = "aa_lang=" + a.dataset.lang + "; path=/; max-age=31536000; samesite=lax";
   }));

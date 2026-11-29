@@ -23,7 +23,7 @@ const ORG = (lang, desc) => ({
   image: `${ORIGIN}/og.png`,
   slogan: "Attention is all we have.",
   email: "hello@attention-alpha.com",
-  contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: "hello@attention-alpha.com", availableLanguage: ["en", "ja", "zh"] },
+  contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: "hello@attention-alpha.com" },
   description: desc,
   address: { "@type": "PostalAddress", addressLocality: "Tokyo", addressCountry: "JP" },
   knowsAbout: ["Artificial intelligence", "Human connection", "AI product engineering", "Web design", "Search engine optimization", "Generative engine optimization"],
@@ -88,7 +88,7 @@ export function seoHead({ lang, page, title, desc, homeDesc }) {
 
 export function robotsTxt(preview) {
   if (preview) return "User-agent: *\nDisallow: /\n";
-  return `# Attention Alpha — search engines and AI assistants are welcome.\nUser-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`;
+  return `# Attention Alpha — search engines and AI assistants are welcome.\nUser-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${ORIGIN}/sitemap.xml\n`;
 }
 
 export function sitemapXml(lastmod) {
@@ -123,11 +123,13 @@ Motto: "Attention is all we have."
 - People spark people: new ideas, courage and chances usually arrive through someone else.
 - AI should connect, not replace: good AI widens the channels between people instead of standing in the middle of them.
 - Attention is the scarce resource: we design for attention given well, measured in people met and ideas sparked, not time on a screen.
-- Based in Tokyo, Japan. Website in English, Japanese and Chinese.
+- Based in Tokyo, Japan.
 
 ## Products
 
 - [IDA (あいだ)](https://ida.attention-alpha.com/about): Introductions that start from what you want to talk about. Write two or three lines about what is on your mind; IDA finds one person a conversation could grow from and shows you a single introduction card. A conversation opens only if both people choose to talk, and the first word is always sent by a person, not by AI. Introductions use only text the user approved. Invite-only, 18+, currently in Japanese. Demo: https://ida.attention-alpha.com/
+- [Free GEO report](https://geo.attention-alpha.com/) (無料GEO診断): a free check of how visible a website is in AI search, with a report and suggestions. Japanese: https://geo.attention-alpha.com/ja, Chinese: https://geo.attention-alpha.com/zh
+- Alpha Sign (coming soon): e-signatures paid per document, connected to Slack and other tools.
 - Exploring: an intent inbox where people tell their own AI what they are looking for or can offer, and only what they approve is shared (for example IDA Market, for what people need and can offer).
 - Research: an open, consent-first network where people's agents can meet without sharing private conversations.
 
@@ -145,7 +147,7 @@ Alongside our own products, we work with teams on:
 - [Home (English)](${ORIGIN}/)
 - [ホーム（日本語）](${ORIGIN}/ja)
 - [首页（中文）](${ORIGIN}/zh)
-- [Contact](${ORIGIN}/contact) — hello@attention-alpha.com
+- [Contact](${ORIGIN}/contact) — contact form, or email hello@attention-alpha.com
 - [Privacy Policy](${ORIGIN}/privacy) (Japanese version authoritative: ${ORIGIN}/ja/privacy)
 - [About IDA (English)](https://ida.attention-alpha.com/about?lang=en)
 - [IDA について（日本語）](https://ida.attention-alpha.com/about?lang=ja)

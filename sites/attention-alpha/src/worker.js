@@ -1,6 +1,7 @@
 import home from "./home.html";
 import doc from "./doc.html";
-import { PRIVACY, CONTACT, EMAIL, TOPICS } from "./i18n-doc.js";
+import { PRIVACY, CONTACT, EMAIL, contactBlock, CONTACT_JS } from "./i18n-doc.js";
+import { handleContact } from "./contact-api.js";
 import { FONT_FILES, FONT_CSS, FONT_PRELOAD } from "./fonts.gen.js";
 import { AA_MARK } from "./mark.js";
 import { LANGS, COMMON, HOME } from "./i18n.js";
@@ -16,6 +17,11 @@ const IDA_MARK = `<svg class="ida-mark" viewBox="${MARK_VIEWBOX}" aria-hidden="t
 const IDA_LEFT = `<svg class="bq-l" viewBox="${LEFT_VIEWBOX}" preserveAspectRatio="none" aria-hidden="true"><path d="${LEFT_BRACKET}" fill="var(--ida-ink)"/></svg>`;
 const IDA_RIGHT = `<svg class="bq-r" viewBox="${RIGHT_VIEWBOX}" preserveAspectRatio="none" aria-hidden="true"><path d="${RIGHT_BRACKET}" fill="var(--ida-ink)"/></svg>`;
 
+// 無料GEO診断（geo.attention-alpha.com）。言語ごとのパスは / ・ /ja ・ /zh
+const GEO_ORIGIN = "https://geo.attention-alpha.com";
+const geoPath = (lang, p = "") => GEO_ORIGIN + (lang === "en" ? p || "/" : `/${lang}${p}`);
+const GEO_LINK = (lang) => `<a href="${geoPath(lang)}" rel="noopener">{{t:geol}} <span aria-hidden="true">↗</span></a>`;
+
 const prefix = (lang) => (lang === "en" ? "" : `/${lang}`);
 
 /** テンプレートを言語ごとに埋める。{{t:key}} が辞書にない場合は例外（翻訳漏れを公開しない） */
@@ -26,14 +32,16 @@ const sub = (s, k, v) => s.split(k).join(v); // 置換文字列中の $ を特�
 
 function render(html, dict, lang, page, body = "") {
   const href = (l) => (prefix(l) + page) || "/";
-  let out = sub(sub(html, "{{BODY}}", body), "{{FONTS}}", FONTS(lang))
+  let out = [["{{BODY}}", body], ["{{FONTS}}", FONTS(lang)], ["{{CONTACT}}", contactBlock(lang, (prefix(lang) + page) || "/", geoPath(lang, "/contact"))], ["{{CONTACT_JS}}", CONTACT_JS]].reduce((h, [k, v]) => sub(h, k, v), html)
     .replaceAll("{{AA_MARK}}", AA_MARK).replaceAll("{{IDA_MARK}}", IDA_MARK)
     .replaceAll("{{IDA_LEFT}}", IDA_LEFT).replaceAll("{{IDA_RIGHT}}", IDA_RIGHT)
     .replaceAll("{{SEO}}", seoHead({ lang, page, title: dict[lang].title, desc: dict[lang].desc, homeDesc: HOME[lang].desc }))
+    .replaceAll("{{GEO_LINK}}", GEO_LINK(lang))
     .replaceAll("{{lang}}", lang)
     .replaceAll("{{home}}", prefix(lang) || "/")
     .replaceAll("{{idapath}}", `https://ida.attention-alpha.com/about?lang=${lang}`);
   for (const l of LANGS) out = out.replaceAll(`{{href:${l}}}`, href(l)).replaceAll(`{{cur:${l}}}`, l === lang ? 'aria-current="true"' : "");
+  out = out.replace(/\{\{c:([a-zA-Z0-9]+)\}\}/g, (_, k) => CONTACT[lang][k]);
   out = out.replace(/\{\{t:([a-zA-Z0-9]+)\}\}/g, (_, k) => {
     const v = dict[lang][k] ?? COMMON[lang][k];
     if (v === undefined) throw new Error(`missing i18n key ${lang}.${k}`);
@@ -43,17 +51,14 @@ function render(html, dict, lang, page, body = "") {
 }
 
 const PRIVACY_BODY = (lang) => `<p class="meta">{{t:updated}}</p><div class="prose">${sub(sub(PRIVACY[lang].body, "<table>", '<div class="table"><table>'), "</table>", "</table></div>")}</div>`;
-const CONTACT_BODY = (lang) => `<p class="lead">{{t:lead}}</p>
-      <div class="mail"><a class="addr" href="mailto:${EMAIL}">${EMAIL}</a><button class="copy" type="button" data-copy="${EMAIL}" data-label="{{t:copy}}" data-done="{{t:copied}}">{{t:copy}}</button></div>
-      <h2 class="th">${TOPICS[lang].h}</h2>
-      <ul class="topics">${TOPICS[lang].items.map(([t, d, subj]) => `<li><a href="mailto:${EMAIL}?subject=${encodeURIComponent(subj)}"><b>${t}</b><span>${d}</span><i aria-hidden="true">→</i></a></li>`).join("")}</ul>
-      <div class="small"><p>{{t:langs}}</p><p>{{t:privacy}}</p></div>`;
+const CONTACT_BODY = `<p class="lead">{{t:lead}}</p>
+      <div class="cblock">{{CONTACT}}</div>`;
 
 const PAGES = {};
 for (const lang of LANGS) {
   PAGES[(prefix(lang) || "") + "/" === "/" ? "/" : prefix(lang)] = render(home, HOME, lang, "");
   PAGES[prefix(lang) + "/privacy"] = render(doc, PRIVACY, lang, "/privacy", PRIVACY_BODY(lang));
-  PAGES[prefix(lang) + "/contact"] = render(doc, CONTACT, lang, "/contact", CONTACT_BODY(lang));
+  PAGES[prefix(lang) + "/contact"] = render(doc, CONTACT, lang, "/contact", CONTACT_BODY);
 }
 PAGES["/"] = render(home, HOME, "en", "");
 
@@ -86,7 +91,7 @@ function preferredLang(request) {
 }
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
     PREVIEW = url.hostname.startsWith("preview.") || url.hostname.includes("-preview.");
     if (url.hostname === "www.attention-alpha.com") {
@@ -94,6 +99,11 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
     const path = url.pathname.replace(/\/+$/, "") || "/";
+    if (path === "/api/contact") {
+      if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405, headers: { allow: "POST" } });
+      try { return await handleContact(request, env); }
+      catch (e) { console.error("contact failed", String(e?.message || e)); return new Response(JSON.stringify({ ok: false, code: "fail" }), { status: 500, headers: { "content-type": "application/json" } }); }
+    }
     if (path === "/favicon.svg") return new Response(FAVICON, { headers: headers("image/svg+xml", "public, max-age=86400") });
     if (PNG[path]) return new Response(PNG[path], { headers: STATIC("image/png", "public, max-age=604800") });
     if (FONT_FILES[path]) return new Response(FONT_FILES[path], { headers: { ...STATIC("font/woff2", "public, max-age=31536000, immutable"), "access-control-allow-origin": "*" } });
@@ -108,6 +118,8 @@ export default {
       const l = path === "/ida" ? preferredLang(request) : idaAbout;
       return new Response(null, { status: 301, headers: { location: `https://ida.attention-alpha.com/about?lang=${l}`, vary: "Accept-Language, Cookie", "cache-control": "public, max-age=300" } });
     }
+    const geo = { "/geo": "en", "/en/geo": "en", "/ja/geo": "ja", "/zh/geo": "zh" }[path];
+    if (geo) return Response.redirect(geoPath(geo), 301);
     if (path === "/en/privacy" || path === "/en/contact") return Response.redirect(new URL(path.slice(3), url).toString(), 301);
     if (path === "/en" || path === "/en/ida") return Response.redirect(new URL(path.slice(3) || "/", url).toString(), 301);
     if (path === "/" || path === "/ida") {

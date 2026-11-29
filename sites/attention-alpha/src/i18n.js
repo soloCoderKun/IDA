@@ -11,6 +11,12 @@ export const COMMON = {
 
 export const HOME = {
   en: {
+    toolsh: "Our tools",
+    geon: "Free GEO report",
+    geod: "A free check of how visible your site is in AI search.",
+    geol: "Try it",
+    signd: "E-signatures you pay for per document, connected to Slack and the other tools you use.",
+    soonl: "Coming soon",
     studiocta: "Get in touch",
     title: "Attention Alpha — AI lab &amp; studio in Tokyo",
     desc: "Attention Alpha is an AI lab and studio in Tokyo. We build ways for people to pay attention to each other.",
@@ -81,6 +87,12 @@ export const HOME = {
     sdp: "Be found by search engines and by AI assistants: structured content, technical SEO and generative engine optimization.",
   },
   ja: {
+    toolsh: "私たちのツール",
+    geon: "無料GEO診断",
+    geod: "あなたのサイトが AI 検索でどれだけ見つかりやすいかを、無料でチェックできます。",
+    geol: "試してみる",
+    signd: "1 件ごとの支払いで使える電子署名。Slack などのツールと連携できます。",
+    soonl: "近日公開",
     studiocta: "お問い合わせ",
     title: "Attention Alpha｜東京の AI ラボ＆スタジオ",
     desc: "Attention Alpha は東京の AI ラボ＆スタジオです。人が互いに注意を向けあうための仕組みをつくっています。",
@@ -151,6 +163,12 @@ export const HOME = {
     sdp: "検索エンジンにも、AIアシスタントにも見つけてもらう。構造化されたコンテンツ、テクニカルSEO、生成AI向けの最適化（GEO）。",
   },
   zh: {
+    toolsh: "我们的工具",
+    geon: "免费 GEO 报告",
+    geod: "免费检查你的网站在 AI 搜索中的可见度。",
+    geol: "去试试",
+    signd: "按件付费的电子签名，可接入 Slack 等常用工具。",
+    soonl: "即将推出",
     studiocta: "联系我们",
     title: "Attention Alpha｜东京的 AI 实验室与工作室",
     desc: "Attention Alpha 是位于东京的 AI 实验室与工作室。我们打造让人与人彼此关注的方式。",
