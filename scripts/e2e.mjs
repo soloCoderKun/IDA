@@ -13,7 +13,7 @@ mkdirSync(SHOTS, { recursive: true });
 
 const log = (...a) => console.log("•", ...a);
 const browser = await chromium.launch();
-const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, locale: "ja-JP", isMobile: true, hasTouch: true };
+const phone = { viewport: { width: 390, height: 844 }, deviceScaleFactor: Number(process.env.E2E_DSF ?? 1), locale: "ja-JP", isMobile: true, hasTouch: true };
 
 async function session(name) {
   const ctx = await browser.newContext(phone);
