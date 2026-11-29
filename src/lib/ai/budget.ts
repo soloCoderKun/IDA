@@ -6,6 +6,7 @@ import { ModelUnavailableError } from "./types.ts";
 // AI の利用額の上限（お金のガードレール）。
 // - 全体で 1 日あたり IDA_AI_DAILY_BUDGET_USD（既定 5 ドル）
 // - 同じ IP から始まった処理で 1 日あたり IDA_AI_IP_DAILY_BUDGET_USD（既定 2 ドル）
+// - 同じユーザーの紹介探しで 1 日あたり IDA_AI_USER_DAILY_BUDGET_USD（既定 1 ドル。IP を変えても超えられない）
 // - 累計の上限 IDA_AI_TOTAL_BUDGET_USD（既定 0 = 無効）
 // 額はモデル API が返すトークン数 × 単価で見積もる。単価は既定で高めに置いてある（見積もりが実額を下回らないように）。
 // 上限に達したら ModelUnavailableError("budget") を投げ、画面は「AI がすこし休んでいます」になる。
@@ -20,6 +21,7 @@ export function budgetConfig() {
   return {
     daily: num(process.env.IDA_AI_DAILY_BUDGET_USD, 5),
     perIpDaily: num(process.env.IDA_AI_IP_DAILY_BUDGET_USD, 2),
+    perUserDaily: num(process.env.IDA_AI_USER_DAILY_BUDGET_USD, 1),
     total: num(process.env.IDA_AI_TOTAL_BUDGET_USD, 0),
     // USD / 100 万トークン（gpt-5.5 の実際の単価が分からない場合でも安全側になるよう高め）
     inputPerM: num(process.env.IDA_AI_PRICE_INPUT_PER_MTOK, 5),
@@ -34,10 +36,29 @@ export function todayJst(t = now()): string {
   return new Date(t + 9 * 3600_000).toISOString().slice(0, 10);
 }
 
+let warnedSalt = false;
+
+/**
+ * IP アドレスのハッシュに使う秘密の値。本番・プレビューでは wrangler secret で IDA_IP_SALT を設定する。
+ * 未設定でも IP ごとの上限は止めない（固定の値で続け、運用ログに警告を出す）。
+ */
+function ipSalt(): string {
+  const salt = process.env.IDA_IP_SALT;
+  if (salt) return salt;
+  if (!warnedSalt && process.env.IDA_TARGET === "cloudflare") {
+    warnedSalt = true;
+    logEvent("config.ip_salt_missing");
+  }
+  return "ida-local-only";
+}
+
 export function ipScope(ip: string | null | undefined): string | null {
   if (!ip) return null;
-  const salt = process.env.IDA_IP_SALT ?? "ida";
-  return `ip:${createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 24)}`;
+  return `ip:${createHash("sha256").update(`${ipSalt()}:${ip}`).digest("hex").slice(0, 24)}`;
+}
+
+export function userScope(userId: string | null | undefined): string | null {
+  return userId ? `user:${userId}` : null;
 }
 
 export function costUsd(inputTokens: number, outputTokens: number) {
@@ -54,10 +75,11 @@ export interface Meter {
   record(inputTokens: number, outputTokens: number): Promise<void>;
 }
 
-/** 1 回の発見処理（＝それを始めたリクエストの IP）に結びついた計量器 */
-export function meterFor(ip?: string | null): Meter {
+/** 1 回の発見処理（＝それを始めたリクエストの IP と、紹介を探しているユーザー）に結びついた計量器 */
+export function meterFor(ip?: string | null, userId?: string | null): Meter {
   const day = todayJst();
   const scope = ipScope(ip);
+  const user = userScope(userId);
   return {
     async check() {
       const c = budgetConfig();
@@ -68,6 +90,10 @@ export function meterFor(ip?: string | null): Meter {
       }
       if (scope && c.perIpDaily > 0 && (await spent(day, scope)) + reserve >= c.perIpDaily) {
         logEvent("ai.budget_exceeded", { scope: "ip" });
+        throw new ModelUnavailableError("budget");
+      }
+      if (user && c.perUserDaily > 0 && (await spent(day, user)) + reserve >= c.perUserDaily) {
+        logEvent("ai.budget_exceeded", { scope: "user" });
         throw new ModelUnavailableError("budget");
       }
       if (c.total > 0 && (await spent("all", "total")) + reserve >= c.total) {
@@ -86,7 +112,7 @@ export function meterFor(ip?: string | null): Meter {
           usd,
           now(),
         );
-      await batch([add(day, "global"), add("all", "total"), ...(scope ? [add(day, scope)] : [])]);
+      await batch([add(day, "global"), add("all", "total"), ...(scope ? [add(day, scope)] : []), ...(user ? [add(day, user)] : [])]);
     },
   };
 }

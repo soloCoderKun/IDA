@@ -37,12 +37,12 @@ const unconfigured = (name: string, e: ModelUnavailableError): ModelService => (
  * IDA が使うモデルサービス（1 つの同じサービスが A・B 両方の役を演じる）。
  * 実際のモデルには利用額の計量器を付ける（ip は処理を始めたリクエストのもの）。
  */
-export function getModelService(ctx: { ip?: string | null } = {}): ModelService {
+export function getModelService(ctx: { ip?: string | null; userId?: string | null } = {}): ModelService {
   if (override) return override;
   const p = providerName();
   try {
-    if (p === "openai") return new OpenAIModelService(meterFor(ctx.ip));
-    if (p === "anthropic") return new AnthropicModelService(meterFor(ctx.ip));
+    if (p === "openai") return new OpenAIModelService(meterFor(ctx.ip, ctx.userId));
+    if (p === "anthropic") return new AnthropicModelService(meterFor(ctx.ip, ctx.userId));
   } catch (e) {
     if (e instanceof ModelUnavailableError) return unconfigured(p, e);
     throw e;

@@ -12,6 +12,7 @@ beforeEach(() => {
   setDb(openNodeDb(":memory:"));
   process.env.IDA_AI_DAILY_BUDGET_USD = "1";
   process.env.IDA_AI_IP_DAILY_BUDGET_USD = "0.5";
+  process.env.IDA_AI_USER_DAILY_BUDGET_USD = "0.3";
   process.env.IDA_AI_TOTAL_BUDGET_USD = "0";
   process.env.IDA_AI_PRICE_INPUT_PER_MTOK = "5";
   process.env.IDA_AI_PRICE_OUTPUT_PER_MTOK = "40";
@@ -35,6 +36,12 @@ test("a single IP is cut off at its daily limit, others can continue", async () 
   await b.check(); // 別の IP はまだ使える
 });
 
+test("a single user is cut off at their daily limit even from different IPs", async () => {
+  await meterFor("203.0.113.5", "u_1").record(0, 5_000); // $0.20
+  await rejectsBudget(meterFor("198.51.100.7", "u_1").check()); // 0.20 + 0.1 ≥ 0.3（IP を変えても同じ人）
+  await meterFor("198.51.100.7", "u_2").check(); // 別のユーザーはまだ使える
+});
+
 test("the global daily limit stops everyone", async () => {
   for (const ip of ["192.0.2.1", "192.0.2.2", "192.0.2.3"]) await meterFor(ip).record(0, 6_000); // 3 × $0.24
   await meterFor("192.0.2.4").record(0, 6_000); // $0.24 → 合計 $0.96
@@ -48,6 +55,7 @@ test("an optional lifetime cap applies across days", async () => {
   process.env.IDA_AI_TOTAL_BUDGET_USD = "0.3";
   process.env.IDA_AI_DAILY_BUDGET_USD = "100";
   process.env.IDA_AI_IP_DAILY_BUDGET_USD = "100";
+  process.env.IDA_AI_USER_DAILY_BUDGET_USD = "100";
   await meterFor(null).record(0, 5_000); // $0.20
   await rejectsBudget(meterFor(null).check());
 });

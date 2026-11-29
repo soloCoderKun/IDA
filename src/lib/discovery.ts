@@ -170,7 +170,7 @@ export async function runDiscovery(userId: string, ctx: { ip?: string | null } =
       outcome = (initial.lastDiscoveryOutcome as DiscoveryOutcome) ?? "empty";
       return outcome;
     }
-    const service = getModelService(ctx);
+    const service = getModelService({ ...ctx, userId });
     const candidates = (await rankCandidates(initial)).slice(0, MAX_ATTEMPTS_PER_RUN);
     for (const listed of candidates) {
       // モデル呼び出しの間に状況が変わりうるので、毎回読み直してから相手の資料を送る

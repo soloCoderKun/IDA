@@ -46,10 +46,43 @@ export function ChatClient(props: Props) {
     setCanReflect(data.canReflect);
   }, [props.roomId, lastId]);
 
+  // 新着の確認は間隔を変える（Workers 無料枠のリクエスト数を守るため）：
+  // やりとりの直後や入力中は 3 秒、ふだんは 8 秒、5 分以上動きがなければ 20 秒。タブが見えていないあいだは止める。
+  // 将来は Durable Objects の WebSocket（Hibernation）に置き換える想定（docs/tech-notes-2026-11.md）。
+  const lastActivity = useRef(Date.now());
+  useEffect(() => {
+    lastActivity.current = Date.now();
+  }, [messages.length]);
+  useEffect(() => {
+    if (draft) lastActivity.current = Date.now();
+  }, [draft]);
   useEffect(() => {
     if (closed) return;
-    const id = setInterval(poll, 2500);
-    return () => clearInterval(id);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const next = () => {
+      const idle = Date.now() - lastActivity.current;
+      const ms = idle < 60_000 ? 3_000 : idle < 300_000 ? 8_000 : 20_000;
+      timer = setTimeout(tick, ms);
+    };
+    const tick = async () => {
+      if (document.hidden) return; // 見えるようになったら visibilitychange で再開
+      try {
+        await poll();
+      } finally {
+        next();
+      }
+    };
+    const onVisible = () => {
+      if (document.hidden) return;
+      clearTimeout(timer);
+      void tick();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    next();
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [poll, closed]);
 
   useEffect(() => {

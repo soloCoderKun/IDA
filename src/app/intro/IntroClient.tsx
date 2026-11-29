@@ -13,8 +13,8 @@ interface Payload {
 
 const POLL_MS: Partial<Record<IntroState["kind"], number>> = {
   searching: 2000,
-  waiting: 3000,
-  empty: 8000,
+  waiting: 8000,
+  empty: 20000,
   unavailable: 15000,
 };
 
@@ -35,8 +35,22 @@ export function IntroClient({ initial, staleDays }: { initial: Payload; staleDay
   useEffect(() => {
     const ms = POLL_MS[data.state.kind];
     if (!ms) return;
-    const id = setTimeout(refresh, ms);
-    return () => clearTimeout(id);
+    // タブが見えていないあいだは確認しない（見えるようになったらすぐ確認）
+    const run = () => {
+      if (!document.hidden) void refresh();
+    };
+    const id = setTimeout(run, ms);
+    const onVisible = () => {
+      if (!document.hidden) {
+        clearTimeout(id);
+        void refresh();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearTimeout(id);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
   }, [data, refresh]);
 
   const decide = async (card: IntroCard, decision: "yes" | "skip") => {
