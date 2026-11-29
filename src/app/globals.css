@@ -33,7 +33,13 @@
 /* 中国語のページ：簡体字の明朝（Noto Serif SC）と、中国語のゴシック（端末のもの）を先に */
 html[lang="zh-Hans"] {
   --mincho: "Noto Serif SC", "Songti SC", "STSong", "Shippori Mincho", serif;
-  --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans JP", system-ui, sans-serif;
+  /* Noto Sans JP（日本語字形）に落ちないよう、最後は端末の sans-serif（lang="zh-Hans" で簡体字形が選ばれる） */
+  --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", sans-serif;
+}
+/* 中日文に伪斜体を使わない */
+em:lang(ja),
+em:lang(zh) {
+  font-style: normal;
 }
 
 *,

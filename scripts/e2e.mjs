@@ -48,7 +48,7 @@ for (const [lang, line] of [["ja", "最初のひとことは、あなたから�
   await admin.page.locator('.about-cta a[href="/demo"]').waitFor();
 }
 log("about page: ja / en / zh");
-for (const [path, title] of [["/privacy", "プライバシーポリシー"], ["/terms", "利用規約"], ["/privacy?lang=en", "Privacy Policy"], ["/terms?lang=zh", "使用条款"]]) {
+for (const [path, title] of [["/privacy", "プライバシーポリシー"], ["/terms", "利用規約"], ["/privacy?lang=en", "Privacy policy"], ["/terms?lang=zh", "用户条款"]]) {
   await admin.page.goto(`${BASE}${path}`);
   await admin.page.getByRole("heading", { level: 1, name: title }).waitFor();
 }

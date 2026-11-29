@@ -9,7 +9,7 @@ export const TERMS_VERSION = "2026-11-29";
 export const CONTACT_EMAIL = "hello@attention-alpha.com";
 
 const OPENAI_DATA = "https://developers.openai.com/api/docs/guides/your-data";
-const OPENAI_PRIVACY = "https://openai.com/policies/privacy-policy/";
+const OPENAI_PRIVACY = "https://openai.com/policies/row-privacy-policy/"; // 日本など米国・欧州以外の地域向け
 const PPC_US = "https://www.ppc.go.jp/enforcement/infoprovision/laws/offshore_report_america/";
 const CF_PRIVACY = "https://www.cloudflare.com/privacypolicy/";
 
@@ -25,9 +25,12 @@ export interface LegalDoc {
 const mail = { text: CONTACT_EMAIL, href: `mailto:${CONTACT_EMAIL}` };
 
 // ---------------------------------------------------------------- 日本語（正本）
+const noteJa = "本ページは日本語版を正本とします。英語版・中国語版は参考訳で、内容に違いがある場合は日本語版が優先します。";
+
 const privacyJa: LegalDoc = {
   title: "プライバシーポリシー",
   updatedLabel: "制定日：2026年11月29日",
+  note: noteJa,
   intro:
     "IDA（あいだ）（以下「本サービス」）の運営者（以下「運営者」）は、利用者の個人情報を、個人情報の保護に関する法律その他の法令に従い、以下のとおり取り扱います。",
   sections: [
@@ -161,6 +164,7 @@ const privacyJa: LegalDoc = {
 const termsJa: LegalDoc = {
   title: "利用規約",
   updatedLabel: "制定日：2026年11月29日",
+  note: noteJa,
   intro: "この利用規約（以下「本規約」）は、IDA（あいだ）（以下「本サービス」）の利用条件を定めるものです。本サービスを利用するには、本規約とプライバシーポリシーに同意していただく必要があります。",
   sections: [
     {
@@ -245,10 +249,10 @@ const termsJa: LegalDoc = {
 };
 
 // ---------------------------------------------------------------- English (reference)
-const noteEn = "This English text is a reference translation. The Japanese version is authoritative.";
+const noteEn = "This English text is a reference translation. The Japanese version is authoritative and prevails in case of any difference.";
 
 const privacyEn: LegalDoc = {
-  title: "Privacy Policy",
+  title: "Privacy policy",
   updatedLabel: "Effective: 29 November 2026",
   note: noteEn,
   intro:
@@ -369,7 +373,7 @@ const privacyEn: LegalDoc = {
 };
 
 const termsEn: LegalDoc = {
-  title: "Terms of Use",
+  title: "Terms of use",
   updatedLabel: "Effective: 29 November 2026",
   note: noteEn,
   intro: "These Terms set out the conditions for using IDA (“the Service”). To use the Service you must agree to these Terms and the Privacy Policy.",
@@ -417,7 +421,7 @@ const termsEn: LegalDoc = {
 };
 
 // ---------------------------------------------------------------- 中文（参考译文）
-const noteZh = "本中文文本为参考译文，以日文版本为准。";
+const noteZh = "本中文文本为参考译文。日文版本为正本，如有不一致，以日文版本为准。";
 
 const privacyZh: LegalDoc = {
   title: "隐私政策",
@@ -440,7 +444,7 @@ const privacyZh: LegalDoc = {
           "由您的 IP 地址生成的哈希值（用于管理 AI 费用上限；不保存 IP 地址本身）",
           "保持登录用的 cookie，以及用于核对它的哈希值",
           "运行日志（事件类型、内部 ID、数量和错误类型；绝不记录您写的正文）",
-          "您同意的使用条款和隐私政策的版本与时间",
+          "您同意的用户条款和隐私政策的版本与时间",
           "您联系我们时发送的内容",
         ],
       ],
@@ -520,10 +524,10 @@ const privacyZh: LegalDoc = {
 };
 
 const termsZh: LegalDoc = {
-  title: "使用条款",
+  title: "用户条款",
   updatedLabel: "制定日期：2026年11月29日",
   note: noteZh,
-  intro: "本使用条款（以下称「本条款」）规定了使用 IDA（あいだ）（以下称「本服务」）的条件。使用本服务前，您需要同意本条款和隐私政策。",
+  intro: "本用户条款（以下称「本条款」）规定了使用 IDA（あいだ）（以下称「本服务」）的条件。使用本服务前，您需要同意本条款和隐私政策。",
   sections: [
     { h: "1. 服务内容", body: ["本服务是一项邀请制服务，根据您写下的「现在想聊的事」，每次为您介绍一位可能聊得来的人。介绍文字和开场问题由 AI 提出建议。只有双方都选择「想聊聊」，对话才会打开。本服务目前处于试运行阶段，免费使用。"] },
     { h: "2. 使用资格", body: [["年满 18 岁", "持有有效的邀请码", "以本人身份、每人只使用一个账号", "已同意本条款和隐私政策"]] },
@@ -565,6 +569,6 @@ export const legalDocs: Record<"privacy" | "terms", Record<AboutLocale, LegalDoc
 /** フッターなどの短い文言 */
 export const legalUi: Record<AboutLocale, { privacy: string; terms: string; contact: string; operator: string }> = {
   ja: { privacy: "プライバシーポリシー", terms: "利用規約", contact: "お問い合わせ", operator: "運営：Attention Alpha" },
-  en: { privacy: "Privacy", terms: "Terms", contact: "Contact", operator: "Operated by Attention Alpha" },
-  zh: { privacy: "隐私政策", terms: "使用条款", contact: "联系我们", operator: "运营：Attention Alpha" },
+  en: { privacy: "Privacy policy", terms: "Terms of use", contact: "Contact", operator: "Operated by Attention Alpha" },
+  zh: { privacy: "隐私政策", terms: "用户条款", contact: "联系我们", operator: "运营：Attention Alpha" },
 };
