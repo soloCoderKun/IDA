@@ -11,6 +11,7 @@ export const COMMON = {
 
 export const HOME = {
   en: {
+    signl: "See the demo",
     toolsh: "Our tools",
     geon: "Free GEO report",
     geod: "A free check of how visible your site is in AI search.",
@@ -87,6 +88,7 @@ export const HOME = {
     sdp: "Be found by search engines and by AI assistants: structured content, technical SEO and generative engine optimization.",
   },
   ja: {
+    signl: "デモ版を見る",
     toolsh: "私たちのツール",
     geon: "無料GEO診断",
     geod: "あなたのサイトが AI 検索でどれだけ見つかりやすいかを、無料でチェックできます。",
@@ -163,6 +165,7 @@ export const HOME = {
     sdp: "検索エンジンにも、AIアシスタントにも見つけてもらう。構造化されたコンテンツ、テクニカルSEO、生成AI向けの最適化（GEO）。",
   },
   zh: {
+    signl: "查看演示版",
     toolsh: "我们的工具",
     geon: "免费 GEO 报告",
     geod: "免费检查你的网站在 AI 搜索中的可见度。",
