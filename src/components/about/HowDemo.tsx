@@ -6,7 +6,7 @@ import { BracketQuote, IdaMark } from "../Logo";
 type M = AboutMessages["how"];
 
 /** 文字が一文字ずつ現れる（動きを減らす設定では、すぐに全文） */
-function useTyped(text: string, run: boolean, speed = 38) {
+function useTyped(text: string, run: boolean, speed = 19) {
   const [n, setN] = useState(0);
   useEffect(() => {
     if (!run) {
@@ -88,7 +88,7 @@ function MutualStep({ m, on }: { m: M; on: boolean }) {
   useEffect(() => {
     setThem(false);
     if (!on) return;
-    const id = setTimeout(() => setThem(true), 1400);
+    const id = setTimeout(() => setThem(true), 700);
     return () => clearTimeout(id);
   }, [on]);
   const mu = m.mutual;
@@ -118,7 +118,7 @@ function MutualStep({ m, on }: { m: M; on: boolean }) {
 }
 
 function RoomStep({ m, on }: { m: M; on: boolean }) {
-  const typed = useTyped(m.room.draft, on, 30);
+  const typed = useTyped(m.room.draft, on, 15);
   const done = typed.length === m.room.draft.length;
   const [sent, setSent] = useState(false);
   useEffect(() => setSent(false), [on]);

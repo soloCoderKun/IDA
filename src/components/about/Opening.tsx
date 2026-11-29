@@ -4,7 +4,7 @@ import { DOT, LEFT_BRACKET, MARK_VIEWBOX, RIGHT_BRACKET } from "../brand";
 
 const KEY = "ida-opening-seen";
 
-/** 開幕：離れた二つの括弧が近づき、あいだに点が灯る（約 2.6 秒）。スキップ可、2 回目以降と「動きを減らす」設定では出さない */
+/** 開幕：離れた二つの括弧が近づき、あいだに点が灯る（約 1.3 秒）。スキップ可、2 回目以降と「動きを減らす」設定では出さない */
 export function Opening({ skip, tagline }: { skip: string; tagline: string }) {
   const [show, setShow] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -19,8 +19,8 @@ export function Opening({ skip, tagline }: { skip: string; tagline: string }) {
     if (seen || reduce) return;
     document.documentElement.dataset.opening = "on";
     setShow(true);
-    const t1 = setTimeout(() => setLeaving(true), 2600);
-    const t2 = setTimeout(finish, 3200);
+    const t1 = setTimeout(() => setLeaving(true), 1300);
+    const t2 = setTimeout(finish, 1600);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
@@ -40,7 +40,7 @@ export function Opening({ skip, tagline }: { skip: string; tagline: string }) {
   if (!show) return null;
   const close = () => {
     setLeaving(true);
-    setTimeout(finish, 450);
+    setTimeout(finish, 250);
   };
   return (
     <div className={`opening${leaving ? " is-leaving" : ""}`} role="presentation" onClick={close}>

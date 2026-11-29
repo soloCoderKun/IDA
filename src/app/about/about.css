@@ -22,7 +22,7 @@
   justify-content: center;
   background: var(--paper);
   color: var(--brand-ink);
-  transition: opacity 0.5s ease;
+  transition: opacity 0.25s ease;
 }
 .opening.is-leaving {
   opacity: 0;
@@ -40,13 +40,13 @@
   transform-origin: center;
 }
 .opening-l {
-  animation: op-left 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: op-left 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .opening-r {
-  animation: op-right 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: op-right 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .opening-dot {
-  animation: op-dot 0.9s 1.05s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: op-dot 0.45s 0.525s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 @keyframes op-left {
   from {
@@ -89,7 +89,7 @@
   padding-left: 0.42em;
   line-height: 1;
   margin: 24px 0 0;
-  animation: op-fade 0.8s 1.4s ease both;
+  animation: op-fade 0.4s 0.7s ease both;
 }
 .opening-tagline {
   font-family: var(--mincho);
@@ -97,7 +97,7 @@
   letter-spacing: 0.24em;
   color: var(--ink-soft);
   margin: 14px 0 0;
-  animation: op-fade 0.8s 1.7s ease both;
+  animation: op-fade 0.4s 0.85s ease both;
 }
 @keyframes op-fade {
   from {
@@ -150,7 +150,7 @@
 .story-dot {
   transform-box: fill-box;
   transform-origin: center;
-  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.7s ease, fill 0.7s ease;
+  transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.35s ease, fill 0.35s ease;
 }
 .story-l {
   transform: translateX(-44px);
@@ -204,7 +204,7 @@
   text-wrap: balance;
   opacity: 0;
   transform: translateY(12px);
-  transition: opacity 0.6s ease, transform 0.6s ease;
+  transition: opacity 0.3s ease, transform 0.3s ease;
 }
 .story-lines p.is-active {
   opacity: 1;
@@ -235,7 +235,7 @@
   border-radius: 999px;
   border: 1px solid var(--slate);
   overflow: hidden;
-  transition: width 0.3s ease, background-color 0.3s ease;
+  transition: width 0.15s ease, background-color 0.15s ease;
 }
 .story-progress .is-on span {
   background: var(--slate);
@@ -250,7 +250,7 @@
   inset: 0;
   background: var(--slate);
   transform-origin: left;
-  animation: story-fill 3.5s linear both;
+  animation: story-fill var(--story-dur, 1.75s) linear both;
 }
 .story[data-step="3"] .story-progress .is-current span {
   border-color: var(--rose);
@@ -297,7 +297,7 @@
   height: 2px;
   border-radius: 2px;
   background: var(--line);
-  transition: background-color 0.3s ease;
+  transition: background-color 0.15s ease;
 }
 .hd-dots li.is-done {
   background: var(--slate);
@@ -330,7 +330,7 @@
 .hd-stage {
   min-height: 420px;
   margin-top: 12px;
-  animation: hd-in 0.45s ease both;
+  animation: hd-in 0.225s ease both;
 }
 @keyframes hd-in {
   from {
@@ -410,14 +410,14 @@
   background: var(--slate-soft);
   color: var(--slate-ink);
   max-width: 88%;
-  animation: hd-in 0.5s ease both;
+  animation: hd-in 0.25s ease both;
 }
 .hd-ai-a {
-  animation-delay: 0.6s;
+  animation-delay: 0.3s;
 }
 .hd-ai-b {
   margin-left: auto;
-  animation-delay: 1.6s;
+  animation-delay: 0.8s;
 }
 .hd-card {
   padding: 24px 20px 20px;
@@ -447,7 +447,7 @@
   height: 14px;
   border-radius: 50%;
   border: 1px solid var(--slate);
-  transition: background-color 0.4s ease, border-color 0.4s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 .hd-person.is-yes .hd-person-dot {
   background: var(--rose);
@@ -460,12 +460,12 @@
   stroke: var(--line);
   stroke-width: 1.5;
   stroke-dasharray: 4 4;
-  transition: stroke 0.5s ease;
+  transition: stroke 0.25s ease;
 }
 .hd-link circle {
   fill: var(--surface);
   stroke: var(--line);
-  transition: fill 0.5s ease, stroke 0.5s ease;
+  transition: fill 0.25s ease, stroke 0.25s ease;
 }
 .hd-mutual.is-both .hd-link line {
   stroke: var(--rose);
@@ -496,7 +496,7 @@
 }
 .hd-sent {
   margin: 0;
-  animation: hd-in 0.4s ease both;
+  animation: hd-in 0.2s ease both;
 }
 .hd-compose {
   flex: 1;
