@@ -28,6 +28,7 @@ const privacyJa = `
 <li><b>署名の依頼に含まれる情報</b>：利用企業がアップロードした文書、契約名や付随情報、署名する方・閲覧する方のお名前とメールアドレス、表示言語。</li>
 <li><b>署名する方の操作の記録</b>：リンクを開いた日時、署名の筆跡、同意した文言、署名した日時、IP アドレス、ブラウザの情報（User-Agent）、暗証番号の入力の成否。</li>
 <li><b>アクセスログ</b>：本サービスを表示する際、IP アドレス、ブラウザの種類、アクセス日時などが、ホスティング事業者の Cloudflare によって処理・記録されます。</li>
+<li><b>アクセス統計</b>：本サービスのウェブサイト（製品紹介・規約などのページ）では、Cloudflare Web Analytics により、表示されたページ、参照元、国・地域、ブラウザの種類、表示速度などを集計します。Cookie は使用せず、個人を識別したり、サイトをまたいで追跡したりはしません。署名ページでは使用していません。</li>
 <li><b>お問い合わせ</b>：メールでご連絡いただいた場合、メールアドレス、お名前、ご連絡の内容。</li>
 </ul>
 
@@ -38,6 +39,7 @@ const privacyJa = `
 <li>署名の経緯を記録し、利用企業と署名した方が後から確認できるようにするため</li>
 <li>利用件数を数え、料金を計算するため</li>
 <li>本サービスを安全に運営するため（障害対応、不正アクセスや不正な送信の防止など）</li>
+<li>ウェブサイトの利用状況を集計し、改善するため</li>
 <li>お問い合わせに回答するため</li>
 </ul>
 <p>これ以外の目的で利用する場合は、あらかじめお知らせします。</p>
@@ -48,13 +50,13 @@ const privacyJa = `
 <h2>5. 第三者への提供と委託</h2>
 <p>法令に基づく場合を除き、ご本人の同意なく個人情報を第三者に提供しません（4 のとおり、利用企業から預かった情報はその利用企業に提供します）。本サービスの運営のため、次の事業者に取り扱いを委託しています。</p>
 <ul>
-<li><b>Cloudflare, Inc.</b>（米国）：本サービスのホスティング、データベース、ファイルの保存、メールの送信、アクセスログ。データは米国その他の国で処理・保存されることがあります。同社の取り扱いは <a href="${CF}" rel="noopener">Cloudflare のプライバシーポリシー</a> をご覧ください。</li>
-<li><b>運営者が利用するメールサービス</b>：お申し込みやお問い合わせへのご連絡に使用します。</li>
+<li><b>Cloudflare, Inc.</b>（米国）：本サービスのホスティング、データベース、ファイルの保存、メールの送信、アクセスログ、アクセス統計（Cloudflare Web Analytics）。データは米国その他の国で処理・保存されることがあります。同社の取り扱いは <a href="${CF}" rel="noopener">Cloudflare のプライバシーポリシー</a> をご覧ください。</li>
+<li><b>運営者が利用するメールサービス</b>：試用のお申し込みの内容は運営者のメールアドレスに通知され、そのメールサービスで保管されます。お申し込みやお問い合わせへのご連絡にも使用します。</li>
 </ul>
-<p>本サービスで使用するフォントや表示用のプログラムは本サービスのサーバーから配信しており、閲覧時に外部のサービスへ情報は送られません。広告やアクセス解析のツールは使用していません。</p>
+<p>本サービスで使用するフォントや表示用のプログラムは本サービスのサーバーから配信しています。外部への送信は、上記の Cloudflare Web Analytics（ウェブサイトのページのみ）だけです。広告のツールは使用していません。</p>
 
 <h2>6. Cookie などについて</h2>
-<p>本サービスがブラウザに保存するのは、署名ページで暗証番号を確認した状態を覚える Cookie（<code>sf_</code> で始まる名前、HttpOnly、保存期間 24 時間）だけです。広告、アクセス解析、サイトをまたいだ追跡には使用しません。このほか、Cloudflare がセキュリティ上必要な Cookie を設定する場合があります。</p>
+<p>本サービスがブラウザに保存するのは、署名ページで暗証番号を確認した状態を覚える Cookie（<code>sf_</code> で始まる名前、HttpOnly、保存期間 24 時間）だけです。広告、アクセス解析、サイトをまたいだ追跡には使用しません。アクセス統計（Cloudflare Web Analytics）は Cookie を使用しません。このほか、Cloudflare がセキュリティ上必要な Cookie を設定する場合があります。</p>
 
 <h2>7. 保存期間</h2>
 <ul>
@@ -89,6 +91,7 @@ const privacyEn = `
 <li><b>Information in signing requests</b>: documents uploaded by customers, contract titles and accompanying information, the names, email addresses and display language of signers and viewers.</li>
 <li><b>Records of signers' actions</b>: when a link was opened, the handwritten signature, the consent wording agreed to, when the document was signed, IP address, browser information (User-Agent), and whether passcode entries succeeded.</li>
 <li><b>Access logs</b>: when the Service is displayed, your IP address, browser type, access time and similar data are processed and recorded by our hosting provider, Cloudflare.</li>
+<li><b>Usage statistics</b>: on the website pages of the Service (product, terms and similar pages), Cloudflare Web Analytics aggregates the pages viewed, referrers, country or region, browser type and page load performance. It uses no cookies and does not identify individuals or track you across sites. It is not used on the signing page.</li>
 <li><b>Inquiries</b>: if you email us, your email address, name and message.</li>
 </ul>
 
@@ -99,6 +102,7 @@ const privacyEn = `
 <li>To record how each document was signed so that customers and signers can verify it later</li>
 <li>To count usage and calculate fees</li>
 <li>To operate the Service safely (handling incidents, preventing unauthorized access and abusive submissions)</li>
+<li>To understand and improve how the website is used, in aggregate</li>
 <li>To answer inquiries</li>
 </ul>
 <p>We will tell you in advance before using information for any other purpose.</p>
@@ -109,13 +113,13 @@ const privacyEn = `
 <h2>5. Disclosure to third parties and service providers</h2>
 <p>Except as required by law, we do not provide personal information to third parties without your consent (as described in section 4, information entrusted by a customer is provided to that customer). We use the following service providers to run the Service:</p>
 <ul>
-<li><b>Cloudflare, Inc.</b> (USA): hosting, databases, file storage, email sending and access logs. Data may be processed and stored in the United States and other countries. See <a href="${CF}" rel="noopener">Cloudflare's privacy policy</a>.</li>
-<li><b>The email service used by the operator</b>: for replying to applications and inquiries.</li>
+<li><b>Cloudflare, Inc.</b> (USA): hosting, databases, file storage, email sending, access logs and usage statistics (Cloudflare Web Analytics). Data may be processed and stored in the United States and other countries. See <a href="${CF}" rel="noopener">Cloudflare's privacy policy</a>.</li>
+<li><b>The email service used by the operator</b>: trial applications are sent as a notification to the operator's email address and stored by that email service; it is also used to reply to applications and inquiries.</li>
 </ul>
-<p>Fonts and page scripts are served from our own servers, so no information is sent to outside services when you view the Service. We use no advertising or analytics tools.</p>
+<p>Fonts and page scripts are served from our own servers. The only outside request is Cloudflare Web Analytics, described above (website pages only). We use no advertising tools.</p>
 
 <h2>6. Cookies</h2>
-<p>The only thing the Service stores in your browser is a cookie on the signing page that remembers that you entered the passcode (name starting with <code>sf_</code>, HttpOnly, kept for 24 hours). It is not used for advertising, analytics or cross-site tracking. Cloudflare may also set cookies needed for security.</p>
+<p>The only thing the Service stores in your browser is a cookie on the signing page that remembers that you entered the passcode (name starting with <code>sf_</code>, HttpOnly, kept for 24 hours). It is not used for advertising, analytics or cross-site tracking. Usage statistics (Cloudflare Web Analytics) use no cookies. Cloudflare may also set cookies needed for security.</p>
 
 <h2>7. Retention</h2>
 <ul>
@@ -150,6 +154,7 @@ const privacyZh = `
 <li><b>签署请求中包含的信息</b>：客户企业上传的文件、合同名称及附带信息、签署人和查看人的姓名、邮箱和显示语言。</li>
 <li><b>签署人的操作记录</b>：打开链接的时间、手写签名笔迹、所同意的文字、签署时间、IP 地址、浏览器信息（User-Agent）、口令输入是否成功。</li>
 <li><b>访问日志</b>：显示本服务时，IP 地址、浏览器类型、访问时间等由托管服务商 Cloudflare 处理和记录。</li>
+<li><b>访问统计</b>：在本服务的网站页面（产品介绍、条款等）上，通过 Cloudflare Web Analytics 汇总统计浏览的页面、来源、国家或地区、浏览器类型和加载速度等。不使用 Cookie，不识别个人，也不跨站追踪。签署页面不使用。</li>
 <li><b>咨询</b>：通过邮件联系我们时，你的邮箱、姓名和内容。</li>
 </ul>
 
@@ -160,6 +165,7 @@ const privacyZh = `
 <li>记录签署经过，便于客户企业和签署人事后核实</li>
 <li>统计使用份数，计算费用</li>
 <li>安全地运营本服务（处理故障、防止未授权访问和恶意提交等）</li>
+<li>汇总统计网站的使用情况并加以改进</li>
 <li>回复咨询</li>
 </ul>
 <p>如需用于其他目的，我们会事先告知。</p>
@@ -170,13 +176,13 @@ const privacyZh = `
 <h2>5. 向第三方提供与委托</h2>
 <p>除法令规定的情形外，未经本人同意，我们不会向第三方提供个人信息（如第 4 节所述，客户企业委托的信息会提供给该企业）。为运营本服务，我们委托以下服务商处理：</p>
 <ul>
-<li><b>Cloudflare, Inc.</b>（美国）：本服务的托管、数据库、文件存储、邮件发送和访问日志。数据可能在美国及其他国家处理和保存。详见 <a href="${CF}" rel="noopener">Cloudflare 隐私政策</a>。</li>
-<li><b>运营者使用的邮件服务</b>：用于回复申请和咨询。</li>
+<li><b>Cloudflare, Inc.</b>（美国）：本服务的托管、数据库、文件存储、邮件发送、访问日志和访问统计（Cloudflare Web Analytics）。数据可能在美国及其他国家处理和保存。详见 <a href="${CF}" rel="noopener">Cloudflare 隐私政策</a>。</li>
+<li><b>运营者使用的邮件服务</b>：试用申请的内容会通知到运营者的邮箱，并保存在该邮件服务中；也用于回复申请和咨询。</li>
 </ul>
-<p>本服务使用的字体和页面程序均由本服务自己的服务器提供，浏览时不会向外部服务发送信息。我们不使用广告或访问统计工具。</p>
+<p>本服务使用的字体和页面程序均由本服务自己的服务器提供。向外部发送的只有上述 Cloudflare Web Analytics（仅限网站页面）。我们不使用广告工具。</p>
 
 <h2>6. Cookie 等</h2>
-<p>本服务在浏览器中保存的，只有签署页面上用于记住「已通过口令验证」的 Cookie（名称以 <code>sf_</code> 开头，HttpOnly，保存 24 小时）。不用于广告、统计或跨站追踪。此外，Cloudflare 可能出于安全需要设置 Cookie。</p>
+<p>本服务在浏览器中保存的，只有签署页面上用于记住「已通过口令验证」的 Cookie（名称以 <code>sf_</code> 开头，HttpOnly，保存 24 小时）。不用于广告、统计或跨站追踪。访问统计（Cloudflare Web Analytics）不使用 Cookie。此外，Cloudflare 可能出于安全需要设置 Cookie。</p>
 
 <h2>7. 保存期限</h2>
 <ul>

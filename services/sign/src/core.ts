@@ -17,6 +17,7 @@ export interface Env {
   MASTER_KEY: string;
   ADMIN_TOKEN: string;
   APPLY_LIMIT?: RateLimit;
+  NOTIFY?: SendEmail;
   PDF_SIGNING?: string;
   TSA_URL?: string;
   SIGNING_KEY?: string;

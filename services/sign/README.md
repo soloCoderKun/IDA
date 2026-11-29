@@ -6,7 +6,7 @@ Attention Alpha 对外销售的电子签 SaaS。按件付费、接入客户已�
 | 环境 | Worker | 网址 |
 |---|---|---|
 | 预览 | `alpha-sign-preview` | https://preview-sign.attention-alpha.com （noindex，测试台开） |
-| 正式 | `alpha-sign`（未建，等用户「上线」） | https://sign.attention-alpha.com （测试台关） |
+| 正式 | `alpha-sign`（由总控部署，步骤见下方「正式部署」） | https://sign.attention-alpha.com （测试台关、PDF 签名关） |
 
 网站部分：`/ja`、`/en`、`/zh` 产品页（`/` 按浏览器语言跳转），`/{lang}/privacy`、`/{lang}/terms`（日文为正本），
 申请表单 `POST /api/apply`（存 D1 `applications`；隐藏栏＋签名时间戳＋按 IP 限流；人工审核后用 `/admin/tenants` 发密钥）。
@@ -108,5 +108,48 @@ node scripts/static.mjs --upload preview  # 只在 pdf.js 版本变了时：把�
 - 账户现在是 **Workers 免费计划**：Worker 压缩后 ≤ 3 MB（所以 pdf.js 标准字体放 R2），不能设 `cpu_ms`，每次请求 CPU 约 10 ms。小 PDF 能签完，大 PDF 生成成品可能超时。**正式上线前要升级 Workers 付费计划**（$5／月），再加回 `"limits": { "cpu_ms": 30000 }`。
 - 密钥用 `wrangler secret put … --env preview` 随机生成：`MASTER_KEY`、`ADMIN_TOKEN`（各 ≥ 32 字符）。`MASTER_KEY` 换掉会让所有链接、口令和 webhook 签名失效。不写进代码和聊天。
 - 发邮件：`MAIL_MODE=cloudflare`、`MAIL_FROM=<已验证域名的地址>`；不设就是 `off`，指定发邮件会报错，不会假装发出。
-- 正式环境：建自己的 D1、R2，在 `wrangler.jsonc` 加 `env.production`（`ENVIRONMENT=production`、`CONSOLE_ENABLED=false`），给 R2 的 `sealed/` 前缀加保留锁（CONTRACT-06）。
 - `GET /health/ready` 返回 200 才算就绪。测试台只在本地和预览打开。
+
+## 正式部署（sign.attention-alpha.com）
+
+`wrangler.jsonc` 的 `env.production` 已写好：Worker `alpha-sign`、自定义域名 `sign.attention-alpha.com`、`CONSOLE_ENABLED=false`、`PDF_SIGNING=off`（没有正式证书前不签名，产品页也不宣称合规）、`MAIL_MODE=off`（签署邀请暂不发邮件，只生成链接；试用申请的通知用 `NOTIFY` 绑定发到 kunjob1024@gmail.com）。在 `services/sign` 下执行：
+
+```sh
+export CLOUDFLARE_ACCOUNT_ID=49269bb120d4265b6c98d2de76246d55 CLOUDFLARE_API_TOKEN=proxy-injected NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt
+npm ci --ignore-scripts && npm test            # 先确认全部通过
+
+# 1) 资源（只需第一次）
+npx wrangler d1 create alpha-sign-directory     # 把输出的 database_id 填进 wrangler.jsonc 的 env.production（替换全 0 的占位），提交
+npx wrangler r2 bucket create alpha-sign-files
+# Durable Object（TenantSigning，SQLite）随第一次 deploy 按 migrations 的 v1 自动创建，不用另建。
+
+# 2) 数据库表 + 部署（Worker 不存在时 deploy 会先建好；pdf.js 静态文件由 build.command 自动生成）
+npm run deploy:production                       # = d1 migrations apply --remote --env production && wrangler deploy --env production
+
+# 3) 密钥：随机生成，直接管道进 wrangler，不打印、不进代码和聊天。另存一份到部署者自己的密码管理器
+for k in MASTER_KEY ADMIN_TOKEN; do openssl rand -base64 36 | tr '+/' '-_' | tr -d '=\n' | npx wrangler secret put $k --env production; done
+#   ADMIN_TOKEN 需要自己用时：先生成到只有自己可读的文件（umask 077），再 `npx wrangler secret put ADMIN_TOKEN --env production < 文件`。
+#   MASTER_KEY 一旦换掉，所有签署链接、口令、webhook 签名都会失效——不要轮换（以后加密钥版本号再支持轮换）。
+
+# 4) pdf.js 标准字体放进 R2（免费计划的体积限制；只需第一次，pdf.js 升级时再做）
+node scripts/static.mjs --upload production
+
+# 5) R2 保留锁：成品和封存的原件不可删改（CONTRACT-06）。保留年限由用户决定，建议 7 年（电子帐簿保存法的保存期）
+npx wrangler r2 bucket lock add alpha-sign-files sealed-7y sealed/ --retention-days 2557
+```
+
+**验证项**（全部通过才算上线完成）：
+
+| 检查 | 期望 |
+|---|---|
+| `curl -s https://sign.attention-alpha.com/health/ready` | `{"ready":true,…}`（directory、masterKey、adminToken、publicOrigin 都是 true） |
+| `/` | 302 到 `/ja`（按浏览器语言）；`/ja`、`/en`、`/zh` 200，**响应头没有 noindex**，`/robots.txt` 是 Allow |
+| `/ja/privacy`、`/ja/terms` 等 | 200 |
+| `/console/` | **404**（正式环境测试台关闭） |
+| `/sign/` | 200，带 `X-Robots-Tag: noindex` |
+| `/vendor/pdfjs/standard_fonts/FoxitDingbats.pfb` | 200（第 4 步做过） |
+| 在 `/ja#apply` 真实提交一次试用申请 | 跳到感谢页；kunjob1024@gmail.com 收到「[Alpha Sign] 試用申請: …」（正式没有 [preview] 前缀）；`GET /admin/applications` 里 `mailOk: 1`。之后把这条标成 `rejected` 备注「上线验证」 |
+| 开一个测试租户走一遍（`POST /admin/tenants` → 建合同、上传小 PDF、发起、签署、下载 final.pdf） | 能缔结；`GET /admin/usage` 里记了 1 件。验证完用 `PATCH /admin/tenants/:id {"status":"suspended"}` 停用 |
+
+上线后主页入口由主页 session 加（链接到 `https://sign.attention-alpha.com/{ja|en|zh}`）。
+

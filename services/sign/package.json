@@ -15,7 +15,8 @@
     "fonts": "node scripts/fonts.mjs",
     "deploy:preview": "wrangler d1 migrations apply DIRECTORY --remote --env preview && wrangler deploy --env preview",
     "pretest": "npm run assets",
-    "precheck": "npm run assets"
+    "precheck": "npm run assets",
+    "deploy:production": "wrangler d1 migrations apply DIRECTORY --remote --env production && wrangler deploy --env production"
   },
   "dependencies": {
     "asn1js": "4.1.0",

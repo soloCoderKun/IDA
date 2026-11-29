@@ -2,7 +2,8 @@ import { env as rawEnv, SELF } from "cloudflare:test";
 import { PDFDocument, degrees } from "pdf-lib";
 import m1 from "../migrations/0001_directory.sql?raw";
 import m2 from "../migrations/0002_applications.sql?raw";
-const migration = [m1, m2].join(";\n").replace(/^--.*$/gm, "");
+import m3 from "../migrations/0003_application_mail.sql?raw";
+const migration = [m1, m2, m3].join(";\n").replace(/^--.*$/gm, "");
 import type { Env } from "../src/core";
 
 export const env = rawEnv as unknown as Env;
@@ -10,13 +11,13 @@ export const ADMIN = "test-only-admin-token-0123456789abcdef";
 export const INK = { aspect: 3, strokes: [[[0.1, 0.5], [0.4, 0.2], [0.6, 0.8], [0.9, 0.4]]] };
 
 export async function prepareDirectory() {
-  await env.DIRECTORY.batch(
-    migration
-      .split(";")
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .map((s) => env.DIRECTORY.prepare(s.replace("CREATE TABLE ", "CREATE TABLE IF NOT EXISTS ").replace("CREATE INDEX ", "CREATE INDEX IF NOT EXISTS "))),
-  );
+  // 多个测试文件共用一个库：建表可重复，加列重复时忽略。
+  for (const sql of migration.split(";").map((s) => s.trim()).filter(Boolean))
+    await env.DIRECTORY.prepare(sql.replace("CREATE TABLE ", "CREATE TABLE IF NOT EXISTS ").replace("CREATE INDEX ", "CREATE INDEX IF NOT EXISTS "))
+      .run()
+      .catch((cause: Error) => {
+        if (!/duplicate column/i.test(cause.message)) throw cause;
+      });
 }
 export async function makePdf(options: { pages?: number; rotate?: number; text?: string } = {}) {
   const pdf = await PDFDocument.create();

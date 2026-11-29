@@ -1,7 +1,9 @@
 // 产品页、法律页、申请表单。服务端渲染，页面上没有脚本。
 import type { Context, Hono } from "hono";
-import { type Env, escapeHtml, formStamp, ipHash, nowIso, sameText, stampAge, uuid } from "../core";
+import { type Env, escapeHtml, formStamp, ipHash, nowIso, stampAge, uuid } from "../core";
+import { EmailMessage } from "cloudflare:email";
 import { FONT_CSS, FONT_PRELOAD } from "./fonts.gen";
+import { buildApplicationMail } from "./notify";
 import { EMAIL, LANGS, type Lang, SITE, TOOLS, TOOL_NAMES, VOLUMES } from "./i18n";
 import { type LegalDoc, PRIVACY, TERMS } from "./legal";
 
@@ -153,8 +155,9 @@ export function notFoundPage(env: Env, lang: Lang) {
 
 const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#f5f4f2"/><path d="M5 23c4-1 6-9 9-9s1 7 4 7 3-5 6-5" fill="none" stroke="#1e1d1f" stroke-width="2" stroke-linecap="round"/><circle cx="26.5" cy="9.5" r="3" fill="#c48b7e"/></svg>`;
 
+// 产品页、法律页允许 Cloudflare Web Analytics（无 cookie 的汇总统计，隐私政策里写明）；签署页和测试台不允许。
 const PAGE_CSP =
-  "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+  "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; script-src https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 
 function html(c: Context<{ Bindings: Env }>, body: string, status = 200) {
   return c.body(body, status as 200, {
@@ -260,15 +263,28 @@ export function registerSite<T extends { Bindings: Env }>(app: Hono<T>) {
       .bind(hash, since)
       .first<{ n: number }>();
     if ((recent?.n ?? 0) >= PER_IP_PER_DAY) return again("errRate", 429);
+    const id = uuid();
     await c.env.DIRECTORY.prepare(
       `INSERT INTO applications(id,created_at,company,name,email,volume,tools,lang,message,page_lang,ip_hash)
        VALUES(?,?,?,?,?,?,?,?,?,?,?)`,
     )
-      .bind(uuid(), nowIso(), values.company, values.name, values.email, values.volume, JSON.stringify(values.tools), values.lang, values.message, lang, hash)
+      .bind(id, nowIso(), values.company, values.name, values.email, values.volume, JSON.stringify(values.tools), values.lang, values.message, lang, hash)
       .run();
+    // 通知运营者。失败只记下来，不影响提交。
+    let mailError: string | null = null;
+    try {
+      if (!c.env.NOTIFY) throw new Error("notify_binding_missing");
+      const m = buildApplicationMail({ id, ...values, pageLang: lang }, { preview: isPreview(c.env) });
+      await c.env.NOTIFY.send(new EmailMessage(m.from, m.to, m.raw));
+    } catch (cause) {
+      mailError = (cause instanceof Error ? cause.message : "unknown").slice(0, 300);
+    }
+    await c.env.DIRECTORY.prepare("UPDATE applications SET mail_ok=?,mail_error=? WHERE id=?")
+      .bind(mailError ? 0 : 1, mailError, id)
+      .run()
+      .catch(() => undefined);
     return done();
   });
-  void sameText;
 }
 
 const CSS = `
