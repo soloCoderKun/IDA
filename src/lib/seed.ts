@@ -196,6 +196,7 @@ export async function resetDemo() {
       currentVersionId: versionId,
       lastDiscoveryAt: 0,
       lastDiscoveryOutcome: null,
+      termsVersion: null, // 架空の人物は同意画面の対象外
     };
     users.set(p.key, user);
     stmts.push(

@@ -48,6 +48,12 @@ for (const [lang, line] of [["ja", "最初のひとことは、あなたから�
   await admin.page.locator('.about-cta a[href="/demo"]').waitFor();
 }
 log("about page: ja / en / zh");
+for (const [path, title] of [["/privacy", "プライバシーポリシー"], ["/terms", "利用規約"], ["/privacy?lang=en", "Privacy Policy"], ["/terms?lang=zh", "使用条款"]]) {
+  await admin.page.goto(`${BASE}${path}`);
+  await admin.page.getByRole("heading", { level: 1, name: title }).waitFor();
+}
+await admin.page.locator('footer a[href^="mailto:hello@attention-alpha.com"]').waitFor({ state: "attached" });
+log("legal pages and footer links");
 await admin.page.goto(`${BASE}/demo`);
 await admin.page.getByRole("button", { name: "デモデータをリセットする" }).click();
 await admin.page.waitForURL("**/demo?reset=1");
@@ -209,6 +215,8 @@ await N.page.fill("#nickname", "テスト");
 await N.page.fill("#age", "28");
 await N.page.getByText("18歳以上であることを確認しました").click();
 await N.page.getByText("友人", { exact: true }).click();
+// 規約に同意しないと参加できない（ブラウザの必須チェック）→ 同意して参加
+await N.page.getByText("利用規約とプライバシーポリシーに同意します").click();
 await N.page.getByRole("button", { name: "参加する" }).click();
 await N.page.waitForURL("**/profile/edit");
 await N.page.fill("#topic-0", "最近、地方移住について調べています。");

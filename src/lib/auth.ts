@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createHash, randomBytes } from "node:crypto";
 import { one, run, now } from "./db.ts";
 import { getUser, type User } from "./users.ts";
+import { TERMS_VERSION } from "./i18n/legal.ts";
 
 const COOKIE = "ida_session";
 const TTL_MS = 1000 * 60 * 60 * 24 * 30;
@@ -72,5 +73,7 @@ export async function requireUser(): Promise<User> {
     const demo = process.env.IDA_DEMO_MODE !== "off";
     redirect(demo ? "/demo?expired=1" : "/join?error=session");
   }
+  // 同意前は、AI への送信を含む操作をさせない
+  if (!u.isFictional && u.termsVersion !== TERMS_VERSION) redirect("/consent");
   return u;
 }

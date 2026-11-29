@@ -11,7 +11,7 @@ export function indexingOn(): boolean {
 }
 
 /** 検索エンジンに載せてよいページ（ログイン前の公開ページだけ） */
-export const PUBLIC_PATHS = ["/", "/about"] as const;
+export const PUBLIC_PATHS = ["/", "/about", "/privacy", "/terms"] as const;
 
 /** 親会社サイトで公開している IDA 用の OG 画像 */
 export const OG_IMAGE = "https://attention-alpha.com/og-ida.png";

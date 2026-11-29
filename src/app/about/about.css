@@ -11,27 +11,6 @@
   line-height: 1.6;
 }
 
-/* ---- 言語 ---- */
-.about-lang {
-  display: flex;
-  justify-content: flex-end;
-  gap: 4px 16px;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-}
-.about-lang a {
-  color: var(--ink-faint);
-  text-decoration: none;
-  padding: 10px 0;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-}
-.about-lang a[aria-current="true"] {
-  color: var(--ink);
-  text-decoration: underline;
-}
-
 /* ---- 開幕 ---- */
 .opening {
   position: fixed;

@@ -5,6 +5,17 @@ import { Header } from "@/components/Header";
 import { ensureDemoSeeded } from "@/lib/seed";
 import { currentUser } from "@/lib/auth";
 import { siteUrl } from "@/lib/site";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { needsConsent } from "@/lib/account";
+import { aboutMessages, pickAboutLocale } from "@/lib/i18n/about";
+import { Footer } from "@/components/Footer";
+import { FONT_CSS } from "@/lib/fonts.generated";
+
+/** 同意前でも見られるページ（同意画面そのもの、規約、公開ページ） */
+const CONSENT_FREE = ["/consent", "/privacy", "/terms", "/about", "/", "/demo", "/join"];
+/** 言語を切り替えられる公開ページ（それ以外のアプリ画面は、いまは日本語のみ） */
+const MULTILINGUAL = ["/about", "/privacy", "/terms"];
 
 // 既定では検索エンジンに載せない（ログイン後の画面など）。公開ページ（/、/about）だけが個別に index を許可する
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,21 +40,23 @@ export const dynamic = "force-dynamic";
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   await ensureDemoSeeded();
   const user = await currentUser();
+  const h = await headers();
+  const path = h.get("x-ida-path") ?? "";
+  if (user && needsConsent(user) && !CONSENT_FREE.includes(path)) redirect("/consent");
+  const lang = MULTILINGUAL.includes(path) ? pickAboutLocale(h.get("x-ida-lang") || undefined, h.get("accept-language")) : "ja";
   return (
-    <html lang="ja">
+    <html lang={aboutMessages[lang].htmlLang}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Noto+Sans+JP:wght@400;500&family=Shippori+Mincho:wght@500;600&display=swap"
-        />
+        {/* フォントはこのサイトから配信する（外部のフォントサービスに接続しない） */}
+        <link rel="stylesheet" href={FONT_CSS.ja} />
+        {lang === "zh" && <link rel="stylesheet" href={FONT_CSS.zh} />}
       </head>
       <body className={user ? "has-tabbar" : undefined}>
         <Header user={user} />
         <main>
           <div className="wrap">{children}</div>
         </main>
+        <Footer lang={lang} />
       </body>
     </html>
   );

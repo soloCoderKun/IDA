@@ -16,6 +16,7 @@ export async function joinAction(form: FormData) {
     seeking: form.getAll("seeking").map(String) as Gender[],
     ageMin: Number(str("ageMin")),
     ageMax: Number(str("ageMax")),
+    terms: form.get("terms") === "on",
   });
   if ("error" in res) redirect(`/join?error=${res.error}`);
   await startSession(res.userId);

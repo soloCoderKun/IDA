@@ -15,5 +15,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       alternates: { languages: { ...languages, "x-default": `${base}/about` } },
     })),
     { url: `${base}/`, changeFrequency: "monthly" as const, priority: 0.6 },
+    ...(["privacy", "terms"] as const).flatMap((p) =>
+      aboutLocales.map((l) => ({ url: `${base}/${p}?lang=${l}`, changeFrequency: "yearly" as const, priority: 0.3 })),
+    ),
   ];
 }
