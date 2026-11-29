@@ -148,22 +148,18 @@
   text-underline-offset: 0.25em;
 }
 
-/* ---- スクロールのストーリー ---- */
+/* ---- ストーリー（自動再生） ---- */
 .story {
-  position: relative;
+  padding: 40px 0 56px;
+  text-align: center;
 }
-.story-sticky {
-  position: sticky;
-  top: 61px; /* ヘッダーの高さ */
-  height: calc(100dvh - 61px);
+.story-stage {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 36px;
-  text-align: center;
-  background: var(--paper);
-  z-index: 1;
+  gap: 32px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 .story-mark {
   width: 112px;
@@ -212,7 +208,7 @@
 .story-lines {
   position: relative;
   width: 100%;
-  min-height: 7.5em;
+  min-height: 5.5em;
   font-family: var(--mincho);
   font-size: clamp(22px, 6.4vw, 30px);
   line-height: 1.75;
@@ -228,7 +224,7 @@
   word-break: auto-phrase;
   text-wrap: balance;
   opacity: 0;
-  transform: translateY(14px);
+  transform: translateY(12px);
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
 .story-lines p.is-active {
@@ -236,43 +232,63 @@
   transform: none;
 }
 .story-progress {
-  list-style: none;
   display: flex;
-  gap: 8px;
-  padding: 0;
-  margin: 0;
+  justify-content: center;
+  margin-top: 20px;
 }
-.story-progress li {
+.story-progress button {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  width: 36px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.story-progress span {
+  position: relative;
+  display: block;
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: 999px;
   border: 1px solid var(--slate);
-  transition: background-color 0.4s ease, border-color 0.4s ease;
+  overflow: hidden;
+  transition: width 0.3s ease, background-color 0.3s ease;
 }
-.story-progress li.is-on {
+.story-progress .is-on span {
   background: var(--slate);
 }
-.story[data-step="3"] .story-progress li.is-on {
-  background: var(--rose);
+.story-progress .is-current span {
+  width: 24px;
+}
+/* いまの文の残り時間 */
+.story-progress .is-current span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--slate);
+  transform-origin: left;
+  animation: story-fill 3.5s linear both;
+}
+.story[data-step="3"] .story-progress .is-current span {
   border-color: var(--rose);
 }
-.story-hint {
-  position: absolute;
-  bottom: 18px;
-  margin: 0;
-  font-size: 11px;
-  letter-spacing: 0.2em;
-  color: var(--ink-faint);
-  transition: opacity 0.4s ease;
+.story[data-step="3"] .story-progress .is-current span::after {
+  background: var(--rose);
 }
-.story:not([data-step="0"]) .story-hint {
-  opacity: 0;
+.story[data-paused] .story-progress .is-current span::after {
+  animation-play-state: paused;
 }
-.story-step {
-  height: 70vh;
-}
-.story-step:last-child {
-  height: 90vh;
+@keyframes story-fill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 /* 中国語の見出しは句読点でだけ折り返す（auto-phrase は日本語のみ） */
 .about[lang="zh-Hans"] h2,
@@ -558,13 +574,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .story-sticky {
-    position: static;
-    height: auto;
-    padding: 48px 0;
-  }
-  .story-steps {
-    display: none;
+  .story-stage {
+    cursor: default;
   }
   .story-lines {
     min-height: 0;
@@ -587,8 +598,7 @@
     transform: none;
     fill: var(--rose);
   }
-  .story-progress,
-  .story-hint {
+  .story-progress {
     display: none;
   }
   .hd-stage,

@@ -17,19 +17,30 @@ export function Opening({ skip, tagline }: { skip: string; tagline: string }) {
     } catch {}
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (seen || reduce) return;
+    document.documentElement.dataset.opening = "on";
     setShow(true);
     const t1 = setTimeout(() => setLeaving(true), 2600);
-    const t2 = setTimeout(() => setShow(false), 3200);
+    const t2 = setTimeout(finish, 3200);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
+      delete document.documentElement.dataset.opening; // 途中で離れたときに、次のページが待ち続けないように
     };
   }, []);
+
+  // 開幕が終わったことをストーリーに知らせる（そこから自動再生を始める）
+  function finish() {
+    setShow(false);
+    if (document.documentElement.dataset.opening === "on") {
+      delete document.documentElement.dataset.opening;
+      window.dispatchEvent(new Event("ida-opening-done"));
+    }
+  }
 
   if (!show) return null;
   const close = () => {
     setLeaving(true);
-    setTimeout(() => setShow(false), 450);
+    setTimeout(finish, 450);
   };
   return (
     <div className={`opening${leaving ? " is-leaving" : ""}`} role="presentation" onClick={close}>

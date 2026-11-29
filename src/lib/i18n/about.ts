@@ -21,7 +21,6 @@ const ja = {
       "AI はその理由に気づいて、そっと身を引く。",
       "最初のひとことは、あなたから。",
     ],
-    scrollHint: "スクロール",
   },
   how: {
     label: "HOW IT WORKS",
@@ -114,7 +113,6 @@ const en: AboutMessages = {
       "AI notices the reason — then steps aside.",
       "The first word is yours.",
     ],
-    scrollHint: "Scroll",
   },
   how: {
     label: "HOW IT WORKS",
@@ -200,7 +198,6 @@ const zh: AboutMessages = {
   story: {
     label: "STORY",
     lines: ["每个人心里，都有想聊的事。", "某个地方，有人恰好有理由倾听。", "AI 发现这个理由——然后退到一旁。", "第一句话，由你来说。"],
-    scrollHint: "向下滚动",
   },
   how: {
     label: "HOW IT WORKS",

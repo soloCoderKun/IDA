@@ -35,7 +35,7 @@ export default async function AboutPage({ searchParams }: Props) {
         ))}
       </nav>
 
-      <Story label={m.story.label} lines={m.story.lines} scrollHint={m.story.scrollHint} />
+      <Story label={m.story.label} lines={m.story.lines} />
 
       <section className="about-section" aria-labelledby="how-title">
         <p className="eyebrow">{m.how.label}</p>
