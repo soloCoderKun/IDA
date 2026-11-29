@@ -12,7 +12,7 @@ import { renderHome, renderReport, renderMessage, renderPrivacy, renderContact, 
 const CACHE_TTL = 3600; // seconds a computed report is reused (no page content, just the result)
 const ANALYZE_DEADLINE = 25000;
 
-const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; form-action 'self'; frame-ancestors 'none'; base-uri 'none'";
 
 function headers(env, type, extra = {}) {
   return {
@@ -121,7 +121,7 @@ function siteFiles(path, origin, env) {
     return text(`# Attention Alpha GEO\nUser-agent: *\nAllow: /\nDisallow: /report\nDisallow: /ja/report\nDisallow: /zh/report\n\nSitemap: ${origin}/sitemap.xml\n`);
   }
   if (path === "/sitemap.xml") {
-    const urls = ["", "/contact", "/privacy"].flatMap((pg) => LANGS.map((cur) => `<url><loc>${origin}${prefix(cur) + pg || "/"}</loc>${LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${origin}${prefix(l) + pg || "/"}"/>`).join("")}</url>`)).join("");
+    const urls = ["", "/contact", "/privacy"].flatMap((pg) => LANGS.map((cur) => `<url><loc>${origin}${prefix(cur) + pg || "/"}</loc>${LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l === "zh" ? "zh-Hans" : l}" href="${origin}${prefix(l) + pg || "/"}"/>`).join("")}</url>`)).join("");
     return text(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls}</urlset>\n`, "application/xml; charset=utf-8");
   }
   if (path === "/llms.txt") {

@@ -32,7 +32,9 @@ await new Promise((r) => site.listen(0, "127.0.0.1", r));
 const SITE = `http://127.0.0.1:${site.address().port}`;
 
 // ---- worker ----
-const PORT = 8790 + Math.floor(Math.random() * 100);
+// Pick a port nobody is listening on (a leftover `wrangler dev` would otherwise answer with stale state).
+let PORT;
+for (;;) { PORT = 8790 + Math.floor(Math.random() * 200); try { await fetch(`http://127.0.0.1:${PORT}/`); } catch { break; } }
 const persist = mkdtempSync(join(tmpdir(), "geo-e2e-"));
 const wr = (args) => execFileSync("npx", ["wrangler", ...args], { cwd: root, stdio: "pipe", env: { ...process.env, CI: "1" } });
 wr(["d1", "migrations", "apply", "geo-preview", "--local", "--env", "preview", "--persist-to", persist]);
@@ -207,7 +209,7 @@ try {
     assert.equal(await page.inputValue("form.lead input[name=website]"), "https://acme.example/");
     assert.equal(await page.inputValue("form.lead input[name=score]"), "42");
     assert.equal(await page.isChecked('form.lead input[value="monitor"]'), true);
-    for (const [p, re] of [["/ja/contact", /改善をおまかせ/], ["/zh/contact", /交给我们/]]) { await page.goto(BASE + p); assert.match(await page.locator("#contact h2").innerText(), re); }
+    for (const [p, re] of [["/ja/contact", /改善をおまかせ/], ["/zh/contact", /交给我们/]]) { await page.goto(BASE + p); assert.match(await page.locator("#contact h1").innerText(), re); }
     await page.goto(BASE + "/en");
     assert.equal(await page.locator('footer a[href="/contact"]').count(), 1);
     assert.equal(await page.locator('.hero .more a[href="#services"]').count(), 1);

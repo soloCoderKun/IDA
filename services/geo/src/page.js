@@ -77,8 +77,8 @@ html:lang(ja) .cats b,html:lang(zh) .cats b{font-size:19px}
 .text-link{color:var(--ink-soft);font-size:14px;text-underline-offset:4px;text-decoration-color:var(--rose)}
 /* contact */
 .contact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:72px;align-items:start}
-.contact h2{font-family:var(--serif);font-size:clamp(32px,4vw,52px);line-height:1.1;margin:14px 0 20px}
-html:lang(ja) .contact h2,html:lang(zh) .contact h2{font-size:clamp(26px,3vw,40px);line-height:1.45}
+.contact h1,.contact h2{font-weight:400;font-family:var(--serif);font-size:clamp(32px,4vw,52px);line-height:1.1;margin:14px 0 20px}
+html:lang(ja) .contact h1,html:lang(zh) .contact h1,html:lang(ja) .contact h2,html:lang(zh) .contact h2{font-size:clamp(26px,3vw,40px);line-height:1.45}
 .contact p{margin:0;color:var(--ink-soft)}
 .contact-page{border-top:0;padding-top:72px}
 .contact .privacy{margin-top:28px;font-size:13px;color:var(--muted);padding-left:14px;border-left:1px solid var(--line)}
@@ -92,6 +92,7 @@ form.lead textarea{min-height:120px;resize:vertical}
 form.lead .actions{grid-column:1/-1;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 form.lead .msg{font-size:14px;color:var(--ink-soft)}
 .plan-pick{border:0;padding:0;margin:0;min-width:0}
+.nw{display:inline-block}
 .chips{display:flex;flex-wrap:wrap;gap:10px}
 html:lang(ja) h1,html:lang(ja) h2,html:lang(ja) h3{word-break:auto-phrase}
 .plan-pick legend{font-size:13px;color:var(--ink-soft);margin-bottom:8px;padding:0}
@@ -237,10 +238,11 @@ function layout({ lang, title, desc, body, path = "/", query = "", indexable = t
 <meta name="description" content="${esc(desc || t.desc)}">
 <meta name="theme-color" content="#f5f4f2">
 ${indexable ? "" : '<meta name="robots" content="noindex, nofollow">\n'}<link rel="canonical" href="${esc(canonical)}">
-${indexable ? LANGS.map((l) => `<link rel="alternate" hreflang="${l}" href="${origin}${prefix(l)}${path === "/" ? (l === "en" ? "/" : "") : path}">`).join("\n") + `\n<link rel="alternate" hreflang="x-default" href="${origin}/">` : ""}
+${indexable ? LANGS.map((l) => `<link rel="alternate" hreflang="${l === "zh" ? "zh-Hans" : l}" href="${origin}${prefix(l)}${path === "/" ? (l === "en" ? "/" : "") : path}">`).join("\n") + `\n<link rel="alternate" hreflang="x-default" href="${origin}${path === "/" ? "/" : path}">` : ""}
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc || t.desc)}">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="${{ en: "en_US", ja: "ja_JP", zh: "zh_CN" }[lang]}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 ${FONTS(lang)}
 <style>${CSS}</style>
@@ -492,6 +494,7 @@ export function renderPrivacy(lang, { origin }) {
 
 export function renderContact(lang, { origin, website = "", score = "", plans = [] }) {
   const t = UI[lang];
-  const body = contactBlock(lang, { website, score, plans }).replace('<section class="block" id="contact">', '<section class="block contact-page" id="contact">');
+  const body = contactBlock(lang, { website, score, plans }).replace('<section class="block" id="contact">', '<section class="block contact-page" id="contact">')
+    .replace(`<h2>${t.contactH}</h2>`, `<h1>${t.contactH}</h1>`); // the contact page's main heading
   return layout({ lang, title: t.contactPageTitle, desc: t.contactP, body, path: "/contact", origin });
 }
