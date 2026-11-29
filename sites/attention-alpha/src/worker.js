@@ -3,6 +3,11 @@ import ida from "./ida.html";
 import { AA_MARK } from "./mark.js";
 import { LANGS, COMMON, HOME } from "./i18n.js";
 import { IDA } from "./i18n-ida.js";
+import { seoHead, robotsTxt, sitemapXml, LLMS_TXT } from "./seo.js";
+import OG from "./assets/og.png";
+import OG_IDA from "./assets/og-ida.png";
+import LOGO from "./assets/logo.png";
+import TOUCH from "./assets/apple-touch-icon.png";
 import { LEFT_BRACKET, RIGHT_BRACKET, MARK_VIEWBOX, LEFT_VIEWBOX, RIGHT_VIEWBOX, DOT } from "../../../src/components/brand.ts";
 
 // IDA のロゴは IDA アプリと同じパス（src/components/brand.ts）を使う
@@ -18,6 +23,7 @@ function render(html, dict, lang, page) {
   let out = html
     .replaceAll("{{AA_MARK}}", AA_MARK).replaceAll("{{IDA_MARK}}", IDA_MARK)
     .replaceAll("{{IDA_LEFT}}", IDA_LEFT).replaceAll("{{IDA_RIGHT}}", IDA_RIGHT)
+    .replaceAll("{{SEO}}", seoHead({ lang, page, title: dict[lang].title, desc: dict[lang].desc, homeDesc: HOME[lang].desc }))
     .replaceAll("{{lang}}", lang)
     .replaceAll("{{home}}", prefix(lang) || "/")
     .replaceAll("{{idapath}}", prefix(lang) + "/ida");
@@ -37,6 +43,9 @@ for (const lang of LANGS) {
 PAGES["/"] = render(home, HOME, "en", "");
 
 const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round"><rect width="48" height="48" rx="11" fill="#f5f4f2"/><path d="M24 24C30 13 43 13 43 24S30 35 24 24 5 13 5 24 18 35 24 24Z" stroke="#7f93a0" stroke-width="2.8"/><path d="M24 24C29 31 40 32 40 24S29 17 24 24 8 31 8 24 19 17 24 24Z" stroke="#c48b7e" stroke-width="2.8"/></svg>`;
+
+const PNG = { "/og.png": OG, "/og-ida.png": OG_IDA, "/logo.png": LOGO, "/apple-touch-icon.png": TOUCH, "/favicon.ico": TOUCH };
+const LASTMOD = "2026-11-29"; // 内容を大きく変えたら更新する
 
 let PREVIEW = false; // preview.attention-alpha.com では検索エンジンに載せない
 const headers = (type, cache = "public, max-age=300") => ({
@@ -69,6 +78,10 @@ export default {
     }
     const path = url.pathname.replace(/\/+$/, "") || "/";
     if (path === "/favicon.svg") return new Response(FAVICON, { headers: headers("image/svg+xml", "public, max-age=86400") });
+    if (PNG[path]) return new Response(PNG[path], { headers: headers("image/png", "public, max-age=604800") });
+    if (path === "/robots.txt") return new Response(robotsTxt(PREVIEW), { headers: headers("text/plain; charset=utf-8", "public, max-age=3600") });
+    if (path === "/sitemap.xml") return new Response(sitemapXml(LASTMOD), { headers: headers("application/xml; charset=utf-8", "public, max-age=3600") });
+    if (path === "/llms.txt") return new Response(LLMS_TXT, { headers: headers("text/plain; charset=utf-8", "public, max-age=3600") });
     if (path === "/app" || path === "/ida/app") return Response.redirect("https://ida.attention-alpha.com/", 302);
     if (path === "/en" || path === "/en/ida") return Response.redirect(new URL(path.slice(3) || "/", url).toString(), 301);
     if (path === "/" || path === "/ida") {
@@ -81,7 +94,7 @@ export default {
     const base = PAGES[prefix(lang) || "/"];
     return new Response(base.replace("<!--404-->", `<p class="lost">${COMMON[lang].lost} ↩ <a href="${prefix(lang) || "/"}">${COMMON[lang].lostHome}</a></p>`), {
       status: 404,
-      headers: headers("text/html; charset=utf-8"),
+      headers: { ...headers("text/html; charset=utf-8"), "x-robots-tag": "noindex" },
     });
   },
 };

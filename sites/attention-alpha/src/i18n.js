@@ -11,6 +11,7 @@ export const COMMON = {
 
 export const HOME = {
   en: {
+    title: "Attention Alpha — AI lab &amp; studio in Tokyo",
     desc: "Attention Alpha is an AI lab and studio in Tokyo. We build ways for people to pay attention to each other.",
     og: "Attention is all we have. AI that brings people closer.",
     nav1: "Thinking",
@@ -80,6 +81,7 @@ export const HOME = {
     sdp: "Be found by search engines and by AI assistants: structured content, technical SEO and generative engine optimization.",
   },
   ja: {
+    title: "Attention Alpha｜東京の AI ラボ＆スタジオ",
     desc: "Attention Alpha は東京の AI ラボ＆スタジオです。人が互いに注意を向けあうための仕組みをつくっています。",
     og: "Attention is all we have. 人と人を近づけるAIを。",
     nav1: "思想",
@@ -149,6 +151,7 @@ export const HOME = {
     sdp: "検索エンジンにも、AIアシスタントにも見つけてもらう。構造化されたコンテンツ、テクニカルSEO、生成AI向けの最適化（GEO）。",
   },
   zh: {
+    title: "Attention Alpha｜东京的 AI 实验室与工作室",
     desc: "Attention Alpha 是位于东京的 AI 实验室与工作室。我们打造让人与人彼此关注的方式。",
     og: "Attention is all we have. 让人与人更靠近的 AI。",
     nav1: "理念",
