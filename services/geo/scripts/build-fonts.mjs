@@ -17,7 +17,7 @@ mkdirSync(out, { recursive: true });
 // Every non-ASCII character our pages can render in a serif heading.
 const used = new Set();
 for (const f of readdirSync(join(root, "src"))) {
-  if (!f.endsWith(".js")) continue;
+  if (!f.endsWith(".js") || f === "mail.js") continue; // mail.js is email text, never rendered in a page
   for (const ch of readFileSync(join(root, "src", f), "utf8")) if (ch.codePointAt(0) > 0x2000) used.add(ch.codePointAt(0));
 }
 for (let c = 0x20; c < 0x7f; c++) used.add(c);

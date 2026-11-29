@@ -1,7 +1,9 @@
 // Attention Alpha GEO — free AI-search visibility report.
 // Routes: /, /ja, /zh (landing) · {lang}/report?url= (report) · POST /contact (lead form)
 //         /robots.txt /llms.txt /sitemap.xml /favicon.svg /healthz
+import { EmailMessage } from "cloudflare:email";
 import { analyze } from "./analyze.js";
+import { buildLeadMail } from "./mail.js";
 import { checkUrl, normalizeInput } from "./ssrf.js";
 import { hit, prune } from "./ratelimit.js";
 import { FONT_FILES, FONT_CSS } from "./fonts/index.js";
@@ -80,7 +82,7 @@ async function getReport(request, env, ctx, lang, rawUrl, origin) {
 const EMAIL_RE = /^[^\s@<>()\[\],;:"]{1,64}@[^\s@<>()\[\],;:"]+\.[a-z]{2,}$/i;
 const clip = (v, n) => String(v ?? "").replace(/\u0000/g, "").trim().slice(0, n);
 
-async function handleContact(request, env) {
+async function handleContact(request, env, ctx) {
   const wantsJson = (request.headers.get("accept") || "").includes("application/json");
   const url = new URL(request.url);
   const originHdr = request.headers.get("origin");
@@ -109,9 +111,24 @@ async function handleContact(request, env) {
   const rl = await hit(env.DB, { salt: env.RL_SALT || "dev-salt", scope: "lead", ip });
   if (!rl.ok) return reply(false, t.err.lead_rate, 429);
   if (!env.DB) return reply(false, t.err.generic, 500);
-  await env.DB.prepare("INSERT INTO leads (name, email, company, website, message, lang, score, plans, preferred_time) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-    .bind(lead.name, lead.email, lead.company || null, lead.website || null, lead.message || null, lang, Number.isFinite(lead.score) ? lead.score : null, lead.plans || null, lead.time || null).run();
+  const row = await env.DB.prepare("INSERT INTO leads (name, email, company, website, message, lang, score, plans, preferred_time) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING id")
+    .bind(lead.name, lead.email, lead.company || null, lead.website || null, lead.message || null, lang, Number.isFinite(lead.score) ? lead.score : null, lead.plans || null, lead.time || null).first();
+  // Notify by email in the background. D1 is the source of truth; a failed send never fails the submission.
+  ctx.waitUntil(notifyLead(env, { ...lead, id: row?.id, lang }));
   return reply(true, t.sent);
+}
+
+async function notifyLead(env, lead) {
+  if (!env.MAIL) return; // no binding (local dev): leave mail_ok NULL
+  let ok = 1, error = null;
+  try {
+    const m = buildLeadMail(lead, { env: env.ENVIRONMENT });
+    await env.MAIL.send(new EmailMessage(m.from, m.to, m.raw));
+  } catch (e) {
+    ok = 0; error = String(e?.message || e).slice(0, 500);
+    console.error("lead mail failed", lead.id, error);
+  }
+  try { await env.DB.prepare("UPDATE leads SET mail_ok = ?, mail_error = ? WHERE id = ?").bind(ok, error, lead.id).run(); } catch {}
 }
 
 function siteFiles(path, origin, env) {
@@ -144,7 +161,7 @@ export default {
     const origin = url.origin;
     let path = url.pathname.replace(/\/+$/, "") || "/";
 
-    if (request.method === "POST" && path === "/contact") return handleContact(request, env);
+    if (request.method === "POST" && path === "/contact") return handleContact(request, env, ctx);
     if (request.method !== "GET" && request.method !== "HEAD") return new Response("Method not allowed", { status: 405, headers: { allow: "GET, HEAD, POST" } });
 
     const file = siteFiles(path, origin, env);

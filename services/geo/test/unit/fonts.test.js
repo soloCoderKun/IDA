@@ -8,7 +8,7 @@ test("self-hosted CJK font subsets cover every character in the copy", () => {
   const gen = readFileSync(new URL("fonts/index.js", src), "utf8");
   const covered = new Set(JSON.parse(/CJK_COVERED = (".*");/.exec(gen)[1]));
   const missing = new Set();
-  for (const f of readdirSync(src)) if (f.endsWith(".js")) for (const ch of readFileSync(new URL(f, src), "utf8")) if (ch.codePointAt(0) > 0x2000 && !covered.has(ch)) missing.add(ch);
+  for (const f of readdirSync(src)) if (f.endsWith(".js") && f !== "mail.js") for (const ch of readFileSync(new URL(f, src), "utf8")) if (ch.codePointAt(0) > 0x2000 && !covered.has(ch)) missing.add(ch);
   assert.equal([...missing].join(""), "", "run `npm run fonts`");
 });
 
