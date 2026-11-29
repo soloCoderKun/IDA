@@ -260,6 +260,8 @@
     .horizon { padding: 0 0 40px 36px; }
     .horizon::before { top: 6px; }
     .hero .hint { display: none; }
+    /* 小さい画面では、文章の下の線を弱めて読みやすく */
+    .hero::after { background: linear-gradient(to top, rgba(18,17,15,.96) 0%, rgba(18,17,15,.88) 48%, rgba(18,17,15,.25) 78%, transparent 100%); }
     section.block { padding: 128px 0; }
     .closing { padding: 160px 0 140px; }
   }
