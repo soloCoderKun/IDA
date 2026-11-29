@@ -132,6 +132,12 @@ export function inkLength(ink: Ink) {
 }
 
 export async function sealPdf(source: ArrayBuffer, marks: Mark[], title: string) {
+  const pdf = await stampPdf(source, marks, title);
+  return pdf.save({ updateFieldAppearances: false });
+}
+
+/** 把手写签名画进 PDF，返回还没保存的文档（要加电子签名时由 pades.ts 接着签、保存）。 */
+export async function stampPdf(source: ArrayBuffer, marks: Mark[], title: string) {
   const pdf = await PDFDocument.load(source, { updateMetadata: false });
   for (const mark of marks) {
     const page = pdf.getPage(mark.page - 1);
@@ -186,5 +192,5 @@ export async function sealPdf(source: ArrayBuffer, marks: Mark[], title: string)
   }
   pdf.setTitle(title);
   pdf.setModificationDate(new Date());
-  return pdf.save({ updateFieldAppearances: false });
+  return pdf;
 }

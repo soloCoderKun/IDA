@@ -48,6 +48,7 @@
   "send_email": [{ "name": "EMAIL" }],
   "env": {
     // 预览：给用户和总控看。测试台开着，页面 noindex。
+    // PDF 签名用自签测试证书（secret：SIGNING_KEY、SIGNING_CERT），时间戳用免费的 FreeTSA（只用于测试）。
     "preview": {
       "name": "alpha-sign-preview",
       "routes": [{ "pattern": "preview-sign.attention-alpha.com", "custom_domain": true }],
@@ -60,8 +61,8 @@
         "MAIL_FROM": "",
         "CONSOLE_ENABLED": "true",
         "MAX_PDF_BYTES": "10485760",
-        "PDF_SIGNING": "off",
-        "TSA_URL": ""
+        "PDF_SIGNING": "local",
+        "TSA_URL": "https://freetsa.org/tsr"
       },
       "d1_databases": [
         {
