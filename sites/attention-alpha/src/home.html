@@ -196,6 +196,18 @@
   .flinks a { text-decoration: none; color: var(--ink-soft); }
   .flinks a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--rose); }
   .studio-cta { margin-top: 48px; }
+  /* 小さなツール：IDA より目立たせない一行ずつのリスト */
+  .tools { margin-top: 72px; }
+  .tools h3 { margin: 0 0 6px; font-weight: 400; }
+  .tools ul { list-style: none; margin: 0; padding: 0; }
+  .tools li { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; gap: 4px 28px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .tools b { font-family: var(--serif); font-weight: 400; font-size: 20px; }
+  html:lang(ja) .tools b, html:lang(zh) .tools b { font-size: 17px; }
+  .tools li > span { color: var(--ink-soft); font-size: 15px; }
+  .tools a { font-size: 13px; color: var(--ink); text-decoration: none; white-space: nowrap; }
+  .tools a:hover { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--rose); }
+  .tools .soon { font-style: normal; font-size: 12px; letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
+  @media (max-width: 860px) { .tools li { grid-template-columns: 1fr; } }
   .lost { text-align: center; padding: 140px 20px 0; font-family: var(--serif); font-size: 28px; }
 
   /* 現れ方（JS が動くときだけ） */
@@ -384,6 +396,13 @@
     <div><h3>{{t:sb}}</h3><p>{{t:sbp}}</p></div>
     <div><h3>{{t:sc}}</h3><p>{{t:scp}}</p></div>
     <div><h3>{{t:sd}}</h3><p>{{t:sdp}}</p></div>
+  </div>
+  <div class="wrap tools reveal">
+    <h3 class="eyebrow">{{t:toolsh}}</h3>
+    <ul>
+      <li><b>{{t:geon}}</b><span>{{t:geod}}</span><a href="{{GEO_URL}}?lang={{lang}}" rel="noopener">{{t:geol}} <span aria-hidden="true">↗</span></a></li>
+      <li><b>Alpha Sign</b><span>{{t:signd}}</span><em class="soon">{{t:soonl}}</em></li>
+    </ul>
   </div>
   <div class="wrap studio-cta reveal"><a class="btn ghost" href="{{contact}}">{{t:studiocta}} <span aria-hidden="true">→</span></a></div>
 </section>

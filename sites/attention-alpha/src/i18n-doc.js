@@ -4,8 +4,8 @@ export const EMAIL = "hello@attention-alpha.com";
 const mail = `<a href="mailto:${EMAIL}">${EMAIL}</a>`;
 const IDA_PRIVACY = "https://ida.attention-alpha.com/privacy";
 // IDA のプライバシーポリシーが公開されたら true にする（それまではリンクしない）
-const IDA_PRIVACY_LIVE = false;
-const idaPolicy = (soon) => (IDA_PRIVACY_LIVE ? `<a href="${IDA_PRIVACY}">${IDA_PRIVACY.replace("https://", "")}</a>` : soon);
+const IDA_PRIVACY_LIVE = true;
+const idaPolicy = (soon, lang) => (IDA_PRIVACY_LIVE ? `<a href="${IDA_PRIVACY}?lang=${lang}">${IDA_PRIVACY.replace("https://", "")}</a>` : soon);
 const CF_PRIVACY = "https://www.cloudflare.com/privacypolicy/";
 
 export const PRIVACY = {
@@ -73,7 +73,7 @@ export const PRIVACY = {
 <h2>9. 各プロダクトについて</h2>
 <p>私たちのプロダクトには、それぞれ専用のプライバシーポリシーがあります。</p>
 <ul>
-<li>IDA（あいだ）：${idaPolicy("準備中です。公開時にこのページからリンクします。")}</li>
+<li>IDA（あいだ）：${idaPolicy("準備中です。公開時にこのページからリンクします。", "ja")}</li>
 <li>GEO 分析ツール（準備中）：公開時に専用のポリシーを掲載します。</li>
 </ul>
 
@@ -149,7 +149,7 @@ export const PRIVACY = {
 <h2>9. Our products</h2>
 <p>Each of our products has its own privacy policy.</p>
 <ul>
-<li>IDA (あいだ): ${idaPolicy("coming soon; it will be linked here once published.")}</li>
+<li>IDA (あいだ): ${idaPolicy("coming soon; it will be linked here once published.", "en")}</li>
 <li>GEO analysis tool (coming soon): its policy will be published at launch.</li>
 </ul>
 
@@ -225,7 +225,7 @@ export const PRIVACY = {
 <h2>9. 关于各产品</h2>
 <p>我们的各个产品都有各自的隐私政策。</p>
 <ul>
-<li>IDA（あいだ）：${idaPolicy("筹备中，发布后将在此处提供链接。")}</li>
+<li>IDA（あいだ）：${idaPolicy("筹备中，发布后将在此处提供链接。", "zh")}</li>
 <li>GEO 分析工具（筹备中）：上线时将公布专门的隐私政策。</li>
 </ul>
 
