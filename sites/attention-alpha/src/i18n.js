@@ -12,7 +12,7 @@ export const COMMON = {
 export const HOME = {
   en: {
     toolsh: "Our tools",
-    geon: "GEO Analysis",
+    geon: "Free GEO report",
     geod: "A free check of how visible your site is in AI search.",
     geol: "Try it",
     signd: "E-signatures paid per document, with Slack and other integrations and signing pages in three languages.",
@@ -88,7 +88,7 @@ export const HOME = {
   },
   ja: {
     toolsh: "私たちのツール",
-    geon: "GEO 分析",
+    geon: "無料GEO診断",
     geod: "あなたのサイトが AI 検索でどれだけ見つかりやすいかを、無料でチェックできます。",
     geol: "試してみる",
     signd: "1 件ごとの支払いで使える電子署名。Slack などと連携でき、署名ページは 3 か国語に対応します。",
@@ -164,7 +164,7 @@ export const HOME = {
   },
   zh: {
     toolsh: "我们的工具",
-    geon: "GEO 分析",
+    geon: "免费 GEO 报告",
     geod: "免费检查你的网站在 AI 搜索中的可见度。",
     geol: "去试试",
     signd: "按件付费的电子签名，可接入 Slack 等工具，签署页面支持三种语言。",

@@ -16,8 +16,9 @@ const IDA_MARK = `<svg class="ida-mark" viewBox="${MARK_VIEWBOX}" aria-hidden="t
 const IDA_LEFT = `<svg class="bq-l" viewBox="${LEFT_VIEWBOX}" preserveAspectRatio="none" aria-hidden="true"><path d="${LEFT_BRACKET}" fill="var(--ida-ink)"/></svg>`;
 const IDA_RIGHT = `<svg class="bq-r" viewBox="${RIGHT_VIEWBOX}" preserveAspectRatio="none" aria-hidden="true"><path d="${RIGHT_BRACKET}" fill="var(--ida-ink)"/></svg>`;
 
-// 小さなツールのリンク先。GEO の正式公開までは preview を指す（公開したら https://geo.attention-alpha.com に）
-const GEO_URL = "https://preview-geo.attention-alpha.com/";
+// 無料GEO診断の正式 URL。正式公開までは空（ホームでは「近日公開」と表示）。公開したら "https://geo.attention-alpha.com/" に
+const GEO_URL = "";
+const GEO_LINK = (lang) => (GEO_URL ? `<a href="${GEO_URL}?lang=${lang}" rel="noopener">{{t:geol}} <span aria-hidden="true">↗</span></a>` : `<em class="soon">{{t:soonl}}</em>`);
 
 const prefix = (lang) => (lang === "en" ? "" : `/${lang}`);
 
@@ -33,7 +34,7 @@ function render(html, dict, lang, page, body = "") {
     .replaceAll("{{AA_MARK}}", AA_MARK).replaceAll("{{IDA_MARK}}", IDA_MARK)
     .replaceAll("{{IDA_LEFT}}", IDA_LEFT).replaceAll("{{IDA_RIGHT}}", IDA_RIGHT)
     .replaceAll("{{SEO}}", seoHead({ lang, page, title: dict[lang].title, desc: dict[lang].desc, homeDesc: HOME[lang].desc }))
-    .replaceAll("{{GEO_URL}}", GEO_URL)
+    .replaceAll("{{GEO_LINK}}", GEO_LINK(lang))
     .replaceAll("{{lang}}", lang)
     .replaceAll("{{home}}", prefix(lang) || "/")
     .replaceAll("{{idapath}}", `https://ida.attention-alpha.com/about?lang=${lang}`);
