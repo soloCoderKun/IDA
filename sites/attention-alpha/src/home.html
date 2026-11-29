@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Attention Alpha</title>
 <meta name="description" content="AI learned to pay attention. We build ways for people to pay attention to each other. Tokyo.">
-<meta name="theme-color" content="#12110f">
+<meta name="theme-color" content="#141213">
 <meta property="og:title" content="Attention Alpha">
 <meta property="og:description" content="Attention is all we have. AI that brings people closer.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -14,16 +14,18 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Shippori+Mincho:wght@500&display=swap">
 <style>
   :root {
-    --bg: #12110f;
-    --bg-2: #191815;
-    --paper: #ece6da;
-    --paper-soft: #b9b2a4;
-    --muted: #7f786c;
-    --line: rgba(236, 230, 218, 0.12);
-    --accent: #a9b977;
-    --accent-soft: rgba(169, 185, 119, 0.14);
-    --ida-ink: #4c3f31;
-    --ida-dot: #728345;
+    --bg: #141213;
+    --bg-2: #1c191a;
+    --paper: #efe8e4;
+    --paper-soft: #bdb3ae;
+    --muted: #867c79;
+    --line: rgba(239, 232, 228, 0.12);
+    /* rose = 人と人のつながり、slate = 注意（AI） */
+    --accent: #d4998a;
+    --accent-soft: rgba(212, 153, 138, 0.14);
+    --slate: #93a4ad;
+    --ida-ink: #3e3436;
+    --ida-dot: #b5776a;
     --serif: "Instrument Serif", "Times New Roman", serif;
     --sans: "Inter", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
     --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
@@ -66,7 +68,7 @@
     padding: 22px 0;
     transition: background 0.3s ease, padding 0.3s ease;
   }
-  header.top.scrolled { background: rgba(18, 17, 15, 0.86); padding: 14px 0; border-bottom: 1px solid var(--line); }
+  header.top.scrolled { background: rgba(20, 18, 19, 0.86); padding: 14px 0; border-bottom: 1px solid var(--line); }
   header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
   .brand { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
   .aa-mark { width: 30px; height: 30px; color: var(--paper); }
@@ -83,7 +85,7 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(120% 80% at 20% 100%, rgba(18, 17, 15, 0.92) 10%, rgba(18, 17, 15, 0.2) 60%, transparent 80%);
+    background: radial-gradient(120% 80% at 20% 100%, rgba(20, 18, 19, 0.92) 10%, rgba(20, 18, 19, 0.2) 60%, transparent 80%);
     pointer-events: none;
   }
   .hero-copy { position: relative; z-index: 2; padding: 0 0 16vh; pointer-events: none; }
@@ -119,7 +121,7 @@
   /* between：スクロールで二人が近づく */
   .between { position: relative; height: 340vh; border-top: 1px solid var(--line); }
   .between-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; display: grid; place-items: center; }
-  .between svg.scene { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .between .scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .between .label { position: absolute; top: 14vh; left: 50%; transform: translateX(-50%); text-align: center; }
   .between .label .ja { display: block; font-size: 15px; color: var(--paper-soft); margin-top: 10px; transition: opacity .6s ease; }
   .between .lines { position: absolute; left: 50%; bottom: 14vh; transform: translateX(-50%); width: min(92vw, 760px); height: 3.4em; text-align: center; }
@@ -130,7 +132,17 @@
   }
   .between .lines p.on { opacity: 1; transform: none; }
   .between .lines p em { color: var(--accent); }
-  .who { font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; fill: var(--muted); }
+  .between .label { z-index: 1; }
+  .between .lines { z-index: 1; }
+  .between .lines p { text-shadow: 0 0 24px var(--bg), 0 0 8px var(--bg); }
+  .net-legend { position: absolute; right: 28px; top: 50%; transform: translateY(-50%); display: grid; gap: 12px; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+  .net-legend span { display: flex; align-items: center; gap: 10px; }
+  .net-legend i { display: inline-block; width: 18px; height: 1px; }
+  .net-legend .lg-node { width: 5px; height: 5px; border-radius: 50%; background: var(--paper-soft); margin: 0 6px; }
+  .net-legend .lg-hub { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--paper-soft); margin: 0 4px; }
+  .net-legend .lg-att { background: var(--slate); }
+  .net-legend .lg-bond { background: var(--accent); height: 2px; }
+  @media (max-width: 760px) { .net-legend { display: none; } }
 
   /* thesis */
   .thesis { display: grid; grid-template-columns: 180px minmax(0, 1fr) minmax(0, 1fr); gap: 24px 48px; }
@@ -170,6 +182,10 @@
   .principles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); }
   .principle { background: var(--bg); padding: 40px 30px 46px; min-height: 340px; display: flex; flex-direction: column; transition: background 0.3s ease; }
   .principle:hover { background: var(--bg-2); }
+  .studio-lede { max-width: 760px; margin: 0 0 56px; color: var(--paper-soft); font-size: 18px; }
+  .studio-lede strong { color: var(--paper); font-weight: 500; }
+  .principles.studio { grid-template-columns: repeat(3, 1fr); }
+  .principles.studio .principle { min-height: 280px; }
   .principle .n { font-family: var(--mono); font-size: 12px; color: var(--accent); letter-spacing: 0.14em; }
   .principle h3 { font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.1; margin: auto 0 14px; }
   .principle p { margin: 0; color: var(--paper-soft); font-size: 15px; }
@@ -184,8 +200,8 @@
     overflow: hidden;
   }
   .product-visual {
-    background: #f7f5f0;
-    color: #262421;
+    background: #f6f3f1;
+    color: #2b2627;
     padding: 56px 48px;
     display: flex;
     flex-direction: column;
@@ -217,7 +233,7 @@
     transition: transform 0.2s ease, background 0.2s ease;
   }
   .btn:hover { transform: translateY(-1px); }
-  .btn.ghost { background: transparent; color: var(--paper); border-color: rgba(236, 230, 218, 0.35); }
+  .btn.ghost { background: transparent; color: var(--paper); border-color: rgba(239, 232, 228, 0.35); }
   .btn.ghost:hover { border-color: var(--paper); }
 
   /* future */
@@ -229,7 +245,7 @@
   .horizon h3 { font-family: var(--serif); font-weight: 400; font-size: 32px; line-height: 1.1; margin: 10px 0 14px; }
   .horizon p { margin: 0; color: var(--paper-soft); font-size: 15px; }
   .horizon .status { display: inline-block; margin-top: 18px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
-  .horizon.now .status { color: var(--accent); border-color: rgba(169, 185, 119, 0.4); }
+  .horizon.now .status { color: var(--accent); border-color: rgba(212, 153, 138, 0.4); }
 
   /* closing */
   .closing { padding: 240px 0 200px; border-top: 1px solid var(--line); text-align: center; }
@@ -261,10 +277,11 @@
     .horizon::before { top: 6px; }
     .hero .hint { display: none; }
     /* 小さい画面では、文章の下の線を弱めて読みやすく */
-    .hero::after { background: linear-gradient(to top, rgba(18,17,15,.96) 0%, rgba(18,17,15,.88) 48%, rgba(18,17,15,.25) 78%, transparent 100%); }
+    .hero::after { background: linear-gradient(to top, rgba(20,18,19,.96) 0%, rgba(20,18,19,.88) 48%, rgba(20,18,19,.25) 78%, transparent 100%); }
     section.block { padding: 128px 0; }
     .closing { padding: 160px 0 140px; }
   }
+  @media (max-width: 860px) { .principles.studio { grid-template-columns: 1fr; } .principles.studio .principle { min-height: 0; } }
   @media (max-width: 520px) {
     .principles { grid-template-columns: 1fr; }
     .principle { min-height: 220px; }
@@ -285,6 +302,7 @@
       <a href="#principles">Principles</a>
       <a href="#ida">IDA</a>
       <a href="#future">Future</a>
+      <a href="#studio">Studio</a>
     </nav>
   </div>
 </header>
@@ -294,37 +312,26 @@
 <section class="hero" aria-label="Attention Alpha">
   <canvas id="field" aria-hidden="true"></canvas>
   <div class="wrap hero-copy">
-    <span class="mono">Attention Alpha — Tokyo</span>
+    <span class="mono">Attention Alpha — AI lab &amp; studio · Tokyo</span>
     <h1>Attention is<br>all <em>we</em> have.</h1>
     <p class="lede">AI learned to pay attention. We build ways for people to pay attention to each other — so the age of intelligent machines becomes an age of closer humans.</p>
     <p class="ja-line ja">AIの時代に、人と人のあいだを。</p>
     <a class="scroll-cue mono" href="#thesis"><span class="line"></span>Read the thesis</a>
   </div>
-  <p class="hint mono" aria-hidden="true">Move your cursor.<br>Each point is a person.<br>Lines are attention.</p>
+  <p class="hint mono" aria-hidden="true">Move your cursor.<br>Each point is a person.<br><span style="color:var(--slate)">Grey</span> is attention.<br><span style="color:var(--accent)">Rose</span> is connection.</p>
 </section>
 
-<section class="between" id="between" aria-label="The space between two people">
+<section class="between" id="between" aria-label="The space between: connections emerging in a network of people">
   <div class="between-stage">
-    <svg class="scene" id="scene" aria-hidden="true">
-      <defs>
-        <radialGradient id="glow"><stop offset="0" stop-color="#a9b977" stop-opacity=".45"/><stop offset="1" stop-color="#a9b977" stop-opacity="0"/></radialGradient>
-      </defs>
-      <line id="bond" stroke="#a9b977" stroke-width="1.5" stroke-linecap="round"/>
-      <circle id="gA" r="70" fill="url(#glow)" opacity="0"/>
-      <circle id="gB" r="70" fill="url(#glow)" opacity="0"/>
-      <circle id="pA" r="7" fill="#ece6da"/>
-      <circle id="pB" r="7" fill="#ece6da"/>
-      <circle id="msg" r="3.5" fill="#a9b977" opacity="0"/>
-      <text id="tA" class="who" text-anchor="middle">you</text>
-      <text id="tB" class="who" text-anchor="middle">someone</text>
-    </svg>
+    <canvas class="scene" id="net" aria-hidden="true"></canvas>
     <div class="label"><span class="mono" id="gapLabel">The space between</span><span class="ja" id="gapJa">あいだ</span></div>
     <div class="lines" aria-live="polite">
-      <p data-step="0">Everyone carries something<br>they want to talk about.</p>
-      <p data-step="1">Somewhere, someone has<br>a reason to <em>listen</em>.</p>
-      <p data-step="2">AI notices the reason —<br>then steps aside.</p>
-      <p data-step="3">The first word<br>is <em>yours</em>.</p>
+      <p data-step="0">A crowd is full of<br>things <em>unsaid</em>.</p>
+      <p data-step="1">Each person carries a story,<br>a question, an <em>intent</em>.</p>
+      <p data-step="2">Attention travels the network —<br>hubs light, signals spread.</p>
+      <p data-step="3">Connections <em>emerge</em>.<br>The first word is yours.</p>
     </div>
+    <div class="net-legend mono" aria-hidden="true"><span><i class="lg-node"></i>people</span><span><i class="lg-hub"></i>hubs</span><span><i class="lg-att"></i>attention</span><span><i class="lg-bond"></i>new connection</span></div>
   </div>
 </section>
 
@@ -419,6 +426,21 @@
   </div>
 </section>
 
+<section class="block" id="studio">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="mono">05 — Studio</span>
+      <h2>We also build —<br><em>with</em> you.</h2>
+    </div>
+    <p class="studio-lede reveal">Attention Alpha is a small lab and studio. Alongside our own products, we design and ship AI systems for teams who care how their product treats people's attention. What we learn there flows back into one question: <strong>how should attention and relationships work in the age of AI?</strong></p>
+    <div class="principles studio">
+      <article class="principle reveal"><span class="n">A.</span><h3>AI product engineering</h3><p>From prototype to production: LLM apps, agents, retrieval, evaluation and cost controls — built to be shipped, not demoed.</p></article>
+      <article class="principle reveal" data-d="1"><span class="n">B.</span><h3>Generative systems</h3><p>Pipelines that put models to work on content, data and tools — with structured outputs, review steps and clear limits.</p></article>
+      <article class="principle reveal" data-d="2"><span class="n">C.</span><h3>Attention design</h3><p>Consent flows, human-in-the-loop moments and interfaces that respect time — the principles behind IDA, applied to your product.</p></article>
+    </div>
+  </div>
+</section>
+
 <section class="closing">
   <div class="wrap">
     <p class="quote reveal">Not a smarter AI for everyone — but <em>more of each other</em>, for everyone with an AI.</p>
@@ -454,7 +476,7 @@
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let W = 0, H = 0, DPR = 1, points = [], bonds = [], lastBond = 0;
   const query = { x: 0, y: 0, tx: 0, ty: 0, active: false, t: 0 };
-  const ACCENT = [169, 185, 119], PAPER = [236, 230, 218];
+  const ACCENT = [212, 153, 138], SLATE = [147, 164, 173], PAPER = [239, 232, 228];
 
   function resize() {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -573,7 +595,7 @@
     // クエリから上位 k 人への注意（重みに応じた濃さ・太さ）
     for (const p of k) {
       const rel = p.w / maxW;
-      ctx.strokeStyle = `rgba(${ACCENT.join(",")},${0.12 + rel * 0.6})`;
+      ctx.strokeStyle = `rgba(${SLATE.join(",")},${0.14 + rel * 0.6})`;
       ctx.lineWidth = 0.6 + rel * 1.8;
       ctx.beginPath();
       const mx = (query.x + p.x) / 2, my = (query.y + p.y) / 2 - 18 * rel;
@@ -585,10 +607,10 @@
       const rel = inTop ? p.w / maxW : 0;
       const pulse = reduce ? 0 : Math.sin(time * 0.0012 + p.phase) * 0.15;
       if (inTop) {
-        ctx.fillStyle = `rgba(${ACCENT.join(",")},${0.12 * rel})`;
+        ctx.fillStyle = `rgba(${SLATE.join(",")},${0.12 * rel})`;
         ctx.beginPath(); ctx.arc(p.x, p.y, 10 + 16 * rel, 0, Math.PI * 2); ctx.fill();
       }
-      ctx.fillStyle = inTop ? `rgba(${ACCENT.join(",")},${0.6 + 0.4 * rel})` : `rgba(${PAPER.join(",")},${0.32 + pulse})`;
+      ctx.fillStyle = inTop ? `rgba(${SLATE.join(",")},${0.6 + 0.4 * rel})` : `rgba(${PAPER.join(",")},${0.32 + pulse})`;
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r + rel * 2.2, 0, Math.PI * 2); ctx.fill();
     }
     // 人と人のあいだに生まれる縁
@@ -615,44 +637,167 @@
   resize();
   requestAnimationFrame(step);
 
-  // ---- between：スクロールに合わせて二人が近づき、最後につながる ----
+  // ---- between：群衆のなかで、つながりが涌現する（複雑ネットワーク）----
+  // 優先的選択（preferential attachment）でハブのあるスケールフリー網をつくり、
+  // スクロールに合わせて：意図が灯る → ハブから注意が伝播する → 離れた二人のあいだに新しい縁が生まれる。
   const between = document.getElementById("between");
-  const scene = document.getElementById("scene");
-  const $ = (id) => document.getElementById(id);
-  const pA = $("pA"), pB = $("pB"), gA = $("gA"), gB = $("gB"), bond = $("bond"), msg = $("msg"), tA = $("tA"), tB = $("tB");
+  const net = document.getElementById("net");
+  const nctx = net.getContext("2d");
   const lines = [...between.querySelectorAll(".lines p")];
-  const ease = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-  let prog = reduce ? 1 : 0, shown = -1;
-  function layoutBetween(now) {
+  let NW = 0, NH = 0, nodes = [], edges = [], pulses = [], links = [], prog = reduce ? 1 : 0, shown = -1, lastSeed = 0;
+  const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+
+  function buildNet() {
+    const DPRn = Math.min(window.devicePixelRatio || 1, 2);
+    NW = net.clientWidth; NH = net.clientHeight;
+    net.width = NW * DPRn; net.height = NH * DPRn;
+    nctx.setTransform(DPRn, 0, 0, DPRn, 0, 0);
+    const n = Math.round(Math.min(170, Math.max(70, (NW * NH) / 9000)));
+    const cx = NW / 2, cy = NH * 0.49, rx = Math.min(NW * 0.4, NW / 2 - 150 > 200 ? NW / 2 - 150 : NW * 0.46), ry = NH * 0.28;
+    nodes = []; edges = []; pulses = []; links = [];
+    for (let i = 0; i < n; i++) {
+      // ゆるい楕円の中に、少しかたまりを持たせて配置
+      const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random());
+      nodes.push({ i, x: cx + Math.cos(a) * rx * r, y: cy + Math.sin(a) * ry * r, ox: 0, oy: 0,
+        deg: 0, nb: [], act: 0, fired: -1e9, intent: Math.random() < 0.34, lit: Math.random(), ph: Math.random() * 6.28 });
+    }
+    for (const v of nodes) { v.ox = v.x; v.oy = v.y; }
+    // 優先的選択：次数が高く、距離が近いノードほどつながりやすい → ハブが生まれる
+    const scale = Math.min(NW, NH) * 0.11;
+    for (let i = 1; i < n; i++) {
+      const m = i < 4 ? 1 : (Math.random() < 0.45 ? 2 : 1);
+      for (let k = 0; k < m; k++) {
+        let total = 0; const w = [];
+        for (let j = 0; j < i; j++) {
+          if (nodes[i].nb.includes(j)) { w.push(0); continue; }
+          const d = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
+          const x = Math.pow(nodes[j].deg + 1, 1.35) * Math.exp(-d / scale);
+          w.push(x); total += x;
+        }
+        let r = Math.random() * total, j = 0;
+        while (j < i - 1 && r > w[j]) { r -= w[j]; j++; }
+        if (w[j] === 0) continue;
+        edges.push([i, j]); nodes[i].nb.push(j); nodes[j].nb.push(i); nodes[i].deg++; nodes[j].deg++;
+      }
+    }
+    const maxDeg = Math.max(...nodes.map((v) => v.deg));
+    for (const v of nodes) { v.hub = v.deg >= Math.max(5, maxDeg * 0.45); v.r = 1.4 + Math.sqrt(v.deg) * 0.9 + (v.hub ? 1.5 : 0); }
+    // 涌現する縁の候補：もともと直接はつながっていない、意図を持つ二人
+    const cand = nodes.filter((v) => v.intent);
+    for (let t = 0; t < 400 && links.length < 12; t++) {
+      const a = cand[Math.floor(Math.random() * cand.length)], b = cand[Math.floor(Math.random() * cand.length)];
+      if (!a || !b || a === b || a.nb.includes(b.i)) continue;
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < Math.min(NW, NH) * 0.14 || d > Math.min(NW, NH) * 0.5) continue;
+      if (links.some((l) => l.a === a || l.b === a || l.a === b || l.b === b)) continue;
+      links.push({ a, b, bend: (Math.random() - 0.5) * 0.5, at: links.length });
+    }
+  }
+
+  function fire(v, time) {
+    if (time - v.fired < 1400) return; // 不応期
+    v.fired = time; v.act = 1;
+    const spread = clamp01((prog - 0.45) / 0.2);
+    for (const j of v.nb) {
+      if (Math.random() < 0.55 * spread + (v.hub ? 0.25 : 0)) pulses.push({ from: v, to: nodes[j], t0: time, dur: 520 + Math.random() * 380 });
+    }
+  }
+
+  function drawNet(time) {
+    nctx.clearRect(0, 0, NW, NH);
+    const intentOn = clamp01((prog - 0.18) / 0.22);   // 意図が灯る
+    const flow = clamp01((prog - 0.44) / 0.12);       // 注意の伝播
+    const emerge = clamp01((prog - 0.68) / 0.26);     // 新しい縁
+    // ゆっくり漂う
+    for (const v of nodes) {
+      if (!reduce) { v.x = v.ox + Math.sin(time * 0.00031 + v.ph) * 5; v.y = v.oy + Math.cos(time * 0.00027 + v.ph * 1.3) * 5; }
+      v.act *= reduce ? 1 : 0.955;
+    }
+    // 既存の網（ふだんは見えにくい）
+    nctx.lineWidth = 1;
+    for (const [i, j] of edges) {
+      const a = nodes[i], b = nodes[j], heat = Math.max(a.act, b.act) * flow;
+      nctx.strokeStyle = heat > 0.05 ? rgba(SLATE, 0.1 + 0.6 * heat) : rgba(PAPER, 0.05 + 0.05 * flow);
+      nctx.beginPath(); nctx.moveTo(a.x, a.y); nctx.lineTo(b.x, b.y); nctx.stroke();
+    }
+    // 伝播：ハブから定期的に注意が流れ出す
+    if (flow > 0 && !reduce && time - lastSeed > 900 - 400 * flow) {
+      const hubs = nodes.filter((v) => v.hub);
+      const src = Math.random() < 0.75 && hubs.length ? hubs[Math.floor(Math.random() * hubs.length)] : nodes[Math.floor(Math.random() * nodes.length)];
+      fire(src, time); lastSeed = time;
+    }
+    for (const p of pulses) {
+      const u = (time - p.t0) / p.dur;
+      if (u >= 1) { p.done = true; fire(p.to, time); continue; }
+      const x = p.from.x + (p.to.x - p.from.x) * u, y = p.from.y + (p.to.y - p.from.y) * u;
+      nctx.fillStyle = rgba(SLATE, 0.9 * flow);
+      nctx.beginPath(); nctx.arc(x, y, 2.3, 0, Math.PI * 2); nctx.fill();
+    }
+    pulses = pulses.filter((p) => !p.done).slice(-260);
+    // 新しく生まれる縁（rose）
+    const shownLinks = Math.ceil(emerge * links.length);
+    for (const l of links) {
+      if (l.at >= shownLinks) continue;
+      const local = clamp01(emerge * links.length - l.at);
+      const { a, b } = l;
+      const mx = (a.x + b.x) / 2 - (b.y - a.y) * l.bend, my = (a.y + b.y) / 2 + (b.x - a.x) * l.bend;
+      nctx.strokeStyle = rgba(ACCENT, 0.75 * local);
+      nctx.lineWidth = 1.5;
+      nctx.beginPath(); nctx.moveTo(a.x, a.y);
+      // 線は a から b へ伸びていく
+      const steps = 24, upto = Math.round(steps * local);
+      for (let s2 = 1; s2 <= upto; s2++) {
+        const t = s2 / steps, it = 1 - t;
+        nctx.lineTo(it * it * a.x + 2 * it * t * mx + t * t * b.x, it * it * a.y + 2 * it * t * my + t * t * b.y);
+      }
+      nctx.stroke();
+      if (local >= 1) {
+        const tt = ((time / 1900 + l.at * 0.37) % 2), t = tt < 1 ? tt : 2 - tt, it = 1 - t;
+        nctx.fillStyle = rgba(ACCENT, 0.95);
+        nctx.beginPath(); nctx.arc(it * it * a.x + 2 * it * t * mx + t * t * b.x, it * it * a.y + 2 * it * t * my + t * t * b.y, 2.4, 0, Math.PI * 2); nctx.fill();
+        for (const v of [a, b]) {
+          nctx.fillStyle = rgba(ACCENT, 0.12 + 0.05 * Math.sin(time * 0.003 + v.ph));
+          nctx.beginPath(); nctx.arc(v.x, v.y, 13, 0, Math.PI * 2); nctx.fill();
+        }
+      }
+    }
+    // ノード
+    for (const v of nodes) {
+      const lit = v.intent ? clamp01(intentOn * 1.6 - v.lit * 0.6) : 0;
+      const tw = reduce ? 0 : 0.25 * Math.sin(time * 0.002 + v.ph);
+      if (v.hub) {
+        nctx.strokeStyle = rgba(PAPER, 0.22 + 0.4 * v.act * flow);
+        nctx.lineWidth = 1;
+        nctx.beginPath(); nctx.arc(v.x, v.y, v.r + 5 + 3 * v.act, 0, Math.PI * 2); nctx.stroke();
+      }
+      if (v.act * flow > 0.05) {
+        nctx.fillStyle = rgba(SLATE, 0.18 * v.act * flow);
+        nctx.beginPath(); nctx.arc(v.x, v.y, v.r + 10 * v.act, 0, Math.PI * 2); nctx.fill();
+      }
+      nctx.fillStyle = lit > 0
+        ? rgba(ACCENT, (0.55 + 0.35 * lit + tw * lit) * (0.6 + 0.4 * lit))
+        : rgba(PAPER, 0.34 + 0.3 * v.act * flow);
+      nctx.beginPath(); nctx.arc(v.x, v.y, v.r, 0, Math.PI * 2); nctx.fill();
+    }
+  }
+
+  function layoutBetween(time) {
     const r = between.getBoundingClientRect();
-    if (!reduce) prog = Math.max(0, Math.min(1, -r.top / (r.height - window.innerHeight)));
-    const w = scene.clientWidth, h = scene.clientHeight, cy = h * 0.48;
-    const gap = (w * 0.38) * (1 - ease(Math.min(1, prog / 0.82))) + 46; // 半分の距離
-    const ax = w / 2 - gap, bx = w / 2 + gap;
-    pA.setAttribute("cx", ax); pA.setAttribute("cy", cy); pB.setAttribute("cx", bx); pB.setAttribute("cy", cy);
-    gA.setAttribute("cx", ax); gA.setAttribute("cy", cy); gB.setAttribute("cx", bx); gB.setAttribute("cy", cy);
-    tA.setAttribute("x", ax); tA.setAttribute("y", cy + 34); tB.setAttribute("x", bx); tB.setAttribute("y", cy + 34);
-    const link = Math.max(0, Math.min(1, (prog - 0.62) / 0.22));
-    bond.setAttribute("x1", ax); bond.setAttribute("y1", cy);
-    bond.setAttribute("x2", ax + (bx - ax) * link); bond.setAttribute("y2", cy);
-    bond.setAttribute("opacity", link > 0 ? 0.9 : 0);
-    const glow = Math.max(0, Math.min(1, (prog - 0.8) / 0.15));
-    gA.setAttribute("opacity", glow); gB.setAttribute("opacity", glow);
-    pA.setAttribute("fill", glow > 0.5 ? "#a9b977" : "#ece6da"); pB.setAttribute("fill", glow > 0.5 ? "#a9b977" : "#ece6da");
-    if (link >= 1) {
-      const t = ((now || 0) / 1600) % 2, u = t < 1 ? t : 2 - t;
-      msg.setAttribute("cx", ax + (bx - ax) * u); msg.setAttribute("cy", cy); msg.setAttribute("opacity", 1);
-    } else msg.setAttribute("opacity", 0);
+    if (!reduce) prog = clamp01(-r.top / (r.height - window.innerHeight));
     const step = prog < 0.2 ? 0 : prog < 0.45 ? 1 : prog < 0.7 ? 2 : 3;
     if (step !== shown) { lines.forEach((p, i) => p.classList.toggle("on", i === step)); shown = step; }
-    $("gapLabel").style.opacity = 1 - glow * 0.6;
+    drawNet(time || 0);
   }
-  function loopBetween(now) {
+  function loopBetween(time) {
     const r = between.getBoundingClientRect();
-    if (r.bottom > 0 && r.top < window.innerHeight) layoutBetween(now);
+    if (r.bottom > 0 && r.top < window.innerHeight) layoutBetween(time);
     if (!reduce) requestAnimationFrame(loopBetween);
   }
-  window.addEventListener("resize", () => layoutBetween(performance.now()));
+  let rt = 0;
+  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => { buildNet(); layoutBetween(performance.now()); }, 150); });
+  buildNet();
+  if (reduce) { for (const v of nodes) if (v.hub) v.act = 1; }
   layoutBetween(0);
   requestAnimationFrame(loopBetween);
 })();

@@ -13,7 +13,7 @@ const fill = (html) =>
 
 const PAGES = { "/": fill(home), "/ida": fill(ida) };
 
-const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="#12110f"/><circle cx="14" cy="30" r="4.2" fill="#ece6da"/><circle cx="34" cy="18" r="4.2" fill="#ece6da"/><path d="M17.6 28 30.4 20" stroke="#a9b977" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="24" r="2.3" fill="#a9b977"/></svg>`;
+const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round"><rect width="48" height="48" rx="11" fill="#141213"/><path d="M24 24C30 13 43 13 43 24S30 35 24 24 5 13 5 24 18 35 24 24Z" stroke="#93a4ad" stroke-width="2.6"/><path d="M24 24C29 31 40 32 40 24S29 17 24 24 8 31 8 24 19 17 24 24Z" stroke="#d4998a" stroke-width="2.6"/></svg>`;
 
 const headers = (type, cache = "public, max-age=300") => ({
   "content-type": type,
