@@ -8,5 +8,12 @@
     { "pattern": "attention-alpha.com", "custom_domain": true },
     { "pattern": "www.attention-alpha.com", "custom_domain": true }
   ],
-  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }]
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  // 確認用のプレビュー（npx wrangler deploy --env preview）。本番に出す前に、ここでユーザーに見てもらう
+  "env": {
+    "preview": {
+      "name": "attention-alpha-preview",
+      "routes": [{ "pattern": "preview.attention-alpha.com", "custom_domain": true }]
+    }
+  }
 }

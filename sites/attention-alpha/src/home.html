@@ -116,6 +116,25 @@
   html:lang(ja) .row h3, html:lang(zh) .row h3 { font-size: clamp(20px, 2vw, 26px); line-height: 1.5; }
   .row p { margin: 0; color: var(--ink-soft); }
 
+  .mech { padding-top: 40px; }
+  .mlead { margin: 0; font-family: var(--serif); font-size: clamp(22px, 2.2vw, 30px); line-height: 1.45; color: var(--ink); max-width: 34ch; }
+  html:lang(ja) .mlead, html:lang(zh) .mlead { font-size: clamp(18px, 1.8vw, 24px); line-height: 1.9; max-width: 36em; }
+  .formula { font-family: var(--serif); font-style: italic; font-size: clamp(26px, 3.6vw, 48px); text-align: center; margin: 96px 0 8px; color: var(--ink-soft); letter-spacing: .01em; }
+  .formula b { font-weight: 400; color: var(--ink); padding: 0 .04em; border-radius: 6px; transition: color .3s, background .3s; cursor: default; }
+  .formula sup { font-size: .5em; }
+  .mech.hl-q b[data-k="q"], .mech.hl-k b[data-k="k"], .mech.hl-v b[data-k="v"] { background: rgba(127, 147, 160, .14); }
+  .mech.hl-q b[data-k="q"] { color: var(--slate); } .mech.hl-k b[data-k="k"] { color: var(--ink); } .mech.hl-v b[data-k="v"] { color: var(--rose); }
+  .attn { display: block; width: 100%; max-width: 720px; height: auto; margin: 24px auto 40px; overflow: visible; }
+  .qkv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+  .qkv div { padding: 28px 28px 0 0; transition: opacity .3s; }
+  .qkv div + div { padding-left: 28px; border-left: 1px solid var(--line); }
+  .qkv .l { font-family: var(--serif); font-style: italic; font-size: 34px; line-height: 1; margin-right: 10px; }
+  .qkv [data-k="q"] .l { color: var(--slate); } .qkv [data-k="v"] .l { color: var(--rose); }
+  .qkv .n { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .qkv p { margin: 12px 0 0; color: var(--ink-soft); font-size: 15px; }
+  .mech[class*="hl-"] .qkv div { opacity: .45; }
+  .mech.hl-q .qkv [data-k="q"], .mech.hl-k .qkv [data-k="k"], .mech.hl-v .qkv [data-k="v"] { opacity: 1; }
+  @media (max-width: 860px) { .qkv { grid-template-columns: 1fr; } .qkv div, .qkv div + div { padding: 22px 0; border-left: 0; border-bottom: 1px solid var(--line); } .formula { margin-top: 64px; } }
   .band { background: var(--bg-2); }
   .product { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 72px; align-items: center; }
   .product h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(44px, 5.4vw, 72px); line-height: 1; margin: 18px 0 10px; letter-spacing: .12em; }
@@ -254,6 +273,24 @@
   </div>
 </section>
 
+<section class="block mech" id="mechanism">
+  <div class="wrap statement">
+    <span class="eyebrow reveal">{{t:mech}}</span>
+    <div>
+      <p class="mlead reveal">{{t:mlead}}</p>
+    </div>
+  </div>
+  <div class="wrap">
+    <p class="formula reveal" aria-label="Attention of Q, K, V equals softmax of Q K transpose over root d, times V">Attention(<b data-k="q">Q</b>, <b data-k="k">K</b>, <b data-k="v">V</b>) = softmax(<b data-k="q">Q</b><b data-k="k">K</b><sup>⊤</sup>/√d)<b data-k="v">V</b></p>
+    <svg class="attn reveal" id="attn" viewBox="0 0 720 220" aria-hidden="true"></svg>
+    <div class="qkv reveal">
+      <div data-k="q"><span class="l">Q</span><span class="n">{{t:mq}}</span><p>{{t:mqd}}</p></div>
+      <div data-k="k"><span class="l">K</span><span class="n">{{t:mk}}</span><p>{{t:mkd}}</p></div>
+      <div data-k="v"><span class="l">V</span><span class="n">{{t:mv}}</span><p>{{t:mvd}}</p></div>
+    </div>
+  </div>
+</section>
+
 <section class="block band" id="ida">
   <div class="wrap product">
     <div>
@@ -348,6 +385,50 @@
     pts.forEach((p, i) => pts.forEach((q, j) => { if (j > i && Math.hypot(p[0] - q[0], p[1] - q[1]) < 105) pairs.push([i, j]); }));
     pairs.forEach(([i, j], k) => { const l = el(B, "line", { x1: pts[i][0], y1: pts[i][1], x2: pts[j][0], y2: pts[j][1], class: "on" }); l.style.transitionDelay = (k * 0.06) + "s"; });
     pts.forEach(([x, y], i) => { const c = el(B, "circle", { class: i % 2 ? "s" : "r", cx: x, cy: y, r: 3.8 }); c.style.transitionDelay = (0.6 + i * 0.08) + "s"; });
+  })();
+
+  // ---- しくみ：あなた（Q）が、何人か（K）に注意を配り、いちばん強い二人のあいだに V（会話）が生まれる ----
+  (() => {
+    const svg = document.getElementById("attn"), sec = document.getElementById("mechanism");
+    if (!svg) return;
+    const NS = "http://www.w3.org/2000/svg";
+    const mk = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); svg.appendChild(e); return e; };
+    const Q = { x: 110, y: 110 }, keys = [0, 1, 2, 3, 4, 5].map((i) => ({ x: 560, y: 20 + i * 36, ph: i * 1.7 }));
+    const lines = keys.map(() => mk("path", { fill: "none", stroke: "#7f93a0", "stroke-linecap": "round" }));
+    const bars = keys.map((k) => mk("rect", { x: 600, y: k.y - 3, height: 6, rx: 3, fill: "#d9d6d2" }));
+    const vline = mk("path", { fill: "none", stroke: "#c48b7e", "stroke-width": 1.6, "stroke-dasharray": "3 5" });
+    keys.forEach((k) => (k.c = mk("circle", { cx: k.x, cy: k.y, r: 5, fill: "#bdb9b5" })));
+    mk("circle", { cx: Q.x, cy: Q.y, r: 9, fill: "none", stroke: "#7f93a0", "stroke-width": 1.4 });
+    mk("circle", { cx: Q.x, cy: Q.y, r: 3.5, fill: "#7f93a0" });
+    const tq = mk("text", { x: Q.x, y: Q.y + 34, "text-anchor": "middle", "font-size": 13, fill: "#8d8a8f", "font-style": "italic", "font-family": "EB Garamond, serif" }); tq.textContent = "Q";
+    const tk = mk("text", { x: 560, y: 236, "text-anchor": "middle", "font-size": 13, fill: "#8d8a8f", "font-style": "italic", "font-family": "EB Garamond, serif" }); tk.textContent = "K";
+    const reduceM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let on = false;
+    new IntersectionObserver((es) => { on = es[0].isIntersecting; if (on) requestAnimationFrame(tick); }).observe(svg);
+    function tick(now) {
+      const t = reduceM ? 0 : now / 1000;
+      const scores = keys.map((k) => 2.2 * Math.sin(t * 0.45 + k.ph) + Math.cos(t * 0.23 + k.ph * 2));
+      const mx = Math.max(...scores), ex = scores.map((s) => Math.exp(s - mx)), sum = ex.reduce((a, b) => a + b, 0);
+      const w = ex.map((e) => e / sum), top = w.indexOf(Math.max(...w));
+      keys.forEach((k, i) => {
+        const cx = (Q.x + k.x) / 2;
+        lines[i].setAttribute("d", `M${Q.x + 10},${Q.y} C${cx},${Q.y} ${cx},${k.y} ${k.x - 7},${k.y}`);
+        lines[i].setAttribute("stroke-width", (0.6 + w[i] * 5).toFixed(2));
+        lines[i].setAttribute("stroke-opacity", (0.15 + w[i] * 0.85).toFixed(2));
+        bars[i].setAttribute("width", (6 + w[i] * 110).toFixed(1));
+        bars[i].setAttribute("fill", i === top ? "#c48b7e" : "#d9d6d2");
+        k.c.setAttribute("fill", i === top ? "#c48b7e" : "#bdb9b5");
+      });
+      const k = keys[top];
+      vline.setAttribute("d", `M${Q.x},${Q.y - 12} C${Q.x + 120},${Q.y - 130} ${k.x - 140},${k.y - 110} ${k.x},${k.y - 9}`);
+      if (on && !reduceM) requestAnimationFrame(tick);
+    }
+    tick(0);
+    // 式の文字や説明にふれると、対応する部分が強調される
+    sec.querySelectorAll("[data-k]").forEach((el) => {
+      el.addEventListener("pointerenter", () => sec.classList.add("hl-" + el.dataset.k));
+      el.addEventListener("pointerleave", () => sec.classList.remove("hl-q", "hl-k", "hl-v"));
+    });
   })();
 
   // ---- ネットワーク：開幕で人と人が灯り、スクロールでつながりが涌現する ----

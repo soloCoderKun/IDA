@@ -38,7 +38,9 @@ PAGES["/"] = render(home, HOME, "en", "");
 
 const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round"><rect width="48" height="48" rx="11" fill="#f5f4f2"/><path d="M24 24C30 13 43 13 43 24S30 35 24 24 5 13 5 24 18 35 24 24Z" stroke="#7f93a0" stroke-width="2.8"/><path d="M24 24C29 31 40 32 40 24S29 17 24 24 8 31 8 24 19 17 24 24Z" stroke="#c48b7e" stroke-width="2.8"/></svg>`;
 
+let PREVIEW = false; // preview.attention-alpha.com では検索エンジンに載せない
 const headers = (type, cache = "public, max-age=300") => ({
+  ...(PREVIEW ? { "x-robots-tag": "noindex, nofollow" } : {}),
   "content-type": type,
   "cache-control": cache,
   "x-content-type-options": "nosniff",
@@ -60,6 +62,7 @@ function preferredLang(request) {
 export default {
   async fetch(request) {
     const url = new URL(request.url);
+    PREVIEW = url.hostname.startsWith("preview.") || url.hostname.includes("-preview.");
     if (url.hostname === "www.attention-alpha.com") {
       url.hostname = "attention-alpha.com";
       return Response.redirect(url.toString(), 301);
