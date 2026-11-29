@@ -257,7 +257,7 @@ export const CONTACT = {
     rate: "Too many messages in a short time. Please try again later, or email us.",
     fail: "We couldn't send your message. Please email us instead:",
     geohint: "For a GEO quote, you can also use <a href=\"{{geo}}\" rel=\"noopener\">the form on the Free GEO report site ↗</a>.",
-    signhint: "To try Alpha Sign, you can also <a href=\"{{sign}}\" rel=\"noopener\">apply on the Alpha Sign site ↗</a>.",
+    signhint: "To try Alpha Sign (demo), you can also <a href=\"{{sign}}\" rel=\"noopener\">apply on the Alpha Sign demo site ↗</a>.",
     alt: "Prefer email?", copy: "Copy", copied: "Copied",
   },
   ja: {
@@ -276,7 +276,7 @@ export const CONTACT = {
     rate: "短時間に送信が続いたため、受け付けを一時停止しています。しばらくしてからお試しいただくか、メールでご連絡ください。",
     fail: "送信できませんでした。お手数ですが、メールでお送りください：",
     geohint: "GEO のお見積もりは<a href=\"{{geo}}\" rel=\"noopener\">こちら（無料GEO診断のお問い合わせ）↗</a>からもどうぞ。",
-    signhint: "Alpha Sign の試用申請は<a href=\"{{sign}}\" rel=\"noopener\">こちら（Alpha Sign のお申し込みフォーム）↗</a>からもどうぞ。",
+    signhint: "Alpha Sign（デモ版）の試用申請は<a href=\"{{sign}}\" rel=\"noopener\">こちら（デモ版サイトのお申し込みフォーム）↗</a>からもどうぞ。",
     alt: "メールでも受け付けています", copy: "コピー", copied: "コピーしました",
   },
   zh: {
@@ -295,7 +295,7 @@ export const CONTACT = {
     rate: "短时间内提交次数过多，请稍后再试，或直接发邮件给我们。",
     fail: "发送失败。请直接发邮件给我们：",
     geohint: "GEO 报价也可以<a href=\"{{geo}}\" rel=\"noopener\">在免费 GEO 报告网站上咨询 ↗</a>。",
-    signhint: "Alpha Sign 试用也可以<a href=\"{{sign}}\" rel=\"noopener\">在 Alpha Sign 网站上申请 ↗</a>。",
+    signhint: "Alpha Sign（演示版）试用也可以<a href=\"{{sign}}\" rel=\"noopener\">在演示版网站上申请 ↗</a>。",
     alt: "也可以直接发邮件", copy: "复制", copied: "已复制",
   },
 };

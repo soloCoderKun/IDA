@@ -20,10 +20,11 @@ const IDA_RIGHT = `<svg class="bq-r" viewBox="${RIGHT_VIEWBOX}" preserveAspectRa
 // 無料GEO診断（geo.attention-alpha.com）。言語ごとのパスは / ・ /ja ・ /zh
 const GEO_ORIGIN = "https://geo.attention-alpha.com";
 const geoPath = (lang, p = "") => GEO_ORIGIN + (lang === "en" ? p || "/" : `/${lang}${p}`);
-// Alpha Sign（sign.attention-alpha.com）。言語ごとのパスは /en ・ /ja ・ /zh、試用申請は #apply
-const SIGN_ORIGIN = "https://sign.attention-alpha.com";
+// Alpha Sign。正式版（認定タイムスタンプ・電子署名つき）ができるまでは、デモ版（preview-sign）を案内する
+// 言語ごとのパスは /en ・ /ja ・ /zh、試用申請は #apply。正式版ができたら https://sign.attention-alpha.com に
+const SIGN_ORIGIN = "https://preview-sign.attention-alpha.com";
 const signPath = (lang, hash = "") => `${SIGN_ORIGIN}/${lang}${hash}`;
-const SIGN_LINK = (lang) => `<a href="${signPath(lang)}" rel="noopener">{{t:geol}} <span aria-hidden="true">↗</span></a>`;
+const SIGN_LINK = (lang) => `<a href="${signPath(lang)}" rel="noopener">{{t:signl}} <span aria-hidden="true">↗</span></a>`;
 const GEO_LINK = (lang) => `<a href="${geoPath(lang)}" rel="noopener">{{t:geol}} <span aria-hidden="true">↗</span></a>`;
 
 const prefix = (lang) => (lang === "en" ? "" : `/${lang}`);
