@@ -143,7 +143,7 @@ const privacyJa: LegalDoc = {
           "ida_session：ログインを保つための cookie です（必須、最長30日）。",
           "端末内の保存（localStorage）：紹介ページの開幕アニメーションを表示したかどうかを記録します。サーバーには送信しません。",
         ],
-        "広告やアクセス解析のための cookie・ツールは使っていません。フォントもこのサイトから配信しており、外部のフォントサービスに接続しません。",
+        "ページの表示状況を把握するため、Cloudflare Web Analytics を使っています。cookie は使わず、表示されたページ、参照元、ブラウザ・端末の種類、おおよその国などの集計に使われます。広告のための cookie・ツールは使っていません。フォントもこのサイトから配信しており、外部のフォントサービスに接続しません。",
       ],
     },
     {
@@ -359,7 +359,7 @@ const privacyEn: LegalDoc = {
           "ida_session: keeps you signed in (essential, up to 30 days).",
           "On-device storage (localStorage): remembers whether you have seen the opening animation on the About page. It is never sent to our server.",
         ],
-        "We use no advertising or analytics cookies or tools. Fonts are served from this site; we do not connect to external font services.",
+        "We use Cloudflare Web Analytics to understand page views. It uses no cookies and aggregates the pages viewed, referrers, browser and device types, and approximate country. We use no advertising cookies or tools. Fonts are served from this site; we do not connect to external font services.",
       ],
     },
     { h: "12. People under 18", body: ["The Service is only for people aged 18 or over. If we learn that someone under 18 is using it, we will suspend the account and delete the information."] },
@@ -510,7 +510,7 @@ const privacyZh: LegalDoc = {
       h: "11. Cookie 与设备内存储",
       body: [
         ["ida_session：用于保持登录（必需，最长 30 天）。", "设备内存储（localStorage）：记录您是否看过介绍页的开场动画，不会发送到服务器。"],
-        "我们不使用任何广告或访问分析用的 cookie 或工具。字体由本站直接提供，不连接外部字体服务。",
+        "为了解页面浏览情况，我们使用 Cloudflare Web Analytics。它不使用 cookie，用于统计被浏览的页面、来源、浏览器和设备类型、大致国家等。我们不使用任何广告用的 cookie 或工具。字体由本站直接提供，不连接外部字体服务。",
       ],
     },
     { h: "12. 未满 18 岁的用户", body: ["本服务仅限 18 岁以上的人使用。如发现未满 18 岁的用户，我们将停用其账号并删除相关信息。"] },
