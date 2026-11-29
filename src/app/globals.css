@@ -16,8 +16,7 @@
   --rose-deep: #9a5f53; /* 主ボタン（白文字 5.1:1） */
   --rose-deeper: #85503f;
   --rose-soft: #f3e6e1; /* 淡いローズの面 */
-  --rose-line: #e8d3cb;
-  /* rose = 人と人のつながり・主操作 ／ slate = 状態・補助情報・AI */
+  /* rose = 人と人のつながり・主操作（面では多用しない）／ slate = 状態・補助情報・AI */
   --slate: #7d8a92; /* 副アクセント（グレーブルー） */
   --slate-ink: #4f5a61; /* slate の文字色 */
   --slate-soft: #e8ecee;
@@ -461,7 +460,6 @@ fieldset {
 }
 .choice input:checked + span {
   border-color: var(--rose);
-  background: var(--rose-soft);
   color: var(--ink);
 }
 .choice input:checked + span::before {
@@ -508,7 +506,7 @@ fieldset {
   border-radius: var(--radius);
   padding: 12px 16px;
   margin: 0 0 24px;
-  background: var(--rose-soft);
+  background: var(--slate-soft);
   font-size: 14px;
 }
 .notice strong {
@@ -845,8 +843,8 @@ details.byoai[open] summary::before {
 .msg.mine {
   align-self: flex-end;
   border-radius: 18px 18px 6px 18px;
-  background: var(--rose-soft);
-  border-color: var(--rose-line);
+  background: var(--paper-deep);
+  border-color: var(--line);
 }
 .msg time {
   display: block;
