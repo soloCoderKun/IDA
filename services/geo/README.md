@@ -12,6 +12,9 @@ and the sitemap → ~30 checks in 5 weighted categories (access 25 · discovery 
 content 25 · trust 15) → score /100, grade, top 3 fixes, and per-item “why / how to fix” in en / ja / zh.
 Results are cached for 1 hour (result only, not page content). `?format=json` returns the raw result.
 
+Contact form (standalone): `/contact`, `/ja/contact`, `/zh/contact` — prefill with `?url=…&score=…&plan=full|implement|monitor|other`.
+The report page also has a consultation card, a services section and per-item “fix this for me” links that pre-select a service.
+
 Languages: `/`, `/ja`, `/zh`, or `?lang=`; `/` follows the `geo_lang` cookie, then Accept-Language.
 
 ## Layout
@@ -57,7 +60,7 @@ Secret: `RL_SALT` (random; `openssl rand -hex 32 | npx wrangler secret put RL_SA
 ## Reading leads
 Cloudflare dashboard → Storage & Databases → D1 → `geo` (or `geo-preview`) → Console:
 ```sql
-SELECT created_at, name, email, company, website, score, lang, message FROM leads ORDER BY id DESC;
+SELECT created_at, name, email, company, website, plans, preferred_time, score, lang, message FROM leads ORDER BY id DESC;
 ```
 or `npx wrangler d1 execute geo --remote --command "SELECT * FROM leads ORDER BY id DESC LIMIT 50"`.
 

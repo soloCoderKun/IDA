@@ -11,6 +11,7 @@ const AA_MARK = `<svg class="aa-mark" viewBox="0 0 48 48" aria-hidden="true" fil
 export const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none" stroke-linecap="round"><rect width="48" height="48" rx="11" fill="#f5f4f2"/><path d="M24 24C30 13 43 13 43 24S30 35 24 24 5 13 5 24 18 35 24 24Z" stroke="#7f93a0" stroke-width="2.8"/><path d="M24 24C29 31 40 32 40 24S29 17 24 24 8 31 8 24 19 17 24 24Z" stroke="#c48b7e" stroke-width="2.8"/></svg>`;
 
 import { PRIVACY } from "./privacy.js";
+import { PLAN_IDS } from "./i18n-sales.js";
 import { FONT_VERSION } from "./fonts/version.js";
 // Fonts are self-hosted and served by this Worker (src/fonts, built by scripts/build-fonts.mjs) — no external font service.
 const FONTS = (lang) => `<link rel="stylesheet" href="/fonts/base.css?v=${FONT_VERSION}">${lang === "zh" ? `\n<link rel="stylesheet" href="/fonts/zh.css?v=${FONT_VERSION}">` : ""}`;
@@ -79,6 +80,7 @@ html:lang(ja) .cats b,html:lang(zh) .cats b{font-size:19px}
 .contact h2{font-family:var(--serif);font-size:clamp(32px,4vw,52px);line-height:1.1;margin:14px 0 20px}
 html:lang(ja) .contact h2,html:lang(zh) .contact h2{font-size:clamp(26px,3vw,40px);line-height:1.45}
 .contact p{margin:0;color:var(--ink-soft)}
+.contact-page{border-top:0;padding-top:72px}
 .contact .privacy{margin-top:28px;font-size:13px;color:var(--muted);padding-left:14px;border-left:1px solid var(--line)}
 form.lead{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
 form.lead label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink-soft)}
@@ -89,6 +91,31 @@ form.lead input:focus,form.lead textarea:focus{border-color:var(--slate)}
 form.lead textarea{min-height:120px;resize:vertical}
 form.lead .actions{grid-column:1/-1;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 form.lead .msg{font-size:14px;color:var(--ink-soft)}
+.plan-pick{border:0;padding:0;margin:0;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+html:lang(ja) h1,html:lang(ja) h2,html:lang(ja) h3{word-break:auto-phrase}
+.plan-pick legend{font-size:13px;color:var(--ink-soft);margin-bottom:8px;padding:0}
+.chk{flex-direction:row!important;align-items:center;gap:8px!important;border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:var(--card);cursor:pointer;font-size:14px!important;color:var(--ink)!important}
+.chk input{accent-color:var(--ink);margin:0}
+.chk:has(input:checked){border-color:var(--ink)}
+.more{margin:30px 0 0 22px;font-size:14px;color:var(--ink-soft);max-width:620px}
+.more a{color:var(--ink);text-underline-offset:4px;text-decoration-color:var(--rose)}
+.cta{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 48px;align-items:center;padding:30px 34px;border-radius:20px;background:var(--ink);color:var(--bg)}
+.cta b{display:block;font-family:var(--serif);font-weight:400;font-size:24px;line-height:1.3;margin-bottom:8px}
+html:lang(ja) .cta b,html:lang(zh) .cta b{font-size:20px;line-height:1.55}
+.cta p{margin:0;color:#c9c6c2;font-size:15px;max-width:62ch}
+.cta .go{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.cta .btn{background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.cta small{color:#a9a5a8;font-size:12px;max-width:26ch}
+.fixme{display:inline-block;margin-top:12px;font-size:13px;color:var(--ink-soft);text-underline-offset:3px;text-decoration-color:var(--rose)}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:48px}
+.plan{display:flex;flex-direction:column;padding:28px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.plan h3{font-family:var(--serif);font-size:24px;line-height:1.25;margin:0 0 8px}
+html:lang(ja) .plan h3,html:lang(zh) .plan h3{font-size:20px;line-height:1.5}
+.plan .tag{margin:0 0 16px;font-size:12px;letter-spacing:.06em;color:var(--slate)}
+.plan ul{margin:0 0 20px;padding-left:1.1em;color:var(--ink-soft);font-size:14.5px;flex:1}
+.plan li+li{margin-top:6px}
+.honest{margin:28px 0 0;font-size:13px;color:var(--muted);max-width:80ch}
 .hp{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}
 /* report */
 .report-head{padding:72px 0 40px}
@@ -166,13 +193,14 @@ html:lang(ja) .policy h1,html:lang(zh) .policy h1{font-size:clamp(28px,3.6vw,44p
 .policy .lead{color:var(--ink-soft);font-size:17px;margin:0 0 40px}.policy section{padding:26px 0;border-top:1px solid var(--line)}
 .policy h2{font-family:var(--serif);font-size:24px;margin:0 0 10px}html:lang(ja) .policy h2,html:lang(zh) .policy h2{font-size:20px}
 .policy p,.policy li{color:var(--ink-soft);font-size:15px}.policy p{margin:0}.policy ul{margin:0;padding-left:1.2em}.policy li+li{margin-top:6px}.policy .meta{margin-top:32px;font-size:13px;color:var(--muted)}
-.js .reveal{opacity:0;transform:translateY(14px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
-.js .reveal.in{opacity:1;transform:none}
+.reveal{transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal.pending{opacity:0;transform:translateY(14px)}
 .ring circle.arc{transition:stroke-dashoffset 1.4s cubic-bezier(.2,.7,.2,1)}
 @media (max-width:860px){
   .statement,.contact,.summary{grid-template-columns:1fr;gap:28px}
   .summary{padding:28px 22px}
-  .cols,.top3 ol{grid-template-columns:1fr}
+  .cols,.top3 ol,.plans{grid-template-columns:1fr}
+  .cta{grid-template-columns:1fr;padding:26px 22px}.more{margin-left:4px}
   .cols div,.cols div+div{padding:22px 0;border-left:0;border-bottom:1px solid var(--line)}
   .hero{padding:72px 0 80px}
   section.block{padding:80px 0}
@@ -189,8 +217,8 @@ html:lang(ja) .policy h1,html:lang(zh) .policy h1{font-size:clamp(28px,3.6vw,44p
   table.bots th:nth-child(2),table.bots td:nth-child(2){display:none}
 }
 @media (max-width:420px){.wrap{width:calc(100% - 32px)} form.scan{flex-direction:column;border-radius:20px;padding:10px}form.scan input{padding:8px 10px}.note{margin-left:4px}.brand-name{font-size:19px}}
-@media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}.progress i{animation:none}.ring circle.arc{transition:none}}
-@media print{header.top .langs,.scan-again,.actions-row,#contact,footer,.progress{display:none!important}body{background:#fff}.summary,.top3 li{box-shadow:none}.item .body{display:grid}section.block{border:0;padding:20px 0}.js .reveal{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.reveal,.reveal.pending{opacity:1;transform:none;transition:none}.progress i{animation:none}.ring circle.arc{transition:none}}
+@media print{header.top .langs,.scan-again,.actions-row,#contact,footer,.progress{display:none!important}body{background:#fff}.summary,.top3 li{box-shadow:none}.item .body{display:grid}section.block{border:0;padding:20px 0}.reveal,.reveal.pending{opacity:1!important;transform:none!important}.fixme,.cta .btn{display:none!important}}
 `;
 
 function langLinks(lang, path, query = "") {
@@ -229,13 +257,26 @@ ${body}
 </main>
 <footer><div class="wrap">
   <a class="brand" href="https://attention-alpha.com${prefix(lang)}">${AA_MARK}<span class="brand-name">Attention Alpha</span></a>
-  <nav class="flinks" aria-label="Footer"><a href="${prefix(lang)}/privacy">${t.fPrivacy}</a><a href="${prefix(lang) || ""}/#contact">${t.fContact}</a><a href="https://attention-alpha.com${prefix(lang)}">${t.fServices} ↗</a></nav>
+  <nav class="flinks" aria-label="Footer"><a href="${prefix(lang)}/privacy">${t.fPrivacy}</a><a href="${prefix(lang)}/contact">${t.fContact}</a><a href="https://attention-alpha.com${prefix(lang)}">${t.fServices} ↗</a></nav>
   <span>${t.footer}</span>
 </div></footer>
 <script>
 (() => {
-  const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" }) : null;
-  document.querySelectorAll(".reveal").forEach((el) => io ? io.observe(el) : el.classList.add("in"));
+  // Content is visible by default. Fade-in is added only to elements still below the fold when JS runs,
+  // and everything is shown on print and after a short delay (so screenshots and PDFs are never blank).
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const els = [...document.querySelectorAll(".reveal")];
+  const showAll = () => els.forEach((e) => e.classList.remove("pending"));
+  if (!reduce && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.remove("pending"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
+    els.forEach((el) => { if (el.getBoundingClientRect().top > innerHeight) { el.classList.add("pending"); io.observe(el); } });
+    setTimeout(showAll, 2500);
+  }
+  addEventListener("beforeprint", showAll);
+  // "Ask about this" / "fix this for me" links pre-select a service in the contact form.
+  document.querySelectorAll("[data-plan]").forEach((a) => a.addEventListener("click", () => {
+    const box = document.querySelector('form.lead input[name=plans][value="' + a.dataset.plan + '"]'); if (box) box.checked = true;
+  }));
   document.querySelectorAll("form.scan").forEach((f) => f.addEventListener("submit", () => {
     const b = f.querySelector("button"); b.disabled = true; b.textContent = b.dataset.busy; document.body.classList.add("busy");
   }));
@@ -259,7 +300,7 @@ ${body}
   if (pr) pr.addEventListener("click", () => { document.querySelectorAll("details").forEach((d) => d.open = true); print(); });
   document.querySelectorAll("[data-open]").forEach((a) => a.addEventListener("click", () => { const d = document.getElementById(a.dataset.open); if (d) d.open = true; }));
   const arc = document.querySelector(".ring circle.arc");
-  if (arc) requestAnimationFrame(() => requestAnimationFrame(() => { arc.style.strokeDashoffset = arc.dataset.to; }));
+  if (arc && !reduce) { arc.style.transition = "none"; arc.style.strokeDashoffset = arc.dataset.from; arc.getBoundingClientRect(); requestAnimationFrame(() => { arc.style.transition = ""; arc.style.strokeDashoffset = arc.dataset.to; }); }
 })();
 </script>
 </body>
@@ -277,7 +318,16 @@ function scanForm(lang, value = "", error = "") {
 ${error ? `<p class="error" role="alert">${error}</p>` : `<p class="note">${t.note}</p>`}`;
 }
 
-function contactBlock(lang, { website = "", score = "" } = {}) {
+function servicesBlock(lang) {
+  const t = UI[lang];
+  return `<section class="block" id="services"><div class="wrap">
+  <div class="statement reveal"><p class="eyebrow">${t.servicesEyebrow}</p><div><h2>${t.servicesH}</h2><p>${t.servicesP}</p></div></div>
+  <div class="plans reveal">${["full", "implement", "monitor"].map((id) => { const p = t.plans[id]; return `<div class="plan"><h3>${p.name}</h3><p class="tag">${p.tag}</p><ul>${p.items.map((x) => `<li>${x}</li>`).join("")}</ul><a class="text-link" href="#contact" data-plan="${id}">${t.askPlan} →</a></div>`; }).join("")}</div>
+  <p class="honest">${t.honest}</p>
+</div></section>`;
+}
+
+function contactBlock(lang, { website = "", score = "", plans = [] } = {}) {
   const t = UI[lang];
   return `<section class="block" id="contact"><div class="wrap contact">
   <div class="reveal">
@@ -294,7 +344,9 @@ function contactBlock(lang, { website = "", score = "" } = {}) {
     <label>${t.email}<input name="email" type="email" required maxlength="200" autocomplete="email"></label>
     <label>${t.company} <small>${t.optional}</small><input name="company" maxlength="150" autocomplete="organization"></label>
     <label>${t.website} <small>${t.optional}</small><input name="website" maxlength="300" value="${esc(website)}" inputmode="url"></label>
+    <fieldset class="full plan-pick"><legend>${t.plansLabel} <small>${t.optional}</small></legend><div class="chips">${PLAN_IDS.map((id) => `<label class="chk"><input type="checkbox" name="plans" value="${id}"${plans.includes(id) ? " checked" : ""}> <span>${t.planNames[id]}</span></label>`).join("")}</div></fieldset>
     <label class="full">${t.message} <small>${t.optional}</small><textarea name="message" maxlength="3000"></textarea></label>
+    <label class="full">${t.timeLabel} <small>${t.optional}</small><input name="time" maxlength="200" placeholder="${esc(t.timePh)}"></label>
     <div class="actions"><button class="btn" type="submit" data-busy="${esc(t.sending)}">${t.send}</button><span class="msg" role="status" aria-live="polite"></span></div>
   </form>
 </div></section>`;
@@ -321,6 +373,7 @@ export function renderHome(lang, { origin, value = "", error = "" }) {
   <h1>${t.h1}</h1>
   <p class="lede">${t.lede}</p>
   ${scanForm(lang, value, error)}
+  <p class="more">${t.homeMore} <a href="#services">${t.homeMoreLink} →</a></p>
 </div></section>
 
 <section class="block" id="checks"><div class="wrap">
@@ -341,6 +394,7 @@ export function renderHome(lang, { origin, value = "", error = "" }) {
   <div class="statement reveal"><p class="eyebrow">03</p><div><h2>${t.researchH}</h2><p>${t.researchP}</p>
   <p style="margin-top:18px"><a class="text-link" href="https://arxiv.org/abs/2311.09735" rel="noopener" target="_blank">${t.paper} — Aggarwal et al., “GEO: Generative Engine Optimization”, KDD 2024 ↗</a></p></div></div>
 </div></section>
+${servicesBlock(lang)}
 ${contactBlock(lang)}`;
   return layout({ lang, title: t.htmlTitle, body, origin, jsonld: siteJsonLd(origin, lang) });
 }
@@ -372,10 +426,10 @@ export function renderReport(lang, r, { origin, query }) {
     <div class="body"><div style="grid-column:2/-1"><table class="bots"><thead><tr><th>${t.botCol}</th><th>${t.ownerCol}</th><th>${t.purposeCol}</th><th>${t.accessCol}</th></tr></thead><tbody>
     ${r.bots.map((b) => `<tr><td>${esc(b.token)}</td><td>${esc(b.owner)}</td><td>${t.purpose[b.kind]}</td><td><span class="acc ${b.allowed ? "" : "no"}">${b.allowed ? t.allowed : t.blocked}</span></td></tr>`).join("")}
     </tbody></table></div></div></details>` : "";
-    return `<section class="sec reveal" id="cat-${cat.id}">
+    return `<section class="sec" id="cat-${cat.id}">
   <div class="sub"><h2>${t.cats[cat.id]}</h2><span>${Math.round(cat.points)} / ${cat.weight}</span></div>
   ${items.map((c) => `<details class="item" id="c-${c.id}"><summary><span class="st ${c.status}">${t.status[c.status]}</span><span class="t">${T(c.id).title}</span>${detail(c) ? `<span class="dt">${detail(c)}</span>` : ""}</summary>
-  <div class="body"><div><h4>${t.why}</h4><p>${T(c.id).why}</p></div><div><h4>${t.howFix}</h4><div>${T(c.id).how}</div></div></div></details>`).join("")}
+  <div class="body"><div><h4>${t.why}</h4><p>${T(c.id).why}</p></div><div><h4>${t.howFix}</h4><div>${T(c.id).how}</div>${c.status !== "pass" ? `<a class="fixme" href="#contact" data-plan="implement">${t.fixForMe} →</a>` : ""}</div></div></details>`).join("")}
   ${extra}
 </section>`;
   }).join("");
@@ -390,8 +444,7 @@ export function renderReport(lang, r, { origin, query }) {
   <div class="summary">
     <div>
       <div class="ring" role="img" aria-label="${t.score} ${s.total}/100">
-        <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="var(--bg-2)" stroke-width="6"/><circle class="arc" cx="100" cy="100" r="92" fill="none" stroke="${ringColor}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" style="stroke-dashoffset:${C.toFixed(1)}" data-to="${offset.toFixed(1)}"/></svg>
-        <noscript><style>.ring circle.arc{stroke-dashoffset:${offset.toFixed(1)}!important}</style></noscript>
+        <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="92" fill="none" stroke="var(--bg-2)" stroke-width="6"/><circle class="arc" cx="100" cy="100" r="92" fill="none" stroke="${ringColor}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" style="stroke-dashoffset:${offset.toFixed(1)}" data-from="${C.toFixed(1)}" data-to="${offset.toFixed(1)}"/></svg>
         <div class="v"><span class="num">${s.total}</span><span class="of">/ 100</span></div>
       </div>
       <p class="grade"><b>${s.grade}</b><span>${t.gradeText[s.grade]}</span></p>
@@ -400,6 +453,10 @@ export function renderReport(lang, r, { origin, query }) {
   </div>
   ${r.page.truncated ? `<p class="disclaimer">${t.truncated}</p>` : ""}
   <section class="top3"><h2>${t.top3}</h2>${top}</section>
+  <aside class="cta">
+    <div><b>${s.total >= 70 ? t.ctaHighH : t.ctaLowH}</b><p>${s.total >= 70 ? t.ctaHighP : t.ctaLowP}</p></div>
+    <div class="go"><a class="btn" href="#contact" data-plan="full">${t.ctaBtn}</a><small>${t.ctaNote}</small></div>
+  </aside>
   ${sections}
   <div class="actions-row">
     <a class="btn ghost" href="${prefix(lang) || "/"}">${t.again}</a>
@@ -409,8 +466,10 @@ export function renderReport(lang, r, { origin, query }) {
   </div>
   <p class="disclaimer">${t.disclaimer}</p>
 </div>
+${servicesBlock(lang)}
 ${contactBlock(lang, { website: r.page.final, score: s.total })}`;
-  return layout({ lang, title: `${host} — ${s.total}/100 · GEO report | Attention Alpha`, desc: `${t.reportFor} ${r.page.host}: ${s.total}/100`, body, path: "/report", query, indexable: false, origin });
+  // The report must be complete in screenshots, PDFs and non-scrolling captures: no fade-in at all here.
+  return layout({ lang, title: `${host} — ${s.total}/100 · GEO report | Attention Alpha`, desc: `${t.reportFor} ${r.page.host}: ${s.total}/100`, body: body.replace(/ reveal(?=["\s])/g, "").replace(/ class="reveal"/g, ""), path: "/report", query, indexable: false, origin });
 }
 
 export function renderMessage(lang, { origin, title, text, status = 200 }) {
@@ -429,4 +488,10 @@ export function renderPrivacy(lang, { origin }) {
   <p class="meta">${p.updated}<br>${p.note}</p>
 </article></div>`;
   return layout({ lang, title: `${p.title} | Attention Alpha GEO`, desc: p.lead, body, path: "/privacy", origin });
+}
+
+export function renderContact(lang, { origin, website = "", score = "", plans = [] }) {
+  const t = UI[lang];
+  const body = contactBlock(lang, { website, score, plans }).replace('<section class="block" id="contact">', '<section class="block contact-page" id="contact">');
+  return layout({ lang, title: t.contactPageTitle, desc: t.contactP, body, path: "/contact", origin });
 }

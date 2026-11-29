@@ -97,6 +97,19 @@ try {
     assert.match(await page.locator("#c-bot_status .st").innerText(), /fix/i);
   });
 
+  await step("report: content visible without scrolling (screenshots/print), CTA, services, fix-for-me links", async () => {
+    await page.goto(BASE + "/en/report?url=" + encodeURIComponent(SITE + "/spa"));
+    const hidden = await page.evaluate(() => [...document.querySelectorAll(".sec, .plans, form.lead, .contact > div")].filter((e) => getComputedStyle(e).opacity !== "1").length);
+    assert.equal(hidden, 0, "report sections must be visible without scrolling");
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await page.evaluate(() => [...document.querySelectorAll(".reveal")].filter((e) => getComputedStyle(e).opacity !== "1").length), 0);
+    await page.emulateMedia({ media: "screen" });
+    assert.match(await page.locator("aside.cta b").innerText(), /only checks the public signals/);
+    assert.equal(await page.locator("#services .plan").count(), 3);
+    assert.ok(await page.locator(".fixme").count() >= 5);
+    assert.equal(await page.locator("#c-img_alt .fixme").count(), 0, "passing items have no fix-for-me link");
+  });
+
   await step("private addresses are refused (SSRF)", async () => {
     for (const u of ["http://10.0.0.1/", "http://169.254.169.254/", "file:///etc/passwd", "http://[::1]/", "https://example.com:8443/"]) {
       const r = await page.goto(BASE + "/report?url=" + encodeURIComponent(u));
@@ -134,6 +147,10 @@ try {
     await page.fill("form.lead input[name=email]", "test@example.com");
     await page.fill("form.lead input[name=company]", "Example");
     await page.fill("form.lead textarea", "Hello");
+    await page.click("aside.cta a.btn");
+    assert.equal(await page.isChecked('form.lead input[value="full"]'), true, "CTA pre-selects the full audit");
+    await page.check('form.lead input[value="implement"]');
+    await page.fill("form.lead input[name=time]", "weekday afternoons");
     await page.click("form.lead button");
     await page.waitForFunction(() => document.querySelector("form.lead .msg").textContent.length > 0);
     assert.match(await page.locator("form.lead .msg").innerText(), /Thank you/);
@@ -141,8 +158,8 @@ try {
     assert.equal(bad.status, 400);
     const bot = await fetch(BASE + "/contact", { method: "POST", headers: { accept: "application/json" }, body: new URLSearchParams({ name: "bot", email: "b@b.co", fax: "spam", lang: "en" }) });
     assert.equal((await bot.json()).ok, true);
-    const rows = JSON.parse(wr(["d1", "execute", "geo-preview", "--local", "--env", "preview", "--persist-to", persist, "--json", "--command", "SELECT name, email FROM leads"]).toString());
-    assert.deepEqual(rows[0].results.map((r) => r.name), ["Test Person"]);
+    const rows = JSON.parse(wr(["d1", "execute", "geo-preview", "--local", "--env", "preview", "--persist-to", persist, "--json", "--command", "SELECT name, email, plans, preferred_time, score FROM leads"]).toString());
+    assert.deepEqual(rows[0].results.map((r) => [r.name, r.plans, r.preferred_time, r.score]), [["Test Person", "full,implement", "weekday afternoons", 95]]);
   });
 
   await step("site files: robots, llms.txt, sitemap; preview is noindex", async () => {
@@ -183,6 +200,17 @@ try {
       assert.match(await page.locator(".policy").innerText(), /hello@attention-alpha\.com/);
     }
     assert.match(await page.locator(".policy").innerText(), /以日文版为准/);
+  });
+
+  await step("standalone contact page with prefill, in three languages", async () => {
+    await page.goto(BASE + "/contact?url=" + encodeURIComponent("https://acme.example/") + "&score=42&plan=monitor");
+    assert.equal(await page.inputValue("form.lead input[name=website]"), "https://acme.example/");
+    assert.equal(await page.inputValue("form.lead input[name=score]"), "42");
+    assert.equal(await page.isChecked('form.lead input[value="monitor"]'), true);
+    for (const [p, re] of [["/ja/contact", /改善をおまかせ/], ["/zh/contact", /交给我们/]]) { await page.goto(BASE + p); assert.match(await page.locator("#contact h2").innerText(), re); }
+    await page.goto(BASE + "/en");
+    assert.equal(await page.locator('footer a[href="/contact"]').count(), 1);
+    assert.equal(await page.locator('.hero .more a[href="#services"]').count(), 1);
   });
 
   await step("mobile layout has no horizontal scroll", async () => {

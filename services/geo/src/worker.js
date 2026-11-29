@@ -6,7 +6,8 @@ import { checkUrl, normalizeInput } from "./ssrf.js";
 import { hit, prune } from "./ratelimit.js";
 import { FONT_FILES, FONT_CSS } from "./fonts/index.js";
 import { UI, LANGS } from "./i18n.js";
-import { renderHome, renderReport, renderMessage, renderPrivacy, FAVICON, esc, prefix } from "./page.js";
+import { PLAN_IDS } from "./i18n-sales.js";
+import { renderHome, renderReport, renderMessage, renderPrivacy, renderContact, FAVICON, esc, prefix } from "./page.js";
 
 const CACHE_TTL = 3600; // seconds a computed report is reused (no page content, just the result)
 const ANALYZE_DEADLINE = 25000;
@@ -89,7 +90,7 @@ async function handleContact(request, env) {
   const t = UI[lang];
   const reply = (ok, message, status = 200) => wantsJson
     ? new Response(JSON.stringify({ ok, message }), { status, headers: headers(env, "application/json; charset=utf-8", { "cache-control": "no-store" }) })
-    : html(env, renderMessage(lang, { origin: url.origin, title: ok ? "✓" : "—", text: message }), status);
+    : html(env, renderMessage(lang, { origin: url.origin, title: ok ? t.sentTitle : "—", text: message }), status);
 
   if (originHdr && new URL(originHdr).host !== url.host) return reply(false, t.err.generic, 403);
   if (clip(form.get("fax"), 10)) return reply(true, t.sent); // honeypot: pretend success
@@ -100,14 +101,16 @@ async function handleContact(request, env) {
     website: clip(form.get("website"), 300),
     message: clip(form.get("message"), 3000),
     score: Number.parseInt(form.get("score"), 10),
+    plans: [...new Set(form.getAll("plans").map(String))].filter((p) => PLAN_IDS.includes(p)).join(","),
+    time: clip(form.get("time"), 200),
   };
   if (!lead.name || !EMAIL_RE.test(lead.email)) return reply(false, t.err.lead_invalid, 400);
   const ip = request.headers.get("cf-connecting-ip") || "unknown";
   const rl = await hit(env.DB, { salt: env.RL_SALT || "dev-salt", scope: "lead", ip });
   if (!rl.ok) return reply(false, t.err.lead_rate, 429);
   if (!env.DB) return reply(false, t.err.generic, 500);
-  await env.DB.prepare("INSERT INTO leads (name, email, company, website, message, lang, score) VALUES (?, ?, ?, ?, ?, ?, ?)")
-    .bind(lead.name, lead.email, lead.company || null, lead.website || null, lead.message || null, lang, Number.isFinite(lead.score) ? lead.score : null).run();
+  await env.DB.prepare("INSERT INTO leads (name, email, company, website, message, lang, score, plans, preferred_time) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(lead.name, lead.email, lead.company || null, lead.website || null, lead.message || null, lang, Number.isFinite(lead.score) ? lead.score : null, lead.plans || null, lead.time || null).run();
   return reply(true, t.sent);
 }
 
@@ -118,7 +121,7 @@ function siteFiles(path, origin, env) {
     return text(`# Attention Alpha GEO\nUser-agent: *\nAllow: /\nDisallow: /report\nDisallow: /ja/report\nDisallow: /zh/report\n\nSitemap: ${origin}/sitemap.xml\n`);
   }
   if (path === "/sitemap.xml") {
-    const urls = ["", "/privacy"].flatMap((pg) => LANGS.map((cur) => `<url><loc>${origin}${prefix(cur) + pg || "/"}</loc>${LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${origin}${prefix(l) + pg || "/"}"/>`).join("")}</url>`)).join("");
+    const urls = ["", "/contact", "/privacy"].flatMap((pg) => LANGS.map((cur) => `<url><loc>${origin}${prefix(cur) + pg || "/"}</loc>${LANGS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${origin}${prefix(l) + pg || "/"}"/>`).join("")}</url>`)).join("");
     return text(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${urls}</urlset>\n`, "application/xml; charset=utf-8");
   }
   if (path === "/llms.txt") {
@@ -159,7 +162,7 @@ export default {
       if (LANGS.includes(q)) lang = q;
       else {
         const pref = negotiate(request);
-        if (pref !== "en" && (path === "/" || path === "/report" || path === "/privacy")) {
+        if (pref !== "en" && (path === "/" || path === "/report" || path === "/privacy" || path === "/contact")) {
           return new Response(null, { status: 302, headers: { location: `/${pref}${path === "/" ? "" : path}${url.search}`, vary: "Accept-Language, Cookie", "cache-control": "no-store" } });
         }
       }
@@ -167,6 +170,11 @@ export default {
 
     if (path === "/") return html(env, renderHome(lang, { origin }), 200, { vary: "Accept-Language, Cookie", ...extra });
 
+    if (path === "/contact") {
+      const score = Number.parseInt(url.searchParams.get("score"), 10);
+      const plans = url.searchParams.getAll("plan").filter((p) => PLAN_IDS.includes(p));
+      return html(env, renderContact(lang, { origin, website: (url.searchParams.get("url") || "").slice(0, 300), score: Number.isFinite(score) && score >= 0 && score <= 100 ? score : "", plans }), 200, extra);
+    }
     if (path === "/privacy") return html(env, renderPrivacy(lang, { origin }), 200, { "cache-control": "public, max-age=3600", ...extra });
 
     if (path === "/report") {

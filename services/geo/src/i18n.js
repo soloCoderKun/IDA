@@ -243,3 +243,7 @@ export const UI = {
     home: "attention-alpha.com",
   },
 };
+
+// Conversion copy lives in i18n-sales.js; it also overrides `sent`.
+import { SALES } from "./i18n-sales.js";
+for (const l of LANGS) Object.assign(UI[l], SALES[l]);
