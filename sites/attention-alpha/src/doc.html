@@ -45,6 +45,8 @@
   .doc { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 56px; }
   .doc h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(40px, 5vw, 64px); line-height: 1.1; letter-spacing: -.01em; margin: 14px 0 12px; }
   html:lang(ja) .doc h1, html:lang(zh) .doc h1 { font-size: clamp(30px, 3.6vw, 44px); line-height: 1.4; letter-spacing: .02em; }
+  .doc h1 em { font-style: italic; color: var(--slate); }
+  em:lang(ja), em:lang(zh) { font-style: normal !important; }
   .meta { color: var(--muted); font-size: 14px; margin: 0 0 56px; }
   .prose { max-width: 40em; }
   .prose h2 { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.35; margin: 64px 0 14px; scroll-margin-top: 32px; }
@@ -72,10 +74,11 @@
   .th { font-size: 12px; font-weight: 400; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin: 56px 0 8px; }
   html:lang(ja) .th, html:lang(zh) .th { letter-spacing: .12em; }
   .topics { list-style: none; margin: 0; padding: 0; }
-  .topics a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 18px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
+  .topics li > a, .topics li > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 18px 0; border-bottom: 1px solid var(--line); text-decoration: none; }
   .topics b { font-family: var(--serif); font-weight: 400; font-size: 21px; }
   html:lang(ja) .topics b, html:lang(zh) .topics b { font-size: 18px; }
   .topics span { grid-column: 1; color: var(--ink-soft); font-size: 14px; }
+  .topics .soon { grid-column: 2; grid-row: 1 / 3; align-self: center; font-style: normal; font-size: 12px; letter-spacing: .08em; color: var(--muted); white-space: nowrap; }
   .topics i { grid-column: 2; grid-row: 1 / 3; align-self: center; font-style: normal; color: var(--muted); transition: transform .2s ease, color .2s ease; }
   .topics a:hover i { transform: translateX(4px); color: var(--rose); }
   .small { margin-top: 28px; color: var(--muted); font-size: 14px; }

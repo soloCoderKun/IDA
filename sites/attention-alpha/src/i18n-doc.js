@@ -239,45 +239,87 @@ export const PRIVACY = {
   },
 };
 
+// お問い合わせ：/contact ページと、ホームの #contact モジュールで同じ文案を使う
 export const CONTACT = {
   en: {
     title: "Contact — Attention Alpha",
-    desc: "Get in touch with Attention Alpha, an AI lab and studio in Tokyo: studio work, partnerships, press, or anything else.",
+    desc: "Get in touch with Attention Alpha, an AI lab and studio in Tokyo: working together, product feedback, or anything else.",
     eyebrow: "Contact",
-    h1: "Say hello.",
-    lead: "Studio work, partnerships, press, or just a thought you'd like to share. We read every message and usually reply within a few days.",
+    h1: "Let's <em>talk</em>.",
+    lead: "Working together, feedback on our products, or anything else: we'd love to hear from you. We read every message and usually reply within a few days.",
     copy: "Copy",
     copied: "Copied",
+    topicsh: "What's it about?",
+    soon: "Coming soon",
     langs: "We read English, Japanese and Chinese.",
     privacy: "How we handle your email: see our <a href=\"{{privacy}}\">Privacy Policy</a>.",
   },
   ja: {
     title: "お問い合わせ — Attention Alpha",
-    desc: "東京の AI ラボ＆スタジオ Attention Alpha へのお問い合わせ。制作のご相談、協業、取材など、お気軽にどうぞ。",
-    eyebrow: "Contact",
-    h1: "お気軽にどうぞ。",
-    lead: "制作のご相談、協業、取材、あるいは共有したい考えごとでも。すべてのメッセージに目を通し、通常は数日以内にお返事します。",
+    desc: "東京の AI ラボ＆スタジオ Attention Alpha へのお問い合わせ。協業のご相談、プロダクトへのご意見など、お気軽にどうぞ。",
+    eyebrow: "お問い合わせ",
+    h1: "<em>お話し</em>しましょう。",
+    lead: "協業のご相談、プロダクトへのご意見、そのほかのご質問まで、お気軽にご連絡ください。すべてのメッセージに目を通し、通常は数日以内にお返事します。",
     copy: "コピー",
     copied: "コピーしました",
+    topicsh: "ご用件",
+    soon: "近日公開",
     langs: "日本語・英語・中国語で対応できます。",
     privacy: "いただいたメールの取り扱いは<a href=\"{{privacy}}\">プライバシーポリシー</a>をご覧ください。",
   },
   zh: {
     title: "联系我们 — Attention Alpha",
-    desc: "联系位于东京的 AI 实验室与工作室 Attention Alpha：项目合作、商务洽谈、媒体采访或任何想法。",
-    eyebrow: "Contact",
-    h1: "欢迎来信。",
-    lead: "项目合作、商务洽谈、媒体采访，或者只是想分享一个想法。每封邮件我们都会认真阅读，通常在几天内回复。",
+    desc: "联系位于东京的 AI 实验室与工作室 Attention Alpha：项目合作、产品反馈或任何其他问题。",
+    eyebrow: "联系我们",
+    h1: "<em>聊一聊</em>吧。",
+    lead: "无论是合作、产品反馈还是其他问题，都欢迎来信。每封邮件我们都会认真阅读，通常在几天内回复。",
     copy: "复制",
     copied: "已复制",
+    topicsh: "您想聊什么？",
+    soon: "即将推出",
     langs: "我们可以用中文、日文和英文交流。",
     privacy: "我们如何处理您的邮件，请见<a href=\"{{privacy}}\">隐私政策</a>。",
   },
 };
 
-// お問い合わせの種類：[見出し, 説明, メールの件名]。GEO の見積もりは geo.attention-alpha.com 公開時に追加（フォームは GEO 側）
+// お問い合わせの種類。subject = 件名を入れたメール、url = 各サービスのフォーム、どちらもなければ「近日公開」
+// GEO・Alpha Sign は正式公開時に url を入れる（フォームは各サービス側）
 export const TOPICS = {
-  en: { h: "What's it about?", items: [["Studio work &amp; partnerships", "AI products, generative systems, web design, SEO &amp; GEO.", "Studio enquiry"], ["IDA feedback", "Thoughts, bugs or questions about IDA.", "IDA feedback"], ["Anything else", "Press, research, or just saying hello.", "Hello"]] },
-  ja: { h: "ご用件", items: [["制作・協業のご相談", "AIプロダクト、生成システム、Webデザイン、SEO・GEO など。", "制作・協業のご相談"], ["IDA へのご意見", "IDA についての感想、不具合、ご質問。", "IDA へのご意見"], ["そのほか", "取材、研究、ちょっとしたご挨拶も。", "お問い合わせ"]] },
-  zh: { h: "您想聊什么？", items: [["项目与合作", "AI 产品、生成式系统、网页设计、SEO 与 GEO。", "项目与合作咨询"], ["IDA 反馈", "关于 IDA 的想法、问题或建议。", "IDA 反馈"], ["其他", "媒体采访、研究交流，或者只是打个招呼。", "你好"]] },
+  en: [
+    { t: "Studio work &amp; partnerships", d: "AI products, generative systems, web design, SEO &amp; GEO.", subject: "Studio enquiry" },
+    { t: "IDA feedback", d: "Thoughts, bugs or questions about IDA.", subject: "IDA feedback" },
+    { t: "GEO quote", d: "Want help improving how AI search sees your site?" },
+    { t: "Alpha Sign trial", d: "Try our pay-per-document e-signature service." },
+    { t: "Anything else", d: "Press, research, or just saying hello.", subject: "Hello" },
+  ],
+  ja: [
+    { t: "制作・協業のご相談", d: "AIプロダクト、生成システム、Webデザイン、SEO・GEO など。", subject: "制作・協業のご相談" },
+    { t: "IDA へのご意見", d: "IDA についての感想、不具合、ご質問。", subject: "IDA へのご意見" },
+    { t: "GEO のお見積もり", d: "AI 検索での見つかりやすさを改善したい方へ。" },
+    { t: "Alpha Sign の試用", d: "1 件ごとの支払いで使える電子署名を試してみたい方へ。" },
+    { t: "そのほか", d: "取材、研究、ちょっとしたご挨拶も。", subject: "お問い合わせ" },
+  ],
+  zh: [
+    { t: "项目与合作", d: "AI 产品、生成式系统、网页设计、SEO 与 GEO。", subject: "项目与合作咨询" },
+    { t: "IDA 反馈", d: "关于 IDA 的想法、问题或建议。", subject: "IDA 反馈" },
+    { t: "GEO 报价", d: "希望提升网站在 AI 搜索中的可见度？" },
+    { t: "Alpha Sign 试用", d: "想试用按件付费的电子签名服务？" },
+    { t: "其他", d: "媒体采访、研究交流，或者只是打个招呼。", subject: "你好" },
+  ],
 };
+
+/** 邮箱（可复制）＋按用途的入口。ホームと /contact で共通 */
+export function contactBlock(lang) {
+  const c = CONTACT[lang];
+  const row = (x) => {
+    const tail = x.subject || x.url ? `<i aria-hidden="true">${x.url ? "↗" : "→"}</i>` : `<em class="soon">${c.soon}</em>`;
+    const inner = `<b>${x.t}</b><span>${x.d}</span>${tail}`;
+    if (x.url) return `<li><a href="${x.url}" rel="noopener">${inner}</a></li>`;
+    if (x.subject) return `<li><a href="mailto:${EMAIL}?subject=${encodeURIComponent(x.subject)}">${inner}</a></li>`;
+    return `<li><div>${inner}</div></li>`;
+  };
+  return `<div class="mail"><a class="addr" href="mailto:${EMAIL}">${EMAIL}</a><button class="copy" type="button" data-copy="${EMAIL}" data-label="${c.copy}" data-done="${c.copied}">${c.copy}</button></div>
+      <h3 class="th">${c.topicsh}</h3>
+      <ul class="topics">${TOPICS[lang].map(row).join("")}</ul>
+      <div class="small"><p>${c.langs}</p><p>${c.privacy}</p></div>`;
+}

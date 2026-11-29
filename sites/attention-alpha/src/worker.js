@@ -1,6 +1,6 @@
 import home from "./home.html";
 import doc from "./doc.html";
-import { PRIVACY, CONTACT, EMAIL, TOPICS } from "./i18n-doc.js";
+import { PRIVACY, CONTACT, EMAIL, contactBlock } from "./i18n-doc.js";
 import { FONT_FILES, FONT_CSS, FONT_PRELOAD } from "./fonts.gen.js";
 import { AA_MARK } from "./mark.js";
 import { LANGS, COMMON, HOME } from "./i18n.js";
@@ -29,7 +29,7 @@ const sub = (s, k, v) => s.split(k).join(v); // 置換文字列中の $ を特�
 
 function render(html, dict, lang, page, body = "") {
   const href = (l) => (prefix(l) + page) || "/";
-  let out = sub(sub(html, "{{BODY}}", body), "{{FONTS}}", FONTS(lang))
+  let out = sub(sub(sub(html, "{{BODY}}", body), "{{FONTS}}", FONTS(lang)), "{{CONTACT}}", contactBlock(lang))
     .replaceAll("{{AA_MARK}}", AA_MARK).replaceAll("{{IDA_MARK}}", IDA_MARK)
     .replaceAll("{{IDA_LEFT}}", IDA_LEFT).replaceAll("{{IDA_RIGHT}}", IDA_RIGHT)
     .replaceAll("{{SEO}}", seoHead({ lang, page, title: dict[lang].title, desc: dict[lang].desc, homeDesc: HOME[lang].desc }))
@@ -38,6 +38,7 @@ function render(html, dict, lang, page, body = "") {
     .replaceAll("{{home}}", prefix(lang) || "/")
     .replaceAll("{{idapath}}", `https://ida.attention-alpha.com/about?lang=${lang}`);
   for (const l of LANGS) out = out.replaceAll(`{{href:${l}}}`, href(l)).replaceAll(`{{cur:${l}}}`, l === lang ? 'aria-current="true"' : "");
+  out = out.replace(/\{\{c:([a-zA-Z0-9]+)\}\}/g, (_, k) => CONTACT[lang][k]);
   out = out.replace(/\{\{t:([a-zA-Z0-9]+)\}\}/g, (_, k) => {
     const v = dict[lang][k] ?? COMMON[lang][k];
     if (v === undefined) throw new Error(`missing i18n key ${lang}.${k}`);
@@ -48,10 +49,7 @@ function render(html, dict, lang, page, body = "") {
 
 const PRIVACY_BODY = (lang) => `<p class="meta">{{t:updated}}</p><div class="prose">${sub(sub(PRIVACY[lang].body, "<table>", '<div class="table"><table>'), "</table>", "</table></div>")}</div>`;
 const CONTACT_BODY = (lang) => `<p class="lead">{{t:lead}}</p>
-      <div class="mail"><a class="addr" href="mailto:${EMAIL}">${EMAIL}</a><button class="copy" type="button" data-copy="${EMAIL}" data-label="{{t:copy}}" data-done="{{t:copied}}">{{t:copy}}</button></div>
-      <h2 class="th">${TOPICS[lang].h}</h2>
-      <ul class="topics">${TOPICS[lang].items.map(([t, d, subj]) => `<li><a href="mailto:${EMAIL}?subject=${encodeURIComponent(subj)}"><b>${t}</b><span>${d}</span><i aria-hidden="true">→</i></a></li>`).join("")}</ul>
-      <div class="small"><p>{{t:langs}}</p><p>{{t:privacy}}</p></div>`;
+      ${contactBlock(lang)}`;
 
 const PAGES = {};
 for (const lang of LANGS) {
