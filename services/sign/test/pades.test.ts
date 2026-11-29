@@ -87,6 +87,35 @@ describe("PDF 电子签名（PAdES）与时间戳", () => {
     const t = await requestTimestamp(TSA, new Uint8Array([1, 2, 3]), honest);
     expect(t.time).toMatch(/^\d{4}-/);
   });
+  it("doc-timestamp 模式：不需要私钥，成品带文档时间戳（ETSI.RFC3161），印记就是覆盖范围的摘要", async () => {
+    const tsa = await makeCert("Test TSA", { tsa: true });
+    const tsaFetch = fakeTsa(tsa);
+    const real = globalThis.fetch;
+    vi.spyOn(globalThis, "fetch").mockImplementation((url: any, init?: any) => (String(url) === TSA ? tsaFetch(url, init) : real(url, init)));
+    const t = await tenant();
+    const d = await draft(t);
+    await runInDurableObject(env.TENANTS.getByName(t.id), (instance) => {
+      const target = instance as any;
+      target.env = { ...target.env, PDF_SIGNING: "doc-timestamp", TSA_URL: TSA };
+    });
+    for (const token of await send(t, d.id)) await signAll(token);
+    const pdf = new Uint8Array(await (await t.call(`/contracts/${d.id}/documents/${d.documentIds[0]}/final.pdf`)).arrayBuffer());
+    const text = new TextDecoder("latin1").decode(pdf);
+    expect(text).toContain("/SubFilter /ETSI.RFC3161");
+    expect(text).toContain("/Type /DocTimeStamp");
+    const [, a, b, c, dd] = /\/ByteRange \[ (\d+) (\d+) (\d+) (\d+)/.exec(text)!.map(Number);
+    expect([a, c + dd]).toEqual([0, pdf.length]);
+    const covered = new Uint8Array(b + dd);
+    covered.set(pdf.subarray(0, b), 0);
+    covered.set(pdf.subarray(c, c + dd), b);
+    const padded = Uint8Array.from(text.slice(b + 1, c - 1).match(/../g)!.map((x) => parseInt(x, 16)));
+    const token = new pkijs.ContentInfo({ schema: asn1js.fromBER(padded.buffer).result });
+    const tst = pkijs.TSTInfo.fromBER(new pkijs.SignedData({ schema: token.content }).encapContentInfo.eContent!.getValue());
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", covered));
+    expect([...new Uint8Array(tst.messageImprint.hashedMessage.getValue())]).toEqual([...digest]);
+    const concluded = (await t.ok(`/contracts/${d.id}/audit`)).events.find((e: any) => e.type === "contract.concluded");
+    expect(JSON.parse(concluded.detail).documents[0].pades.level).toBe("DocTimeStamp");
+  });
   it("没开（默认）：成品照旧不带电子签名", async () => {
     const t = await tenant();
     const d = await draft(t);

@@ -3,7 +3,7 @@
 import { writeFileSync } from "node:fs";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { fakeTsa, makeCert } from "../test/pki";
-import { localSigner, signPdf } from "../src/pades";
+import { localSigner, signPdf, timestampPdf } from "../src/pades";
 import { stampPdf } from "../src/pdf";
 
 const out = process.argv[2] ?? ".";
@@ -38,4 +38,7 @@ writeFileSync(`${out}/tampered.pdf`, tampered);
 const later = await PDFDocument.load(signed.bytes, { updateMetadata: false });
 later.addPage();
 writeFileSync(`${out}/appended.pdf`, await later.save({ useObjectStreams: false }));
+// 文档时间戳（不需要私钥）
+const forStamp = await stampPdf(source.buffer as ArrayBuffer, [{ page: 1, x: 0.1, y: 0.78, width: 0.3, height: 0.08, ink }], "DocTimeStamp test");
+writeFileSync(`${out}/doc-timestamp.pdf`, (await timestampPdf(forStamp, { tsaUrl: "https://tsa.test/", fetcher: fakeTsa(tsaCert) })).bytes);
 console.log(JSON.stringify({ level: signed.level, timestamp: signed.timestamp, size: signed.bytes.length }));

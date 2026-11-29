@@ -21,7 +21,7 @@ import {
   webhookSecret,
 } from "./core";
 import { type MailFacts, mailReady, renderMail, sendMail } from "./mail";
-import { signPdf, signerFromEnv } from "./pades";
+import { sealingFromEnv, signPdf, timestampPdf } from "./pades";
 import { type Ink, type Mark, inkLength, stampPdf } from "./pdf";
 import { migrate } from "./schema";
 
@@ -1103,9 +1103,9 @@ export class TenantSigning extends DurableObject<Env> {
         id,
       ).map((s) => [`${s.recipient_id}/${s.document_id}`, JSON.parse(s.ink) as Ink]),
     );
-    // 开了 PDF 签名就每份成品都签（PAdES）；时间戳拿不到就整次作废，alarm 稍后重试。
-    const signing = await signerFromEnv(this.env);
-    const results: { id: string; key: string; sha256: string; signature: { level: string; timestamp: string | null; certificateSha256: string } | null }[] = [];
+    // 开了封印就每份成品都加（文档时间戳或 PAdES 签名）；时间戳拿不到就整次作废，alarm 稍后重试。
+    const sealing = await sealingFromEnv(this.env);
+    const results: { id: string; key: string; sha256: string; signature: { level: string; timestamp: string | null; certificateSha256: string | null } | null }[] = [];
     for (const d of docs.filter((x) => x.kind === "sign")) {
       const object = await this.env.FILES.get(checkKey(tenantId, d.sealed_key!));
       need(object, 503, "document_missing");
@@ -1124,9 +1124,14 @@ export class TenantSigning extends DurableObject<Env> {
       const stamped = await stampPdf(bytes, marks, docs.length > 1 ? `${c.title} ${d.name}` : c.title);
       let output: Uint8Array;
       let signature: (typeof results)[number]["signature"] = null;
-      if (signing) {
+      if (sealing?.mode === "doc-timestamp") {
+        const sealed = await timestampPdf(stamped, { tsaUrl: sealing.tsaUrl });
+        output = sealed.bytes;
+        signature = { level: sealed.level, timestamp: sealed.timestamp, certificateSha256: null };
+      } else if (sealing?.mode === "local") {
         const signed = await signPdf(stamped, {
-          ...signing,
+          signer: sealing.signer,
+          tsaUrl: sealing.tsaUrl,
           name: "Alpha Sign",
           reason: "Alpha Sign: all signatures completed / 全員の署名完了",
           location: this.env.PUBLIC_ORIGIN || undefined,

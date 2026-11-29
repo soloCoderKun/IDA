@@ -11,6 +11,8 @@
 3. **每件成本粗估**：时间戳 ≈ ¥8–10／件（量少时被月费摊高），签名服务要询价（参考：海外旧价表在 £0.03–0.7／次之间，量越大越便宜）。在 ¥150–200／件的售价里放得下，但小量阶段的固定月费（时间戳 ¥8,000／月起、签名证书 ¥7,000／月左右起）是主要成本。
 4. **页面上目前仍不宣称合规**。产品页写的是「PDF への電子署名（PAdES）とタイムスタンプは、現在開発中です」，等买了正式证书和认定时间戳、并完成验证后再改。
 
+> **追记（同日）**：按技术顾问的建议，又加了**文档时间戳（DocTimeStamp，`/SubFilter /ETSI.RFC3161`）**模式：`PDF_SIGNING=doc-timestamp`，只需 `TSA_URL`，**不需要我们保管任何签名私钥**。用测试 TSA 签出的文件经 pyHanko 验证：intact、valid、覆盖整份文件。正式环境的最小合格方案＝这个模式＋认定 TSA＋现有签署记录；PAdES（远程签名＋AATL）作为第二步。下一步计划见 `docs/next-plan.md`。
+
 ## 1. 预览环境里已经做了什么
 
 | 项目 | 实现 |
@@ -20,7 +22,7 @@
 | 时间戳 | 对签名值求 SHA-256 → RFC 3161 请求（带 nonce、certReq）→ 核对印记和 nonce → 放进 unsigned attribute `signatureTimeStampToken` → **PAdES B-T** |
 | 失败处理 | 开了时间戳却拿不到（TSA 宕机、回错）：不缔结、不出成品，alarm 30 秒后重试；签名本身不受影响。签署记录 `contract.concluded` 里记下每份成品的签名级别、时间戳时刻、证书指纹 |
 | 私钥在哪签 | 抽象成 `DocumentSigner` 接口（`src/pades.ts`）。现在的实现是 Worker secret 里的 PKCS#8 密钥；**换成远程 HSM 签名服务只需另写一个实现**，其余不变 |
-| 开关 | `PDF_SIGNING=off|local`、`TSA_URL`，密钥 `SIGNING_KEY`、`SIGNING_CERT`（secret）。预览：开（自签证书 + FreeTSA）；正式：先关 |
+| 开关 | `PDF_SIGNING=off|doc-timestamp|local`、`TSA_URL`，密钥 `SIGNING_KEY`、`SIGNING_CERT`（secret）。预览：开（自签证书 + FreeTSA）；正式：先关 |
 
 **验证结果**
 
