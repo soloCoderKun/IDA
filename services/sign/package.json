@@ -1,0 +1,36 @@
+{
+  "name": "alpha-sign",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "assets": "node scripts/copy-pdfjs.mjs && node scripts/static.mjs",
+    "migrate:local": "wrangler d1 migrations apply DIRECTORY --local",
+    "dev": "node scripts/dev-vars.mjs && npm run migrate:local && wrangler dev --port 8799",
+    "demo": "node scripts/demo-tenant.mjs",
+    "types": "wrangler types --include-runtime",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "coverage": "vitest run --coverage",
+    "smoke": "node test/smoke.mjs",
+    "fonts": "node scripts/fonts.mjs",
+    "deploy:preview": "wrangler d1 migrations apply DIRECTORY --remote --env preview && wrangler deploy --env preview",
+    "pretest": "npm run assets",
+    "precheck": "npm run assets"
+  },
+  "dependencies": {
+    "hono": "4.13.18",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "1.8.2",
+    "@cloudflare/workers-types": "^5.20261124.1",
+    "@types/node": "26.6.6",
+    "@vitest/coverage-istanbul": "4.1.12",
+    "happy-dom": "21.0.4",
+    "typescript": "7.0.2",
+    "vitest": "4.1.12",
+    "wrangler": "4.162.0"
+  }
+}

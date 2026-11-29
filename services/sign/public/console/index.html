@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>电子签测试台</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/shared/style.css">
+<style>
+main { max-width: 1180px; margin: 0 auto; padding: 16px; display: grid; grid-template-columns: minmax(0,1fr) 400px; gap: 16px; align-items: start; }
+header { background: var(--panel); border-bottom: 1px solid var(--line); padding: 12px 16px; }
+.person { display: grid; grid-template-columns: 96px 1fr 1fr 110px; gap: 6px; margin-bottom: 8px; }
+.list button { width: 100%; justify-content: space-between; margin-bottom: 6px; gap: 8px; text-align: left; }
+.list .name { overflow-wrap: anywhere; }
+.page.placing { cursor: crosshair; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin: 0 0 8px; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+@media (max-width: 900px) { main { grid-template-columns: minmax(0,1fr); } .person { grid-template-columns: 1fr; } }
+</style>
+<script type="module" src="/console/console.js"></script>
+</head>
+<body>
+<header><h1>电子签测试台</h1><small>Alpha Sign 测试台，只在本地和预览环境打开（正式环境关闭）。真实使用时由客户的后端或插件调用同样的接口。</small></header>
+<main>
+  <div>
+    <div class="note" id="msg" role="status" aria-live="polite">读取中…</div>
+    <form class="card" id="keyForm" hidden><label for="key">测试公司的密钥</label><div class="row"><input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="submit" class="primary">进入</button></div></form>
+    <div class="card" id="view"><p class="muted">先新建或选一份合同。</p></div>
+    <div class="row" id="docTabs"></div>
+    <div class="pages" id="pages"></div>
+  </div>
+  <div>
+    <div class="card"><h2>新建合同</h2><div class="row"><input id="newTitle" aria-label="合同名" value="業務委託契約書"><button class="primary" id="create">新建</button></div></div>
+    <div class="card list"><h2>合同</h2><div id="list"></div></div>
+    <div class="card" id="side" hidden></div>
+    <div class="card"><h2>会发出的邮件</h2><small>本地模式不会真的发送，这里显示内容。</small><div id="mail"></div></div>
+  </div>
+</main>
+</body>
+</html>

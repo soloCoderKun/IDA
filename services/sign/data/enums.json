@@ -1,0 +1,7 @@
+{
+  "_note": "Alpha Sign 的状态、角色与语言枚举。代码只从这里取，不另写一份。",
+  "contract_status": ["draft", "awaiting_signature", "concluded", "cancelled"],
+  "contract_recipient_role": ["signer", "viewer"],
+  "contract_recipient_status": ["unopened", "viewed", "signed"],
+  "locale": ["ja", "en", "zh"]
+}
