@@ -17,7 +17,9 @@
   --rose-deeper: #85503f;
   --rose-soft: #f3e6e1; /* 淡いローズの面 */
   --rose-line: #e8d3cb;
+  /* rose = 人と人のつながり・主操作 ／ slate = 状態・補助情報・AI */
   --slate: #7d8a92; /* 副アクセント（グレーブルー） */
+  --slate-ink: #4f5a61; /* slate の文字色 */
   --slate-soft: #e8ecee;
   --focus: #9a5f53;
   --radius: 10px;
@@ -146,7 +148,7 @@ a {
   text-align: center;
   padding: 6px 12px;
   background: var(--slate-soft);
-  color: #4f5a61;
+  color: var(--slate-ink);
   letter-spacing: 0.08em;
 }
 .site-header {
@@ -617,7 +619,7 @@ fieldset {
   letter-spacing: 0.1em;
   border-radius: 999px;
   padding: 3px 10px;
-  color: #4f5a61;
+  color: var(--slate-ink);
   background: var(--slate-soft);
 }
 .quote {
@@ -670,7 +672,7 @@ fieldset {
 }
 .ai-note {
   font-size: 11px;
-  color: var(--ink-faint);
+  color: var(--slate-ink);
   letter-spacing: 0.08em;
 }
 
