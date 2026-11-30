@@ -56,7 +56,12 @@ const privacyJa = `
 <p>本サービスで使用するフォントや表示用のプログラムは本サービスのサーバーから配信しています。外部への送信は、上記の Cloudflare Web Analytics（ウェブサイトのページのみ）だけです。広告のツールは使用していません。</p>
 
 <h2>6. Cookie などについて</h2>
-<p>本サービスがブラウザに保存するのは、署名ページで暗証番号を確認した状態を覚える Cookie（<code>sf_</code> で始まる名前、HttpOnly、保存期間 24 時間）だけです。広告、アクセス解析、サイトをまたいだ追跡には使用しません。アクセス統計（Cloudflare Web Analytics）は Cookie を使用しません。このほか、Cloudflare がセキュリティ上必要な Cookie を設定する場合があります。</p>
+<p>本サービスがブラウザに保存するのは、次の 2 つの Cookie だけです。</p>
+<ul>
+<li><code>sf_</code> で始まる名前：署名ページで暗証番号を確認した状態を覚えます（HttpOnly、保存期間 24 時間）。</li>
+<li><code>as_lang</code>：ウェブサイトで選んだ表示言語を覚えます（保存期間 1 年）。</li>
+</ul>
+<p>どちらも広告、アクセス解析、サイトをまたいだ追跡には使用しません。アクセス統計（Cloudflare Web Analytics）は Cookie を使用しません。このほか、Cloudflare がセキュリティ上必要な Cookie を設定する場合があります。</p>
 
 <h2>7. 保存期間</h2>
 <ul>
@@ -119,7 +124,12 @@ const privacyEn = `
 <p>Fonts and page scripts are served from our own servers. The only outside request is Cloudflare Web Analytics, described above (website pages only). We use no advertising tools.</p>
 
 <h2>6. Cookies</h2>
-<p>The only thing the Service stores in your browser is a cookie on the signing page that remembers that you entered the passcode (name starting with <code>sf_</code>, HttpOnly, kept for 24 hours). It is not used for advertising, analytics or cross-site tracking. Usage statistics (Cloudflare Web Analytics) use no cookies. Cloudflare may also set cookies needed for security.</p>
+<p>The Service stores only these two cookies in your browser:</p>
+<ul>
+<li>Names starting with <code>sf_</code>: remember on the signing page that you entered the passcode (HttpOnly, kept for 24 hours).</li>
+<li><code>as_lang</code>: remembers the display language you chose on the website (kept for 1 year).</li>
+</ul>
+<p>Neither is used for advertising, analytics or cross-site tracking. Usage statistics (Cloudflare Web Analytics) use no cookies. Cloudflare may also set cookies needed for security.</p>
 
 <h2>7. Retention</h2>
 <ul>
@@ -182,7 +192,12 @@ const privacyZh = `
 <p>本服务使用的字体和页面程序均由本服务自己的服务器提供。向外部发送的只有上述 Cloudflare Web Analytics（仅限网站页面）。我们不使用广告工具。</p>
 
 <h2>6. Cookie 等</h2>
-<p>本服务在浏览器中保存的，只有签署页面上用于记住「已通过口令验证」的 Cookie（名称以 <code>sf_</code> 开头，HttpOnly，保存 24 小时）。不用于广告、统计或跨站追踪。访问统计（Cloudflare Web Analytics）不使用 Cookie。此外，Cloudflare 可能出于安全需要设置 Cookie。</p>
+<p>本服务在浏览器中只保存以下两种 Cookie：</p>
+<ul>
+<li>名称以 <code>sf_</code> 开头：在签署页面记住「已通过口令验证」（HttpOnly，保存 24 小时）。</li>
+<li><code>as_lang</code>：记住你在网站上选择的显示语言（保存 1 年）。</li>
+</ul>
+<p>两者都不用于广告、统计或跨站追踪。访问统计（Cloudflare Web Analytics）不使用 Cookie。此外，Cloudflare 可能出于安全需要设置 Cookie。</p>
 
 <h2>7. 保存期限</h2>
 <ul>

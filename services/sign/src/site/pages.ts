@@ -181,12 +181,15 @@ const oneLine = (s: unknown, max: number) =>
 
 export function registerSite<T extends { Bindings: Env }>(app: Hono<T>) {
   const site = app as unknown as Hono<{ Bindings: Env }>;
-  const pick = (c: Context<{ Bindings: Env }>, page: string) =>
-    c.body(null, 302, {
-      Location: `/${preferredLang(c.req.header("Accept-Language"))}${page}`,
-      Vary: "Accept-Language",
+  // 选过语言（cookie as_lang）就按它，否则按浏览器语言。
+  const pick = (c: Context<{ Bindings: Env }>, page: string) => {
+    const chosen = toLang(/(?:^|;\s*)as_lang=(ja|en|zh)(?:;|$)/.exec(c.req.header("Cookie") ?? "")?.[1]);
+    return c.body(null, 302, {
+      Location: `/${chosen ?? preferredLang(c.req.header("Accept-Language"))}${page}`,
+      Vary: "Accept-Language, Cookie",
       "Cache-Control": "no-store",
     });
+  };
   site.get("/", (c) => pick(c, ""));
   site.get("/privacy", (c) => pick(c, "/privacy"));
   site.get("/terms", (c) => pick(c, "/terms"));
@@ -306,10 +309,10 @@ a{color:inherit;text-underline-offset:4px;text-decoration-color:var(--rose)}
 .wrap{width:var(--page);margin:0 auto}
 .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0}
 html:lang(ja) .eyebrow,html:lang(zh-Hans) .eyebrow{letter-spacing:.12em}
-header.top{padding:22px 0;border-bottom:1px solid transparent}
+header.top{padding:14px 0;border-bottom:1px solid transparent}
 header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
 .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none}
-.mark{width:30px;height:30px}.brand-name{font-family:"EB Garamond",var(--serif);font-size:22px;letter-spacing:.01em}
+.mark{width:26px;height:26px}.brand-name{font-family:"EB Garamond",var(--serif);font-size:19px;letter-spacing:.01em}
 .right{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
 nav.links{display:flex;gap:22px}
 nav.links a{text-decoration:none;font-size:13px;color:var(--ink-soft)}

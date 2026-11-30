@@ -1,6 +1,6 @@
 // 语言切换（下拉）。与主页（sites/attention-alpha/src/langmenu.js）同样的样子和行为：
 // <details> 无 JS 也能开合，项目是真正的 <a hreflang> 链接；/site/lang.js 只负责点外面或按 Esc 关闭。
-// 和主页不同：不写 cookie（本站隐私政策写明不用 cookie 记语言）。
+// 规范见 docs/ui-language-switcher.md。选择的语言记在 cookie as_lang（/、/privacy 等按它跳转；隐私政策里写明）。
 import type { Lang } from "./i18n";
 
 const ORDER: Lang[] = ["en", "ja", "zh"];
@@ -13,7 +13,7 @@ export const CARET = `<svg class="caret" viewBox="0 0 10 10" aria-hidden="true" 
 
 export function langMenu(lang: Lang, hrefOf: (l: Lang) => string) {
   const items = ORDER.map(
-    (l) => `<li><a href="${hrefOf(l)}" hreflang="${HREFLANG[l]}" lang="${HREFLANG[l]}"${l === lang ? ' aria-current="true"' : ""}>${NAMES[l]}</a></li>`,
+    (l) => `<li><a href="${hrefOf(l)}" hreflang="${HREFLANG[l]}" lang="${l}" data-lang="${l}"${l === lang ? ' aria-current="true"' : ""}>${NAMES[l]}</a></li>`,
   ).join("");
   return `<details class="lang"><summary aria-label="${LABEL[lang]}: ${NAMES[lang]}">${GLOBE}<span>${SHORT[lang]}</span>${CARET}</summary><ul class="lang-menu">${items}</ul></details>`;
 }
@@ -35,10 +35,12 @@ export const LANG_CSS = `
 .lang-menu a[aria-current="true"]::after{content:"";width:6px;height:6px;border-radius:50%;background:var(--rose)}
 `;
 
-/** /site/lang.js：点外面或按 Esc 关闭（同源脚本，CSP 只放行 'self'）。 */
+export const LANG_COOKIE = "as_lang";
+/** /site/lang.js：点外面或按 Esc 关闭；点选时把语言记进 cookie（同源脚本，CSP 只放行 'self'）。 */
 export const LANG_JS = `document.querySelectorAll("details.lang").forEach((d) => {
   const s = d.querySelector("summary");
   document.addEventListener("click", (e) => { if (d.open && !d.contains(e.target)) d.open = false; });
   d.addEventListener("keydown", (e) => { if (e.key === "Escape" && d.open) { d.open = false; s.focus(); } });
+  d.querySelectorAll("a[data-lang]").forEach((a) => a.addEventListener("click", () => { document.cookie = "${"as_lang"}=" + a.dataset.lang + "; path=/; max-age=31536000; samesite=lax; secure"; }));
 });
 `;

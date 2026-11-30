@@ -82,8 +82,11 @@ describe("产品页", () => {
   it("语言菜单：details 下拉，真实链接带 hreflang，当前语言标记；脚本是同源的", async () => {
     const html = await (await get("/zh/terms")).text();
     expect(html).toContain('<summary aria-label="语言: 中文">');
-    expect(html).toContain('<a href="/en/terms" hreflang="en" lang="en">English</a>');
-    expect(html).toContain('<a href="/zh/terms" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">中文</a>');
+    expect(html).toContain('<a href="/en/terms" hreflang="en" lang="en" data-lang="en">English</a>');
+    expect(html).toContain('<a href="/zh/terms" hreflang="zh-Hans" lang="zh" data-lang="zh" aria-current="true">中文</a>');
+    // 选过的语言（cookie）优先于浏览器语言
+    expect((await get("/", { "Accept-Language": "ja", Cookie: "x=1; as_lang=en" })).headers.get("location")).toBe("/en");
+    expect((await get("/terms", { "Accept-Language": "en", Cookie: "as_lang=fr" })).headers.get("location")).toBe("/en/terms");
     const js = await get("/site/lang.js");
     expect([js.status, js.headers.get("content-type")]).toEqual([200, "text/javascript; charset=utf-8"]);
   });
