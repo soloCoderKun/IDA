@@ -136,7 +136,13 @@ try {
     await p2.goto(BASE + "/");
     assert.match(p2.url(), /\/ja$/);
     // Regression: with a Japanese browser, clicking EN must show English (and keep it), not bounce back to /ja.
-    await p2.click('nav.langs a[lang="en"]');
+    await p2.click("details.lang summary");
+    assert.equal(await p2.locator("details.lang[open] .lang-menu a").count(), 3, "dropdown lists 3 languages");
+    assert.equal(await p2.getAttribute('.lang-menu a[aria-current="true"]', "lang"), "ja");
+    await p2.keyboard.press("Escape");
+    assert.equal(await p2.locator("details.lang[open]").count(), 0, "Esc closes the menu");
+    await p2.click("details.lang summary");
+    await p2.click('.lang-menu a[lang="en"]');
     assert.equal(new URL(p2.url()).pathname, "/en");
     assert.equal(await p2.getAttribute("html", "lang"), "en", "EN link shows English");
     assert.match(await p2.getAttribute("link[rel=canonical]", "href"), /\/$/, "/en canonicalises to /");

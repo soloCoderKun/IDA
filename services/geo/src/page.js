@@ -12,6 +12,7 @@ export const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 
 
 import { PRIVACY } from "./privacy.js";
 import { PLAN_IDS } from "./i18n-sales.js";
+import { langMenu, LANG_CSS, LANG_JS } from "./langmenu.js";
 import { FONT_VERSION } from "./fonts/version.js";
 // Fonts are self-hosted and served by this Worker (src/fonts, built by scripts/build-fonts.mjs) — no external font service.
 const FONTS = (lang) => `<link rel="stylesheet" href="/fonts/base.css?v=${FONT_VERSION}">${lang === "zh" ? `\n<link rel="stylesheet" href="/fonts/zh.css?v=${FONT_VERSION}">` : ""}`;
@@ -28,15 +29,16 @@ a{color:inherit}:focus-visible{outline:2px solid var(--slate);outline-offset:4px
 .wrap{width:var(--page);margin:0 auto}
 .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0}
 html:lang(ja) .eyebrow,html:lang(zh) .eyebrow{letter-spacing:.12em}
-header.top{padding:22px 0;border-bottom:1px solid transparent}
+header.top{padding:14px 0;border-bottom:1px solid transparent}
 header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px}
 .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none}
 .aa-mark{width:30px;height:30px;flex:none}
 .brand-name{font-family:var(--serif);font-size:21px;letter-spacing:.01em;white-space:nowrap}
 .brand-sub{font-family:var(--serif);font-style:italic;font-size:19px;color:var(--slate);padding-left:10px;margin-left:2px;border-left:1px solid var(--line)}
-.langs{display:flex;gap:12px}
-.langs a{text-decoration:none;font-size:13px;color:var(--ink-soft)}.langs a:hover{color:var(--ink)}
-.langs a[aria-current="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--rose)}
+header.top .aa-mark{width:26px;height:26px}
+header.top .brand-name{font-size:19px}
+header.top .brand-sub{font-size:17px}
+${LANG_CSS}
 h1,h2,h3{font-weight:400;text-wrap:balance}
 .hero{padding:120px 0 110px}
 .hero h1{font-family:var(--serif);font-size:clamp(46px,7vw,96px);line-height:1;letter-spacing:-.015em;margin:18px 0 26px}
@@ -219,12 +221,9 @@ html:lang(ja) .policy h1,html:lang(zh) .policy h1{font-size:clamp(28px,3.6vw,44p
 }
 @media (max-width:420px){.wrap{width:calc(100% - 32px)} form.scan{flex-direction:column;border-radius:20px;padding:10px}form.scan input{padding:8px 10px}.note{margin-left:4px}.brand-name{font-size:19px}}
 @media (prefers-reduced-motion:reduce){.reveal,.reveal.pending{opacity:1;transform:none;transition:none}.progress i{animation:none}.ring circle.arc{transition:none}}
-@media print{header.top .langs,.scan-again,.actions-row,#contact,footer,.progress{display:none!important}body{background:#fff}.summary,.top3 li{box-shadow:none}.item .body{display:grid}section.block{border:0;padding:20px 0}.reveal,.reveal.pending{opacity:1!important;transform:none!important}.fixme,.cta .btn{display:none!important}}
+@media print{header.top .lang,.scan-again,.actions-row,#contact,footer,.progress{display:none!important}body{background:#fff}.summary,.top3 li{box-shadow:none}.item .body{display:grid}section.block{border:0;padding:20px 0}.reveal,.reveal.pending{opacity:1!important;transform:none!important}.fixme,.cta .btn{display:none!important}}
 `;
 
-function langLinks(lang, path, query = "") {
-  return LANGS.map((l) => `<a href="${l === "en" ? "/en" : prefix(l)}${path}${query}" hreflang="${l}" lang="${l}" ${l === lang ? 'aria-current="true"' : ""}>${{ en: "EN", ja: "日本語", zh: "中文" }[l]}</a>`).join("");
-}
 
 function layout({ lang, title, desc, body, path = "/", query = "", indexable = true, origin, jsonld = "" }) {
   const t = UI[lang];
@@ -252,7 +251,7 @@ ${jsonld}
 <script>document.documentElement.classList.add("js")</script>
 <header class="top"><div class="wrap">
   <a class="brand" href="${prefix(lang) || "/"}" aria-label="Attention Alpha GEO">${AA_MARK}<span class="brand-name">Attention Alpha</span><span class="brand-sub">GEO</span></a>
-  <nav class="langs" aria-label="Language">${langLinks(lang, path === "/" ? "" : path, query) .replace(/href=""/g, 'href="/"')}</nav>
+  ${langMenu(lang, (l) => `${l === "en" ? "/en" : prefix(l)}${path === "/" ? "" : path}${query}`)}
 </div></header>
 <main>
 ${body}
@@ -264,6 +263,7 @@ ${body}
 </div></footer>
 <script>
 (() => {
+  ${LANG_JS}
   // Content is visible by default. Fade-in is added only to elements still below the fold when JS runs,
   // and everything is shown on print and after a short delay (so screenshots and PDFs are never blank).
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
