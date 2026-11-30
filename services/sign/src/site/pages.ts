@@ -5,6 +5,7 @@ import { EmailMessage } from "cloudflare:email";
 import { FONT_CSS, FONT_PRELOAD } from "./fonts.gen";
 import { buildApplicationMail } from "./notify";
 import { EMAIL, LANGS, type Lang, SITE, TOOLS, TOOL_NAMES, VOLUMES } from "./i18n";
+import { LANG_CSS, LANG_JS, langMenu } from "./langmenu";
 import { type LegalDoc, PRIVACY, TERMS } from "./legal";
 
 // 搜索引擎与分享用的正式地址；预览站也指向它，但预览站本身 noindex。
@@ -51,15 +52,14 @@ ${alt}<link rel="alternate" hreflang="x-default" href="${CANON}${page || "/"}">
 <meta property="og:url" content="${CANON}/${lang}${page}"><meta property="og:locale" content="${OG_LOCALE[lang]}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 ${FONT_PRELOAD.map((f) => `<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin>`).join("")}
-<style>${FONT_CSS.latin}${lang === "ja" ? FONT_CSS.ja : ""}${lang === "zh" ? FONT_CSS.zh : ""}${CSS}</style>`;
+<style>${FONT_CSS.latin}${lang === "ja" ? FONT_CSS.ja : ""}${lang === "zh" ? FONT_CSS.zh : ""}${CSS}${LANG_CSS}</style>
+<script src="/site/lang.js" defer></script>`;
 }
 
 const MARK = `<svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 23c4-1 6-9 9-9s1 7 4 7 3-5 6-5" fill="none" stroke="var(--ink)" stroke-width="1.6" stroke-linecap="round"/><circle cx="26.5" cy="9.5" r="2.6" fill="var(--rose)"/></svg>`;
 
 function shell(env: Env, lang: Lang, page: string, title: string, desc: string, main: string, nav = true) {
-  const langs = LANGS.map(
-    (l) => `<a href="/${l}${page}" hreflang="${HREFLANG[l]}" lang="${HREFLANG[l]}"${l === lang ? ' aria-current="true"' : ""}>${LANG_LABEL[l]}</a>`,
-  ).join("");
+  const langs = langMenu(lang, (l) => `/${l}${page}`);
   const links = nav
     ? `<nav class="links"><a href="/${lang}#pricing">${t(lang, "navPricing")}</a><a href="/${lang}#security">${t(lang, "navSecurity")}</a><a href="/${lang}#apply">${t(lang, "navApply")}</a></nav>`
     : "";
@@ -70,7 +70,7 @@ ${head(env, lang, page, title, desc)}
 </head>
 <body>
 ${env.DEMO === "true" ? `<p class="demo" role="note">${t(lang, "demoNotice")}</p>` : ""}
-<header class="top"><div class="wrap"><a class="brand" href="/${lang}">${MARK}<span class="brand-name">Alpha Sign</span></a><div class="right">${links}<div class="langs">${langs}</div></div></div></header>
+<header class="top"><div class="wrap"><a class="brand" href="/${lang}">${MARK}<span class="brand-name">Alpha Sign</span></a><div class="right">${links}${langs}</div></div></header>
 ${main}
 <footer class="foot"><div class="wrap"><p>${t(lang, "footerBy").replace("Attention Alpha", `<a href="${HOMEPAGE[lang]}">Attention Alpha</a>`)}</p><nav><a href="/${lang}/privacy">${t(lang, "footerPrivacy")}</a><a href="/${lang}/terms">${t(lang, "footerTerms")}</a><a href="mailto:${EMAIL}">${t(lang, "footerContact")}</a></nav></div></footer>
 </body>
@@ -158,7 +158,7 @@ const FAVICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><re
 
 // 产品页、法律页允许 Cloudflare Web Analytics（无 cookie 的汇总统计，隐私政策里写明）；签署页和测试台不允许。
 const PAGE_CSP =
-  "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; script-src https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
+  "default-src 'none'; style-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; script-src 'self' https://static.cloudflareinsights.com; connect-src https://cloudflareinsights.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 
 function html(c: Context<{ Bindings: Env }>, body: string, status = 200) {
   return c.body(body, status as 200, {
@@ -191,6 +191,9 @@ export function registerSite<T extends { Bindings: Env }>(app: Hono<T>) {
   site.get("/privacy", (c) => pick(c, "/privacy"));
   site.get("/terms", (c) => pick(c, "/terms"));
   site.get("/thanks", (c) => pick(c, "/thanks"));
+  site.get("/site/lang.js", (c) =>
+    c.body(LANG_JS, 200, { "Content-Type": "text/javascript; charset=utf-8", "Cache-Control": "public, max-age=3600", "X-Content-Type-Options": "nosniff" }),
+  );
   site.get("/favicon.svg", (c) =>
     c.body(FAVICON, 200, { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=86400" }),
   );
@@ -309,10 +312,9 @@ header.top .wrap{display:flex;align-items:center;justify-content:space-between;g
 .mark{width:30px;height:30px}.brand-name{font-family:"EB Garamond",var(--serif);font-size:22px;letter-spacing:.01em}
 .right{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
 nav.links{display:flex;gap:22px}
-nav.links a,.langs a{text-decoration:none;font-size:13px;color:var(--ink-soft)}
-nav.links a:hover,.langs a:hover{color:var(--ink)}
-.langs{display:flex;gap:12px;padding-left:22px;border-left:1px solid var(--line)}
-.langs a[aria-current="true"]{color:var(--ink);text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--rose)}
+nav.links a{text-decoration:none;font-size:13px;color:var(--ink-soft)}
+nav.links a:hover{color:var(--ink)}
+.right .lang{padding-left:20px;border-left:1px solid var(--line)}
 .hero{padding:120px 0 140px}
 .hero h1{font-family:var(--serif);font-weight:400;font-size:clamp(44px,6.6vw,92px);line-height:1.04;letter-spacing:-.015em;margin:22px 0 28px;max-width:14ch}
 html:lang(ja) .hero h1,html:lang(zh-Hans) .hero h1{font-size:clamp(34px,5vw,66px);line-height:1.35;letter-spacing:.02em;max-width:none}
@@ -373,5 +375,5 @@ footer.foot .wrap{display:flex;justify-content:space-between;gap:16px 32px;flex-
 footer.foot p{margin:0}footer.foot nav{display:flex;gap:22px;flex-wrap:wrap}
 footer.foot a{text-decoration:none}footer.foot a:hover{color:var(--ink)}
 @media (max-width:900px){.points{grid-template-columns:1fr;gap:40px}.plans{grid-template-columns:1fr 1fr}.plan:nth-child(3){padding-left:0;border-left:0}.grid{grid-template-columns:1fr}.grid .eyebrow{padding-top:0}nav.links{display:none}}
-@media (max-width:560px){:root{--page:calc(100% - 32px)}.hero{padding:64px 0 88px}section.block{padding:72px 0}.plans{grid-template-columns:1fr}.plan,.plan+.plan{padding:18px 0;border-left:0}.langs{padding-left:0;border-left:0}header.top .wrap{gap:12px}.lead{font-size:16px}.price{font-size:30px}}
+@media (max-width:560px){:root{--page:calc(100% - 32px)}.hero{padding:64px 0 88px}section.block{padding:72px 0}.plans{grid-template-columns:1fr}.plan,.plan+.plan{padding:18px 0;border-left:0}.right .lang{padding-left:0;border-left:0}header.top .wrap{gap:12px}.lead{font-size:16px}.price{font-size:30px}}
 `;

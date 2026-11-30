@@ -55,13 +55,15 @@ describe("产品页", () => {
   it("不宣称合规；页面没有脚本、没有外部字体", async () => {
     for (const l of LANGS) {
       const html = await (await get(`/${l}`)).text();
-      expect(html).not.toMatch(/<script/i);
+      // 只有同源的语言菜单脚本，没有内联脚本、没有外部脚本
+      expect(html.match(/<script[^>]*>/gi)).toEqual(['<script src="/site/lang.js" defer>']);
+      expect(html).toContain('<details class="lang">');
       expect(html).not.toContain("fonts.googleapis");
       expect(html).not.toMatch(/準拠|合规|compliant/i);
     }
   });
   it("产品页允许 Cloudflare Web Analytics，签署页不允许", async () => {
-    expect((await get("/ja")).headers.get("content-security-policy")).toContain("script-src https://static.cloudflareinsights.com");
+    expect((await get("/ja")).headers.get("content-security-policy")).toContain("script-src 'self' https://static.cloudflareinsights.com");
     expect((await get("/sign/")).headers.get("content-security-policy")).not.toContain("cloudflareinsights");
   });
   it("通知邮件：主题、回信地址、预览前缀；头部不能被注入", async () => {
@@ -76,6 +78,14 @@ describe("产品页", () => {
     expect(head).toContain("Reply-To: =?UTF-8?B?");
     expect(head).toContain("<y@example.test>");
     expect(head.split("\r\n").some((l) => l.startsWith("Bcc"))).toBe(false);
+  });
+  it("语言菜单：details 下拉，真实链接带 hreflang，当前语言标记；脚本是同源的", async () => {
+    const html = await (await get("/zh/terms")).text();
+    expect(html).toContain('<summary aria-label="语言: 中文">');
+    expect(html).toContain('<a href="/en/terms" hreflang="en" lang="en">English</a>');
+    expect(html).toContain('<a href="/zh/terms" hreflang="zh-Hans" lang="zh-Hans" aria-current="true">中文</a>');
+    const js = await get("/site/lang.js");
+    expect([js.status, js.headers.get("content-type")]).toEqual([200, "text/javascript; charset=utf-8"]);
   });
   it("robots.txt 在非正式环境禁止抓取", async () => {
     expect(await (await get("/robots.txt")).text()).toContain("Disallow: /");
