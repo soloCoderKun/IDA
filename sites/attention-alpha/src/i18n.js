@@ -12,7 +12,7 @@ export const COMMON = {
 export const HOME = {
   en: {
     what: "AI product development, GEO (optimization for AI search), and our own AI products.",
-    aboutlink: "Why we started: a note from KUN",
+    aboutlink: "Why we started: a note from our founder",
     signl: "See the demo",
     toolsh: "Our tools",
     geon: "Free GEO report",
@@ -91,7 +91,7 @@ export const HOME = {
   },
   ja: {
     what: "AIプロダクト開発、AI検索への最適化（GEO）、そして自社のAIプロダクト。",
-    aboutlink: "なぜ、はじめたのか。創業者 KUN より",
+    aboutlink: "なぜ、はじめたのか。創業者より",
     signl: "デモ版を見る",
     toolsh: "私たちのツール",
     geon: "無料GEO診断",
@@ -170,7 +170,7 @@ export const HOME = {
   },
   zh: {
     what: "AI 产品开发、AI 搜索优化（GEO），以及我们自己的 AI 产品。",
-    aboutlink: "我们为什么开始：创始人 KUN 的话",
+    aboutlink: "我们为什么开始：创始人的话",
     signl: "查看演示版",
     toolsh: "我们的工具",
     geon: "免费 GEO 报告",

@@ -339,11 +339,11 @@ export const CONTACT_JS = `document.querySelectorAll(".cform").forEach((f) => {
   });
 });`;
 
-// About：創業者 KUN の言葉（一人称）。素材はユーザーとの対話から。経歴・学校・社名などの事実は足さないこと
+// About：創業者（署名は K.Y.）の言葉（一人称）。素材はユーザーとの対話から。経歴・学校・社名などの事実は足さないこと
 export const ABOUT = {
   en: {
     title: "About — Attention Alpha",
-    desc: "Why Attention Alpha exists: a note from KUN on people lighting each other up, and on AI that helps people meet instead of replacing each other.",
+    desc: "Why Attention Alpha exists: a note from our founder on people lighting each other up, and on AI that helps people meet instead of replacing each other.",
     eyebrow: "About",
     h1: "People light each other <em>up</em>.",
     body: [
@@ -357,7 +357,7 @@ export const ABOUT = {
   },
   ja: {
     title: "私たちについて — Attention Alpha",
-    desc: "Attention Alpha がなぜあるのか。人は互いに照らし合うということ、そして人の代わりではなく、人と人が出会うための AI について。創業者 KUN より。",
+    desc: "Attention Alpha がなぜあるのか。人は互いに照らし合うということ、そして人の代わりではなく、人と人が出会うための AI について。創業者より。",
     eyebrow: "私たちについて",
     h1: "人は、人によって<em>灯る</em>。",
     body: [
@@ -371,7 +371,7 @@ export const ABOUT = {
   },
   zh: {
     title: "关于我们 — Attention Alpha",
-    desc: "Attention Alpha 为什么存在：创始人 KUN 谈人与人如何彼此照亮，以及帮助人们相遇、而不是取代彼此的 AI。",
+    desc: "Attention Alpha 为什么存在：创始人谈人与人如何彼此照亮，以及帮助人们相遇、而不是取代彼此的 AI。",
     eyebrow: "关于我们",
     h1: "人，因彼此而<em>闪耀</em>。",
     body: [

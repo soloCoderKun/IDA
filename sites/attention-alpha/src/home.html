@@ -44,18 +44,20 @@
   html:lang(ja) .eyebrow, html:lang(zh) .eyebrow { letter-spacing: .12em; }
 
   /* header */
-  header.top { position: fixed; inset: 0 0 auto; z-index: 20; padding: 22px 0; transition: background .4s ease, padding .4s ease, opacity .8s ease; }
-  header.top.scrolled { background: rgba(245, 244, 242, .9); padding: 14px 0; border-bottom: 1px solid var(--line); }
+  header.top { position: fixed; inset: 0 0 auto; z-index: 20; padding: 14px 0; transition: background .4s ease, padding .4s ease, opacity .8s ease; }
+  header.top.scrolled { background: rgba(245, 244, 242, .92); padding: 9px 0; border-bottom: 1px solid var(--line); }
   header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
   .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
   .aa-mark { width: 30px; height: 30px; }
   .brand-name { font-family: var(--serif); font-size: 21px; letter-spacing: .01em; }
+  header.top .aa-mark { width: 26px; height: 26px; }
+  header.top .brand-name { font-size: 19px; }
   .right { display: flex; align-items: center; gap: 28px; }
   nav.links { display: flex; gap: 24px; }
-  nav.links a, .langs a { text-decoration: none; font-size: 13px; color: var(--ink-soft); }
-  nav.links a:hover, .langs a:hover { color: var(--ink); }
-  .langs { display: flex; gap: 12px; padding-left: 24px; border-left: 1px solid var(--line); }
-  .langs a[aria-current="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--rose); }
+  nav.links a { text-decoration: none; font-size: 13px; color: var(--ink-soft); }
+  nav.links a:hover { color: var(--ink); }
+  header.top .lang { padding-left: 22px; border-left: 1px solid var(--line); }
+{{LANG_CSS}}
 
   /* story: hero + network, one continuous sticky scene */
   .story { position: relative; height: 100svh; min-height: 620px; }
@@ -197,7 +199,6 @@
   .flinks { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; }
   .flinks a { text-decoration: none; color: var(--ink-soft); }
   .flinks a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--rose); }
-  .studio-cta { margin-top: 48px; }
   .statement p.aboutlink { margin-top: 40px; font-size: 15px; }
   .aboutlink a { text-decoration: none; color: var(--ink); border-bottom: 1px solid var(--rose); padding-bottom: 3px; }
   .aboutlink a:hover span { margin-left: 4px; }
@@ -257,7 +258,7 @@
 
   @media (max-width: 860px) {
     nav.links { display: none; }
-    .langs { border-left: 0; padding-left: 0; }
+    header.top .lang { border-left: 0; padding-left: 0; }
     .statement, .row { grid-template-columns: 1fr; gap: 12px; }
     .row .dot { margin-top: 0; }
     .product { grid-template-columns: 1fr; gap: 56px; }
@@ -335,11 +336,7 @@
         <a href="{{about}}">{{t:fabout}}</a>
         <a href="#contact">{{t:fcontact}}</a>
       </nav>
-      <div class="langs" aria-label="Language">
-        <a href="{{href:en}}" hreflang="en" lang="en" data-lang="en" {{cur:en}}>EN</a>
-        <a href="{{href:ja}}" hreflang="ja" lang="ja" data-lang="ja" {{cur:ja}}>日本語</a>
-        <a href="{{href:zh}}" hreflang="zh" lang="zh" data-lang="zh" {{cur:zh}}>中文</a>
-      </div>
+      {{LANG_MENU}}
     </div>
   </div>
 </header>
@@ -446,7 +443,6 @@
       <li><b>Alpha Sign</b><span>{{t:signd}}</span>{{SIGN_LINK}}</li>
     </ul>
   </div>
-  <div class="wrap studio-cta reveal"><a class="btn ghost" href="#contact">{{t:studiocta}} <span aria-hidden="true">→</span></a></div>
 </section>
 
 <section class="block contact" id="contact">
@@ -499,9 +495,7 @@
   document.querySelectorAll(".copy").forEach((b) => b.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = b.dataset.done; b.classList.add("done"); setTimeout(() => { b.textContent = b.dataset.label; b.classList.remove("done"); }, 2000); } catch (e) {}
   }));
-  document.querySelectorAll(".langs a").forEach((a) => a.addEventListener("click", () => {
-    document.cookie = "aa_lang=" + a.dataset.lang + "; path=/; max-age=31536000; samesite=lax";
-  }));
+  {{LANG_JS}}
 
   // スクロールで現れる
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.18 });

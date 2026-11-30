@@ -31,15 +31,14 @@
   .wrap { width: var(--page); margin: 0 auto; }
   .eyebrow { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
 
-  header.top { padding: 22px 0; }
+  header.top { padding: 14px 0; }
   header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
   .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
   .aa-mark { width: 30px; height: 30px; }
   .brand-name { font-family: var(--serif); font-size: 21px; letter-spacing: .01em; }
-  .langs { display: flex; gap: 12px; }
-  .langs a { text-decoration: none; font-size: 13px; color: var(--ink-soft); }
-  .langs a:hover { color: var(--ink); }
-  .langs a[aria-current="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--rose); }
+  header.top .aa-mark { width: 26px; height: 26px; }
+  header.top .brand-name { font-size: 19px; }
+{{LANG_CSS}}
 
   main { padding: 120px 0 160px; }
   .doc { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 56px; }
@@ -122,11 +121,7 @@
 <header class="top">
   <div class="wrap">
     <a class="brand" href="{{home}}" aria-label="Attention Alpha">{{AA_MARK}}<span class="brand-name">Attention Alpha</span></a>
-    <div class="langs" aria-label="Language">
-      <a href="{{href:en}}" hreflang="en" lang="en" data-lang="en" {{cur:en}}>EN</a>
-      <a href="{{href:ja}}" hreflang="ja" lang="ja" data-lang="ja" {{cur:ja}}>日本語</a>
-      <a href="{{href:zh}}" hreflang="zh" lang="zh" data-lang="zh" {{cur:zh}}>中文</a>
-    </div>
+    {{LANG_MENU}}
   </div>
 </header>
 
@@ -153,7 +148,7 @@
   </div>
 </footer>
 <script>
-document.querySelectorAll(".langs a").forEach((a) => a.addEventListener("click", () => { document.cookie = "aa_lang=" + a.dataset.lang + "; path=/; max-age=31536000; samesite=lax"; }));
+{{LANG_JS}}
 {{CONTACT_JS}}
 document.querySelectorAll(".copy").forEach((b) => b.addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = b.dataset.done; b.classList.add("done"); setTimeout(() => { b.textContent = b.dataset.label; b.classList.remove("done"); }, 2000); } catch (e) {}

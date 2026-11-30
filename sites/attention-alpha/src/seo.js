@@ -22,7 +22,7 @@ const ORG = (lang, desc) => ({
   logo: { "@type": "ImageObject", url: `${ORIGIN}/logo.png`, width: 512, height: 512 },
   image: `${ORIGIN}/og.png`,
   slogan: "Attention is all we have.",
-  founder: { "@type": "Person", name: "KUN" },
+  founder: { "@type": "Person", name: "K.Y." },
   email: "hello@attention-alpha.com",
   contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: "hello@attention-alpha.com" },
   description: desc,
@@ -148,7 +148,7 @@ Alongside our own products, we work with teams on:
 - [Home (English)](${ORIGIN}/)
 - [ホーム（日本語）](${ORIGIN}/ja)
 - [首页（中文）](${ORIGIN}/zh)
-- [About](${ORIGIN}/about) — why Attention Alpha exists, a note from the founder, KUN
+- [About](${ORIGIN}/about) — why Attention Alpha exists, a note from the founder (K.Y.)
 - [Contact](${ORIGIN}/contact) — contact form, or email hello@attention-alpha.com
 - [Privacy Policy](${ORIGIN}/privacy) (Japanese version authoritative: ${ORIGIN}/ja/privacy)
 - [About IDA (English)](https://ida.attention-alpha.com/about?lang=en)
