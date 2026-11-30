@@ -103,7 +103,7 @@ a {
 }
 .brand-word {
   font-family: var(--serif-latin);
-  font-size: 22px;
+  font-size: 19px;
   letter-spacing: 0.32em;
   line-height: 1;
   padding-left: 0.1em;
@@ -175,7 +175,7 @@ a {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 60px;
+  min-height: 54px; /* 共通仕様：コンパクトなヘッダー */
 }
 .nav-top {
   display: none;

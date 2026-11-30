@@ -17,7 +17,7 @@ export function Header({ user, locale, path }: { user: User | null; locale: Loca
       <header className="site-header">
         <div className="wrap">
           <Link href={user ? "/intro" : "/"} className="brand" aria-label="IDA（あいだ）">
-            <IdaMark size={30} />
+            <IdaMark size={26} />
             <span className="brand-word">IDA</span>
             <span className="brand-kana">あいだ</span>
           </Link>
