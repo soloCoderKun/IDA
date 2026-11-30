@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
-import { pickAboutLocale, aboutLocales, aboutMessages } from "@/lib/i18n/about";
+import { getLocale } from "@/lib/i18n/server";
+import { aboutLocales, aboutMessages } from "@/lib/i18n/about";
 import { legalDocs } from "@/lib/i18n/legal";
 import { LegalPage } from "@/components/LegalPage";
 import { indexingOn } from "@/lib/site";
 
 type Props = { searchParams: Promise<{ lang?: string }> };
 
-async function locale(searchParams: Props["searchParams"]) {
-  const { lang } = await searchParams;
-  return pickAboutLocale(lang, (await headers()).get("accept-language"));
+async function locale(_searchParams: Props["searchParams"]) {
+  // ?lang=（middleware 経由）→ cookie → ブラウザの言語 → 日本語
+  return getLocale();
 }
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {

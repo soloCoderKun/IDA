@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-import { t } from "@/lib/i18n";
+import { useT } from "@/components/I18nProvider";
+import { fmt } from "@/lib/i18n/core";
 import type { IntroCard, IntroState } from "@/lib/matches";
 import { BracketQuote, IdaMark } from "@/components/Logo";
 
@@ -19,6 +20,7 @@ const POLL_MS: Partial<Record<IntroState["kind"], number>> = {
 };
 
 export function IntroClient({ initial, staleDays }: { initial: Payload; staleDays: number | null }) {
+  const t = useT();
   const router = useRouter();
   const [data, setData] = useState<Payload>(initial);
   const [busy, setBusy] = useState(false);
@@ -82,8 +84,8 @@ export function IntroClient({ initial, staleDays }: { initial: Payload; staleDay
       {opened.map((o) => (
         <div className="notice" role="status" key={o.roomId}>
           <strong>{t.intro.states.opened.title}</strong>
-          {o.otherNickname}
-          {t.rooms.with}。{t.intro.states.opened.body}{" "}
+          {fmt(t.intro.states.opened.withName, { name: o.otherNickname })}
+          {t.intro.states.opened.body}{" "}
           <Link href={`/rooms/${o.roomId}`}>{t.intro.states.opened.action} →</Link>
         </div>
       ))}
@@ -95,7 +97,7 @@ export function IntroClient({ initial, staleDays }: { initial: Payload; staleDay
       )}
       {staleDays !== null && state.kind !== "needsProfile" && (
         <div className="notice" role="note">
-          <strong>{s.stale.title.replace("{days}", String(staleDays))}</strong>
+          <strong>{fmt(s.stale.title, { days: staleDays })}</strong>
           {s.stale.body} <Link href="/profile/edit">{s.stale.action} →</Link>
         </div>
       )}
@@ -106,6 +108,7 @@ export function IntroClient({ initial, staleDays }: { initial: Payload; staleDay
 }
 
 function IntroBody({ state, busy, onDecide }: { state: IntroState; busy: boolean; onDecide: (c: IntroCard, d: "yes" | "skip") => void }) {
+  const t = useT();
   const s = t.intro.states;
   switch (state.kind) {
     case "needsProfile":
@@ -155,13 +158,13 @@ function Empty({ title, body, live, children }: { title: string; body: string; l
 }
 
 function Card({ card, busy, onDecide, readOnly }: { card: IntroCard; busy: boolean; onDecide: (c: IntroCard, d: "yes" | "skip") => void; readOnly?: boolean }) {
+  const t = useT();
   return (
     <article className="card" aria-labelledby="card-name">
       {!readOnly && <p className="eyebrow">{t.intro.eyebrow}</p>}
       <div className="who">
         <h2 id="card-name">
-          {card.otherNickname}
-          {t.intro.theirWords}
+          {fmt(t.intro.theirWords, { name: card.otherNickname })}
         </h2>
         <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           <span className="tag">{t.common.intentAs[card.intent]}</span>

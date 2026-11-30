@@ -1,5 +1,4 @@
-import Link from "next/link";
-import { aboutLocales, aboutMessages, type AboutLocale } from "@/lib/i18n/about";
+import { aboutMessages, type AboutLocale } from "@/lib/i18n/about";
 import type { Block, LegalDoc } from "@/lib/i18n/legal";
 
 function renderBlock(b: Block, i: number) {
@@ -23,16 +22,9 @@ function renderBlock(b: Block, i: number) {
 }
 
 /** プライバシーポリシー・利用規約の共通レイアウト（ja / en / zh） */
-export function LegalPage({ doc, lang, path }: { doc: LegalDoc; lang: AboutLocale; path: string }) {
+export function LegalPage({ doc, lang }: { doc: LegalDoc; lang: AboutLocale; path?: string }) {
   return (
     <article className="legal" lang={aboutMessages[lang].htmlLang}>
-      <nav className="about-lang" aria-label="Language">
-        {aboutLocales.map((l) => (
-          <Link key={l} href={`${path}?lang=${l}`} aria-current={l === lang ? "true" : undefined} lang={aboutMessages[l].htmlLang}>
-            {aboutMessages[l].langName}
-          </Link>
-        ))}
-      </nav>
       <h1>{doc.title}</h1>
       <p className="muted">{doc.updatedLabel}</p>
       {doc.note && <p className="notice">{doc.note}</p>}

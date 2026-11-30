@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CONTACT_EMAIL } from "@/lib/i18n/legal";
-import { t } from "@/lib/i18n";
+import { getT } from "@/lib/i18n/server";
+import { fmt } from "@/lib/i18n";
 import { currentUser } from "@/lib/auth";
 import { logoutAction, pauseAction, resumeAction, withdrawAction } from "./actions";
 
 export default async function SettingsPage() {
+  const t = await getT();
   const user = await currentUser();
   if (!user) redirect("/join");
   const s = t.settings;
@@ -13,7 +15,7 @@ export default async function SettingsPage() {
     <>
       <h1>{s.title}</h1>
       <p className="lead">
-        {s.me}：{user.nickname}（{user.intents.map((i) => t.common.intent[i]).join("・")}）
+        {fmt(s.me, { name: user.nickname, intents: user.intents.map((i) => t.common.intent[i]).join(t.common.listSep) })}
       </p>
       <hr className="rule" />
       <section>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { getLocale } from "@/lib/i18n/server";
 import Link from "next/link";
-import { headers } from "next/headers";
-import { aboutLocales, aboutMessages, pickAboutLocale } from "@/lib/i18n/about";
+import { aboutLocales, aboutMessages } from "@/lib/i18n/about";
 import { demoModeOn } from "@/lib/seed";
 import { OG_IMAGE, indexingOn, siteUrl } from "@/lib/site";
 import { Opening } from "@/components/about/Opening";
@@ -11,9 +11,9 @@ import "./about.css";
 
 type Props = { searchParams: Promise<{ lang?: string }> };
 
-async function locale(searchParams: Props["searchParams"]) {
-  const { lang } = await searchParams;
-  return pickAboutLocale(lang, (await headers()).get("accept-language"));
+async function locale(_searchParams: Props["searchParams"]) {
+  // ?lang=（middleware 経由）→ cookie → ブラウザの言語 → 日本語
+  return getLocale();
 }
 
 const ogLocale = { ja: "ja_JP", en: "en_US", zh: "zh_CN" } as const;
@@ -77,13 +77,6 @@ export default async function AboutPage({ searchParams }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(lang)).replace(/</g, "\\u003c") }} />
       <Opening skip={m.opening.skip} tagline={m.opening.tagline} />
 
-      <nav className="about-lang" aria-label="Language">
-        {aboutLocales.map((l) => (
-          <Link key={l} href={`/about?lang=${l}`} aria-current={l === lang ? "true" : undefined} hrefLang={aboutMessages[l].htmlLang} lang={aboutMessages[l].htmlLang}>
-            {aboutMessages[l].langName}
-          </Link>
-        ))}
-      </nav>
 
       <Story label={m.story.label} lines={m.story.lines} />
 

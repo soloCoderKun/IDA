@@ -35,16 +35,17 @@ export const TurnOutput = z.object({
 export type TurnOutput = z.infer<typeof TurnOutput>;
 
 export interface CardsInput {
-  a: { nickname: string; shared: PromptItem[] };
-  b: { nickname: string; shared: PromptItem[] };
+  /** locale: カードを読む本人の画面の言語（ja / en / zh）。connection と opener をこの言語で書く */
+  a: { nickname: string; shared: PromptItem[]; locale?: string | null };
+  b: { nickname: string; shared: PromptItem[]; locale?: string | null };
   transcript: TranscriptLine[];
 }
 
 const Side = z.object({
-  connection: z.string().min(8).max(140),
+  connection: z.string().min(8).max(240), // 英語は日本語より文字数が多くなる
   excerpt_ref: z.string(),
   reason_refs: z.array(z.string()).min(1).max(10),
-  opener: z.string().min(6).max(90).regex(/[？?]$/),
+  opener: z.string().min(6).max(160).regex(/[？?]$/),
 });
 
 export const CardsOutput = z.object({

@@ -41,3 +41,17 @@ test("consent is required once per terms version for real users, never for ficti
   assert.equal(needsConsent({ isFictional: false, termsVersion: TERMS_VERSION }), false);
   assert.equal(needsConsent({ isFictional: true, termsVersion: null }), false);
 });
+
+test("i18n: templates are filled, locales are picked from Accept-Language, and card prompts carry each reader's language", async () => {
+  const { fmt, fromAcceptLanguage } = await import("../../src/lib/i18n/core.ts");
+  const { getMessages } = await import("../../src/lib/i18n/index.ts");
+  const { cardsUserPrompt } = await import("../../src/lib/ai/prompts.ts");
+  assert.equal(fmt(getMessages("en").rooms.with, { name: "Ren" }), "Conversation with Ren");
+  assert.equal(fmt(getMessages("ja").rooms.with, { name: "蓮" }), "蓮さんとの会話");
+  assert.equal(fromAcceptLanguage("zh-CN,zh;q=0.9,en;q=0.8"), "zh");
+  assert.equal(fromAcceptLanguage("fr-FR,en;q=0.5"), "en");
+  assert.equal(fromAcceptLanguage("fr-FR"), null);
+  const p = cardsUserPrompt({ a: { nickname: "A", shared: [], locale: "en" }, b: { nickname: "B", shared: [], locale: null }, transcript: [] });
+  assert.match(p, /<a_language>英語/);
+  assert.match(p, /<b_language>日本語/);
+});

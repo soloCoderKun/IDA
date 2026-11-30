@@ -16,6 +16,8 @@ export const MAX_ROUNDS = 2;
 
 export interface PrechatParty {
   nickname: string;
+  /** 本人の画面の言語（紹介カードの言語） */
+  locale?: string | null;
   items: ProfileItem[];
 }
 
@@ -104,8 +106,8 @@ export async function runPrechat(service: ModelService, a: PrechatParty, b: Prec
   const cards = await withRetry(
     () =>
       service.cards({
-        a: { nickname: a.nickname, shared: aShared },
-        b: { nickname: b.nickname, shared: bShared },
+        a: { nickname: a.nickname, shared: aShared, locale: a.locale },
+        b: { nickname: b.nickname, shared: bShared, locale: b.locale },
         transcript: transcript.map((l) => ({ speaker: l.speaker, text: l.text })),
       }),
     (raw) => {

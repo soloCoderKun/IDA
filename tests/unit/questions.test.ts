@@ -25,7 +25,10 @@ beforeEach(async () => {
 test("questions must be short, end with a question mark and contain no contact info", () => {
   assert.equal(validateQuestion("住む場所を決めた理由は？").error, null);
   assert.equal(validateQuestion("住む場所を決めた理由").error, "notQuestion");
-  assert.equal(validateQuestion("x".repeat(81) + "？").error, "tooLong");
+  assert.equal(validateQuestion("あ".repeat(80) + "？").error, "tooLong");
+  // 半角は 0.5 字として数える（英語の問いは日本語の約 2 倍の文字数まで）
+  assert.equal(validateQuestion("x".repeat(150) + "?").error, null);
+  assert.equal(validateQuestion("x".repeat(160) + "?").error, "tooLong");
   assert.equal(validateQuestion("LINE ID を教えてくれますか？").error, "unsafe");
 });
 

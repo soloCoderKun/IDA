@@ -1,9 +1,9 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { t } from "@/lib/i18n";
+import { useLocale, useT } from "@/components/I18nProvider";
+import { fmt, intlLocale } from "@/lib/i18n/core";
 import type { Message, Reflection } from "@/lib/rooms";
 
-const fmt = (ms: number) => new Date(ms).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" });
 const newClientId = () => `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 const REFLECTIONS: Reflection[] = ["again", "slow", "done"];
 
@@ -20,6 +20,9 @@ interface Props {
 }
 
 export function ChatClient(props: Props) {
+  const t = useT();
+  const locale = useLocale();
+  const time = (ms: number) => new Date(ms).toLocaleTimeString(intlLocale[locale], { hour: "2-digit", minute: "2-digit" });
   const [messages, setMessages] = useState<Message[]>(props.initial);
   const [closed, setClosed] = useState(props.initialClosed);
   const [canReflect, setCanReflect] = useState(props.initialCanReflect);
@@ -142,11 +145,10 @@ export function ChatClient(props: Props) {
   };
 
   return (
-    <section className="chat" aria-label={`${props.otherNickname}${t.rooms.with}`}>
+    <section className="chat" aria-label={fmt(t.rooms.with, { name: props.otherNickname })}>
       <div className="chat-head">
         <h1 style={{ fontSize: 22 }}>
-          {props.otherNickname}
-          {t.rooms.with}
+          {fmt(t.rooms.with, { name: props.otherNickname })}
         </h1>
         {props.otherIsFictional && <span className="tag">{t.common.fictional}</span>}
       </div>
@@ -156,7 +158,7 @@ export function ChatClient(props: Props) {
           <li key={m.id} className={`msg${m.mine ? " mine" : ""}`}>
             <span className="sr-only">{m.mine ? r.you : props.otherNickname}: </span>
             {m.body}
-            <time dateTime={new Date(m.createdAt).toISOString()}>{fmt(m.createdAt)}</time>
+            <time dateTime={new Date(m.createdAt).toISOString()}>{time(m.createdAt)}</time>
           </li>
         ))}
         <li ref={endRef} aria-hidden="true" />
@@ -229,7 +231,7 @@ export function ChatClient(props: Props) {
                 <input type="checkbox" checked={farewell} onChange={(e) => setFarewell(e.target.checked)} />
                 <span>
                   {r.end.farewell}
-                  <span className="hint" style={{ display: "block" }}>「{r.end.farewellText}」</span>
+                  <span className="hint" style={{ display: "block" }}>{fmt(t.common.quote, { text: r.end.farewellText })}</span>
                 </span>
               </label>
               <label htmlFor="report" className="hint">{r.end.report}</label>

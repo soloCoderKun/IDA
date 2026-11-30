@@ -192,7 +192,11 @@ export async function runDiscovery(userId: string, ctx: { ip?: string | null } =
       const vB = B.currentVersionId!;
       let result;
       try {
-        result = await runPrechat(service, { nickname: A.nickname, items: aItems }, { nickname: B.nickname, items: bItems });
+        result = await runPrechat(
+          service,
+          { nickname: A.nickname, items: aItems, locale: A.locale },
+          { nickname: B.nickname, items: bItems, locale: B.locale },
+        );
       } catch (e) {
         if (e instanceof ModelUnavailableError) {
           logEvent("discovery.model_unavailable", { user: viewer.id, code: e.code, provider: service.name });

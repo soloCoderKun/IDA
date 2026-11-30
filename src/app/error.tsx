@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
-import { t } from "@/lib/i18n";
+import { useT } from "@/components/I18nProvider";
 
 // 予期しないエラーでも、素の「Application error」ではなく落ち着いた案内を出す
 export default function ErrorPage({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+  const t = useT();
   return (
     <section className="state">
       <h1>{t.errorPage.title}</h1>

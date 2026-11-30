@@ -1,10 +1,11 @@
 import { redirect } from "next/navigation";
-import { t } from "@/lib/i18n";
+import { getT } from "@/lib/i18n/server";
 import { currentUser } from "@/lib/auth";
 import { getCurrentItems, getDraft, type DraftItem } from "@/lib/profile";
 import { EditForm } from "./EditForm";
 
 export default async function EditPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const t = await getT();
   const user = await currentUser();
   if (!user) redirect("/join");
   const { error } = await searchParams;

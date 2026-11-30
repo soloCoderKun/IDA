@@ -203,6 +203,100 @@ a {
   background: var(--rose);
 }
 
+/* ---- 言語の切り替え（attention-alpha.com 共通のドロップダウン。docs/ui-language-switcher.md） ---- */
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+@media (min-width: 720px) {
+  .header-right .nav-top + .lang {
+    padding-left: 18px;
+    border-left: 1px solid var(--line);
+  }
+}
+.lang {
+  position: relative;
+}
+.lang summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--ink-soft);
+  padding: 10px 2px;
+  min-height: 44px;
+  border-radius: 6px;
+  user-select: none;
+  letter-spacing: 0.04em;
+}
+.lang summary::-webkit-details-marker {
+  display: none;
+}
+.lang summary:hover,
+.lang[open] summary {
+  color: var(--ink);
+}
+.lang summary:focus-visible {
+  outline-offset: 2px;
+}
+.lang .globe {
+  width: 14px;
+  height: 14px;
+}
+.lang .caret {
+  width: 9px;
+  height: 9px;
+  transition: transform 0.2s ease;
+}
+.lang[open] .caret {
+  transform: rotate(180deg);
+}
+.lang-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  min-width: 150px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 18px 40px -24px rgba(30, 29, 31, 0.35);
+  z-index: 30;
+}
+.lang-menu a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 9px 10px;
+  min-height: 40px;
+  border-radius: 6px;
+  font-size: 14px;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+.lang-menu a:hover,
+.lang-menu a:focus-visible {
+  background: #ecebe7;
+  color: var(--ink);
+  outline: none;
+}
+.lang-menu a[aria-current="true"] {
+  color: var(--ink);
+}
+.lang-menu a[aria-current="true"]::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rose);
+}
+
 /* スマートフォン：主要な操作を親指の届く下側に */
 .tabbar {
   position: fixed;
@@ -950,27 +1044,6 @@ body.has-tabbar main {
   align-items: center;
   min-height: 44px;
   color: var(--ink-soft);
-}
-
-/* ---- 言語の切り替え（/about・/privacy・/terms） ---- */
-.about-lang {
-  display: flex;
-  justify-content: flex-end;
-  gap: 4px 16px;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-}
-.about-lang a {
-  color: var(--ink-faint);
-  text-decoration: none;
-  padding: 10px 0;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-}
-.about-lang a[aria-current="true"] {
-  color: var(--ink);
-  text-decoration: underline;
 }
 
 /* ---- legal ---- */

@@ -1,5 +1,6 @@
-// IDA の日本語文言。UI に出る文字列はすべてここで管理する。
-// 中国語・英語を追加するときは同じ形のオブジェクトを zh.ts / en.ts として用意する。
+// IDA の日本語文言（基準の辞書）。UI に出る文字列はすべてここで管理する。
+// en.ts / zh.ts は同じ形（Messages 型）で用意し、キーの漏れは型チェックで見つかる。
+// {name} などの差し込みは fmt() で埋める。語順が言語で変わるので、文の組み立ては辞書側で行う。
 
 export const ja = {
   brand: {
@@ -28,6 +29,11 @@ export const ja = {
     intent: { romance: "恋愛", friend: "友人" },
     intentAs: { romance: "恋愛として", friend: "友人として" },
     error: "うまくいきませんでした。少し時間をおいて、もう一度お試しください。",
+    listSep: "・",
+    quote: "「{text}」",
+    optional: "{label}（任意）",
+    fictionalBanner: "デモ用の架空の人物「{name}」としてログイン中",
+    language: "言語",
   },
   nav: {
     intro: "紹介",
@@ -36,6 +42,8 @@ export const ja = {
     rooms: "会話",
     settings: "設定",
     logout: "ログアウト",
+    main: "メイン",
+    mainBottom: "メイン（下部）",
   },
   home: {
     title: "誰かと、話してみたくなる。",
@@ -79,6 +87,8 @@ export const ja = {
     ageRange: "紹介を受けたい相手の年齢",
     ageFrom: "歳から",
     ageTo: "歳まで",
+    ageMinLabel: "下限",
+    ageMaxLabel: "上限",
     submit: "参加する",
     errors: {
       invite: "招待コードが見つからないか、使用上限に達しています。",
@@ -94,7 +104,8 @@ export const ja = {
   edit: {
     title: "いま、話したいこと",
     lead: "二、三行で十分です。紹介の中心になるのは、ここに書いた言葉です。",
-    topicLabel: "話題",
+    topicLabel: "話題 {n}｜{label}",
+    promptBoxLabel: "依頼文",
     prompts: [
       { label: "最近、迷っていること", placeholder: "例：東京を離れて、地方で暮らすか迷っています。" },
       { label: "人に話してもいい経験", placeholder: "例：30歳で一度転職して、仕事の選び方が変わりました。" },
@@ -152,7 +163,7 @@ export const ja = {
   intro: {
     title: "今回の紹介",
     eyebrow: "ひとりだけ、ご紹介します",
-    theirWords: "さんのことば",
+    theirWords: "{name}さんのことば",
     connection: "ふたりのつながり",
     opener: "あなたからの最初の問いに",
     want: "話してみたい",
@@ -203,6 +214,7 @@ export const ja = {
         title: "会話がひらきました。",
         body: "お互いが「話してみたい」を選びました。最初のひとことは、あなたから。",
         action: "会話へ",
+        withName: "{name}さんとの会話。",
       },
     },
   },
@@ -210,7 +222,7 @@ export const ja = {
     title: "会話",
     closedTag: "終了",
     empty: "まだ会話はありません。",
-    with: "さんとの会話",
+    with: "{name}さんとの会話",
     open: "ひらく",
     noMessages: "まだメッセージはありません。",
   },
@@ -266,7 +278,7 @@ export const ja = {
     openRoom: "会話へ",
     close: "この問いを閉じる",
     closeNote: "閉じると、まだ答えていない人には表示されなくなります。",
-    from: "さんからの問い",
+    from: "{name}さんからの問い",
     answerLabel: "あなたの答え（300文字以内）",
     answerPlaceholder: "思ったことを、そのまま。",
     openToTalk: "この話の続きを、本人と話してもいい",
@@ -274,6 +286,7 @@ export const ja = {
     send: "答える",
     pass: "今回はパス",
     answered: "答えました",
+    answeredWith: "答えました：{answer}",
     passed: "パスしました",
     demoAuto: "デモ用の自動回答",
     errors: {
@@ -320,7 +333,7 @@ export const ja = {
     about: "IDA について",
     contact: "お問い合わせ（退会・データの削除もこちら）",
     logout: "ログアウト",
-    me: "あなた",
+    me: "あなた：{name}（{intents}）",
   },
   demo: {
     title: "デモ",
@@ -340,6 +353,9 @@ export const ja = {
     replied: "相手が返信した",
     reflections: "本人の振り返り（相手には非公開）",
     aiSpend: "AI 利用額（今日・見積もり）",
+    inviteCode: "招待コード：{code}",
+    notApproved: "（未承認）",
+    personaMeta: "（{age}・{intents}）",
     explain: "いまのあなたから見た候補",
     reasons: {
       eligible: "候補になれます",
@@ -357,4 +373,11 @@ export const ja = {
   },
 } as const;
 
-export type Messages = typeof ja;
+/** 文字列リテラル型を string に広げた形（en / zh はこの形を満たす） */
+type Widen<T> = T extends string
+  ? string
+  : T extends readonly (infer U)[]
+    ? readonly Widen<U>[]
+    : { readonly [K in keyof T]: Widen<T[K]> };
+
+export type Messages = Widen<typeof ja>;

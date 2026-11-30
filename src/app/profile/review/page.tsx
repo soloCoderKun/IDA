@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { t } from "@/lib/i18n";
+import { getT } from "@/lib/i18n/server";
 import { currentUser } from "@/lib/auth";
 import { getCurrentItems, getDraft, normalizeDraft } from "@/lib/profile";
 import { approveAction } from "./actions";
 
-const kindLabel = (k: string, i: number) =>
-  k === "topic" ? `${t.review.topics} ${i + 1}` : k === "interests" ? t.edit.interests : t.edit.about;
-
 export default async function ReviewPage() {
+  const t = await getT();
+  const kindLabel = (k: string, i: number) =>
+    k === "topic" ? `${t.review.topics} ${i + 1}` : k === "interests" ? t.edit.interests : t.edit.about;
   const user = await currentUser();
   if (!user) redirect("/join");
   const draft = await getDraft(user.id);
