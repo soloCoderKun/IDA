@@ -223,7 +223,7 @@ html:lang(ja) .policy h1,html:lang(zh) .policy h1{font-size:clamp(28px,3.6vw,44p
 `;
 
 function langLinks(lang, path, query = "") {
-  return LANGS.map((l) => `<a href="${prefix(l)}${path}${query}" hreflang="${l}" lang="${l}" ${l === lang ? 'aria-current="true"' : ""}>${{ en: "EN", ja: "日本語", zh: "中文" }[l]}</a>`).join("");
+  return LANGS.map((l) => `<a href="${l === "en" ? "/en" : prefix(l)}${path}${query}" hreflang="${l}" lang="${l}" ${l === lang ? 'aria-current="true"' : ""}>${{ en: "EN", ja: "日本語", zh: "中文" }[l]}</a>`).join("");
 }
 
 function layout({ lang, title, desc, body, path = "/", query = "", indexable = true, origin, jsonld = "" }) {

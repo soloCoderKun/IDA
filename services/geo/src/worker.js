@@ -167,21 +167,18 @@ export default {
     const file = siteFiles(path, origin, env);
     if (file) return file;
 
-    // /en/... → unprefixed, remembering the choice.
-    if (path === "/en" || path.startsWith("/en/")) {
-      return new Response(null, { status: 302, headers: { location: (path.slice(3) || "/") + url.search, "set-cookie": langCookie("en"), "cache-control": "no-store" } });
-    }
+    // Language: path (/en, /ja, /zh) > ?lang= > geo_lang cookie > Accept-Language.
+    // An explicit choice (path or ?lang=) is remembered in the cookie for a year. /en is served directly
+    // (no redirect) with its canonical pointing at the unprefixed URL.
     let lang = "en", extra = {};
-    const m = /^\/(ja|zh)(\/.*)?$/.exec(path);
+    const m = /^\/(en|ja|zh)(\/.*)?$/.exec(path);
+    const q = url.searchParams.get("lang");
     if (m) { lang = m[1]; path = m[2] || "/"; extra = { "set-cookie": langCookie(lang) }; }
+    else if (LANGS.includes(q)) { lang = q; extra = { "set-cookie": langCookie(lang) }; }
     else {
-      const q = url.searchParams.get("lang");
-      if (LANGS.includes(q)) lang = q;
-      else {
-        const pref = negotiate(request);
-        if (pref !== "en" && (path === "/" || path === "/report" || path === "/privacy" || path === "/contact")) {
-          return new Response(null, { status: 302, headers: { location: `/${pref}${path === "/" ? "" : path}${url.search}`, vary: "Accept-Language, Cookie", "cache-control": "no-store" } });
-        }
+      const pref = negotiate(request);
+      if (pref !== "en" && (path === "/" || path === "/report" || path === "/privacy" || path === "/contact")) {
+        return new Response(null, { status: 302, headers: { location: `/${pref}${path === "/" ? "" : path}${url.search}`, vary: "Accept-Language, Cookie", "cache-control": "no-store" } });
       }
     }
 

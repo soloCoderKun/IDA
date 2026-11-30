@@ -135,12 +135,35 @@ try {
     const p2 = await ja.newPage();
     await p2.goto(BASE + "/");
     assert.match(p2.url(), /\/ja$/);
-    await p2.goto(BASE + "/en");
+    // Regression: with a Japanese browser, clicking EN must show English (and keep it), not bounce back to /ja.
+    await p2.click('nav.langs a[lang="en"]');
+    assert.equal(new URL(p2.url()).pathname, "/en");
+    assert.equal(await p2.getAttribute("html", "lang"), "en", "EN link shows English");
+    assert.match(await p2.getAttribute("link[rel=canonical]", "href"), /\/$/, "/en canonicalises to /");
+    await p2.goto(BASE + "/");
     assert.equal(new URL(p2.url()).pathname, "/");
     assert.equal(await p2.getAttribute("html", "lang"), "en", "cookie keeps English after choosing EN");
     await p2.goto(BASE + "/?lang=zh");
     assert.equal(await p2.getAttribute("html", "lang"), "zh-Hans");
     await ja.close();
+  });
+
+  await step("language precedence: path > ?lang= > cookie > Accept-Language", async () => {
+    const get = (path, headers) => fetch(BASE + path, { headers, redirect: "manual" });
+    const langOf = async (r) => /<html lang="([^"]+)"/.exec(await r.text())?.[1];
+    let r = await get("/?lang=en", { "accept-language": "ja" });
+    assert.equal(r.status, 200); assert.equal(await langOf(r), "en");
+    assert.match(r.headers.get("set-cookie") || "", /geo_lang=en/);
+    r = await get("/", { "accept-language": "ja", cookie: "geo_lang=en" });
+    assert.equal(r.status, 200); assert.equal(await langOf(r), "en");
+    r = await get("/en", { "accept-language": "zh-CN" });
+    assert.equal(r.status, 200); assert.equal(await langOf(r), "en");
+    r = await get("/", { "accept-language": "ja" });
+    assert.equal(r.status, 302); assert.equal(r.headers.get("location"), "/ja");
+    r = await get("/zh", { "accept-language": "ja", cookie: "geo_lang=en" });
+    assert.equal(await langOf(r), "zh-Hans", "path beats cookie");
+    r = await get("/report?url=x&lang=ja", { cookie: "geo_lang=zh" });
+    assert.equal(r.status, 400); assert.equal(await langOf(r), "ja", "?lang= beats cookie");
   });
 
   await step("contact form stores a lead (and the honeypot drops bots)", async () => {
