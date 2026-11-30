@@ -48,12 +48,22 @@ for (const [lang, line] of [["ja", "最初のひとことは、あなたから�
   await admin.page.locator('.about-cta a[href="/demo"]').waitFor();
 }
 log("about page: ja / en / zh");
-for (const [path, title] of [["/privacy", "プライバシーポリシー"], ["/terms", "利用規約"], ["/privacy?lang=en", "Privacy policy"], ["/terms?lang=zh", "用户条款"]]) {
+for (const [path, title] of [["/privacy?lang=ja", "プライバシーポリシー"], ["/terms?lang=ja", "利用規約"], ["/privacy?lang=en", "Privacy policy"], ["/terms?lang=zh", "用户条款"]]) {
   await admin.page.goto(`${BASE}${path}`);
   await admin.page.getByRole("heading", { level: 1, name: title }).waitFor();
 }
 await admin.page.locator('footer a[href^="mailto:hello@attention-alpha.com"]').waitFor({ state: "attached" });
 log("legal pages and footer links");
+// 言語の切り替え：選んだ言語は cookie に残り、アプリの画面にも効く。最後は日本語に戻しておく（以降の手順は日本語の文言で確認する）
+await admin.page.goto(`${BASE}/demo?lang=en`);
+await admin.page.waitForURL((u) => !u.search.includes("lang="));
+await admin.page.getByRole("button", { name: "Reset demo data" }).waitFor();
+assert.equal(await admin.page.getAttribute("html", "lang"), "en");
+await admin.page.goto(`${BASE}/demo?lang=zh`);
+await admin.page.getByRole("button", { name: "重置演示数据" }).waitFor();
+await admin.page.goto(`${BASE}/demo?lang=ja`);
+await admin.page.getByRole("button", { name: "デモデータをリセットする" }).waitFor();
+log("language switch: ?lang= is remembered in a cookie and applies to app screens");
 await admin.page.goto(`${BASE}/demo`);
 await admin.page.getByRole("button", { name: "デモデータをリセットする" }).click();
 await admin.page.waitForURL("**/demo?reset=1");

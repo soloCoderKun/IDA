@@ -1,10 +1,11 @@
 import { redirect } from "next/navigation";
-import { t } from "@/lib/i18n";
+import { getT } from "@/lib/i18n/server";
 import { currentUser } from "@/lib/auth";
 import { demoModeOn, DEMO_INVITE } from "@/lib/seed";
 import { joinAction } from "./actions";
 
 export default async function JoinPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const t = await getT();
   if (await currentUser()) redirect("/intro");
   const { error } = await searchParams;
   const msg = error ? (t.join.errors as Record<string, string>)[error] : null;
@@ -78,9 +79,9 @@ export default async function JoinPage({ searchParams }: { searchParams: Promise
         <div className="field">
           <span className="label">{t.join.ageRange}</span>
           <div className="inline">
-            <input aria-label="下限" name="ageMin" type="number" min={18} max={99} defaultValue={20} required />
+            <input aria-label={t.join.ageMinLabel} name="ageMin" type="number" min={18} max={99} defaultValue={20} required />
             <span>{t.join.ageFrom}</span>
-            <input aria-label="上限" name="ageMax" type="number" min={18} max={99} defaultValue={45} required />
+            <input aria-label={t.join.ageMaxLabel} name="ageMax" type="number" min={18} max={99} defaultValue={45} required />
             <span>{t.join.ageTo}</span>
           </div>
         </div>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { t } from "@/lib/i18n";
+import { getT } from "@/lib/i18n/server";
 import { currentUser } from "@/lib/auth";
 import { demoModeOn } from "@/lib/seed";
 import { IdaLockup } from "@/components/Logo";
@@ -14,6 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
+  const t = await getT();
   const user = await currentUser();
   return (
     <>

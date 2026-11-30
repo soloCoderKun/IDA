@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
-import { t } from "@/lib/i18n";
+import { getT } from "@/lib/i18n/server";
 
 // ホーム画面に追加できるように（PWA）
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const t = await getT();
   return {
     name: t.meta.title,
     short_name: "IDA",

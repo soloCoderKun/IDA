@@ -1,12 +1,16 @@
 import { ja, type Messages } from "./ja.ts";
+import { en } from "./en.ts";
+import { zh } from "./zh.ts";
+import { defaultLocale, type Locale } from "./core.ts";
 
-// v0.1 は日本語のみ。将来はリクエストの言語設定から選ぶ。
-const dictionaries: Record<string, Messages> = { ja };
+// IDA の言語：日本語（基準）・英語・中国語（簡体字）。
+// 決め方（src/lib/i18n/server.ts）：URL の ?lang= → 本人が選んだ cookie（ida_lang）→ ブラウザの言語 → 日本語
 
-export const defaultLocale = "ja";
+export * from "./core.ts";
+export type { Messages };
 
-export function getMessages(locale: string = defaultLocale): Messages {
+const dictionaries: Record<Locale, Messages> = { ja, en, zh };
+
+export function getMessages(locale: Locale = defaultLocale): Messages {
   return dictionaries[locale] ?? ja;
 }
-
-export const t = getMessages();

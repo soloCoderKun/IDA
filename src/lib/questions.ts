@@ -15,6 +15,13 @@ import { logEvent } from "./log.ts";
 
 export const QUESTION_MAX_LEN = 80;
 export const ANSWER_MAX_LEN = 300;
+
+/** 長さの上限は「全角 1 字 = 1、半角 1 字 = 0.5」で数える（英語なら 2 倍の文字数まで書ける） */
+export function weightedLength(text: string): number {
+  let w = 0;
+  for (const ch of text) w += ch.charCodeAt(0) > 0x2e7f ? 1 : 0.5;
+  return w;
+}
 export const DELIVER_TO = 3;
 export const QUESTION_COOLDOWN_MS = 7 * 24 * 60 * 60 * 1000; // 新しい問いは 7 日に 1 つ
 
@@ -26,7 +33,7 @@ export function validateQuestion(raw: string): { text: string; error: PostError 
   // NFKC は全角「？」を半角にするので、日本語の文末として全角に戻す
   const text = raw.normalize("NFKC").replace(/\s+/g, " ").trim().replace(/\?$/, "？");
   if (!text) return { text, error: "empty" };
-  if (text.length > QUESTION_MAX_LEN) return { text, error: "tooLong" };
+  if (weightedLength(text) > QUESTION_MAX_LEN) return { text, error: "tooLong" };
   if (!/[?？]$/.test(text)) return { text, error: "notQuestion" };
   if (CONTACT.test(text)) return { text, error: "unsafe" };
   return { text, error: null };
@@ -222,7 +229,7 @@ export type AnswerError = "notFound" | "empty" | "tooLong" | "unsafe" | "closed"
 export async function answerQuestion(userId: string, questionId: string, raw: string, openToTalk: boolean): Promise<true | AnswerError> {
   const text = raw.replace(/\r\n/g, "\n").trim();
   if (!text) return "empty";
-  if (text.length > ANSWER_MAX_LEN) return "tooLong";
+  if (weightedLength(text) > ANSWER_MAX_LEN) return "tooLong";
   if (CONTACT.test(text.normalize("NFKC"))) return "unsafe";
   const r = await run(
     `UPDATE question_deliveries SET status = 'answered', answer = ?, open_to_talk = ?, answered_at = ?

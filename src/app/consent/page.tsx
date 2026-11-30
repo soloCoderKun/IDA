@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { t } from "@/lib/i18n";
+import { getT } from "@/lib/i18n/server";
 import { currentUser } from "@/lib/auth";
 import { needsConsent } from "@/lib/account";
 import { acceptAction, declineAction } from "./actions";
 
 /** 既存ユーザーに一度だけ出す同意画面（規約の版が上がったときも） */
 export default async function ConsentPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const t = await getT();
   const user = await currentUser();
   if (!user) redirect("/join");
   if (!needsConsent(user)) redirect("/intro");

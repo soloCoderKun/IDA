@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { t } from "@/lib/i18n";
+import { getT } from "@/lib/i18n/server";
+import { fmt } from "@/lib/i18n";
 import { currentUser } from "@/lib/auth";
 import { getInbox, getMyQuestion, topUpDeliveries, QUESTION_MAX_LEN, ANSWER_MAX_LEN } from "@/lib/questions";
 import { answerAction, closeAction, postAction, talkAction } from "./actions";
 import { BracketQuote } from "@/components/Logo";
 
 export default async function QuestionsPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const t = await getT();
   const user = await currentUser();
   if (!user) redirect("/join");
   const q = t.questions;
@@ -33,8 +35,8 @@ export default async function QuestionsPage({ searchParams }: { searchParams: Pr
               <BracketQuote>{mine.text}</BracketQuote>
             </div>
             <p className="muted">
-              {q.delivered.replace("{n}", String(mine.deliveredCount))}
-              {mine.pendingCount > 0 && `　${q.pending.replace("{n}", String(mine.pendingCount))}`}
+              {fmt(q.delivered, { n: mine.deliveredCount })}
+              {mine.pendingCount > 0 && ` ${fmt(q.pending, { n: mine.pendingCount })}`}
             </p>
             <h3 style={{ marginTop: 24 }}>{q.answers}</h3>
             {mine.answers.length === 0 ? (
@@ -45,8 +47,8 @@ export default async function QuestionsPage({ searchParams }: { searchParams: Pr
                   <li key={a.userId} style={{ fontFamily: "var(--sans)", fontSize: 16 }}>
                     <small>
                       {a.nickname}
-                      {a.isFictional && `・${t.common.fictional}`}
-                      {a.isDemoAuto && `・${q.demoAuto}`}
+                      {a.isFictional && `${t.common.listSep}${t.common.fictional}`}
+                      {a.isDemoAuto && `${t.common.listSep}${q.demoAuto}`}
                     </small>
                     <span style={{ fontFamily: "var(--mincho)", fontSize: 17, display: "block", margin: "4px 0 12px" }}>{a.answer}</span>
                     {a.roomId ? (
@@ -74,7 +76,7 @@ export default async function QuestionsPage({ searchParams }: { searchParams: Pr
           <form action={postAction} style={{ marginTop: 16 }}>
             <div className="field">
               <label htmlFor="q-text">{q.askLabel}</label>
-              <input id="q-text" name="text" type="text" maxLength={QUESTION_MAX_LEN} required placeholder={q.askPlaceholder} />
+              <input id="q-text" name="text" type="text" maxLength={QUESTION_MAX_LEN * 2} required placeholder={q.askPlaceholder} />
               <span className="hint">{q.askNote}</span>
             </div>
             <button className="btn block" type="submit">{q.ask}</button>
@@ -94,8 +96,7 @@ export default async function QuestionsPage({ searchParams }: { searchParams: Pr
             <article key={i.questionId} className="card" style={{ marginTop: 24 }} data-question={i.askerNickname}>
               <div className="who">
                 <h3>
-                  {i.askerNickname}
-                  {q.from}
+                  {fmt(q.from, { name: i.askerNickname })}
                 </h3>
                 {i.askerIsFictional && <span className="tag">{t.common.fictional}</span>}
               </div>
@@ -107,7 +108,7 @@ export default async function QuestionsPage({ searchParams }: { searchParams: Pr
                   <input type="hidden" name="questionId" value={i.questionId} />
                   <div className="field">
                     <label htmlFor={`a-${i.questionId}`}>{q.answerLabel}</label>
-                    <textarea id={`a-${i.questionId}`} name="answer" rows={4} maxLength={ANSWER_MAX_LEN} placeholder={q.answerPlaceholder} />
+                    <textarea id={`a-${i.questionId}`} name="answer" rows={4} maxLength={ANSWER_MAX_LEN * 2} placeholder={q.answerPlaceholder} />
                   </div>
                   <label className="check" style={{ marginBottom: 6 }}>
                     <input type="checkbox" name="openToTalk" defaultChecked />
@@ -121,7 +122,7 @@ export default async function QuestionsPage({ searchParams }: { searchParams: Pr
                 </form>
               ) : (
                 <p className="muted">
-                  {i.status === "answered" ? `${q.answered}：${i.answer}` : q.passed}
+                  {i.status === "answered" ? fmt(q.answeredWith, { answer: i.answer ?? "" }) : q.passed}
                 </p>
               )}
             </article>

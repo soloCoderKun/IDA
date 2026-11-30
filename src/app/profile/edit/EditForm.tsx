@@ -1,10 +1,12 @@
 "use client";
 import { useState } from "react";
-import { t } from "@/lib/i18n";
+import { useT } from "@/components/I18nProvider";
+import { fmt } from "@/lib/i18n/core";
 import { parseDraftPaste } from "@/lib/paste";
 import { saveDraftAction } from "./actions";
 
 export function EditForm(props: { topics: string[]; interests: string; about: string }) {
+  const t = useT();
   const [topics, setTopics] = useState(props.topics);
   const [paste, setPaste] = useState("");
   const [copied, setCopied] = useState(false);
@@ -41,7 +43,7 @@ export function EditForm(props: { topics: string[]; interests: string; about: st
           <button type="button" className="btn ghost" onClick={copy}>
             {copied ? t.edit.byoai.copied : t.edit.byoai.copy}
           </button>
-          <div className="prompt-box" aria-label="依頼文">{t.edit.byoai.prompt}</div>
+          <div className="prompt-box" aria-label={t.edit.promptBoxLabel}>{t.edit.byoai.prompt}</div>
           <div className="field" style={{ marginTop: 16 }}>
             <label htmlFor="paste">{t.edit.byoai.pasteLabel}</label>
             <textarea id="paste" value={paste} onChange={(e) => setPaste(e.target.value)} placeholder={t.edit.byoai.pastePlaceholder} rows={5} />
@@ -62,7 +64,7 @@ export function EditForm(props: { topics: string[]; interests: string; about: st
       {t.edit.prompts.map((p, i) => (
         <div className="field" key={p.label}>
           <label htmlFor={`topic-${i}`}>
-            {t.edit.topicLabel} {i + 1}｜{p.label}
+            {fmt(t.edit.topicLabel, { n: i + 1, label: p.label })}
           </label>
           <textarea
             id={`topic-${i}`}
@@ -79,13 +81,13 @@ export function EditForm(props: { topics: string[]; interests: string; about: st
       <hr className="rule" />
       <div className="field">
         <label htmlFor="interests">
-          {t.edit.interests}（{t.edit.optional}）
+          {fmt(t.common.optional, { label: t.edit.interests })}
         </label>
         <input id="interests" name="interests" type="text" maxLength={200} defaultValue={props.interests} placeholder={t.edit.interestsPlaceholder} />
       </div>
       <div className="field">
         <label htmlFor="about">
-          {t.edit.about}（{t.edit.optional}）
+          {fmt(t.common.optional, { label: t.edit.about })}
         </label>
         <input id="about" name="about" type="text" maxLength={200} defaultValue={props.about} placeholder={t.edit.aboutPlaceholder} />
       </div>

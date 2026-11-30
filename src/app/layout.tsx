@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { t } from "@/lib/i18n";
+import { getMessages, htmlLang } from "@/lib/i18n";
+import { getLocale } from "@/lib/i18n/server";
+import { I18nProvider } from "@/components/I18nProvider";
 import { Header } from "@/components/Header";
 import { ensureDemoSeeded } from "@/lib/seed";
 import { currentUser } from "@/lib/auth";
@@ -8,17 +10,16 @@ import { siteUrl } from "@/lib/site";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { needsConsent } from "@/lib/account";
-import { aboutMessages, pickAboutLocale } from "@/lib/i18n/about";
+import { rememberLocale } from "@/lib/users";
 import { Footer } from "@/components/Footer";
 import { FONT_CSS } from "@/lib/fonts.generated";
 
 /** 同意前でも見られるページ（同意画面そのもの、規約、公開ページ） */
 const CONSENT_FREE = ["/consent", "/privacy", "/terms", "/about", "/", "/demo", "/join"];
-/** 言語を切り替えられる公開ページ（それ以外のアプリ画面は、いまは日本語のみ） */
-const MULTILINGUAL = ["/about", "/privacy", "/terms"];
 
 // 既定では検索エンジンに載せない（ログイン後の画面など）。公開ページ（/、/about）だけが個別に index を許可する
 export async function generateMetadata(): Promise<Metadata> {
+  const t = getMessages(await getLocale());
   return {
     metadataBase: new URL(siteUrl()),
     title: t.meta.title,
@@ -43,20 +44,24 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const h = await headers();
   const path = h.get("x-ida-path") ?? "";
   if (user && needsConsent(user) && !CONSENT_FREE.includes(path)) redirect("/consent");
-  const lang = MULTILINGUAL.includes(path) ? pickAboutLocale(h.get("x-ida-lang") || undefined, h.get("accept-language")) : "ja";
+  const lang = await getLocale();
+  // AI が作る紹介カードを読み手の言語で書けるよう、本人の言語を覚えておく（変わったときだけ書き込む）
+  if (user && user.locale !== lang && !user.isFictional) await rememberLocale(user.id, lang);
   return (
-    <html lang={aboutMessages[lang].htmlLang}>
+    <html lang={htmlLang[lang]}>
       <head>
         {/* フォントはこのサイトから配信する（外部のフォントサービスに接続しない） */}
         <link rel="stylesheet" href={FONT_CSS.ja} />
         {lang === "zh" && <link rel="stylesheet" href={FONT_CSS.zh} />}
       </head>
       <body className={user ? "has-tabbar" : undefined}>
-        <Header user={user} />
-        <main>
-          <div className="wrap">{children}</div>
-        </main>
-        <Footer lang={lang} />
+        <I18nProvider locale={lang} messages={getMessages(lang)}>
+          <Header user={user} locale={lang} path={path} />
+          <main>
+            <div className="wrap">{children}</div>
+          </main>
+          <Footer lang={lang} />
+        </I18nProvider>
       </body>
     </html>
   );
