@@ -239,7 +239,9 @@ function applyStatic() {
   document.documentElement.lang = HTML_LANG[lang];
   for (const el of document.querySelectorAll("[data-t]")) el.textContent = T(el.dataset.t);
   for (const el of document.querySelectorAll("[data-t-aria]")) el.setAttribute("aria-label", T(el.dataset.tAria));
-  for (const b of document.querySelectorAll("#langs button")) b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+  for (const b of document.querySelectorAll("#langs button")) b.setAttribute("aria-current", String(b.dataset.lang === lang));
+  $("langCurrent").textContent = SHORT[lang];
+  $("langSummary").setAttribute("aria-label", `${MENU_LABEL[lang]}: ${LABEL[lang]}`);
   if (!info) {
     $("title").textContent = T("pageTitle");
     document.title = T("pageTitle");
@@ -263,14 +265,29 @@ function relabel() {
     refresh();
   }
 }
+const SHORT = { en: "EN", ja: "日本語", zh: "中文" };
+const MENU_LABEL = { en: "Language", ja: "言語", zh: "语言" };
+// 与主页同样：点外面或按 Esc 关闭。
+document.addEventListener("click", (e) => {
+  if ($("langMenu").open && !$("langMenu").contains(e.target)) $("langMenu").open = false;
+});
+$("langMenu").addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && $("langMenu").open) {
+    $("langMenu").open = false;
+    $("langSummary").focus();
+  }
+});
 $("langs").replaceChildren(
-  ...LANGS.map((l) => {
+  ...["en", "ja", "zh"].map((l) => {
+    const li = document.createElement("li");
     const b = document.createElement("button");
+    li.append(b);
     b.type = "button";
     b.dataset.lang = l;
     b.lang = HTML_LANG[l];
     b.textContent = LABEL[l];
     b.addEventListener("click", () => {
+      $("langMenu").open = false;
       if (l === lang) return;
       // 同意的文字跟着语言变，所以换语言要重新勾选。
       $("agree").checked = false;
@@ -280,7 +297,7 @@ $("langs").replaceChildren(
       history.replaceState(null, "", url);
       relabel();
     });
-    return b;
+    return li;
   }),
 );
 applyStatic();
