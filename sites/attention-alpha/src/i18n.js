@@ -5,7 +5,7 @@ export const LANGS = ["en", "ja", "zh"];
 
 export const COMMON = {
   en: { fonts: "", lost: "This page drifted out of attention.", lostHome: "Home", fprivacy: "Privacy", fcookies: "Cookies", fcontact: "Contact", fabout: "About", copyright: "© 2026 Attention Alpha" },
-  ja: { fonts: "", lost: "このページは、注意の外へ漂っていきました。", lostHome: "ホームへ", fprivacy: "プライバシー", fcookies: "Cookie", fcontact: "お問い合わせ", fabout: "私たちについて", copyright: "© 2026 Attention Alpha" },
+  ja: { fonts: "", lost: "このページは、注意の外へ漂っていきました。", lostHome: "ホームへ", fprivacy: "プライバシー", fcookies: "Cookie", fcontact: "お問い合わせ", fabout: "私たち", copyright: "© 2026 Attention Alpha" },
   zh: { fonts: "&family=Noto+Serif+SC:wght@400;500&family=Noto+Sans+SC:wght@400;500", lost: "这个页面飘出了注意力之外。", lostHome: "回到首页", fprivacy: "隐私政策", fcookies: "Cookie", fcontact: "联系我们", fabout: "关于我们", copyright: "© 2026 Attention Alpha" },
 };
 
