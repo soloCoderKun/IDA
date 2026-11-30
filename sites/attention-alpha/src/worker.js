@@ -18,10 +18,10 @@ const IDA_MARK = `<svg class="ida-mark" viewBox="${MARK_VIEWBOX}" aria-hidden="t
 const IDA_LEFT = `<svg class="bq-l" viewBox="${LEFT_VIEWBOX}" preserveAspectRatio="none" aria-hidden="true"><path d="${LEFT_BRACKET}" fill="var(--ida-ink)"/></svg>`;
 const IDA_RIGHT = `<svg class="bq-r" viewBox="${RIGHT_VIEWBOX}" preserveAspectRatio="none" aria-hidden="true"><path d="${RIGHT_BRACKET}" fill="var(--ida-ink)"/></svg>`;
 
-// 無料GEO診断（geo.attention-alpha.com）。言語ごとのパスは / ・ /ja ・ /zh
+// 無料GEO診断（geo.attention-alpha.com）
 const GEO_ORIGIN = "https://geo.attention-alpha.com";
-// 英語版は ?lang=en を明示する（GEO 側はブラウザの言語より明示した言語を優先する）
-const geoPath = (lang, p = "") => GEO_ORIGIN + (lang === "en" ? `${p || "/"}?lang=en` : `/${lang}${p}`);
+// 言語ごとのパスは /en ・ /ja ・ /zh（GEO 側はブラウザの言語よりパスの言語を優先する）
+const geoPath = (lang, p = "") => `${GEO_ORIGIN}/${lang}${p}`;
 // Alpha Sign。正式版（認定タイムスタンプ・電子署名つき）ができるまでは、デモ版（preview-sign）を案内する
 // 言語ごとのパスは /en ・ /ja ・ /zh、試用申請は #apply。正式版ができたら https://sign.attention-alpha.com に
 const SIGN_ORIGIN = "https://preview-sign.attention-alpha.com";
