@@ -9,7 +9,7 @@ const LOCALE = { en: "en_US", ja: "ja_JP", zh: "zh_CN" };
 const HREFLANG = { en: "en", ja: "ja", zh: "zh-Hans" };
 
 /** 公開しているページ（sitemap と hreflang の元） */
-export const PAGES_LIST = ["", "/contact", "/privacy"];
+export const PAGES_LIST = ["", "/about", "/contact", "/privacy"];
 
 const text = (s) => s.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&nbsp;/g, " ");
 const attr = (s) => s.replace(/"/g, "&quot;");
@@ -22,6 +22,7 @@ const ORG = (lang, desc) => ({
   logo: { "@type": "ImageObject", url: `${ORIGIN}/logo.png`, width: 512, height: 512 },
   image: `${ORIGIN}/og.png`,
   slogan: "Attention is all we have.",
+  founder: { "@type": "Person", name: "K.Y." },
   email: "hello@attention-alpha.com",
   contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: "hello@attention-alpha.com" },
   description: desc,
@@ -34,7 +35,7 @@ function jsonld(lang, page, title, desc, homeDesc) {
   const graph = [
     ORG(lang, homeDesc),
     { "@type": "WebSite", "@id": `${ORIGIN}/#website`, url: ORIGIN + "/", name: "Attention Alpha", inLanguage: LANGS.map((l) => HREFLANG[l]), publisher: { "@id": `${ORIGIN}/#org` } },
-    { "@type": "WebPage", "@id": url + "#page", url, name: title, description: desc, inLanguage: HREFLANG[lang], isPartOf: { "@id": `${ORIGIN}/#website` }, ...(page === "/ida" ? { about: { "@id": `${ORIGIN}/ida#app` } } : { about: { "@id": `${ORIGIN}/#org` } }) },
+    { "@type": page === "/about" ? "AboutPage" : "WebPage", "@id": url + "#page", url, name: title, description: desc, inLanguage: HREFLANG[lang], isPartOf: { "@id": `${ORIGIN}/#website` }, ...(page === "/ida" ? { about: { "@id": `${ORIGIN}/ida#app` } } : { about: { "@id": `${ORIGIN}/#org` } }) },
   ];
   if (page === "/ida") {
     graph.push({
@@ -128,7 +129,7 @@ Motto: "Attention is all we have."
 ## Products
 
 - [IDA (あいだ)](https://ida.attention-alpha.com/about): Introductions that start from what you want to talk about. Write two or three lines about what is on your mind; IDA finds one person a conversation could grow from and shows you a single introduction card. A conversation opens only if both people choose to talk, and the first word is always sent by a person, not by AI. Introductions use only text the user approved. Invite-only, 18+, currently in Japanese. Demo: https://ida.attention-alpha.com/
-- [Free GEO report](https://geo.attention-alpha.com/) (無料GEO診断): a free check of how visible a website is in AI search, with a report and suggestions. Japanese: https://geo.attention-alpha.com/ja, Chinese: https://geo.attention-alpha.com/zh
+- [Free GEO report](https://geo.attention-alpha.com/en) (無料GEO診断): a free check of how visible a website is in AI search, with a report and suggestions. Japanese: https://geo.attention-alpha.com/ja, Chinese: https://geo.attention-alpha.com/zh
 - [Alpha Sign (demo)](https://preview-sign.attention-alpha.com/en): e-signatures paid per document, with no monthly fee, connected to Slack and other tools. This is a public demo/preview; the commercial version (with qualified timestamps and electronic signatures) is planned. Japanese: https://preview-sign.attention-alpha.com/ja, Chinese: https://preview-sign.attention-alpha.com/zh
 - Exploring: an intent inbox where people tell their own AI what they are looking for or can offer, and only what they approve is shared (for example IDA Market, for what people need and can offer).
 - Research: an open, consent-first network where people's agents can meet without sharing private conversations.
@@ -147,6 +148,7 @@ Alongside our own products, we work with teams on:
 - [Home (English)](${ORIGIN}/)
 - [ホーム（日本語）](${ORIGIN}/ja)
 - [首页（中文）](${ORIGIN}/zh)
+- [About](${ORIGIN}/about) — why Attention Alpha exists, a note from the founder (K.Y.)
 - [Contact](${ORIGIN}/contact) — contact form, or email hello@attention-alpha.com
 - [Privacy Policy](${ORIGIN}/privacy) (Japanese version authoritative: ${ORIGIN}/ja/privacy)
 - [About IDA (English)](https://ida.attention-alpha.com/about?lang=en)

@@ -338,3 +338,52 @@ export const CONTACT_JS = `document.querySelectorAll(".cform").forEach((f) => {
     if (code === "ok") { f.querySelectorAll("input[name=name],input[name=email],input[name=company],textarea").forEach((x) => (x.value = "")); }
   });
 });`;
+
+// About：創業者（署名は K.Y.）の言葉（一人称）。素材はユーザーとの対話から。経歴・学校・社名などの事実は足さないこと
+export const ABOUT = {
+  en: {
+    title: "About — Attention Alpha",
+    desc: "Why Attention Alpha exists: a note from our founder on people lighting each other up, and on AI that helps people meet instead of replacing each other.",
+    eyebrow: "About",
+    h1: "People light each other <em>up</em>.",
+    body: [
+      "I believe we are, above all, a species sparked by one another. Stefan Zweig called the rare hours when history turns <i>Sternstunden</i>, hours of the stars. Read closely, so many of them hinge on an encounter: a letter, a meeting, someone who said the right thing at the right moment. Like stars, people light each other up. In Japanese, the word for a human being, 人間, is written with two characters: <i>person</i> and <i>between</i>. I think who we become is decided in that space between us.",
+      "People used to say what they needed in public: on blogs, forums, social media and marketplaces. Without anyone planning it, that created chances for people to meet. Now more and more of it goes into private conversations with an AI: a coffee machine to buy, a ski trip with no one to go with, a designer to find. Someone else may have exactly the complementary need, and neither will ever know the other exists. How much we lose this way, I don’t know yet. It is a hypothesis to test, not a proven trend. But I would rather build in the other direction.",
+      "There is a popular picture of the future in which everyone talks only to their own AI. In Spike Jonze’s <i>Her</i>, a man falls in love with an operating system. The film is tender, but what stays with me is the city around him: crowds of people speaking softly into earpieces, each one alone. Sherry Turkle has a name for it: <i>alone together</i>. I don’t think that future is realistic, and I don’t think it is the one we should build. We are social animals. As long as there are good channels between people, there is reason for hope.",
+      "The attention mechanism at the heart of today’s AI taught machines to notice what matters. I want to point the same idea back at us: use AI to find a good reason for two people to meet, then step aside so they can speak for themselves. AI should find the opportunity, understand the conditions and take away the friction; the conversation, the experience, the work and the deal still belong to real people.",
+      "These ideas come from a mix of many books and films, and from Tokyo itself, a city of millions where two strangers finding each other still feels like a small miracle, as it does in <i>Lost in Translation</i>. Attention Alpha is still small: a lab and studio here. We build AI products, websites and GEO for clients, and bring what we learn back into our own products, starting with IDA.",
+      "If any of this resonates with you, I would be glad to hear from you.",
+    ],
+    cta: "Get in touch",
+  },
+  ja: {
+    title: "私たちについて — Attention Alpha",
+    desc: "Attention Alpha がなぜあるのか。人は互いに照らし合うということ、そして人の代わりではなく、人と人が出会うための AI について。創業者より。",
+    eyebrow: "私たちについて",
+    h1: "人は、人によって<em>灯る</em>。",
+    body: [
+      "人という種は、何よりも人と人との関わりによって動かされてきた。私はそう信じています。ツヴァイクは、歴史が動くまれな瞬間を「人類の星の時間」と呼びました。読み返すと、その多くはひとつの出会いにかかっています。一通の手紙、ある再会、ちょうどいいときに、ちょうどいい言葉をかけた誰か。星々のように、人は互いを照らし合います。日本語の「人間」は、「人」と「間」と書きます。私たちが何者になるかは、その「間」で決まるのだと思います。",
+      "かつて人は、ブログや掲示板、SNS、フリマアプリで、自分が何を求めているかを公に書いていました。誰が意図したわけでもなく、それが人と人が出会うきっかけにもなっていました。いまは、その多くが自分の AI との個人的な会話に向かっています。コーヒーメーカーを買いたい、スキーに行きたいけれど仲間がいない、デザイナーを探している。どこかに、ちょうど補い合える誰かがいるかもしれないのに、お互いにその存在を知らないまま。それでどれだけのものが失われるのか、まだわかりません。これは確かめるべき仮説であって、証明された傾向ではありません。それでも私は、反対の方向に向けてつくりたいと思っています。",
+      "いま、ひとつの未来像がよく語られます。誰もが自分の AI とだけ話し、人と人とは次第に言葉を交わさなくなっていく未来です。映画『her／世界でひとつの彼女』では、ひとりの男性が OS に恋をします。やさしい映画ですが、心に残るのは彼をとりまく街の風景です。大勢の人が、それぞれイヤホンに小さく語りかけ、ひとりで歩いている。シェリー・タークルは、それを「つながっているのに孤独」と呼びました。私は、それが現実的だとも、目指すべき方向だとも思いません。人は社会的な生き物です。人と人のあいだに、きちんと届く通り道がある限り、希望はあると考えています。",
+      "いまの AI の中心にあるアテンション（注意機構）は、機械に「何が大切か」に目を向けることを教えました。私は同じ考え方を、人に向け直したい。AI を使って、二人が出会うにふさわしい理由を見つけ、そのあとはそっと退いて、人が自分の言葉で話しはじめられるようにする。機会を見つけ、条件を理解し、摩擦を減らすのは AI の仕事。でも、最後の会話や体験、協力や取引は、本物の人どうしで。",
+      "この考え方は、たくさんの本や映画、そして東京という街そのものが混ざり合ってできています。何百万人もが暮らすのに、見知らぬ二人が出会うことがいまも小さな奇跡のように感じられる街。『ロスト・イン・トランスレーション』が描いたように。Attention Alpha はまだ小さな、この街のラボ兼スタジオです。お客さまの AI プロダクト開発や Web サイト、GEO をお手伝いしながら、そこで得た経験を、IDA をはじめとする自社のプロダクトに還元しています。",
+      "もし何か響くものがあれば、ぜひ声をかけてください。",
+    ],
+    cta: "お問い合わせ",
+  },
+  zh: {
+    title: "关于我们 — Attention Alpha",
+    desc: "Attention Alpha 为什么存在：创始人谈人与人如何彼此照亮，以及帮助人们相遇、而不是取代彼此的 AI。",
+    eyebrow: "关于我们",
+    h1: "人，因彼此而<em>闪耀</em>。",
+    body: [
+      "我相信，人类这个物种，首先是被彼此激发的。茨威格把历史转折的少数时刻称为“人类群星闪耀时”。仔细读下去，其中许多都系于一次相遇：一封信，一次会面，一个在恰当的时刻说出恰当话语的人。像群星一样，人与人互相照亮。日语里，“人间”写作“人”和“间”两个字。我想，我们会成为什么样的人，正是在这个“间”里决定的。",
+      "过去，人们会在博客、论坛、社交平台和二手平台上公开说出自己的需要。没有人刻意安排，这些行为却在无形中创造了人与人相遇的机会。现在，越来越多的需要只存在于人和自己的 AI 的对话里：想买一台咖啡机，想去滑雪却找不到伙伴，需要一位设计师。也许另一个人恰好有互补的需要，但双方并不知道彼此的存在。这样会失去多少，我还不知道——这是一个需要验证的假设，而不是已被证实的趋势。但我更愿意朝相反的方向去做。",
+      "现在流行着一种对未来的想象：每个人都只和自己的 AI 说话，人与人渐渐不再交流。电影《她》里，一个男人爱上了一个操作系统。那是一部温柔的电影，但最让我难忘的是他身边的城市：人群里每个人都对着耳机轻声说话，各自孤单。雪莉·特克尔给这种状态起了一个名字——“群体性孤独”。我不认为这样的未来是现实的，也不认为它是我们应该走的方向。人是社会性的动物。只要人与人之间还保有真正畅通的沟通渠道，人类就有希望。",
+      "今天 AI 的核心——注意力机制（attention），让机器学会了关注真正重要的东西。我想把同样的想法用回人身上：用 AI 去发现两个人值得相遇的理由，然后退到一旁，让人自己开口。发现机会、理解条件、减少摩擦，是 AI 的事；而最终的交流、体验、合作和交易，仍然由真实的人来完成。",
+      "这些想法，来自许多书和电影的混合，也来自东京这座城市本身：上千万人生活在这里，两个陌生人的相遇却依然像一个小小的奇迹，就像《迷失东京》里那样。Attention Alpha 现在还很小，是这座城市里的一个实验室兼工作室。我们为客户做 AI 产品开发、网站和 GEO，再把从中积累的经验用回我们自己的产品，从 IDA 开始。",
+      "如果这些话让你有所共鸣，欢迎来聊聊。",
+    ],
+    cta: "联系我们",
+  },
+};

@@ -1,7 +1,8 @@
 import home from "./home.html";
 import doc from "./doc.html";
-import { PRIVACY, CONTACT, EMAIL, contactBlock, CONTACT_JS } from "./i18n-doc.js";
+import { PRIVACY, CONTACT, ABOUT, EMAIL, contactBlock, CONTACT_JS } from "./i18n-doc.js";
 import { handleContact } from "./contact-api.js";
+import { langMenu, LANG_CSS, LANG_JS } from "./langmenu.js";
 import { FONT_FILES, FONT_CSS, FONT_PRELOAD } from "./fonts.gen.js";
 import { AA_MARK } from "./mark.js";
 import { LANGS, COMMON, HOME } from "./i18n.js";
@@ -17,9 +18,10 @@ const IDA_MARK = `<svg class="ida-mark" viewBox="${MARK_VIEWBOX}" aria-hidden="t
 const IDA_LEFT = `<svg class="bq-l" viewBox="${LEFT_VIEWBOX}" preserveAspectRatio="none" aria-hidden="true"><path d="${LEFT_BRACKET}" fill="var(--ida-ink)"/></svg>`;
 const IDA_RIGHT = `<svg class="bq-r" viewBox="${RIGHT_VIEWBOX}" preserveAspectRatio="none" aria-hidden="true"><path d="${RIGHT_BRACKET}" fill="var(--ida-ink)"/></svg>`;
 
-// 無料GEO診断（geo.attention-alpha.com）。言語ごとのパスは / ・ /ja ・ /zh
+// 無料GEO診断（geo.attention-alpha.com）
 const GEO_ORIGIN = "https://geo.attention-alpha.com";
-const geoPath = (lang, p = "") => GEO_ORIGIN + (lang === "en" ? p || "/" : `/${lang}${p}`);
+// 言語ごとのパスは /en ・ /ja ・ /zh（GEO 側はブラウザの言語よりパスの言語を優先する）
+const geoPath = (lang, p = "") => `${GEO_ORIGIN}/${lang}${p}`;
 // Alpha Sign。正式版（認定タイムスタンプ・電子署名つき）ができるまでは、デモ版（preview-sign）を案内する
 // 言語ごとのパスは /en ・ /ja ・ /zh、試用申請は #apply。正式版ができたら https://sign.attention-alpha.com に
 const SIGN_ORIGIN = "https://preview-sign.attention-alpha.com";
@@ -37,7 +39,7 @@ const sub = (s, k, v) => s.split(k).join(v); // 置換文字列中の $ を特�
 
 function render(html, dict, lang, page, body = "") {
   const href = (l) => (prefix(l) + page) || "/";
-  let out = [["{{BODY}}", body], ["{{FONTS}}", FONTS(lang)], ["{{CONTACT}}", contactBlock(lang, (prefix(lang) + page) || "/", geoPath(lang, "/contact"), signPath(lang, "#apply"))], ["{{CONTACT_JS}}", CONTACT_JS]].reduce((h, [k, v]) => sub(h, k, v), html)
+  let out = [["{{BODY}}", body], ["{{FONTS}}", FONTS(lang)], ["{{CONTACT}}", contactBlock(lang, (prefix(lang) + page) || "/", geoPath(lang, "/contact"), signPath(lang, "#apply"))], ["{{CONTACT_JS}}", CONTACT_JS], ["{{LANG_MENU}}", langMenu(lang, href)], ["{{LANG_CSS}}", LANG_CSS], ["{{LANG_JS}}", LANG_JS]].reduce((h, [k, v]) => sub(h, k, v), html)
     .replaceAll("{{AA_MARK}}", AA_MARK).replaceAll("{{IDA_MARK}}", IDA_MARK)
     .replaceAll("{{IDA_LEFT}}", IDA_LEFT).replaceAll("{{IDA_RIGHT}}", IDA_RIGHT)
     .replaceAll("{{SEO}}", seoHead({ lang, page, title: dict[lang].title, desc: dict[lang].desc, homeDesc: HOME[lang].desc }))
@@ -52,10 +54,13 @@ function render(html, dict, lang, page, body = "") {
     if (v === undefined) throw new Error(`missing i18n key ${lang}.${k}`);
     return v;
   });
-  return out.replaceAll("{{privacy}}", prefix(lang) + "/privacy").replaceAll("{{contact}}", prefix(lang) + "/contact");
+  return out.replaceAll("{{privacy}}", prefix(lang) + "/privacy").replaceAll("{{contact}}", prefix(lang) + "/contact").replaceAll("{{about}}", prefix(lang) + "/about");
 }
 
 const PRIVACY_BODY = (lang) => `<p class="meta">{{t:updated}}</p><div class="prose">${sub(sub(PRIVACY[lang].body, "<table>", '<div class="table"><table>'), "</table>", "</table></div>")}</div>`;
+const ABOUT_BODY = (lang) => `<div class="letter">${ABOUT[lang].body.map((p) => `<p>${p}</p>`).join("")}</div>
+      <p class="sign" lang="en">— K.Y.</p>
+      <a class="btn ghost" href="${prefix(lang) || "/"}#contact">{{t:cta}} <span aria-hidden="true">→</span></a>`;
 const CONTACT_BODY = `<p class="lead">{{t:lead}}</p>
       <div class="cblock">{{CONTACT}}</div>`;
 
@@ -63,6 +68,7 @@ const PAGES = {};
 for (const lang of LANGS) {
   PAGES[(prefix(lang) || "") + "/" === "/" ? "/" : prefix(lang)] = render(home, HOME, lang, "");
   PAGES[prefix(lang) + "/privacy"] = render(doc, PRIVACY, lang, "/privacy", PRIVACY_BODY(lang));
+  PAGES[prefix(lang) + "/about"] = render(doc, ABOUT, lang, "/about", ABOUT_BODY(lang));
   PAGES[prefix(lang) + "/contact"] = render(doc, CONTACT, lang, "/contact", CONTACT_BODY);
 }
 PAGES["/"] = render(home, HOME, "en", "");
@@ -126,7 +132,7 @@ export default {
     }
     const geo = { "/geo": "en", "/en/geo": "en", "/ja/geo": "ja", "/zh/geo": "zh" }[path];
     if (geo) return Response.redirect(geoPath(geo), 301);
-    if (path === "/en/privacy" || path === "/en/contact") return Response.redirect(new URL(path.slice(3), url).toString(), 301);
+    if (path === "/en/privacy" || path === "/en/contact" || path === "/en/about") return Response.redirect(new URL(path.slice(3), url).toString(), 301);
     if (path === "/en" || path === "/en/ida") return Response.redirect(new URL(path.slice(3) || "/", url).toString(), 301);
     if (path === "/" || path === "/ida") {
       const lang = preferredLang(request);

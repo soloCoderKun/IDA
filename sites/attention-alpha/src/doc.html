@@ -31,15 +31,14 @@
   .wrap { width: var(--page); margin: 0 auto; }
   .eyebrow { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
 
-  header.top { padding: 22px 0; }
+  header.top { padding: 14px 0; }
   header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
   .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
   .aa-mark { width: 30px; height: 30px; }
   .brand-name { font-family: var(--serif); font-size: 21px; letter-spacing: .01em; }
-  .langs { display: flex; gap: 12px; }
-  .langs a { text-decoration: none; font-size: 13px; color: var(--ink-soft); }
-  .langs a:hover { color: var(--ink); }
-  .langs a[aria-current="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--rose); }
+  header.top .aa-mark { width: 26px; height: 26px; }
+  header.top .brand-name { font-size: 19px; }
+{{LANG_CSS}}
 
   main { padding: 120px 0 160px; }
   .doc { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 56px; }
@@ -97,6 +96,14 @@
   .copy.done { border-color: var(--rose); color: var(--rose); }
   @media (max-width: 860px) { .cform .grid { grid-template-columns: 1fr; } }
 
+  /* About：手紙のように読む */
+  .letter { margin-top: 44px; }
+  .letter p { font-size: 17px; line-height: 2; color: var(--ink-soft); max-width: 36em; margin: 0 0 1.4em; }
+  html:lang(en) .letter p { line-height: 1.85; }
+  .letter p:first-child { color: var(--ink); }
+  .sign { font-family: var(--serif); font-style: italic; font-size: 24px; color: var(--ink); margin: 40px 0 48px; }
+  .btn.ghost { background: transparent; color: var(--ink); border-color: #c9c6c2; text-decoration: none; }
+  .btn.ghost:hover { border-color: var(--ink); }
   footer { border-top: 1px solid var(--line); padding: 36px 0 44px; }
   footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
   footer .brand-name { font-size: 18px; color: var(--ink); }
@@ -114,11 +121,7 @@
 <header class="top">
   <div class="wrap">
     <a class="brand" href="{{home}}" aria-label="Attention Alpha">{{AA_MARK}}<span class="brand-name">Attention Alpha</span></a>
-    <div class="langs" aria-label="Language">
-      <a href="{{href:en}}" hreflang="en" lang="en" data-lang="en" {{cur:en}}>EN</a>
-      <a href="{{href:ja}}" hreflang="ja" lang="ja" data-lang="ja" {{cur:ja}}>日本語</a>
-      <a href="{{href:zh}}" hreflang="zh" lang="zh" data-lang="zh" {{cur:zh}}>中文</a>
-    </div>
+    {{LANG_MENU}}
   </div>
 </header>
 
@@ -136,6 +139,7 @@
   <div class="wrap">
     <a class="brand" href="{{home}}">{{AA_MARK}}<span class="brand-name">Attention Alpha</span></a>
     <nav class="flinks" aria-label="Footer">
+      <a href="{{about}}">{{t:fabout}}</a>
       <a href="{{privacy}}">{{t:fprivacy}}</a>
       <a href="{{privacy}}#cookies">{{t:fcookies}}</a>
       <a href="{{contact}}">{{t:fcontact}}</a>
@@ -144,7 +148,7 @@
   </div>
 </footer>
 <script>
-document.querySelectorAll(".langs a").forEach((a) => a.addEventListener("click", () => { document.cookie = "aa_lang=" + a.dataset.lang + "; path=/; max-age=31536000; samesite=lax"; }));
+{{LANG_JS}}
 {{CONTACT_JS}}
 document.querySelectorAll(".copy").forEach((b) => b.addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = b.dataset.done; b.classList.add("done"); setTimeout(() => { b.textContent = b.dataset.label; b.classList.remove("done"); }, 2000); } catch (e) {}
