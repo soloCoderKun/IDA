@@ -1,6 +1,6 @@
 import home from "./home.html";
 import doc from "./doc.html";
-import { PRIVACY, CONTACT, EMAIL, contactBlock, CONTACT_JS } from "./i18n-doc.js";
+import { PRIVACY, CONTACT, ABOUT, EMAIL, contactBlock, CONTACT_JS } from "./i18n-doc.js";
 import { handleContact } from "./contact-api.js";
 import { FONT_FILES, FONT_CSS, FONT_PRELOAD } from "./fonts.gen.js";
 import { AA_MARK } from "./mark.js";
@@ -19,7 +19,8 @@ const IDA_RIGHT = `<svg class="bq-r" viewBox="${RIGHT_VIEWBOX}" preserveAspectRa
 
 // 無料GEO診断（geo.attention-alpha.com）。言語ごとのパスは / ・ /ja ・ /zh
 const GEO_ORIGIN = "https://geo.attention-alpha.com";
-const geoPath = (lang, p = "") => GEO_ORIGIN + (lang === "en" ? p || "/" : `/${lang}${p}`);
+// 英語版は ?lang=en を明示する（GEO 側はブラウザの言語より明示した言語を優先する）
+const geoPath = (lang, p = "") => GEO_ORIGIN + (lang === "en" ? `${p || "/"}?lang=en` : `/${lang}${p}`);
 // Alpha Sign。正式版（認定タイムスタンプ・電子署名つき）ができるまでは、デモ版（preview-sign）を案内する
 // 言語ごとのパスは /en ・ /ja ・ /zh、試用申請は #apply。正式版ができたら https://sign.attention-alpha.com に
 const SIGN_ORIGIN = "https://preview-sign.attention-alpha.com";
@@ -52,10 +53,13 @@ function render(html, dict, lang, page, body = "") {
     if (v === undefined) throw new Error(`missing i18n key ${lang}.${k}`);
     return v;
   });
-  return out.replaceAll("{{privacy}}", prefix(lang) + "/privacy").replaceAll("{{contact}}", prefix(lang) + "/contact");
+  return out.replaceAll("{{privacy}}", prefix(lang) + "/privacy").replaceAll("{{contact}}", prefix(lang) + "/contact").replaceAll("{{about}}", prefix(lang) + "/about");
 }
 
 const PRIVACY_BODY = (lang) => `<p class="meta">{{t:updated}}</p><div class="prose">${sub(sub(PRIVACY[lang].body, "<table>", '<div class="table"><table>'), "</table>", "</table></div>")}</div>`;
+const ABOUT_BODY = (lang) => `<div class="letter">${ABOUT[lang].body.map((p) => `<p>${p}</p>`).join("")}</div>
+      <p class="sign" lang="en">— KUN</p>
+      <a class="btn ghost" href="${prefix(lang) || "/"}#contact">{{t:cta}} <span aria-hidden="true">→</span></a>`;
 const CONTACT_BODY = `<p class="lead">{{t:lead}}</p>
       <div class="cblock">{{CONTACT}}</div>`;
 
@@ -63,6 +67,7 @@ const PAGES = {};
 for (const lang of LANGS) {
   PAGES[(prefix(lang) || "") + "/" === "/" ? "/" : prefix(lang)] = render(home, HOME, lang, "");
   PAGES[prefix(lang) + "/privacy"] = render(doc, PRIVACY, lang, "/privacy", PRIVACY_BODY(lang));
+  PAGES[prefix(lang) + "/about"] = render(doc, ABOUT, lang, "/about", ABOUT_BODY(lang));
   PAGES[prefix(lang) + "/contact"] = render(doc, CONTACT, lang, "/contact", CONTACT_BODY);
 }
 PAGES["/"] = render(home, HOME, "en", "");
@@ -126,7 +131,7 @@ export default {
     }
     const geo = { "/geo": "en", "/en/geo": "en", "/ja/geo": "ja", "/zh/geo": "zh" }[path];
     if (geo) return Response.redirect(geoPath(geo), 301);
-    if (path === "/en/privacy" || path === "/en/contact") return Response.redirect(new URL(path.slice(3), url).toString(), 301);
+    if (path === "/en/privacy" || path === "/en/contact" || path === "/en/about") return Response.redirect(new URL(path.slice(3), url).toString(), 301);
     if (path === "/en" || path === "/en/ida") return Response.redirect(new URL(path.slice(3) || "/", url).toString(), 301);
     if (path === "/" || path === "/ida") {
       const lang = preferredLang(request);

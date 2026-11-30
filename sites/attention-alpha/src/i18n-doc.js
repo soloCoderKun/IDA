@@ -338,3 +338,49 @@ export const CONTACT_JS = `document.querySelectorAll(".cform").forEach((f) => {
     if (code === "ok") { f.querySelectorAll("input[name=name],input[name=email],input[name=company],textarea").forEach((x) => (x.value = "")); }
   });
 });`;
+
+// About：創業者 KUN の言葉（一人称）。素材はユーザーとの対話から。経歴・学校・社名などの事実は足さないこと
+export const ABOUT = {
+  en: {
+    title: "About — Attention Alpha",
+    desc: "Why Attention Alpha exists: a note from KUN on people lighting each other up, and on AI that helps people meet instead of replacing each other.",
+    eyebrow: "About",
+    h1: "People light each other <em>up</em>.",
+    body: [
+      "I believe we are, above all, a species sparked by one another. Like stars, people light each other up: a conversation, a stranger’s question, a small push from a friend. New possibilities come out of that light. In Japanese, the word for a human being, 人間, is written with two characters: <i>person</i> and <i>between</i>. I think who we become is decided in that space between us.",
+      "There is a popular picture of the future in which everyone talks only to their own AI. The AI sits at the center, answers everything, and people slowly stop talking to each other. I don’t think that future is realistic, and I don’t think it is the one we should build. We are social animals. As long as there are good channels between people, there is reason for hope.",
+      "The attention mechanism at the heart of today’s AI taught machines to notice what matters. I want to point the same idea back at us: use AI to find a good reason for two people to meet, then step aside so they can speak for themselves. Attention, turned back toward each other.",
+      "The ideas behind this company come from a mix of many books and films. Attention Alpha is still small: a lab and studio in Tokyo. We build AI products, websites and GEO for clients, and bring what we learn back into our own products, starting with IDA.",
+      "If any of this resonates with you, I would be glad to hear from you.",
+    ],
+    cta: "Get in touch",
+  },
+  ja: {
+    title: "私たちについて — Attention Alpha",
+    desc: "Attention Alpha がなぜあるのか。人は互いに照らし合うということ、そして人の代わりではなく、人と人が出会うための AI について。創業者 KUN より。",
+    eyebrow: "私たちについて",
+    h1: "人は、人によって<em>灯る</em>。",
+    body: [
+      "人という種は、何よりも人と人との関わりによって動かされてきた。私はそう信じています。星々のように、人は互いを照らし合います。ひとつの会話、見知らぬ誰かの問い、友人のささやかな後押し。その光のなかから、新しい可能性が生まれてきました。日本語の「人間」は、「人」と「間」と書きます。私たちが何者になるかは、その「間」で決まるのだと思います。",
+      "いま、ひとつの未来像がよく語られます。誰もが自分の AI とだけ話し、AI が中心になり、人と人とは次第に言葉を交わさなくなっていく未来です。私は、それが現実的だとも、目指すべき方向だとも思いません。人は社会的な生き物です。人と人のあいだに、きちんと届く通り道がある限り、希望はあると考えています。",
+      "いまの AI の中心にあるアテンション（注意機構）は、機械に「何が大切か」に目を向けることを教えました。私は同じ考え方を、人に向け直したい。AI を使って、二人が出会うにふさわしい理由を見つけ、そのあとはそっと退いて、人が自分の言葉で話しはじめられるようにする。人の注意を、もう一度お互いへ。",
+      "この会社の考え方は、たくさんの本や映画が混ざり合ってできています。Attention Alpha はまだ小さな、東京のラボ兼スタジオです。お客さまの AI プロダクト開発や Web サイト、GEO をお手伝いしながら、そこで得た経験を、IDA をはじめとする自社のプロダクトに還元しています。",
+      "もし何か響くものがあれば、ぜひ声をかけてください。",
+    ],
+    cta: "お問い合わせ",
+  },
+  zh: {
+    title: "关于我们 — Attention Alpha",
+    desc: "Attention Alpha 为什么存在：创始人 KUN 谈人与人如何彼此照亮，以及帮助人们相遇、而不是取代彼此的 AI。",
+    eyebrow: "关于我们",
+    h1: "人，因彼此而<em>闪耀</em>。",
+    body: [
+      "我相信，人类这个物种，首先是被彼此激发的。像群星一样，人与人互相照亮：一次交谈，一个陌生人的提问，朋友轻轻推你一把。新的可能，就从这些光里产生。日语里，“人间”写作“人”和“间”两个字。我想，我们会成为什么样的人，正是在这个“间”里决定的。",
+      "现在流行着一种对未来的想象：每个人都只和自己的 AI 说话，AI 成为中心，人与人渐渐不再交流。我不认为这样的未来是现实的，也不认为它是我们应该走的方向。人是社会性的动物。只要人与人之间还保有真正畅通的沟通渠道，人类就有希望。",
+      "今天 AI 的核心——注意力机制（attention），让机器学会了关注真正重要的东西。我想把同样的想法用回人身上：用 AI 去发现两个人值得相遇的理由，然后退到一旁，让人自己开口。把注意力，重新放回彼此身上。",
+      "这家公司的理念，来自许多书和电影的混合。Attention Alpha 现在还很小，是东京的一个实验室兼工作室。我们为客户做 AI 产品开发、网站和 GEO，再把从中积累的经验用回我们自己的产品，从 IDA 开始。",
+      "如果这些话让你有所共鸣，欢迎来聊聊。",
+    ],
+    cta: "联系我们",
+  },
+};

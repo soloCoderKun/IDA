@@ -97,6 +97,14 @@
   .copy.done { border-color: var(--rose); color: var(--rose); }
   @media (max-width: 860px) { .cform .grid { grid-template-columns: 1fr; } }
 
+  /* About：手紙のように読む */
+  .letter { margin-top: 44px; }
+  .letter p { font-size: 17px; line-height: 2; color: var(--ink-soft); max-width: 36em; margin: 0 0 1.4em; }
+  html:lang(en) .letter p { line-height: 1.85; }
+  .letter p:first-child { color: var(--ink); }
+  .sign { font-family: var(--serif); font-style: italic; font-size: 24px; color: var(--ink); margin: 40px 0 48px; }
+  .btn.ghost { background: transparent; color: var(--ink); border-color: #c9c6c2; text-decoration: none; }
+  .btn.ghost:hover { border-color: var(--ink); }
   footer { border-top: 1px solid var(--line); padding: 36px 0 44px; }
   footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
   footer .brand-name { font-size: 18px; color: var(--ink); }
@@ -136,6 +144,7 @@
   <div class="wrap">
     <a class="brand" href="{{home}}">{{AA_MARK}}<span class="brand-name">Attention Alpha</span></a>
     <nav class="flinks" aria-label="Footer">
+      <a href="{{about}}">{{t:fabout}}</a>
       <a href="{{privacy}}">{{t:fprivacy}}</a>
       <a href="{{privacy}}#cookies">{{t:fcookies}}</a>
       <a href="{{contact}}">{{t:fcontact}}</a>

@@ -67,6 +67,8 @@
   .hero-copy h1:lang(ja), .hero-copy h1:lang(zh) { font-size: clamp(36px, 5.4vw, 72px); line-height: 1.3; letter-spacing: .02em; max-width: none; }
   .hero-copy h1 em { font-style: italic; color: var(--rose); }
   .hero-copy p { margin: 0; max-width: 40ch; color: var(--ink-soft); font-size: 17px; }
+  /* 何をしている会社か（h1・lede より小さく、静かに） */
+  .hero-copy p.what { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); max-width: 46ch; font-size: 13px; letter-spacing: .02em; color: var(--muted); }
   .cue { display: inline-flex; align-items: center; gap: 12px; margin-top: 30px; font-size: 13px; color: var(--muted); text-decoration: none; }
   .cue i { width: 1px; height: 30px; background: linear-gradient(var(--muted), transparent); animation: cue 2.4s ease-in-out infinite; transform-origin: top; }
   @keyframes cue { 0%, 100% { transform: scaleY(.4); } 50% { transform: scaleY(1); } }
@@ -196,6 +198,10 @@
   .flinks a { text-decoration: none; color: var(--ink-soft); }
   .flinks a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--rose); }
   .studio-cta { margin-top: 48px; }
+  .statement p.aboutlink { margin-top: 40px; font-size: 15px; }
+  .aboutlink a { text-decoration: none; color: var(--ink); border-bottom: 1px solid var(--rose); padding-bottom: 3px; }
+  .aboutlink a:hover span { margin-left: 4px; }
+  .aboutlink span { transition: margin .2s ease; }
   section.contact { border-top: 1px solid var(--line); }
   .cblock { margin-top: 56px; }
   /* お問い合わせフォーム（ホームと /contact で共通） */
@@ -326,6 +332,7 @@
         <a href="#ida">IDA</a>
         <a href="#future">{{t:nav3}}</a>
         <a href="#studio">{{t:nav2}}</a>
+        <a href="{{about}}">{{t:fabout}}</a>
         <a href="#contact">{{t:fcontact}}</a>
       </nav>
       <div class="langs" aria-label="Language">
@@ -346,6 +353,7 @@
       <span class="eyebrow">{{t:eyebrow}}</span>
       <h1 lang="en">{{t:h1}}</h1>
       <p>{{t:lede}}</p>
+      <p class="what">{{t:what}}</p>
       <a class="cue" href="#thesis"><i></i>{{t:cue}}</a>
     </div>
     <button class="skip" id="skip" type="button">{{t:skip}}</button>
@@ -372,6 +380,7 @@
         <canvas id="morphCanvas" aria-hidden="true"></canvas>
         <figcaption><span class="cap a on">{{t:diagA}}</span><span class="cap b">{{t:diagB}}</span></figcaption>
       </figure>
+      <p class="reveal aboutlink"><a href="{{about}}">{{t:aboutlink}} <span aria-hidden="true">→</span></a></p>
     </div>
   </div>
   <div class="wrap rows">
@@ -468,6 +477,7 @@
   <div class="wrap">
     <a class="brand" href="{{home}}">{{AA_MARK}}<span class="brand-name">Attention Alpha</span></a>
     <nav class="flinks" aria-label="Footer">
+      <a href="{{about}}">{{t:fabout}}</a>
       <a href="{{privacy}}">{{t:fprivacy}}</a>
       <a href="{{privacy}}#cookies">{{t:fcookies}}</a>
       <a href="{{contact}}">{{t:fcontact}}</a>

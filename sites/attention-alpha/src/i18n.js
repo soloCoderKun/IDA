@@ -4,13 +4,15 @@
 export const LANGS = ["en", "ja", "zh"];
 
 export const COMMON = {
-  en: { fonts: "", lost: "This page drifted out of attention.", lostHome: "Home", fprivacy: "Privacy", fcookies: "Cookies", fcontact: "Contact", copyright: "© 2026 Attention Alpha" },
-  ja: { fonts: "", lost: "このページは、注意の外へ漂っていきました。", lostHome: "ホームへ", fprivacy: "プライバシー", fcookies: "Cookie", fcontact: "お問い合わせ", copyright: "© 2026 Attention Alpha" },
-  zh: { fonts: "&family=Noto+Serif+SC:wght@400;500&family=Noto+Sans+SC:wght@400;500", lost: "这个页面飘出了注意力之外。", lostHome: "回到首页", fprivacy: "隐私政策", fcookies: "Cookie", fcontact: "联系我们", copyright: "© 2026 Attention Alpha" },
+  en: { fonts: "", lost: "This page drifted out of attention.", lostHome: "Home", fprivacy: "Privacy", fcookies: "Cookies", fcontact: "Contact", fabout: "About", copyright: "© 2026 Attention Alpha" },
+  ja: { fonts: "", lost: "このページは、注意の外へ漂っていきました。", lostHome: "ホームへ", fprivacy: "プライバシー", fcookies: "Cookie", fcontact: "お問い合わせ", fabout: "私たちについて", copyright: "© 2026 Attention Alpha" },
+  zh: { fonts: "&family=Noto+Serif+SC:wght@400;500&family=Noto+Sans+SC:wght@400;500", lost: "这个页面飘出了注意力之外。", lostHome: "回到首页", fprivacy: "隐私政策", fcookies: "Cookie", fcontact: "联系我们", fabout: "关于我们", copyright: "© 2026 Attention Alpha" },
 };
 
 export const HOME = {
   en: {
+    what: "AI product development, GEO (optimization for AI search), and our own AI products.",
+    aboutlink: "Why we started: a note from KUN",
     signl: "See the demo",
     toolsh: "Our tools",
     geon: "Free GEO report",
@@ -88,6 +90,8 @@ export const HOME = {
     sdp: "Be found by search engines and by AI assistants: structured content, technical SEO and generative engine optimization.",
   },
   ja: {
+    what: "AIプロダクト開発、AI検索への最適化（GEO）、そして自社のAIプロダクト。",
+    aboutlink: "なぜ、はじめたのか。創業者 KUN より",
     signl: "デモ版を見る",
     toolsh: "私たちのツール",
     geon: "無料GEO診断",
@@ -165,6 +169,8 @@ export const HOME = {
     sdp: "検索エンジンにも、AIアシスタントにも見つけてもらう。構造化されたコンテンツ、テクニカルSEO、生成AI向けの最適化（GEO）。",
   },
   zh: {
+    what: "AI 产品开发、AI 搜索优化（GEO），以及我们自己的 AI 产品。",
+    aboutlink: "我们为什么开始：创始人 KUN 的话",
     signl: "查看演示版",
     toolsh: "我们的工具",
     geon: "免费 GEO 报告",

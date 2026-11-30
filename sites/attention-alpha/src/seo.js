@@ -9,7 +9,7 @@ const LOCALE = { en: "en_US", ja: "ja_JP", zh: "zh_CN" };
 const HREFLANG = { en: "en", ja: "ja", zh: "zh-Hans" };
 
 /** 公開しているページ（sitemap と hreflang の元） */
-export const PAGES_LIST = ["", "/contact", "/privacy"];
+export const PAGES_LIST = ["", "/about", "/contact", "/privacy"];
 
 const text = (s) => s.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&nbsp;/g, " ");
 const attr = (s) => s.replace(/"/g, "&quot;");
@@ -22,6 +22,7 @@ const ORG = (lang, desc) => ({
   logo: { "@type": "ImageObject", url: `${ORIGIN}/logo.png`, width: 512, height: 512 },
   image: `${ORIGIN}/og.png`,
   slogan: "Attention is all we have.",
+  founder: { "@type": "Person", name: "KUN" },
   email: "hello@attention-alpha.com",
   contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: "hello@attention-alpha.com" },
   description: desc,
@@ -34,7 +35,7 @@ function jsonld(lang, page, title, desc, homeDesc) {
   const graph = [
     ORG(lang, homeDesc),
     { "@type": "WebSite", "@id": `${ORIGIN}/#website`, url: ORIGIN + "/", name: "Attention Alpha", inLanguage: LANGS.map((l) => HREFLANG[l]), publisher: { "@id": `${ORIGIN}/#org` } },
-    { "@type": "WebPage", "@id": url + "#page", url, name: title, description: desc, inLanguage: HREFLANG[lang], isPartOf: { "@id": `${ORIGIN}/#website` }, ...(page === "/ida" ? { about: { "@id": `${ORIGIN}/ida#app` } } : { about: { "@id": `${ORIGIN}/#org` } }) },
+    { "@type": page === "/about" ? "AboutPage" : "WebPage", "@id": url + "#page", url, name: title, description: desc, inLanguage: HREFLANG[lang], isPartOf: { "@id": `${ORIGIN}/#website` }, ...(page === "/ida" ? { about: { "@id": `${ORIGIN}/ida#app` } } : { about: { "@id": `${ORIGIN}/#org` } }) },
   ];
   if (page === "/ida") {
     graph.push({
@@ -147,6 +148,7 @@ Alongside our own products, we work with teams on:
 - [Home (English)](${ORIGIN}/)
 - [ホーム（日本語）](${ORIGIN}/ja)
 - [首页（中文）](${ORIGIN}/zh)
+- [About](${ORIGIN}/about) — why Attention Alpha exists, a note from the founder, KUN
 - [Contact](${ORIGIN}/contact) — contact form, or email hello@attention-alpha.com
 - [Privacy Policy](${ORIGIN}/privacy) (Japanese version authoritative: ${ORIGIN}/ja/privacy)
 - [About IDA (English)](https://ida.attention-alpha.com/about?lang=en)
