@@ -68,11 +68,27 @@ p{margin:0 0 10px}
 @media (prefers-reduced-motion:reduce){.fade{animation:none}}
 footer{margin-top:22px;font-size:13px;color:var(--soft)}
 footer details{margin-top:6px}
+.tr{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(46,51,80,.82);color:#F4ECD8;opacity:0;transition:opacity .45s;pointer-events:none}
+.tr.on{opacity:1}
+.tr b{font-size:30px;letter-spacing:.2em}
+.tr span{font-family:Silkscreen,monospace;font-size:14px;color:#F3C969;margin-top:4px}
+.clock{display:flex;align-items:baseline;font-family:Silkscreen,monospace;font-size:44px;line-height:1}
+.clock small{font-family:inherit;font-size:16px;margin-left:4px}
+.stn{margin-left:auto;font-family:-apple-system,"PingFang SC",sans-serif;font-size:15px;color:var(--soft)}
+.log{list-style:none;padding:0;margin:10px 0 0;min-height:6.5em}
+.log li{padding:3px 0;font-size:15px;animation:f .4s ease-out}
+.log li b{font-family:Silkscreen,monospace;font-size:12px;color:var(--soft);font-weight:400;margin-right:4px}
+.log li:nth-child(2){opacity:.7}.log li:nth-child(3){opacity:.5}.log li:nth-child(4){opacity:.35}.log li:nth-child(5){opacity:.2}
+.askc{border-top:3px solid var(--ink);margin-top:10px;padding-top:10px;animation:f .35s ease-out}
+.ctl{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.mini{font:inherit;font-size:14px;font-weight:600;background:var(--paper);color:var(--ink);border:2px solid var(--ink);padding:8px 12px;min-height:40px;cursor:pointer}
+.scene{cursor:pointer}
+.scene canvas.gl{image-rendering:auto;pointer-events:none}
 </style>
 
 <div class="wrap">
   <div class="top"><div class="mark">RELIFE<small>人生 · 原型（暂定名）</small></div><div class="tiny" id="code"></div></div>
-  <div class="scene"><canvas id="sc" width="180" height="112"></canvas></div>
+  <div class="scene" id="scene"><canvas id="sc" width="180" height="112"></canvas><canvas id="gl" class="gl"></canvas><div class="tr" id="tr"></div></div>
   <div id="view"><div class="card"><h1>一个普通的晚上</h1><p>你坐在自己的房间里，打开了一台「假如机」。</p></div></div>
   <footer>
     原型，仅用于讨论玩法和感受。中国内地的统计数字是公开数据摘录，需要复核；收入、花销、健康系数是原型参数，不是统计数据。
@@ -138,13 +154,14 @@ function drawRoom(){
   rect('#F3C969',140,44,10,6);rect('#C8A35F',144,50,2,12);g.globalAlpha=.18;rect('#F3C969',112,40,66,30);g.globalAlpha=1;
   rect('#9CC3D5',112,50,20,12);rect('#3B3540',111,49,22,1);rect('#3B3540',120,62,4,2);
   spr('adult',112,58,pal('#3B3540','#C8604E'));rect('#6B6070',108,72,22,4);rect('#6B6070',110,76,3,10);
+  LIGHT={glows:[{x:145,y:47,r:34,a:.75},{x:122,y:56,r:14,a:.35,c:'#9CC3D5'}],threads:[],sun:{x:44,y:30,r:30,a:.25,c:'#9AA6C8'}};
   lives.forEach(function(l,i){rect(['#F4ECD8','#E6D9BC','#C9B793'][i%3],20+i*9,64-(i%2)*2,7,9);rect('#3B3540',20+i*9,64-(i%2)*2,7,1)});
 }
 function drawLife(){
-  var st=STAGES[S.stage],sky=SKY[S.stage];
+  var sky=skyAt(S.age);
   rect(sky,0,0,180,112);
   var r=sub('land');
-  if(S.urban){for(var i=0;i<9;i++){var h=18+(r()*34|0),w=12+(r()*10|0),x=i*21-4;rect(S.stage>=6?'#3C5F7D':'#B8C4CC',x,74-h,w,h);for(var y=78-h;y<70;y+=6)for(var xx=x+2;xx<x+w-2;xx+=4)rect(S.stage>=6?'#F3C969':'#EEF2F3',xx,y,2,2)}}
+  if(S.urban){for(var i=0;i<9;i++){var h=18+(r()*34|0),w=12+(r()*10|0),x=i*21-4;rect(S.age>=62?'#3C5F7D':'#B8C4CC',x,74-h,w,h);for(var y=78-h;y<70;y+=6)for(var xx=x+2;xx<x+w-2;xx+=4)rect(S.age>=62?'#F3C969':'#EEF2F3',xx,y,2,2)}}
   else{rect('#A9C47F',0,62,180,14);for(var j=0;j<6;j++){var tx=(r()*170|0);rect('#3F6248',tx,48,8,12);rect('#6E4630',tx+3,60,2,6)}rect('#C8A35F',0,70,180,4)}
   if(S.path==='shop'||S.path==='travel'){rect('#5E8FAF',0,66,180,10)}
   rect('#9B7048',0,76,180,36);rect('#6E9A5A',0,76,180,3);
@@ -159,12 +176,28 @@ function drawLife(){
   if(S.partner)ppl.push({who:'partner',c:S.partner.close,side:1,sp:'adult',p:pal('#6E4630','#6E9A5A')});
   S.kids.forEach(function(k,i){ppl.push({who:'kid',c:k.close,side:i%2?-1:1,sp:S.age-k.born>=18?'adult':'kid',p:pal('#3B3540','#F3C969'),i:i})});
   if(S.friends>0)ppl.push({who:'friend',c:S.friends,side:1,sp:'adult',p:pal('#9B7048','#7A84A8')});
-  var used={'-1':0,'1':0};
-  ppl.forEach(function(q){var n=used[q.side]++;var dist=14+n*11+(100-q.c)*0.62;var x=q.side<0?mx-dist:mx+dist;var hh=SPR[q.sp].length;var a=q.c<20?.45:1;spr(q.sp,Math.round(x),base-hh,q.p,q.c<30&&q.side>0,a)});
+  var used={'-1':0,'1':0},th=[];
+  ppl.forEach(function(q){var n=used[q.side]++;var dist=14+n*11+(100-q.c)*0.62;var x=q.side<0?mx-dist:mx+dist;var hh=SPR[q.sp].length;var a=q.c<20?.45:1;spr(q.sp,Math.round(x),base-hh,q.p,q.c<30&&q.side>0,a);if(q.c>35)th.push({x1:mx+6,y1:base-h*0.55,x2:Math.round(x)+SPR[q.sp][0].length/2,y2:base-hh*0.55,a:(q.c-35)/65})});
+  var sunA=S.age<62?.55:.25;LIGHT={threads:th,glows:[{x:mx+6,y:base-h*0.55,r:12,a:.5}].concat(S.urban&&S.age>=62?[{x:30,y:50,r:20,a:.25,c:'#F3C969'},{x:150,y:46,r:22,a:.25,c:'#F3C969'}]:[]),sun:{x:150,y:S.age<20?18:S.age<50?14:S.age<70?60:70,r:60,a:sunA,c:S.age<50?'#FFF1C9':'#F2A97A'}};
   // 胶片：走过的阶段
   for(var k=1;k<STAGES.length;k++){rect(k<=S.stage?'#F4ECD8':'rgba(244,236,216,.25)',6+(k-1)*12,4,9,6)}
 }
 
+var gl=document.getElementById('gl'),gx=gl.getContext('2d'),LIGHT={glows:[],threads:[],sun:null};
+var MOTES=[];(function(){var r=mulberry(hash('motes'));for(var i=0;i<22;i++)MOTES.push({x:r(),y:r(),s:.6+r()*1.2,v:.012+r()*.03})})();
+var reduceM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function halo(x,X,Y,R,col,a){if(a<=0)return;var gr=x.createRadialGradient(X,Y,0,X,Y,R);gr.addColorStop(0,col);gr.addColorStop(1,'rgba(0,0,0,0)');x.globalAlpha=Math.min(1,a);x.fillStyle=gr;x.fillRect(X-R,Y-R,R*2,R*2);x.globalAlpha=1}
+function paintGlow(x,W,H,t){
+  var s=W/180;x.clearRect(0,0,W,H);x.globalCompositeOperation='lighter';
+  if(LIGHT.sun)halo(x,LIGHT.sun.x*s,LIGHT.sun.y*s,LIGHT.sun.r*s,LIGHT.sun.c,LIGHT.sun.a);
+  LIGHT.threads.forEach(function(q){x.strokeStyle='rgba(255,227,176,'+(q.a*.75)+')';x.lineWidth=Math.max(1,s*.55);x.beginPath();x.moveTo(q.x1*s,q.y1*s);var mx=(q.x1+q.x2)/2,lift=6+Math.abs(q.x2-q.x1)*.18;x.quadraticCurveTo(mx*s,(q.y1-lift)*s+Math.sin(t/900+q.x2)*s,q.x2*s,q.y2*s);x.stroke();halo(x,q.x2*s,q.y2*s,7*s,'#FFE3B0',q.a*.5)});
+  LIGHT.glows.forEach(function(g){halo(x,g.x*s,g.y*s,g.r*s,g.c||'#FFE3B0',g.a)});
+  MOTES.forEach(function(m){var y=((m.y-(t/1000)*m.v)%1+1)%1;halo(x,m.x*W,y*H*.9,m.s*1.6*s,'#FFF1C9',.22)});
+  x.globalCompositeOperation='source-over';
+}
+function glowLoop(t){var d=Math.min(2,window.devicePixelRatio||1),w=Math.round(gl.clientWidth*d),hh=Math.round(gl.clientHeight*d);if(w&&gl.width!==w){gl.width=w;gl.height=hh}paintGlow(gx,gl.width,gl.height,t||0);if(!reduceM)requestAnimationFrame(glowLoop)}
+function snapNow(){var c=document.createElement('canvas');c.width=360;c.height=224;var x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(cv,0,0,360,224);var o=document.createElement('canvas');o.width=360;o.height=224;paintGlow(o.getContext('2d'),360,224,performance.now());x.drawImage(o,0,0);return c}
+function skyAt(a){var K=[0,10,20,35,50,62,75,92],i=0;while(i<K.length-2&&a>K[i+1])i++;var f=Math.max(0,Math.min(1,(a-K[i])/(K[i+1]-K[i])));function c(s){return[1,3,5].map(function(k){return parseInt(s.substr(k,2),16)})}var A=c(SKY[i]),B=c(SKY[i+1]);return'rgb('+A.map(function(v,k){return Math.round(v+(B[k]-v)*f)}).join(',')+')'}
 /* ---------- 状态 ---------- */
 var lives=[],S=null,view=document.getElementById('view');
 function newLife(seed,wish){
@@ -177,7 +210,7 @@ function newLife(seed,wish){
   document.getElementById('code').textContent=codeOf(seed);
 }
 function clamp(v){return Math.max(0,Math.min(100,v))}
-function yearCost(){var base=(S.urban?DATA.incU:DATA.incR)*0.42+0.3*(S.lastInc||0);return base+S.kids.filter(function(k){return S.age-k.born<22}).length*16000+S.house+S.alloc.b*700+S.alloc.s*900}
+function yearCost(){var base=((S.urban?DATA.incU:DATA.incR)*0.42+0.3*(S.lastInc||0))*(S.age<23?0.5:1);return base+S.kids.filter(function(k){return S.age-k.born<22}).length*16000+S.house+S.alloc.b*700+S.alloc.s*900}
 function yearIncome(){
   if(S.age<18)return 0;
   if(S.retired)return S.pension;
@@ -206,7 +239,6 @@ function simYear(){
   if(S.parents.alive){var pa=S.parents.age+S.age;if(sub('pd',S.age)()<0.000025*Math.exp(0.096*pa)*1.2){S.parents.alive=false;note('爸妈中的最后一位离开了。你在老房子里坐了一下午。')}}
   if(sub('death',S.age)()<hazard(S.age)){S.dead=true;S.cause=S.age<40?'一次意外':S.age<70&&S.health<45?'一场病':S.age>=80?'年纪大了':'一场病'};
 }
-function note(t){S.log.push(t)}
 
 /* ---------- 事件 ---------- */
 function money(n){return(n<0?'−':'+')+'¥'+Math.abs(Math.round(n)).toLocaleString('zh-CN')}
@@ -303,7 +335,7 @@ function show(html){view.innerHTML='<div class="fade">'+html+'</div>';window.scr
 function on(id,fn){var e=document.getElementById(id);if(e)e.addEventListener('click',fn)}
 
 function hub(){
-  S=null;document.getElementById('code').textContent='';drawRoom();
+  clearTimeout(timer);rpId++;S=null;document.getElementById('code').textContent='';drawRoom();
   var can=lives.length>=2;
   show('<div class="card"><h1>'+(lives.length?'又回到了这个房间':'一个普通的晚上')+'</h1>'+
    '<p>'+(lives.length?'你已经试过了 '+lives.length+' 种人生。窗外还是今天。':'你坐在自己的房间里，打开了一台「假如机」。它可以让你试一试另一种人生，从出生一直走到最后。')+'</p>'+
@@ -329,70 +361,109 @@ function hud(){
    '<div class="m"><b>身体</b><span>'+Math.round(S.health)+'</span><div class="bar"><i style="width:'+S.health+'%"></i></div></div>'+
    '<div class="m"><b>心里</b><span>'+Math.round(S.heart)+'</span><div class="bar"><i style="width:'+S.heart+'%;background:#E89B5B"></i></div></div></div>';
 }
+var timer=null,fast=false,speedX=1;
 function birth(){
-  S.stage=0;S.age=0;drawLife();
+  clearTimeout(timer);S.stage=0;S.age=0;S.frames=[];S.paused=false;S.marks={};drawLife();
   var where=S.urban?['一座很大的城市','一座省会城市','一座海边的城市'][sub('w')()*3|0]:['一个小村子','一个山脚下的镇子','一个种麦子的村子'][sub('w')()*3|0];
   var fam=['家里的钱常常不够用','家里过得紧巴巴的','家里不算富裕，也不太缺什么','家里过得挺宽裕','家里很有钱'][S.q-1];
+  S.where=where;
   show('<div class="card"><div class="age">0 岁 · 降生</div><h2>你出生在中国的'+h(where)+'。</h2><p>'+fam+'。'+(S.wish?'这是你选的人生：<b>'+h(S.wish.t)+'</b>。':'')+'</p>'+
    '<p class="tiny">在中国，约 '+Math.round(DATA.urban*100)+'% 的人住在城镇（2025）。</p>'+
-   '<button class="btn main" id="go">开始</button></div>');
-  on('go',function(){S.stage=1;stage()});
+   '<button class="btn main" id="go">开始这一生</button></div>');
+  on('go',function(){frame('出生在'+where);startFlow()});
 }
-function stage(){
+function frame(txt){if(!S.frames)S.frames=[];if(S.frames.length>=14)S.frames.splice(1,1);S.frames.push({img:snapNow(),age:S.age,t:txt})}
+function flowUI(){
+  show('<div class="card"><div class="clock"><span id="ag">'+S.age+'</span><small> 岁</small><span class="stn" id="stn">'+STAGES[S.stage].n+'</span></div>'+
+    '<ul class="log" id="log"></ul><div id="ask"></div>'+
+    '<div class="ctl"><button class="mini" id="spd">'+(speedX>1?'正常速度':'快一点 ▸▸')+'</button><span class="tiny">点画面跳到下一个路口</span></div></div><div id="hudw">'+hud()+'</div>');
+  on('spd',function(){speedX=speedX>1?1:3;this.textContent=speedX>1?'正常速度':'快一点 ▸▸'});
+}
+function addLog(t,key){var ul=document.getElementById('log');if(!ul)return;var li=document.createElement('li');li.innerHTML='<b>'+S.age+' 岁</b> '+h(t);ul.insertBefore(li,ul.firstChild);while(ul.children.length>5)ul.removeChild(ul.lastChild);if(key)frame(t)}
+function note(t){addLog(t,true)}
+function startFlow(){S.stage=1;S.fired=0;S.queue=planEvents(1);flowUI();transition(function(){addLog('你来到了这个世界。');timer=setTimeout(tick,delay())})}
+function planEvents(st){
+  var s=STAGES[st],r=sub('fate',st);
+  var list=EV.filter(function(e){return e.st===st&&(e.if||r()<.8)});
+  var span=st===7?12:s.b-s.a;
+  return list.map(function(e,i){return{e:e,age:st===1?8:s.a+Math.floor(i*span/Math.max(list.length,1))}});
+}
+function delay(){if(fast)return 40;return(S.stage<=1?240:520)/speedX}
+function transition(cb){
+  var tr=document.getElementById('tr'),st=STAGES[S.stage];
+  tr.innerHTML='<b>'+st.n+'</b><span>'+st.a+(S.stage===7?' 岁以后':'–'+st.b+' 岁')+'</span>';
+  tr.className='tr on';setTimeout(function(){tr.className='tr'},fast?300:1300);setTimeout(cb,fast?350:1500);
+}
+function tick(){
+  timer=null;if(!S||S.paused||S.dead)return;
   var st=STAGES[S.stage];
-  if(S.stage===6&&!S.retired){S.pension=yearIncome()*0.45;S.retired=true}
-  if(S.stage===1){S.age=8;drawLife();events(function(){runYears(1,17,afterStage)});return}
-  drawLife();allocUI();
+  for(var i=0;i<S.queue.length;i++){var q=S.queue[i];if(!q.done&&q.age<=S.age){q.done=true;if(S.fired<3&&(!q.e.if||q.e.if())){S.fired++;return ask(q.e)}}}
+  if(S.age>=st.b&&S.stage<7)return nextStage();
+  S.age++;yearStep();
+  if(S.dead)return end();
+  drawLife();var ag=document.getElementById('ag');if(ag)ag.textContent=S.age;var hw=document.getElementById('hudw');if(hw)hw.innerHTML=hud();
+  timer=setTimeout(tick,delay());
+}
+function nextStage(){
+  S.stage++;S.fired=0;S.queue=planEvents(S.stage);
+  if(S.stage===6&&!S.retired){S.pension=yearIncome()*0.45;S.retired=true;note('你退休了。最后一天，同事们送了你一束花。')}
+  document.getElementById('stn').textContent=STAGES[S.stage].n;drawLife();
+  transition(function(){allocAsk()});
 }
 var NAMES={w:['工作','收入、职位'],f:['家人','伴侣、孩子、爸妈'],b:['身体','运动、体检，要花点钱'],s:['自己','爱好、朋友、学习']};
-function allocUI(){
-  var st=STAGES[S.stage],a=S.alloc;if(a.w<S.minWork){a.w=S.minWork;a.s=Math.max(0,10-a.w-a.f-a.b)}
+function allocAsk(){
+  S.paused=true;fast=false;
+  var st=STAGES[S.stage],a=S.alloc,first=!S.allocated,box=document.getElementById('ask');
+  if(a.w<S.minWork){a.w=S.minWork;var over=a.w+a.f+a.b+a.s-10;while(over>0){if(a.s>0)a.s--;else if(a.b>0)a.b--;else a.f--;over--}}
   function used(){return a.w+a.f+a.b+a.s}
   function render(){
     var left=10-used();
-    show('<div class="card"><div class="age">'+st.a+'–'+(S.stage===7?'?':st.b)+' 岁 · '+st.n+'</div><h2>这几年，你的一周怎么分？</h2><p class="tiny">一共 10 格，要分完。'+(S.minWork?'当医生，工作至少 '+S.minWork+' 格。':'')+'</p>'+
+    box.innerHTML='<div class="askc"><h2>'+(first?'这几年，你的一周怎么分？':'到了 '+st.a+' 岁。还照这样分吗？')+'</h2><p class="tiny">一共 10 格，要分完。'+(S.minWork?'当医生，工作至少 '+S.minWork+' 格。':'')+'</p>'+
      '<div class="alloc">'+['w','f','b','s'].map(function(k){var dots='';for(var i=0;i<10;i++)dots+='<i class="'+(i<a[k]?(k==='w'&&i<S.minWork?'lock':'on'):'')+'"></i>';
        return'<div class="row"><div class="nm">'+NAMES[k][0]+'<small>'+NAMES[k][1]+'</small></div><div class="dots">'+dots+'</div><div class="step"><button data-k="'+k+'" data-d="-1" aria-label="减少">−</button><button data-k="'+k+'" data-d="1" aria-label="增加">+</button></div></div>'}).join('')+'</div>'+
      '<div class="left">'+(left?'还剩 '+left+' 格':'分好了')+'</div>'+
-     '<button class="btn main" id="ok" '+(left?'disabled':'')+'>就这样过</button></div>'+hud());
-    [].forEach.call(view.querySelectorAll('[data-k]'),function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-k'),d=+b.getAttribute('data-d');if(d>0&&used()>=10)return;if(d<0&&(a[k]<=0||(k==='w'&&a.w<=S.minWork)))return;a[k]+=d;render()})});
-    on('ok',function(){S.path_.push(a.w*1000+a.f*100+a.b*10+a.s);var mid=Math.min(st.b,st.a+3);runYears(st.a,mid,function(){S.age=mid;drawLife();events(function(){runYears(mid+1,S.stage===7?120:st.b,afterStage)})})});
+     '<button class="btn main" id="ok" '+(left?'disabled':'')+'>'+(first?'就这样过':'就这样过下去')+'</button></div>';
+    [].forEach.call(box.querySelectorAll('[data-k]'),function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-k'),d=+b.getAttribute('data-d');if(d>0&&used()>=10)return;if(d<0&&(a[k]<=0||(k==='w'&&a.w<=S.minWork)))return;a[k]+=d;render()})});
+    on('ok',function(){S.allocated=true;S.path_.push(a.w*1000+a.f*100+a.b*10+a.s);box.innerHTML='';S.paused=false;var hw=document.getElementById('hudw');if(hw)hw.innerHTML=hud();timer=setTimeout(tick,300)});
   }
   render();
 }
-function runYears(a,b,done){
-  var snap0={m:S.money,h:S.health,he:S.heart,p:S.partner?S.partner.close:null,k:closeKids()};
-  S._snap=S._snap||snap0;
-  for(var y=a;y<=b;y++){S.age=y;if(S.extra&&S.age<70){S.retired=false;S.extra--;if(!S.extra){S.retired=true}}simYear();if(S.dead)return end();
-    if(S.partner&&S.partner.close<22&&!S.flags.divorced){S.flags.divorced=1;note(S.age+' 岁那年，你们谈了很久，决定各自生活。');S.partner=null;S.heart-=12;S.money*=0.7}}
-  done();
+function ask(e){
+  S.paused=true;fast=false;drawLife();
+  var text=e.t(),opts=typeof e.o==='function'?e.o():e.o,box=document.getElementById('ask');
+  box.innerHTML='<div class="askc"><p style="font-size:17px">'+h(text)+'</p>'+opts.map(function(o,j){return'<button class="btn" data-o="'+j+'">'+h(o.l)+(o.c?'<span class="cost">'+h(o.c)+'</span>':'')+'</button>'}).join('')+'</div>';
+  var hw=document.getElementById('hudw');if(hw)hw.innerHTML=hud();
+  [].forEach.call(box.querySelectorAll('[data-o]'),function(b){b.addEventListener('click',function(){var o=opts[+b.getAttribute('data-o')];S.path_.push(+b.getAttribute('data-o'));o.f();fix();box.innerHTML='';drawLife();addLog(o.l,true);if(hw)hw.innerHTML=hud();S.paused=false;timer=setTimeout(tick,500)})});
+}
+var FLAVOR=['那年冬天下了很大的雪。','你学会了做一道拿手菜。','老同学聚会，来了一半的人。','你养了一盆怎么也养不死的绿萝。','夏天的夜里，你在阳台上吹了很久的风。','你搬了一次家，扔掉了很多旧东西。','那一年过得很快，几乎想不起发生了什么。','你开始喜欢早起。','你在旧箱子里翻到一张小时候的照片。'];
+function once(k){if(S.marks[k])return false;S.marks[k]=1;return true}
+function yearStep(){
+  if(S.extra&&S.age<70){S.retired=false;S.extra--;if(!S.extra)S.retired=true}
+  var p0=S.partner?S.partner.close:null;
+  simYear();fix();
+  if(S.dead)return;
+  if(S.partner&&S.partner.close<22&&!S.flags.divorced){S.flags.divorced=1;note('你们谈了很久，决定各自生活。');S.partner=null;S.heart-=12;S.money*=0.7}
+  var a=S.age,said=false;function say(t,k){addLog(t,k);said=true}
+  if(a===1)say('你会走路了，摔了很多跤。');
+  if(a===3&&sub('kg')()<.93)say('你上幼儿园了，第一天哭了一上午。');
+  if(a===6)say('你上小学了。书包比你还大。',true);
+  if(a===12)say('你上初中了。');
+  if(a===22&&S.edu==='college')say('大学毕业了。合影里大家都在笑。',true);
+  if(S.money>100000&&once('m10'))say('积蓄第一次到了 ¥10 万。');
+  if(S.money>1000000&&once('m100'))say('积蓄过了 ¥100 万。你反复看了好几遍账户。');
+  if(S.money<0&&a>=18&&once('debt'))say('这个月开始，钱不够用了。',true);
+  if(S.health<60&&a>=30&&once('h60'))say('爬楼梯开始喘了。');
+  if(S.health<40&&once('h40'))say('你开始每天按时吃药。',true);
+  if(S.career>60&&once('c60'))say('你升职了。');
+  if(S.career>88&&once('c88'))say('行里很多人都认识你了。');
+  if(p0!=null&&S.partner&&S.partner.close<45&&p0>=45)say('你们最近常常吵架，又都不知道在吵什么。',true);
+  S.kids.forEach(function(k,i){var ka=a-k.born;if(ka===1)say('孩子会叫人了。');if(ka===6)say('孩子上小学了。');if(ka===18)say('孩子离家去读书了。家里一下子空了。',true)});
+  if(S.parents.alive&&S.parents.age+a===75)say('爸妈的头发全白了。');
+  if(S.friends<25&&a>=30&&once('fr'))say('你发现，能约出来吃饭的朋友越来越少了。');
+  if(!said&&a>=14&&sub('fl',a)()<.28)say(FLAVOR[sub('fl2',a)()*FLAVOR.length|0]);
 }
 function closeKids(){return S.kids.length?S.kids.reduce(function(s,k){return s+k.close},0)/S.kids.length:null}
-function events(done){
-  var list=EV.filter(function(e){return e.st===S.stage&&(!e.if||e.if())});
-  var r=sub('fate',S.stage);
-  list=list.filter(function(e){return e.if||r()<.75||list.length<3}).slice(0,3);
-  var i=0;
-  (function next(){
-    if(i>=list.length)return done();
-    var e=list[i++],text=e.t(),opts=typeof e.o==='function'?e.o():e.o;
-    drawLife();
-    show('<div class="card"><div class="age">'+S.age+' 岁 · '+STAGES[S.stage].n+'</div><p style="font-size:17px">'+h(text)+'</p>'+
-      opts.map(function(o,j){return'<button class="btn" data-o="'+j+'">'+h(o.l)+(o.c?'<span class="cost">'+h(o.c)+'</span>':'')+'</button>'}).join('')+'</div>'+hud());
-    [].forEach.call(view.querySelectorAll('[data-o]'),function(b){b.addEventListener('click',function(){var o=opts[+b.getAttribute('data-o')];S.path_.push(+b.getAttribute('data-o'));o.f();fix();next()})});
-  })();
-}
 function fix(){S.health=clamp(S.health);S.heart=clamp(S.heart);S.career=clamp(S.career);S.friends=clamp(S.friends);S.parents.close=clamp(S.parents.close);if(S.partner)S.partner.close=clamp(S.partner.close);S.kids.forEach(function(k){k.close=clamp(k.close)})}
-function afterStage(){
-  fix();var s=S._snap;S._snap=null;drawLife();
-  var ch=[];
-  function d(lbl,a,b,unit){if(a==null||b==null)return;var x=Math.round(b-a);if(Math.abs(x)<2)return;ch.push('<li>'+lbl+' <b class="'+(x>0?'plus':'minus')+'">'+(x>0?'+':'')+(unit==='¥'?money(x):x)+'</b></li>')}
-  d('积蓄',s.m,S.money,'¥');d('身体',s.h,S.health);d('心里',s.he,S.heart);d('和伴侣的距离感',s.p==null?null:100-s.p,S.partner?100-S.partner.close:null);d('和孩子的亲近',s.k,closeKids());
-  var logs=S.log.splice(0).map(function(t){return'<li>'+h(t)+'</li>'}).join('');
-  show('<div class="card"><div class="age">'+S.age+' 岁</div><h2>'+STAGES[S.stage].n+'这几年过去了</h2><ul class="chg">'+logs+(ch.join('')||'<li>日子平平稳稳。</li>')+'</ul>'+
-    '<p class="tiny" style="margin-top:8px">画面里，越亲近的人站得越近。</p><button class="btn main" id="nx">继续</button></div>'+hud());
-  on('nx',function(){S.stage++;stage()});
-}
 function keywords(){
   var k=[];if(S.age<18)k.push('短暂');if(S.age>=85)k.push('长寿');if(S.moved)k.push('远行');if(S.flags.divorced)k.push('分开');if(S.partner&&S.partner.close>70)k.push('相伴');
   if(S.kids.length>=2)k.push('热闹');if(S.edu==='college'||S.edu==='phd')k.push('读书');if(S.edu==='craft')k.push('手艺');if(S.peakMoney>1000000)k.push('富足');if(S.money<0)k.push('拮据');
@@ -406,8 +477,8 @@ function gains(){
   return{g:g1.length?g1:['平平常常地过完了一生'],l:l1.length?l1:['说不上缺了什么']};
 }
 function end(){
-  S.e=S.age;fix();drawLife();
-  var snap=document.createElement('canvas');snap.width=180;snap.height=112;snap.getContext('2d').drawImage(cv,0,0);
+  clearTimeout(timer);S.e=S.age;fix();drawLife();frame(S.age+' 岁，'+S.cause+'让旅程停在了这里。');
+  var snap=snapNow();
   var kw=keywords(),q=quote(),gl=gains();
   var title=S.wish?S.wish.t:(S.urban?'城市':'乡村')+'里的一生';
   var stats=['你活到了 '+S.age+' 岁。中国人均预期寿命约 '+Math.round(DATA.e0)+' 岁（2025）。'];
@@ -417,13 +488,42 @@ function end(){
   lives.push({title:title,age:S.age,kw:kw,g:gl.g,l:gl.l,snap:snap,seed:S.seed,wish:S.wish});
   var mine=lives[lives.length-1];
   show('<div class="card out"><div class="age">落幕</div><h2>'+S.age+' 岁那年'+(['春天','夏天','秋天','冬天'][sub('end')()*4|0])+'，'+h(S.cause)+'让这段旅程停在了这里。</h2>'+
-   '<canvas id="cardc" width="270" height="360"></canvas>'+
+   '<canvas id="cardc" width="270" height="360"></canvas><div class="two" style="margin-top:8px"><button class="mini" id="rep">再看一遍回放</button><button class="mini" id="vid">录成视频（试验）</button></div><div id="vout"></div>'+
    '<div class="two" style="margin-top:12px"><div><b class="plus">得到了</b><ul class="chg">'+gl.g.map(function(x){return'<li>'+h(x)+'</li>'}).join('')+'</ul></div><div><b class="minus">没能留住</b><ul class="chg">'+gl.l.map(function(x){return'<li>'+h(x)+'</li>'}).join('')+'</ul></div></div>'+
    '<ul class="chg tiny" style="margin-top:10px">'+stats.map(function(x){return'<li>'+h(x)+'</li>'}).join('')+'</ul>'+
    '<button class="btn" id="again">从同一个起点再走一次<small>出生和际遇不变，看看换一种选择会怎样</small></button>'+
    '<button class="btn main" id="home">回到房间</button></div>');
-  drawCard(document.getElementById('cardc'),mine,q,kw);
+  var cc=document.getElementById('cardc'),fr=S.frames.slice(),fin=function(c){drawCard(c,mine,q,kw)};playReplay(cc,fr,fin);
+  on('rep',function(){playReplay(cc,fr,fin)});on('vid',function(){recordReplay(cc,fr,fin,document.getElementById('vout'))});
   on('again',function(){var w=S.wish;start(S.seed,w)});on('home',hub);
+}
+var rpId=0;
+function playReplay(c,frames,finish,onDone){
+  var x=c.getContext('2d'),my=++rpId,per=1500,t0=null,n=frames.length;
+  function step(ts){
+    if(my!==rpId||!document.body.contains(c))return;
+    if(t0==null)t0=ts;var t=ts-t0,i=Math.floor(t/per);
+    if(i>=n){finish(c);if(onDone)onDone();return}
+    var f=frames[i],p=(t-i*per)/per;
+    x.imageSmoothingEnabled=false;x.fillStyle='#2E3350';x.fillRect(0,0,270,360);
+    x.globalAlpha=Math.min(1,p*3);x.drawImage(f.img,0,20,270,168);x.globalAlpha=1;
+    x.fillStyle='#F3C969';x.font='bold 10px Silkscreen,monospace';x.fillText('RELIFE · 一生回放',14,14);
+    x.fillStyle='#F4ECD8';x.font='bold 46px Silkscreen,monospace';var aw=x.measureText(String(f.age)).width;x.fillText(String(f.age),14,250);
+    x.font='15px sans-serif';x.fillText('岁',22+aw,250);
+    x.font='bold 15px sans-serif';x.globalAlpha=Math.min(1,p*2.5);wrap(x,f.t,14,284,242,22);x.globalAlpha=1;
+    for(var k=0;k<n;k++){x.fillStyle=k<=i?'#F3C969':'#4A4F78';x.fillRect(14+k*(242/n),344,242/n-3,4)}
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function recordReplay(c,frames,finish,out){
+  if(!c.captureStream||!window.MediaRecorder){out.innerHTML='<p class="tiny">这个浏览器不支持录制视频。正式版会在小红书里用容器接口生成视频，未在真机验证。</p>';return}
+  var chunks=[],type=MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported('video/mp4')?'video/mp4':'video/webm';
+  var rec;try{rec=new MediaRecorder(c.captureStream(30),{mimeType:type})}catch(e){out.innerHTML='<p class="tiny">录制失败：'+h(e.message)+'</p>';return}
+  rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=function(){var url=URL.createObjectURL(new Blob(chunks,{type:type}));out.innerHTML='<p class="tiny">录好了（'+Math.round(chunks.reduce(function(s,b){return s+b.size},0)/1024)+' KB，'+type+'）。正式版会把它交给「发笔记」。</p><video src="'+url+'" controls playsinline muted style="width:100%;border:3px solid #3B3540"></video>'};
+  out.innerHTML='<p class="tiny">正在录制回放…</p>';rec.start();
+  playReplay(c,frames,function(cc){finish(cc);setTimeout(function(){rec.stop()},1200)});
 }
 function drawCard(c,l,q,kw){
   var x=c.getContext('2d');x.imageSmoothingEnabled=false;
@@ -449,13 +549,15 @@ function todayCard(k){
   var line={w:'把想做的事，认真做下去。',f:'今晚给家里打个电话。',b:'明天早上，出门走一走。',s:'留一点时间，给自己喜欢的事。'}[k];
   show('<div class="card out"><h2>今天卡</h2><canvas id="tc" width="270" height="360"></canvas><button class="btn" id="home2">回到房间</button></div>');
   var c=document.getElementById('tc'),x=c.getContext('2d');x.imageSmoothingEnabled=false;
-  x.fillStyle='#2E3350';x.fillRect(0,0,270,360);x.drawImage(cv,14,30,242,150);x.strokeStyle='#F4ECD8';x.lineWidth=2;x.strokeRect(14,30,242,150);
+  x.fillStyle='#2E3350';x.fillRect(0,0,270,360);x.imageSmoothingEnabled=false;x.drawImage(snapNow(),14,30,242,150);x.strokeStyle='#F4ECD8';x.lineWidth=2;x.strokeRect(14,30,242,150);
   x.fillStyle='#F3C969';x.font='bold 11px Silkscreen,monospace';x.fillText('RELIFE · TODAY',14,22);
   x.fillStyle='#F4ECD8';x.font='bold 16px sans-serif';x.fillText('我试过了 '+lives.length+' 种人生，',14,210);x.fillText('然后回到了今天。',14,232);
   x.font='12px sans-serif';x.fillStyle='#C9C3D8';lives.slice(-4).forEach(function(l,i){x.fillText('· '+l.title+'，'+l.age+' 岁',14,258+i*17)});
   x.fillStyle='#F3C969';x.font='bold 14px sans-serif';x.fillText('今天我想：'+line,14,336);
   on('home2',hub);
 }
+document.getElementById('scene').addEventListener('click',function(){if(S&&!S.paused&&!S.dead&&S.queue){fast=true}});
+requestAnimationFrame(glowLoop);
 hub();
 }
 </script>
