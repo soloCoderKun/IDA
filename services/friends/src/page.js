@@ -237,7 +237,7 @@ ${n === 0 ? `<p class="tiny muted" style="margin:12px 0 0">${t.nobodyTip}</p>` :
 <div class="types">${typeBox("s", t.youThink, profile.type, l)}${typeBox("f", t.friendsSee, cmp.friendType, l)}</div>
 <p class="headline">${esc(head)}</p>
 <div class="meter"><span class="mlabel">${t.filterTitle}</span><span class="mnum">${cmp.filter}<small>%</small></span><span class="mtier">${esc(ft[0])}</span><p class="small">${esc(ft[1])}</p></div>
-${mt ? `<div class="meter alt"><span class="mlabel">${t.matchAvgTitle}</span><span class="mtier big">${esc(mt[0])}</span><p class="small">${esc(mt[1])}</p></div>` : ""}
+${mt ? `<div class="meter alt"><span class="mlabel">${t.matchAvgTitle}</span><span class="mnum">${avgMatch}<small>%</small></span><span class="mtier">${esc(mt[0])}</span><p class="small">${esc(mt[1])}</p></div>` : ""}
 ${hidden ? `<div class="hidden-badge"><span>🏅 ${t.hiddenTitle}</span><b>${esc(q(hidden[l][0], l))}</b><p class="small">${esc(hidden[l][1])}</p></div>` : n < HIDDEN_MIN ? `<div class="hidden-next"><p class="small">${esc(fill(t.hiddenMore, { left: HIDDEN_MIN - n, names: HIDDEN.slice(0, 3).map((h) => h[l][0]).join(" / ") }))}</p><button type="button" class="btn small" data-copy="${esc(inviteText)}" data-toast="${esc(t.copiedInvite)}" data-ev="copy_text">${t.sendAnother}</button></div>` : ""}
 <button type="button" class="btn grad block" style="margin-top:14px" data-card="result">${t.makeResultCard}</button>
 <button type="button" class="linkbtn" data-card="result" data-noqr>${t.makeXhsCard}</button>

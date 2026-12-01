@@ -46,8 +46,8 @@ migrations/         D1: profiles, ratings, usage (rate limit), daily (stats); 00
 - Security headers + CSP (`script-src 'self'` + Cloudflare Web Analytics only). `/me/*` is `Referrer-Policy: no-referrer`.
 
 ## Known limitations (accepted)
-- Aggregates still move when a new answer arrives. To make exact back-calculation impossible, friends' dimension averages
-  and the filter index are rounded to 5 %, and the owner sees only the tier of the average match (never the number).
+- Aggregates still move when a new answer arrives. Friends' dimension averages and the filter index are rounded to 5 %.
+  The average match is shown as a number (user decision: friends rate friends, so partial back-calculation is accepted).
 - An owner can answer their own link from another browser / private window (per-IP limit is 3 per page per day; shared
   dorm/office Wi-Fi makes stricter IP limits unfair). We never fabricate answers ourselves.
 - `MAX_RATINGS` is checked without a lock; concurrent submits can exceed it by 1–2.
