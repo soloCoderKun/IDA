@@ -42,7 +42,7 @@ await me.click('[data-card="a"]');
 await me.waitForSelector("#cardModal.on"); await me.waitForTimeout(400);
 save(`g-card-a-${L}.png`, await me.locator("#cardImg").getAttribute("src"));
 await me.click("[data-close]");
-const invite = (await me.locator("#invite input").inputValue()).replace("?ch=link", "?ch=wx");
+const invite = (await me.locator("#invite input[type=text]").inputValue()).replace("?ch=link", "?ch=wx");
 const guesses = [[1, 1, 3, 1, 1, 1, 2, 1], [2, 1, 0, 3, 1, 1, 2, 1], [1, 3, 2, 1, 1, 0, 2, 3]];
 for (let f = 0; f < 3; f++) {
   const p = await newPage();

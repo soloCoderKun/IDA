@@ -174,7 +174,7 @@
     var c = e.target.closest("[data-copy]");
     if (c) {
       copy(c.getAttribute("data-copy")).then(function () {
-        toast(D.copied || "✓");
+        toast(c.dataset.toast || D.copied || "✓");
         c.classList.add("done");
       });
       if (c.dataset.ev) ev(c.dataset.ev);
@@ -269,54 +269,50 @@
     ctx.fillStyle = C.self; ctx.font = font(800, 24); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("FBTI · " + new Date().getFullYear(), 0, 2);
     ctx.restore(); ctx.textBaseline = "alphabetic";
   }
-  function qr(ctx, x, y, size) {
-    var m = D.qr, n = m.length, q = 3, cell = size / (n + q * 2);
+  function qr(ctx, x, y, size, m) {
+    m = m || D.qr;
+    var n = m.length, q = 3, cell = size / (n + q * 2);
     ctx.fillStyle = "#fff"; rr(ctx, x, y, size, size, 24); ctx.fill();
     ctx.fillStyle = C.ink;
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (m[r][c] === "1") ctx.fillRect(Math.floor(x + (c + q) * cell), Math.floor(y + (r + q) * cell), Math.ceil(cell), Math.ceil(cell));
   }
-  function footer(ctx, scan, noQr) {
+  function footer(ctx, scan, noQr, matrix) {
     var y = 1170, h = 200;
     ctx.fillStyle = "#fff"; rr(ctx, 60, y, W - 120, h, 36); ctx.fill();
     if (noQr) {
       ctx.fillStyle = C.ink; ctx.font = font(800, 44); ctx.textAlign = "center"; ctx.fillText(D.noQr, W / 2, y + 95);
-      ctx.fillStyle = C.muted; ctx.font = font(400, 30); ctx.fillText(D.brand + " · " + D.report.replace(D.brand, "").trim(), W / 2, y + 145);
+      ctx.fillStyle = C.muted; ctx.font = font(400, 30); ctx.fillText(D.report, W / 2, y + 145);
       return;
     }
-    qr(ctx, 80, y + 10, 180);
+    qr(ctx, 80, y + 10, 180, matrix);
     ctx.fillStyle = C.ink; ctx.font = font(700, 38);
     var used = textLines(ctx, scan, 300, y + 85, 680, 50, "left");
     ctx.fillStyle = C.muted; ctx.font = font(400, 30); ctx.textAlign = "left";
     ctx.fillText(D.host, 300, y + 85 + used + 4);
   }
+  function fileNo(ctx) {
+    ctx.fillStyle = C.muted; ctx.font = font(700, 26); ctx.textAlign = "left"; ctx.fillText(D.fileNo, 140, 150);
+  }
   function drawA(ctx, noQr) {
     var A = D.a;
-    background(ctx); header(ctx);
-    ctx.fillStyle = C.muted; ctx.font = font(700, 40); ctx.textAlign = "center";
-    ctx.fillText(D.nickname + " · " + A.iam, W / 2, 300);
-    // Big title in quotes, auto-fit to 2 lines.
+    background(ctx); header(ctx); fileNo(ctx);
+    ctx.fillStyle = C.muted; ctx.font = font(700, 42); ctx.textAlign = "center";
+    ctx.fillText(A.selfIs, W / 2, 320);
     ctx.fillStyle = C.ink;
     var t = D.lang === "en" ? "“" + A.title + "”" : "「" + A.title + "」";
     var s = fit(ctx, t, 800, 120, 64, 940, 2);
-    var used = textLines(ctx, t, W / 2, 300 + s * 1.25, 940, Math.round(s * 1.2));
-    var y = 300 + s * 1.25 + used - s * 0.2;
-    // Type code tiles.
-    var tw = 120, gap = 18, x0 = (W - (tw * 4 + gap * 3)) / 2, cols = [C.self, "#E0548A", "#9A4FD0", C.fr];
-    for (var i = 0; i < 4; i++) {
-      ctx.fillStyle = cols[i]; rr(ctx, x0 + i * (tw + gap), y + 20, tw, tw, 26); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.font = font(800, 72); ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(A.type[i], x0 + i * (tw + gap) + tw / 2, y + 20 + tw / 2 + 4);
-    }
-    ctx.textBaseline = "alphabetic";
-    // Short line as a speech bubble.
-    y += tw + 110;
-    ctx.font = font(700, 44);
-    var bw = Math.min(900, ctx.measureText(A.line).width + 90);
-    ctx.fillStyle = C.ink; rr(ctx, (W - bw) / 2, y - 62, bw, 92, 46); ctx.fill();
-    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText(A.line, W / 2, y);
-    // The question that drives the friend loop.
-    ctx.fillStyle = C.fr; ctx.font = font(800, 50);
-    textLines(ctx, A.question, W / 2, Math.max(y + 150, 980), 900, 66);
+    var used = textLines(ctx, t, W / 2, 320 + s * 1.25, 940, Math.round(s * 1.2));
+    var y = 320 + s * 1.25 + used + 30;
+    // The roast line in a soft card.
+    ctx.font = font(400, 40);
+    var lines = balanced(ctx, A.roast, 820);
+    var bh = lines.length * 58 + 70;
+    ctx.fillStyle = "rgba(255,255,255,.85)"; rr(ctx, 100, y - 20, W - 200, bh, 32); ctx.fill();
+    ctx.fillStyle = C.ink; ctx.textAlign = "center";
+    lines.forEach(function (l, i) { ctx.fillText(l, W / 2, y + 42 + i * 58); });
+    // Hook that drives the friend loop.
+    ctx.fillStyle = C.fr; ctx.font = font(800, 52);
+    textLines(ctx, A.hook, W / 2, Math.max(y + bh + 110, 920), 900, 68);
     footer(ctx, A.scan, noQr);
   }
   function drawInvite(ctx, noQr) {
@@ -340,38 +336,39 @@
   }
   function drawResult(ctx, noQr) {
     var R = D.result;
-    background(ctx); header(ctx);
+    background(ctx); header(ctx); fileNo(ctx);
     ctx.fillStyle = C.ink; fit(ctx, R.title, 800, 56, 40, 940, 1);
-    ctx.textAlign = "center"; ctx.fillText(R.title, W / 2, 245);
-    // Two panels: what I thought vs friend-certified (title + code).
-    var y = 300, pw = 450, ph = 330;
-    [[60, R.selfLabel, R.selfName, R.selfType, C.self, C.selfSoft, -0.03], [W - 60 - pw, R.friendsLabel, R.friendName, R.friendType, C.fr, C.frSoft, 0.03]].forEach(function (p) {
-      ctx.save(); ctx.translate(p[0] + pw / 2, y + ph / 2); ctx.rotate(p[6]);
-      ctx.fillStyle = p[5]; rr(ctx, -pw / 2, -ph / 2, pw, ph, 40); ctx.fill();
-      ctx.fillStyle = p[4]; ctx.textAlign = "center";
-      ctx.font = font(700, 32); ctx.fillText(p[1], 0, -ph / 2 + 64);
-      var s = fit(ctx, p[2], 800, 60, 36, pw - 60, 1);
+    ctx.textAlign = "center"; ctx.fillText(R.title, W / 2, 255);
+    // The contrast is the hero: what I thought vs what friends certified.
+    var y = 300, pw = 450, ph = 300;
+    [[60, R.selfLabel, R.selfName, C.self, C.selfSoft, -0.03], [W - 60 - pw, R.friendsLabel, R.friendName, C.fr, C.frSoft, 0.03]].forEach(function (p) {
+      ctx.save(); ctx.translate(p[0] + pw / 2, y + ph / 2); ctx.rotate(p[5]);
+      ctx.fillStyle = p[4]; rr(ctx, -pw / 2, -ph / 2, pw, ph, 40); ctx.fill();
+      ctx.fillStyle = p[3]; ctx.textAlign = "center";
+      ctx.font = font(700, 32); ctx.fillText(p[1], 0, -ph / 2 + 66);
+      var s = fit(ctx, p[2], 800, 64, 36, pw - 60, 1);
       if (wrap(ctx, p[2], pw - 60).length > 1) s = fit(ctx, p[2], 800, 56, 34, pw - 60, 2);
       var lines = balanced(ctx, p[2], pw - 60);
-      var lh = Math.round(s * 1.2), top = -lines.length * lh / 2 + s * 0.85 + 10;
+      var lh = Math.round(s * 1.2), top = -lines.length * lh / 2 + s * 0.85 + 30;
       lines.forEach(function (l, i) { ctx.fillText(l, 0, top + i * lh); });
-      ctx.font = font(800, 34); ctx.globalAlpha = 0.7; ctx.fillText(p[3].split("").join(" "), 0, ph / 2 - 36); ctx.globalAlpha = 1;
       ctx.restore();
     });
     ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(W / 2, y + ph / 2, 44, 0, 7); ctx.fill();
     ctx.fillStyle = "#fff"; ctx.font = font(800, 40); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("→", W / 2, y + ph / 2 + 2);
     ctx.textBaseline = "alphabetic";
-    // Filter index: the core number.
     var fy = y + ph + 60;
     ctx.fillStyle = "#fff"; rr(ctx, 60, fy, W - 120, 300, 40); ctx.fill();
     ctx.fillStyle = C.muted; ctx.font = font(700, 34); ctx.textAlign = "center"; ctx.fillText(R.filterLabel, W / 2, fy + 66);
     ctx.fillStyle = C.self; ctx.font = font(800, 150); ctx.fillText(R.filter + "%", W / 2, fy + 210);
     ctx.fillStyle = C.ink; ctx.font = font(800, 40); ctx.fillText(R.filterTier, W / 2, fy + 272);
-    // Extras: best match (if someone opted in) and hidden title.
-    var ey = fy + 300 + 70;
-    ctx.font = font(700, 38); ctx.fillStyle = C.fr;
-    [R.king, R.hidden].filter(Boolean).forEach(function (txt, i) { ctx.fillText(txt, W / 2, ey + i * 56); });
-    footer(ctx, R.scan, noQr);
+    var ey = fy + 300 + 56;
+    ctx.fillStyle = C.muted; ctx.font = font(400, 30); ctx.fillText(R.based, W / 2, ey);
+    ctx.font = font(700, 36); ctx.fillStyle = C.fr;
+    [R.king, R.hidden].filter(Boolean).forEach(function (txt, i) { ctx.fillText(txt, W / 2, ey + 56 + i * 52); });
+    // QR points at the home page: whoever sees this card is a potential new subject.
+    var host = D.host; D.host = D.homeHost;
+    footer(ctx, R.homeScan, noQr, D.homeQr);
+    D.host = host;
   }
   var lastBlob = null;
   function makeCard(kind, noQr) {
@@ -380,8 +377,8 @@
     var canvas = document.createElement("canvas");
     canvas.width = W; canvas.height = H;
     var ctx = canvas.getContext("2d");
-    var texts = [D.brand, D.report, D.nickname, D.invite.title, D.invite.scan, D.host, D.noQr, D.a.iam, D.a.title, D.a.line, D.a.question, D.a.scan];
-    if (D.result) texts.push(D.result.title, D.result.selfLabel, D.result.friendsLabel, D.result.selfName, D.result.friendName, D.result.filterLabel, D.result.filterTier, D.result.king, D.result.hidden, D.result.scan);
+    var texts = [D.brand, D.report, D.fileNo, D.nickname, D.invite.title, D.invite.scan, D.host, D.noQr, D.a.selfIs, D.a.title, D.a.roast, D.a.hook, D.a.scan];
+    if (D.result) texts.push(D.result.title, D.result.selfLabel, D.result.friendsLabel, D.result.selfName, D.result.friendName, D.result.filterLabel, D.result.filterTier, D.result.king, D.result.hidden, D.result.based, D.result.homeScan);
     loadFonts(texts).then(function () {
       if (kind === "result") drawResult(ctx, noQr); else if (kind === "a") drawA(ctx, noQr); else drawInvite(ctx, noQr);
       var url = canvas.toDataURL("image/png");

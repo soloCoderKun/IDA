@@ -37,7 +37,7 @@ await me.click("[data-submit]");
 await me.waitForURL(/\/me\//);
 const ownerUrl = me.url();
 if (SHOTS) await me.screenshot({ path: `${SHOTS}/me-locked-${LANG}.png`, fullPage: true });
-const invite = await me.locator("#invite input").inputValue();
+const invite = await me.locator("#invite input[type=text]").inputValue();
 console.log("owner", ownerUrl, "invite", invite);
 for (let f = 0; f < 3; f++) {
   const p = await newPage();

@@ -166,7 +166,7 @@ details.danger summary{cursor:pointer;color:var(--muted);font-size:14px}
 .modal .row{display:flex;gap:8px;margin-top:10px}
 .modal .row .btn{flex:1}
 /* FBTI */
-.kicker{display:inline-block;font-family:"Inter",sans-serif;font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--fr);background:var(--fr-soft);padding:4px 10px;border-radius:999px;margin:0 0 12px}
+.kicker{display:inline-block;font-family:"Inter",sans-serif;font-weight:800;font-size:12px;letter-spacing:.06em;color:var(--fr);background:var(--fr-soft);padding:4px 10px;border-radius:999px;margin:0 0 12px}
 :lang(zh-Hans) .kicker,:lang(ja) .kicker{letter-spacing:.04em}
 .kicker.warn{color:#9A3412;background:#FFEDD5}
 .modes{display:grid;gap:12px;margin-top:6px}
@@ -259,6 +259,17 @@ html.js body:has(.stickybar) footer.foot{padding-bottom:110px}
 .texts:has(input[value=wechat]:checked) .pt-wechat,.texts:has(input[value=xhs]:checked) .pt-xhs,
 .texts:has(input[value=line]:checked) .pt-line,.texts:has(input[value=x]:checked) .pt-x{display:block}
 .copyhint{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;color:var(--fr);background:var(--fr-soft);padding:4px 8px;border-radius:999px}
+.linkline{font-family:"Inter",sans-serif;font-size:12.5px;color:var(--muted);text-align:center;margin:6px 0 10px;word-break:break-all}
+details.more{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+details.more summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--muted)}
+.hidden-next{margin-top:14px;border-radius:18px;padding:12px 14px;background:#FFF8E6;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hidden-next p{margin:0;flex:1 1 200px}
+.mask{font-weight:700;color:var(--fr);background:var(--fr-soft);display:inline-block;padding:6px 12px;border-radius:12px;margin:0 0 10px}
+.reveal{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 6px}
+.reveal div{background:#FAF8F5;border-radius:16px;padding:10px}
+.reveal small{display:block;font-size:12px;color:var(--muted)}
+.reveal b{display:block;font-size:17px;line-height:1.35;margin-top:4px}
+.type b{font-size:12.5px!important;opacity:.55!important}
 /* Docs */
 .doc h1{font-size:28px;margin-top:10px}
 .doc h2{font-size:18px;margin-top:28px}

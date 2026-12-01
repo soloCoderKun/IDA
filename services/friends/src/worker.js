@@ -77,7 +77,7 @@ const ID_RE = /^[0-9A-Za-z]{8}$/;
 const KEY_RE = /^[0-9A-Za-z]{32}$/;
 
 
-const METRICS = new Set(["share_invite", "copy_link", "copy_text", "copy_owner", "share_card_a", "share_card_b", "card_invite", "card_share", "start_friend"]);
+const METRICS = new Set(["share_invite", "copy_link", "copy_text", "copy_owner", "share_card_a", "share_card_b", "card_invite", "card_share", "start_friend", "tell_owner"]);
 function count(env, ctx, metric) {
   if (!env.DB) return;
   ctx.waitUntil(env.DB.prepare("INSERT INTO daily (day, metric, n) VALUES (?, ?, 1) ON CONFLICT (day, metric) DO UPDATE SET n = n + 1").bind(today(), metric).run().catch(() => {}));
@@ -187,6 +187,7 @@ async function ownerPage(request, env, ctx, key, sub) {
   ctx.waitUntil(env.DB.prepare("UPDATE profiles SET last_seen = datetime('now') WHERE id = ?").bind(row.id).run().catch(() => {}));
   const origin = publicOrigin(env, request);
   const inviteBase = `${origin}/f/${row.id}`;
+  c.homeQr = qrMatrix(`${origin}/${lang}?ch=card`);
   const body = renderMe(c, { profile, cmp, board, avgMatch, hidden, inviteBase, ownerUrl: `${origin}/me/${key}`, qr: qrMatrix(`${inviteBase}?ch=qr`), isNew: url.searchParams.has("new"), emailSaved: url.searchParams.has("saved") });
   const cookies = [setCookie(COOKIE.owner, key)];
   if (LANGS.includes(qLang)) cookies.push(setCookie(COOKIE.lang, qLang, 31536000, false));
