@@ -17,7 +17,7 @@
     <p class="sub">8 张生活场景卡，30 秒拿到你的年度称号和「档案暗号」。把暗号给朋友，让 TA 来猜你。</p>
     <button class="btn grad block" data-go="self">测我自己（8 题）</button>
     <button class="btn ghost block" data-go="code">我有暗号，来猜 TA</button>
-    <button class="btn ghost block" data-go="collect" id="go-collect" hidden>收证词（我发过暗号）</button>
+    <button class="btn ghost block" data-go="collect">收证词 · 看报告</button>
     <button class="linkbtn" data-go="friend">没有暗号？直接猜猜我的朋友</button>
     <div class="last" id="last" hidden></div>
     <p class="note">FBTI 是娱乐测试，不具有心理学诊断意义，仅供娱乐。<br>本工具不联网，结果只保存在你的手机上。</p>
@@ -36,11 +36,11 @@
   <section class="screen" id="s-code">
     <button class="back" data-back>‹ 返回</button>
     <h2>输入朋友的档案暗号</h2>
-    <p class="sub small">暗号长这样：FBTI-7K3QX2。朋友可能发在私信或评论区里。</p>
-    <input id="code-in" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="FBTI-XXXXXX">
-    <p class="err" id="code-err" hidden>暗号不对，检查一下有没有输错？</p>
+    <p class="sub small">暗号以 FBTI- 开头，朋友可能发在私信或评论区里。整段复制粘贴进来就行，空格和换行会自动去掉。</p>
+    <textarea id="code-in" rows="3" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="FBTI-XXXX-XXXX-…"></textarea>
+    <p class="err" id="code-err" hidden>暗号对不上，检查一下有没有漏复制？</p>
     <div class="masked" id="masked" hidden></div>
-    <input id="code-nick" type="text" maxlength="12" autocomplete="off" placeholder="TA 的昵称（可不填）" hidden>
+    <input id="code-nick" type="text" maxlength="12" autocomplete="off" placeholder="你的昵称（会出现在 TA 的报告里）" hidden>
     <button class="btn grad block" id="code-go">验证暗号</button>
   </section>
 
@@ -62,8 +62,8 @@
     <div class="codebox" id="r-codebox" hidden>
       <p class="small"><b>你的档案暗号</b></p>
       <p class="code" id="r-code"></p>
-      <button class="btn mini" data-copy="r-code">复制暗号</button>
-      <p class="small">把暗号发给朋友，或者贴在评论区，让 TA 来猜你。收到朋友回传的「证词码」后，回首页点「收证词」。</p>
+      <button class="btn grad block" data-copy="r-code">📋 复制暗号</button>
+      <p class="small">贴在评论区或私信给朋友，让 TA 用暗号来猜你。朋友会回你一个「证词码」，回首页点「收证词」粘贴。</p>
     </div>
     <div class="dims" id="r-dims"></div>
     <button class="btn grad block" id="make-card">生成称号卡</button>
@@ -81,8 +81,8 @@
     <div class="codebox">
       <p class="small"><b>你的证词码</b></p>
       <p class="code" id="g-code"></p>
-      <button class="btn mini" data-copy="g-code">复制证词码</button>
-      <p class="small">把证词码发回给 TA（私信或评论区），TA 在小工具里点「收证词」输入，凑够 2 份就能解锁「朋友认证称号」。</p>
+      <button class="btn grad block" data-copy="g-code">📋 复制证词码</button>
+      <p class="small">把证词码发回给 TA（私信或评论区），TA 在小工具里点「收证词」粘贴，凑够 2 份就能解锁「朋友认证称号」。<br><b>你的名字会出现在 TA 的报告里。</b></p>
     </div>
     <button class="btn grad block" id="make-agent">生成探员卡</button>
     <button class="btn ghost block" data-go="self">轮到你了：测测我自己</button>
@@ -92,12 +92,18 @@
   <!-- Collect testimonies -->
   <section class="screen" id="s-collect">
     <button class="back" data-back>‹ 返回</button>
-    <h2>收证词</h2>
-    <p class="small muted">我的档案暗号：<b id="c-code"></b></p>
-    <input id="t-in" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="朋友发来的证词码 ZC-XXXXXX">
-    <p class="err" id="t-err" hidden></p>
-    <button class="btn grad block" id="t-go">收下这份证词</button>
-    <p class="small" id="c-count"></p>
+    <h2>收证词 · 看报告</h2>
+    <p class="small muted">① 档案暗号（默认是你自己的，也可以粘贴别人的暗号来看 TA 的报告）</p>
+    <textarea id="p-in" rows="2" autocomplete="off" spellcheck="false" placeholder="FBTI-XXXX-XXXX-…"></textarea>
+    <p class="err" id="p-err" hidden>暗号对不上，检查一下有没有漏复制？</p>
+    <div id="c-box" hidden>
+      <p class="small muted">② 粘贴朋友发来的证词码</p>
+      <textarea id="t-in" rows="2" autocomplete="off" spellcheck="false" placeholder="ZC-XXXX-XXXX-…"></textarea>
+      <p class="err" id="t-err" hidden></p>
+      <button class="btn grad block" id="t-go">收下这份证词</button>
+      <p class="small" id="c-count"></p>
+      <ul class="tlist" id="c-list"></ul>
+    </div>
     <div id="c-report" hidden>
       <p class="kicker">调查报告</p>
       <div class="types"><div class="type s"><small>我以为自己是</small><strong id="c-self"></strong><b id="c-selft"></b></div><div class="type f"><small>朋友认证</small><strong id="c-fr"></strong><b id="c-frt"></b></div></div>

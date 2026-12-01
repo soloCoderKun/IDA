@@ -45,12 +45,14 @@ await owner.click("#make-card"); await saveCard(owner, "4-card");
 
 // Two friends on their own phones
 const tcodes = [], matches = [];
-for (const [k, picks] of [[0, [1, 0, 2, 1, 3, 1, 0, 2]], [1, [0, 2, 1, 0, 3, 3, 0, 1]]]) {
+let nickRequired = "";
+for (const [k, picks, fname] of [[0, [1, 0, 2, 1, 3, 1, 0, 2], "阿杰"], [1, [0, 2, 1, 0, 3, 3, 0, 1], "Momo 🐱"]]) {
   const f = await phone();
-  await f.click('[data-go="code"]'); await f.fill("#code-in", code.toLowerCase()); await f.click("#code-go");
+  // paste with spaces / line breaks / lowercase, like a messy copy from a comment
+  await f.click('[data-go="code"]'); await f.fill("#code-in", " " + code.toLowerCase().replace(/-/g, " - ").replace(/(.{12})/, "$1\n") + "\n"); await f.click("#code-go");
   const masked = await f.locator("#masked").innerText();
-  if (k === 0) await shot(f, "5-code");
-  await f.fill("#code-nick", "小林"); await f.click("#code-go");
+  if (k === 0) { await shot(f, "5-code"); await f.click("#code-go"); nickRequired = await f.locator("#s-code.on").count() ? "stays on code screen" : "NOT REQUIRED"; }
+  await f.fill("#code-nick", fname); await f.click("#code-go");
   await play(f, picks);
   await f.waitForSelector("#s-guessed.on");
   if (k === 0) { await shot(f, "6-guessed"); await f.click("#make-agent"); await saveCard(f, "7-agent"); }
@@ -61,23 +63,40 @@ for (const [k, picks] of [[0, [1, 0, 2, 1, 3, 1, 0, 2]], [1, [0, 2, 1, 0, 3, 3, 
 }
 
 // Owner collects
-await owner.click("[data-home]"); await owner.click("#go-collect");
-await owner.fill("#t-in", "ZC-AAAAAA"); await owner.click("#t-go");
+await owner.click("[data-home]"); await owner.click('[data-go="collect"]');
+const prefilled = (await owner.inputValue("#p-in")).trim() === code;
+await owner.fill("#t-in", tcodes[0].slice(0, -2)); await owner.click("#t-go");
 const bad = await owner.locator("#t-err").innerText();
+await shot(owner, "8a-collect-empty");
 for (const t of tcodes) { await owner.fill("#t-in", t); await owner.click("#t-go"); }
 await owner.fill("#t-in", tcodes[0]); await owner.click("#t-go");
 const dup = await owner.locator("#t-err").innerText();
+const list = (await owner.locator("#c-list").innerText()).replace(/\n+/g, " | ");
 await shot(owner, "8-report");
 await owner.click("#make-report"); await saveCard(owner, "9-report-card");
 const report = (await owner.locator("#c-report").innerText()).replace(/\s+/g, " ").slice(0, 120);
+// A third "phone" pastes the owner's profile code + both testimonies → same report (viewing someone else's report)
+const viewer = await phone();
+await viewer.click('[data-go="collect"]'); await viewer.fill("#p-in", code);
+for (const t of tcodes) { await viewer.fill("#t-in", t.replace(/-/g, " ")); await viewer.click("#t-go"); }
+const viewerSame = (await viewer.locator("#c-report").innerText()).replace(/\s+/g, " ").slice(0, 120) === report;
+// Testimony against a different profile code (same nickname) is rejected
+await viewer.click("#s-collect [data-back]"); await viewer.click('[data-go="self"]'); await viewer.fill("#nick", "小林"); await viewer.click("#name-go");
+await play(viewer, [3, 3, 3, 3, 3, 3, 3, 3]); await viewer.waitForSelector("#s-result.on");
+await viewer.click("[data-home]"); await viewer.click('[data-go="collect"]');
+await viewer.fill("#t-in", tcodes[0]); await viewer.click("#t-go");
+const crossErr = await viewer.locator("#t-err").innerText();
 
 // No-code friend mode
 await owner.click("#s-collect [data-back]"); await owner.click('[data-go="friend"]'); await owner.fill("#nick", "阿杰"); await owner.click("#name-go");
 await play(owner, [0, 1, 2, 3, 0, 1, 2, 3]); await owner.waitForSelector("#s-result.on");
 
 console.log("profile code:", code, "| testimonies:", tcodes.join(", "), "| matches:", matches.join(", "));
-console.log("bad code →", bad, "| duplicate →", dup);
+console.log("friend nickname required:", nickRequired, "| collect prefilled with own code:", prefilled);
+console.log("truncated code →", bad, "| duplicate →", dup, "| other profile →", crossErr);
+console.log("list:", list);
+console.log("third phone rebuilds same report:", viewerSame);
 console.log("report:", report);
 console.log("network requests:", net.length ? net : "none", "| errors:", errors.length ? errors : "none");
 await browser.close();
-process.exitCode = net.length || errors.length ? 1 : 0;
+process.exitCode = net.length || errors.length || !prefilled || !viewerSame || nickRequired !== "stays on code screen" || !crossErr ? 1 : 0;

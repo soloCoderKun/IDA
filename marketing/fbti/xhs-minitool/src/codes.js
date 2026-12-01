@@ -1,54 +1,89 @@
-// Offline "codes" so friends can play without a server.
-//  - Profile code (档案暗号) "FBTI-XXXXXX": the owner's 8 choices, lightly obfuscated, with a check value.
-//  - Testimony code (证词码) "ZC-XXXXXX": a friend's 8 guesses, bound to one profile code (another person's
-//    testimony won't validate), with a check value.
-// 30 bits each → 6 characters of Crockford base32. This is obfuscation against peeking, not cryptography.
+// Offline codes so friends can play without a server (v2: nicknames + 32-bit check).
+//  - Profile code  "FBTI-…": owner's nickname + 8 choices.
+//  - Testimony code "ZC-…":  friend's nickname + 8 guesses; its check value is computed over the profile code's
+//    payload too, so it only validates together with that one profile code.
+// Bytes are obfuscated with a keystream from a random salt (so answers/names can't be read off the code) and
+// written in Crockford base32 (no I, L, O, U), grouped by 4 with "-". Spaces, dashes and line breaks are ignored on input.
+// Known limit: everything runs offline, so this stops typos and made-up codes, not someone who reverse-engineers the JS.
 (function (root) {
   "use strict";
-  var ALPHA = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // Crockford base32 (no I, L, O, U)
-  function fnv(nums) { var h = 0x811c9dc5; for (var i = 0; i < nums.length; i++) { h ^= nums[i] & 0xff; h = Math.imul(h, 0x01000193) >>> 0; } return h; }
-  function stream(seed) { var x = (seed * 2654435761 + 0x9e3779b9) >>> 0; x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; return x >>> 0; }
-  function pack(choices) { var v = 0; for (var i = 0; i < 8; i++) v = (v << 2) | (choices[i] & 3); return v >>> 0; }
-  function unpack(v) { var out = []; for (var i = 7; i >= 0; i--) out[i] = (v >>> ((7 - i) * 2)) & 3; return out; }
-  function toB32(bits30) { var s = ""; for (var i = 5; i >= 0; i--) s += ALPHA[(bits30 >>> (i * 5)) & 31]; return s; }
-  function fromB32(str) {
-    var v = 0;
-    for (var i = 0; i < 6; i++) { var k = ALPHA.indexOf(str[i]); if (k < 0) return -1; v = v * 32 + k; }
-    return v;
+  var ALPHA = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+  var V_PROFILE = 0x51, V_TESTIMONY = 0x52, MAX_NAME_BYTES = 36;
+
+  function utf8(s) { return Array.from(unescape(encodeURIComponent(s))).map(function (c) { return c.charCodeAt(0); }); }
+  function fromUtf8(bytes) { try { return decodeURIComponent(escape(String.fromCharCode.apply(null, bytes))); } catch (e) { return null; } }
+  function fmix(h) { h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16; return h >>> 0; }
+  function hash32(bytes, seed) { var h = (0x811c9dc5 ^ seed) >>> 0; for (var i = 0; i < bytes.length; i++) { h ^= bytes[i]; h = Math.imul(h, 0x01000193) >>> 0; } return fmix(h ^ bytes.length); }
+  function keystream(salt, n) { var out = [], x = fmix((salt + 0x9e3779b9) >>> 0) || 1; for (var i = 0; i < n; i++) { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; out.push(x & 0xff); } return out; }
+  function u32(h) { return [(h >>> 24) & 255, (h >>> 16) & 255, (h >>> 8) & 255, h & 255]; }
+  function pack(choices) { var v = 0; for (var i = 0; i < 8; i++) v = (v << 2) | (choices[i] & 3); return [(v >>> 8) & 255, v & 255]; }
+  function unpack(b) { var v = (b[0] << 8) | b[1], out = []; for (var i = 7; i >= 0; i--) out[i] = (v >>> ((7 - i) * 2)) & 3; return out; }
+
+  function b32(bytes) {
+    var out = "", bits = 0, val = 0;
+    for (var i = 0; i < bytes.length; i++) { val = (val << 8) | bytes[i]; bits += 8; while (bits >= 5) { out += ALPHA[(val >>> (bits - 5)) & 31]; bits -= 5; } val &= (1 << bits) - 1; }
+    if (bits > 0) out += ALPHA[(val << (5 - bits)) & 31];
+    return out;
   }
-  function clean(input) {
-    var s = String(input || "").toUpperCase().replace(/[^0-9A-Z]/g, "").replace(/^(FBTI|ZC)/, "");
-    s = s.replace(/O/g, "0").replace(/[IL]/g, "1");
-    return s.length === 6 ? s : null;
+  function unb32(str) {
+    var out = [], bits = 0, val = 0;
+    for (var i = 0; i < str.length; i++) {
+      var k = ALPHA.indexOf(str[i]); if (k < 0) return null;
+      val = (val << 5) | k; bits += 5;
+      if (bits >= 8) { out.push((val >>> (bits - 8)) & 255); bits -= 8; val &= (1 << bits) - 1; }
+    }
+    return out;
   }
-  // Profile code: salt(8) | (choices ^ stream(salt))(16) | check(6)
-  function makeProfile(choices, salt) {
-    salt = salt == null ? Math.floor(Math.random() * 256) : salt & 0xff;
-    var c = pack(choices), obf = (c ^ stream(salt)) & 0xffff, check = fnv([salt, c >>> 8, c]) & 0x3f;
-    return "FBTI-" + toB32(((salt << 22) | (obf << 6) | check) >>> 0);
+  function group(s) { return s.match(/.{1,4}/g).join("-"); }
+  function clean(input, prefix) {
+    var s = String(input || "").toUpperCase().replace(/[^0-9A-Z]/g, "");
+    if (s.indexOf(prefix) === 0) s = s.slice(prefix.length);
+    return s.replace(/O/g, "0").replace(/[IL]/g, "1").replace(/U/g, "V");
+  }
+  function trimName(name) {
+    var chars = Array.from(String(name || "").replace(/\s+/g, " ").trim()), out = [];
+    for (var i = 0; i < chars.length; i++) { if (utf8(out.concat(chars[i]).join("")).length > MAX_NAME_BYTES) break; out.push(chars[i]); }
+    return out.join("");
+  }
+
+  // Layout (before obfuscation): [version, salt, choices(2), nameLen, name…, check(4)]; bytes after `salt` are XORed.
+  function encode(version, salt, choices, name, extraForCheck) {
+    var nb = utf8(trimName(name));
+    var plain = [version, salt].concat(pack(choices), [nb.length], nb);
+    var check = u32(hash32((extraForCheck || []).concat(plain), version * 7919));
+    var body = plain.slice(2).concat(check), ks = keystream(salt, body.length);
+    return [version, salt].concat(body.map(function (b, i) { return b ^ ks[i]; }));
+  }
+  function decode(bytes, version, extraForCheck) {
+    if (!bytes || bytes.length < 2 + 2 + 1 + 4 || bytes[0] !== version) return null;
+    var salt = bytes[1], ks = keystream(salt, bytes.length - 2);
+    var body = bytes.slice(2).map(function (b, i) { return b ^ ks[i]; });
+    var nameLen = body[2];
+    if (body.length !== 2 + 1 + nameLen + 4) return null;
+    var plain = [version, salt].concat(body.slice(0, 3 + nameLen));
+    var check = body.slice(3 + nameLen);
+    var want = u32(hash32((extraForCheck || []).concat(plain), version * 7919));
+    for (var i = 0; i < 4; i++) if (check[i] !== want[i]) return null;
+    var name = fromUtf8(body.slice(3, 3 + nameLen));
+    if (name == null) return null;
+    return { choices: unpack(body.slice(0, 2)), name: name, payload: plain };
+  }
+
+  function makeProfile(choices, name, salt) {
+    salt = salt == null ? Math.floor(Math.random() * 256) : salt & 255;
+    return "FBTI-" + group(b32(encode(V_PROFILE, salt, choices, name)));
   }
   function readProfile(input) {
-    var s = clean(input); if (!s) return null;
-    var v = fromB32(s); if (v < 0) return null;
-    var salt = (v >>> 22) & 0xff, obf = (v >>> 6) & 0xffff, check = v & 0x3f;
-    var c = (obf ^ stream(salt)) & 0xffff;
-    if ((fnv([salt, c >>> 8, c]) & 0x3f) !== check) return null;
-    return { code: "FBTI-" + s, choices: unpack(c) };
+    var s = clean(input, "FBTI"), bytes = unb32(s), d = decode(bytes, V_PROFILE);
+    return d ? { code: "FBTI-" + group(s), key: s, choices: d.choices, name: d.name, payload: d.payload } : null;
   }
-  // Testimony code: tag(8, from the profile code) | (guesses ^ stream(tag))(16) | check(6)
-  function tagOf(profileCode) { var s = clean(profileCode) || ""; return fnv(s.split("").map(function (ch) { return ch.charCodeAt(0); })) & 0xff; }
-  function makeTestimony(profileCode, guesses) {
-    var tag = tagOf(profileCode), g = pack(guesses), obf = (g ^ stream(tag + 101)) & 0xffff, check = fnv([tag, g >>> 8, g, 7]) & 0x3f;
-    return "ZC-" + toB32(((tag << 22) | (obf << 6) | check) >>> 0);
+  function makeTestimony(profile, guesses, name, salt) {
+    salt = salt == null ? Math.floor(Math.random() * 256) : salt & 255;
+    return "ZC-" + group(b32(encode(V_TESTIMONY, salt, guesses, name, profile.payload)));
   }
-  function readTestimony(profileCode, input) {
-    var s = clean(input); if (!s) return null;
-    var v = fromB32(s); if (v < 0) return null;
-    var tag = (v >>> 22) & 0xff, obf = (v >>> 6) & 0xffff, check = v & 0x3f;
-    if (tag !== tagOf(profileCode)) return { error: "other" };
-    var g = (obf ^ stream(tag + 101)) & 0xffff;
-    if ((fnv([tag, g >>> 8, g, 7]) & 0x3f) !== check) return null;
-    return { code: "ZC-" + s, guesses: unpack(g) };
+  function readTestimony(profile, input) {
+    var s = clean(input, "ZC"), bytes = unb32(s), d = decode(bytes, V_TESTIMONY, profile.payload);
+    return d ? { code: "ZC-" + group(s), key: s, guesses: d.guesses || d.choices, name: d.name } : null;
   }
-  root.FBTI_CODES = { makeProfile: makeProfile, readProfile: readProfile, makeTestimony: makeTestimony, readTestimony: readTestimony };
+  root.FBTI_CODES = { makeProfile: makeProfile, readProfile: readProfile, makeTestimony: makeTestimony, readTestimony: readTestimony, trimName: trimName };
 })(typeof window !== "undefined" ? window : globalThis);

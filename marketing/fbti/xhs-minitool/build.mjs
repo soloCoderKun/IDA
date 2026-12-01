@@ -1,4 +1,4 @@
-// Build the FBTI offline mini tool (Xiaohongshu 小工具) into dist/ and fbti-minitool.zip.
+// Build the FBTI offline mini tool (Xiaohongshu 小工具) into dist/ and fbti-minitool-v2.zip.
 // Local only: nothing is uploaded. Needs services/friends deps (@fontsource) and `pip install fonttools brotli`.
 // Usage: node marketing/fbti/xhs-minitool/build.mjs
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, readdirSync, statSync } from "node:fs";
@@ -48,19 +48,31 @@ for (let n = 0; n < 2000; n++) {
   if ((h ? h.id : null) !== S.hiddenId(3, 3, f, types, new Date("2026-12-26"))) throw new Error("hidden mismatch");
 }
 console.log("scoring parity: ok (2000 random cases each: gameScore, typeOf, matchRate, filterIndex, hidden titles)");
-// Codes: round trip, binding, typo rejection
+// Codes v2: nickname round trip, testimony bound to its profile, typo/forgery rejection
 vm.runInNewContext(readFileSync(join(src, "codes.js"), "utf8"), ctx);
 const K = ctx.FBTI_CODES;
-let rejected = 0;
-for (let n = 0; n < 3000; n++) {
-  const own = rnd(), guess = rnd(), pc = K.makeProfile(own), back = K.readProfile(pc.toLowerCase().replace("-", " "));
-  if (!back || back.choices.join("") !== own.join("")) throw new Error("profile round trip " + pc);
-  const tc = K.makeTestimony(pc, guess), tb = K.readTestimony(pc, tc);
-  if (!tb || tb.guesses.join("") !== guess.join("")) throw new Error("testimony round trip " + tc);
-  const typo = pc.slice(0, 7) + (pc[7] === "Z" ? "Y" : "Z") + pc.slice(8);
-  if (!K.readProfile(typo)) rejected++;
+const NAMES = ["小林", "阿杰 🐱", "Momo", "超级无敌长昵称的朋友测试一下名字", "林 子", "a"];
+const flip = (code, at) => { const k = code.length - at; const c = code[k] === "-" ? k - 1 : k; return code.slice(0, c) + (code[c] === "Z" ? "Y" : "Z") + code.slice(c + 1); };
+let typoP = 0, typoT = 0, cross = 0, randomOk = 0;
+const N = 3000;
+for (let n = 0; n < N; n++) {
+  const own = rnd(), guess = rnd(), name = NAMES[n % NAMES.length], fname = NAMES[(n + 1) % NAMES.length];
+  const pc = K.makeProfile(own, name), back = K.readProfile(" " + pc.toLowerCase().replace(/-/g, " ").replace(/(.{9})/, "$1\n") + " ");
+  if (!back || back.choices.join("") !== own.join("") || back.name !== K.trimName(name)) throw new Error("profile round trip " + pc);
+  const tc = K.makeTestimony(back, guess, fname), tb = K.readTestimony(back, tc.replace(/-/g, ""));
+  if (!tb || tb.guesses.join("") !== guess.join("") || tb.name !== K.trimName(fname)) throw new Error("testimony round trip " + tc);
+  if (K.readTestimony(back, tc).key !== tb.key) throw new Error("testimony key unstable");
+  const at = 2 + (n % 12);
+  if (!K.readProfile(flip(pc, at))) typoP++;
+  if (!K.readTestimony(back, flip(tc, at))) typoT++;
+  const other = K.readProfile(K.makeProfile(rnd(), name));            // same nickname, different profile
+  if (other.key !== back.key && !K.readTestimony(other, tc)) cross++;
+  const fake = "ZC-" + Array.from({ length: tc.length - 3 }, () => "0123456789ABCDEFGHJKMNPQRSTVWXYZ"[Math.floor(Math.random() * 32)]).join("");
+  if (K.readTestimony(back, fake)) randomOk++;
 }
-console.log(`codes: ok (3000 round trips; ${(rejected / 30).toFixed(1)}% of single-character typos rejected)`);
+if (K.makeProfile(rnd(), "x".repeat(80)).length > 120) throw new Error("profile code too long");
+if (typoP !== N || typoT !== N || cross < N - 5 || randomOk > 0) throw new Error(`code checks failed: typoP ${typoP} typoT ${typoT} cross ${cross} random ${randomOk}`);
+console.log(`codes v2: ok (${N} round trips with Chinese/emoji/space nicknames; single-char typos rejected ${typoP}/${N} profile, ${typoT}/${N} testimony; testimony vs other profile rejected ${cross}/${N}; random forgeries accepted ${randomOk}/${N})`);
 
 // 3) Fonts: Inter latin (400/800) + Noto Sans SC subset to the characters we use (400/700/900)
 const used = new Set();
@@ -108,7 +120,7 @@ for (const [r, p] of files) {
 if (!files.some(([r]) => r === "index.html")) problems.push("index.html missing at the root");
 
 // 5) Zip (forward-slash entry names) with Python's zipfile
-const zipPath = join(here, "fbti-minitool.zip");
+const zipPath = join(here, "fbti-minitool-v2.zip");
 rmSync(zipPath, { force: true });
 execFileSync("python3", ["-c", `
 import os, sys, zipfile
