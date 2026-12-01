@@ -18,9 +18,9 @@ var STAGES=[
   {n:'当家',a:35,b:44},{n:'中年',a:45,b:59},{n:'初老',a:60,b:69},{n:'晚年',a:70,b:104}];
 var SKY=['#F3C969','#F6D98A','#9CC3D5','#9CC3D5','#B8C4CC','#E89B5B','#7A84A8','#2E3350'];
 var WISHES=[
-  {id:'rich',t:'出生在大城市的富裕家庭',d:'起点很高，家里什么都替你想好了。',set:{urban:true,q:5}},
+  {id:'rich',t:'出生在大城市的宽裕家庭',d:'起点不错，家里什么都替你想好了。',set:{urban:true,q:5}},
   {id:'artist',t:'年少成名的画家',d:'做喜欢的事，被很多人看见。',set:{path:'artist',job:'artist'}},
-  {id:'free',t:'三十岁就财务自由',d:'不用再为钱工作。',set:{path:'free'}},
+  {id:'free',t:'三十岁就不用为钱发愁',d:'可以只做自己想做的事。',set:{path:'free'}},
   {id:'shop',t:'在海边开一家小店',d:'慢一点，有海风。',set:{path:'shop',job:'shop'}},
   {id:'travel',t:'一个人，自由地走遍世界',d:'不被任何人绑住。',set:{path:'travel',solo:true}},
   {id:'doctor',t:'成为一名医生',d:'受人尊敬，收入稳定。',set:{path:'doctor',job:'doctor',minWork:6}},
@@ -40,7 +40,9 @@ var QUOTES={
 /* ---------- 联合国 WPP 2024（232 个国家和地区，2023 年估计值；CC BY 3.0 IGO），数据在 data.js ---------- */
 var RAW=window.RJ_WPP;
 var WORLD={births:RAW.world.births,e0:RAW.world.e0,tfr:RAW.world.tfr};
-var COUNTRIES=RAW.c.map(function(r){return{code:r[0],name:r[1],region:r[2],b:r[3],births:r[4],srb:r[5],tfr:r[6],e0:[r[7],r[8]],qx:[r[9],r[10]]}}).sort(function(x,y){return y.births-x.births});
+/* 审核稳妥起见，以下国家和地区暂不作为出生地（处在冲突或局势敏感、主权表述易引发争议的地区），数据保留在 data.js */
+var SKIP={158:1,344:1,446:1,408:1,376:1,760:1,368:1,364:1,4:1,887:1,729:1,728:1,706:1,434:1,804:1,643:1,104:1,422:1,332:1,466:1,854:1,562:1,140:1,180:1,196:1,292:1};
+var COUNTRIES=RAW.c.filter(function(r){return !SKIP[r[0]]}).map(function(r){return{code:r[0],name:r[1],region:r[2],b:r[3],births:r[4],srb:r[5],tfr:r[6],e0:[r[7],r[8]],qx:[r[9],r[10]]}}).sort(function(x,y){return y.births-x.births});
 /* 模型参数（不是统计数据，待接入世界银行 / UNESCO）：城镇比例、上大学的大致概率。中国用统计公报；其余按预期寿命粗略估计 */
 var PARAM0={156:{u:DATA.urban,uni:DATA.he},840:{u:.8,uni:.6},392:{u:.9,uni:.6},276:{u:.75,uni:.55},250:{u:.8,uni:.6},620:{u:.65,uni:.55},152:{u:.85,uni:.55},
   76:{u:.85,uni:.35},484:{u:.8,uni:.35},704:{u:.4,uni:.3},360:{u:.55,uni:.3},608:{u:.5,uni:.3},818:{u:.43,uni:.3},356:{u:.36,uni:.28},50:{u:.4,uni:.2},586:{u:.38,uni:.12},
@@ -101,7 +103,7 @@ var COUNTRY_FLAVOR={
  360:{u:'一座热带的大城市',r:'一个种椰子的村子',food:'炒饭',l:['每天下午都有一场大雨。','你会骑摩托车的时候，比会写字还早。','路边的炒饭摊，是你最常去的地方。']},
  231:{u:'一座高原上的城市',r:'一个高原上的村子',food:'刚煮好的咖啡',l:['高原的早上很冷，中午又很晒。','家里来客人，要煮一壶咖啡。','你跑步很快，很多人说你可以去参加比赛。']},
  840:{u:'一座大城市的郊区',r:'一个种玉米的小镇',food:'周末的烤肉',l:['你每天坐黄色的校车上学。','秋天，满地都是落叶。','开车去哪里都要很久。']},
- 76:{u:'一座海边的大城市',r:'一个内陆的小镇',food:'黑豆饭',l:['周末，大家都去海边。','街上的空地，永远有人在踢球。','狂欢节那几天，整座城市都没人睡觉。']},
+ 76:{u:'一座海边的大城市',r:'一个内陆的小镇',food:'黑豆饭',l:['周末，大家都去海边。','街上的空地，永远有人在踢球。','周末的海滩上，总有人在打沙滩排球。']},
  50:{u:'一座很大的城市',r:'一个河边的村子',food:'米饭配鱼',l:['雨季的时候，河水漫到了门口。','你学会了划小船。','米饭配鱼，是家里最常见的一顿饭。']},
  818:{u:'一座大河边的城市',r:'一个大河边的村子',food:'豆子饼',l:['夏天热得出奇，大家等到晚上才出门。','你常常坐在河边看船。','早上的豆子饼，又香又烫。']},
  608:{u:'一座海边的大城市',r:'一个海岛上的村子',food:'烤鱼',l:['台风季，家里备好了蜡烛和水。','你很小就学会了游泳。','街上的小巴，花花绿绿的。']},
@@ -119,7 +121,7 @@ var COUNTRY_FLAVOR={
  380:{u:'一座有很多老房子的城市',r:'一个山丘上的小镇',food:'番茄面',l:['奶奶做的番茄面，是你最想念的味道。','广场上的喷泉边，总有很多人。','夏天热得大家都去海边。']},
  724:{u:'一座阳光很好的城市',r:'一个种橄榄的小镇',food:'海鲜饭',l:['晚饭总是很晚才开始。','夏天的午后，街上空荡荡的。','节日的晚上，广场上有人跳舞。']},
  792:{u:'一座跨着海峡的大城市',r:'一个种榛子的村子',food:'烤饼配红茶',l:['红茶一天要喝好几杯。','海峡上的船来来往往。','集市上的香料，堆得像小山。']},
- 764:{u:'一座热闹的大城市',r:'一个种水稻的村子',food:'酸辣汤',l:['雨季的下午，雨来得快走得也快。','夜市里的小吃，你一样一样吃过去。','泼水节那天，全城的人都湿透了。']},
+ 764:{u:'一座热闹的大城市',r:'一个种水稻的村子',food:'酸辣汤',l:['雨季的下午，雨来得快走得也快。','夜市里的小吃，你一样一样吃过去。','雨季来的时候，街上一下子凉快了。']},
  36:{u:'一座海边的大城市',r:'一个草原上的牧场',food:'周末的烧烤',l:['夏天在十二月，过年的时候在海边。','你很小就学会了冲浪。','牧场离最近的邻居，开车要一个小时。']},
  124:{u:'一座很大的城市',r:'一个湖边的小镇',food:'枫糖煎饼',l:['冬天很长，湖面结了厚厚的冰。','你学会了滑冰，比走路还稳。','秋天的枫叶，红得像火。']},
  710:{u:'一座山脚下的海边城市',r:'一个草原上的小村',food:'烤肉卷',l:['抬头就是一座平顶的大山。','周末全家去海边烧烤。','草原上的日落，你看了很多年也没看够。']}};
@@ -306,7 +308,7 @@ var EV=[
    {l:'回去接手',f:function(){S.career+=25;S.heart-=12;S.parents.close+=10;S.money+=300000}},
    {l:'我想做自己的事',f:function(){S.parents.close-=25;S.heart+=10}}]},
  {st:3,if:function(){return !S.partner&&!S.solo&&!S.flags.single},t:function(){return ['雨天的公交站','朋友的生日会','一次加班后的夜宵'][sub('love')()*3|0]+'，你认识了一个人。后来，你们认真地想过要不要一起生活。'},o:[
-   {l:'好啊，一起过',c:'办酒和安家 '+money(-40000),f:function(){S.partner={close:75};S.money-=40000}},
+   {l:'好啊，一起过',c:'安家 '+money(-40000),f:function(){S.partner={close:75};S.money-=40000}},
    {l:'再等等',f:function(){if(sub('wait')()<.5){S.partner={close:65};note('又过了两年，你们还是在一起了。')}else note('后来你们慢慢不联系了。')}},
    {l:'一个人也很好',f:function(){S.flags.single=1;S.heart+=3}}]},
  {st:3,if:function(){return S.urban&&!S.house},t:function(){return '房东说明年要涨租。身边的人都在聊首付。'},o:[
@@ -519,7 +521,7 @@ function careerMult(){var c=CAREERS[S.job];if(!c)return 1;return typeof c.inc===
 function birth(){
   clearTimeout(timer);S.stage=0;S.age=0;S.frames=[];S.paused=false;S.marks={};S.cd={};drawLife();
   var where=S.placeName;
-  var fam=['家里的钱常常不够用','家里过得紧巴巴的','家里不算富裕，也不太缺什么','家里过得挺宽裕','家里很有钱'][S.q-1];
+  var fam=['家里的钱常常不够用','家里过得紧巴巴的','家里不算富裕，也不太缺什么','家里过得挺宽裕','家里条件很好'][S.q-1];
   var sp={orphan:'你出生后不久，就被送到了福利院。阿姨们给你起了名字。',left:'你一岁那年，爸妈去外地打工了。你跟着爷爷奶奶长大，每年过年才能见到他们。',single:'家里只有'+(sub('sg')()<.75?'妈妈':'爸爸')+'和你。'}[S.special]||'';
   var share=Math.round(WORLD.births/S.C.births);
   show('<div class="card"><div class="age">0 岁 · 降生</div><h2>你出生在'+h(where)+'，是个'+(S.sex?'女孩':'男孩')+'。</h2><p>'+(S.special==='orphan'?'':fam+'。')+h(sp)+(S.wish?'这是你选的人生：<b>'+h(S.wish.t)+'</b>。':'')+'</p>'+
@@ -680,7 +682,7 @@ function yearStep(){
     else if(sub('q',a)()<.5)say(QUIET[sub('q2',a)()*QUIET.length|0]);}
 }
 /* ---------- 自己定制一个假如 ---------- */
-var CUSTOM_WISH=[{v:'',t:'随它去'},{v:'family',t:'儿孙满堂'},{v:'solo',t:'一个人自在'},{v:'travel',t:'走遍世界'},{v:'free',t:'三十岁财务自由'},{v:'rich',t:'出生就很有钱'}];
+var CUSTOM_WISH=[{v:'',t:'随它去'},{v:'family',t:'儿孙满堂'},{v:'solo',t:'一个人自在'},{v:'travel',t:'走遍世界'},{v:'free',t:'三十岁就不用为钱发愁'},{v:'rich',t:'出生在宽裕的家庭'}];
 function customUI(){
   var sel={country:'',place:'',sex:'',q:'',special:'',job:'',wish:''};
   function opt(v,t,cur){return'<option value="'+v+'"'+(v===cur?' selected':'')+'>'+h(t)+'</option>'}
@@ -691,7 +693,7 @@ function customUI(){
      '<label class="lab">出生在<select id="cty">'+opt('','随机（按全球出生人数）',sel.country)+COUNTRIES.map(function(c){return opt(String(c.code),c.name,sel.country)}).join('')+'</select></label>'+
      (cn?'<label class="lab">中国的哪里<select id="cpl">'+opt('','随机',sel.place)+CN_CITY.map(function(p,i){return opt('c'+i,p.n,sel.place)}).join('')+CN_RURAL.map(function(p,i){return opt('r'+i,p.n,sel.place)}).join('')+'</select></label>':'')+
      '<div class="lab">性别</div>'+chips('sex',[{v:'',t:'随机'},{v:'1',t:'女孩'},{v:'0',t:'男孩'}])+
-     '<div class="lab">家境</div>'+chips('q',[{v:'',t:'随机'},{v:'1',t:'很困难'},{v:'2',t:'紧巴巴'},{v:'3',t:'普通'},{v:'4',t:'宽裕'},{v:'5',t:'很有钱'}])+
+     '<div class="lab">家境</div>'+chips('q',[{v:'',t:'随机'},{v:'1',t:'很困难'},{v:'2',t:'紧巴巴'},{v:'3',t:'普通'},{v:'4',t:'宽裕'},{v:'5',t:'条件很好'}])+
      '<div class="lab">特别的起点</div>'+chips('special',[{v:'',t:'没有'},{v:'orphan',t:'在福利院长大'},{v:'left',t:'爸妈在外地打工'},{v:'single',t:'单亲家庭'}])+
      '<div class="lab">想做的工作</div>'+chips('job',[{v:'',t:'随它去'}].concat(Object.keys(CAREERS).map(function(k){return{v:k,t:CAREERS[k].n}})))+
      '<div class="lab">心愿</div>'+chips('wish',CUSTOM_WISH)+
