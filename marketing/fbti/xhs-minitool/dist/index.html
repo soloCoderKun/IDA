@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>FBTI 朋友调查局</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <!-- Home -->
+  <section class="screen on" id="s-home">
+    <div class="brand"><i></i>FBTI <small>朋友调查局</small></div>
+    <p class="kicker">FBTI 2026 年度调查报告</p>
+    <h1>这次，<br>换朋友来查你。</h1>
+    <p class="sub">8 张生活场景卡，30 秒拿到你的年度称号。还能反过来，猜猜你的朋友是什么人设。</p>
+    <button class="btn grad block" data-go="self">测我自己（8 题）</button>
+    <button class="btn ghost block" data-go="friend">猜猜我的朋友</button>
+    <div class="last" id="last" hidden></div>
+    <p class="note">FBTI 是娱乐测试，不具有心理学诊断意义，仅供娱乐。<br>本工具不联网，结果只保存在你的手机上。</p>
+  </section>
+
+  <!-- Nickname -->
+  <section class="screen" id="s-name">
+    <button class="back" data-back>‹ 返回</button>
+    <h2 id="name-title">先报上代号</h2>
+    <p class="sub small" id="name-hint">会写在你的称号卡上。</p>
+    <input id="nick" type="text" maxlength="12" autocomplete="off" placeholder="例如：小林">
+    <button class="btn grad block" id="name-go">开始</button>
+  </section>
+
+  <!-- Scene cards -->
+  <section class="screen" id="s-quiz">
+    <div class="qhead"><button class="back" data-prev>‹ 上一题</button><span id="qcount">1 / 8</span></div>
+    <div class="bar"><i id="qbar"></i></div>
+    <div class="scene" id="scene"><p class="prompt" id="prompt"></p><p class="stext" id="stext"></p></div>
+    <div class="opts" id="opts"></div>
+  </section>
+
+  <!-- Result -->
+  <section class="screen" id="s-result">
+    <p class="kicker" id="r-kicker">FBTI 2026 年度调查报告</p>
+    <p class="small muted" id="r-lead"></p>
+    <h1 class="title" id="r-title"></h1>
+    <div class="tiles" id="r-tiles"></div>
+    <p class="roast" id="r-roast"></p>
+    <div class="dims" id="r-dims"></div>
+    <button class="btn grad block" id="make-card">生成称号卡</button>
+    <div class="tip" id="r-tip"></div>
+    <button class="btn ghost block" data-home>再测一次</button>
+    <p class="note">想让朋友在线匿名来猜你、自动算默契度和「自我滤镜厚度」？<br><b>搜「FBTI」</b></p>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="inner">
+    <img id="card-img" alt="FBTI 称号卡">
+    <p class="small"><b>长按图片保存</b>，发笔记记得带上 #FBTI</p>
+    <button class="btn ghost block" id="close">关闭</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="score.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

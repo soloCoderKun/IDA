@@ -1,0 +1,26 @@
+// FBTI scoring for the offline mini tool. Same algorithm as services/friends/src/quiz.js (gameScore/typeOf);
+// build.mjs checks both give identical results. Classic script (no modules): defines window.FBTI_SCORE.
+(function (root) {
+  "use strict";
+  var DIMS = [{ id: "EI", a: "E", b: "I" }, { id: "SN", a: "S", b: "N" }, { id: "TF", a: "T", b: "F" }, { id: "JP", a: "J", b: "P" }];
+  function gameScore(scenes, choices) {
+    var sum = { EI: 0, SN: 0, TF: 0, JP: 0 }, max = { EI: 0, SN: 0, TF: 0, JP: 0 }, firstMain = {};
+    scenes.forEach(function (s, i) {
+      var o = s.options[choices[i]], w = (o && o.w) || {};
+      Object.keys(w).forEach(function (k) { sum[k] += w[k]; });
+      if (w[s.dim] && firstMain[s.dim] == null) firstMain[s.dim] = Math.sign(w[s.dim]);
+      Object.keys(max).forEach(function (k) {
+        max[k] += Math.max.apply(null, s.options.map(function (op) { return Math.abs(op.w[k] || 0); }));
+      });
+    });
+    var out = {};
+    DIMS.forEach(function (d) {
+      var pct = 50 + (sum[d.id] / (max[d.id] || 1)) * 50;
+      if (sum[d.id] === 0 && firstMain[d.id]) pct = firstMain[d.id] > 0 ? 52 : 48;
+      out[d.id] = Math.max(0, Math.min(100, Math.round(pct)));
+    });
+    return out;
+  }
+  function typeOf(pct) { return DIMS.map(function (d) { return pct[d.id] >= 50 ? d.a : d.b; }).join(""); }
+  root.FBTI_SCORE = { DIMS: DIMS, gameScore: gameScore, typeOf: typeOf };
+})(typeof window !== "undefined" ? window : globalThis);
