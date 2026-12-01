@@ -247,6 +247,17 @@ details.danger summary{cursor:pointer;color:var(--muted);font-size:14px}
 html.js .jsonly-flex{display:flex}
 html.js body:has(.stickybar) footer.foot{padding-bottom:110px}
 @media (min-width:880px){.stickybar{left:50%;right:auto;transform:translateX(-50%);width:560px;border:1px solid var(--line);border-radius:999px;bottom:16px;padding:8px}}
+/* Share text: one platform at a time */
+.ptabs{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+.ptab{position:relative;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.ptab input{position:absolute;opacity:0;pointer-events:none}
+.ptab:has(input:checked){background:var(--ink);border-color:var(--ink);color:#fff}
+.ptab:has(input:focus-visible){outline:3px solid var(--fr);outline-offset:2px}
+.texts .copytext{display:none;position:relative;padding-right:64px}
+.texts:not(:has(.ptab input:checked)) .pt-wechat,
+.texts:has(input[value=wechat]:checked) .pt-wechat,.texts:has(input[value=xhs]:checked) .pt-xhs,
+.texts:has(input[value=line]:checked) .pt-line,.texts:has(input[value=x]:checked) .pt-x{display:block}
+.copyhint{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;color:var(--fr);background:var(--fr-soft);padding:4px 8px;border-radius:999px}
 /* Docs */
 .doc h1{font-size:28px;margin-top:10px}
 .doc h2{font-size:18px;margin-top:28px}

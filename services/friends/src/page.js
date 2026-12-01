@@ -189,9 +189,15 @@ export function renderMe(ctx, { profile, cmp, board, avgMatch, hidden, inviteBas
   const [myTitle, myRoast, myLine] = titleOf(l, profile.type);
   const link = (ch) => `${inviteBase}?ch=${ch}`;
   const textsSet = t.shareTexts[game ? "game" : "classic"];
-  // One ready-made message is enough (the general one, with the link).
-  const oneText = fill(textsSet.wechat, { url: link("text"), type: profile.type, title: myTitle });
-  const texts = `<button type="button" class="copytext" data-copy="${esc(oneText)}" data-ev="copy_text">${esc(oneText)}</button>`;
+  // One message at a time: small platform tabs switch which ready-made text is shown (CSS :has, no JS needed).
+  const chMap = { wechat: "wx", xhs: "xhs", line: "line", x: "x" };
+  const keys = Object.keys(textsSet);
+  const tabs = keys.map((k, i) => `<label class="ptab"><input type="radio" name="ptab" value="${k}"${i === 0 ? " checked" : ""}>${t.platforms[k]}</label>`).join("");
+  const bodies = keys.map((k) => {
+    const text = fill(textsSet[k], { url: link(chMap[k]), type: profile.type, title: myTitle });
+    return `<button type="button" class="copytext pt-${k}" data-copy="${esc(text)}" data-ev="copy_text">${esc(text)}<span class="copyhint">${t.copyShort}</span></button>`;
+  }).join("");
+  const texts = `<div class="ptabs" role="radiogroup">${tabs}</div>${bodies}`;
   const progress = Array.from({ length: UNLOCK_MIN }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("");
   const keyBox = `<section class="card keybox" id="save"><h2>🔑 ${t.saveTitle}</h2><p class="small">${t.saveBody}</p>
 <p class="field small" style="margin:10px 0 0;font-weight:700">${t.privateLabel}</p>
