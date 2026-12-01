@@ -114,10 +114,13 @@ def build():
     for w in ("400", "700"):
         b = base64.b64encode(open(os.path.join(SRC, "fonts", "silkscreen-%s.woff2" % w), "rb").read()).decode()
         fonts += "@font-face{font-family:'Silkscreen';font-weight:%s;src:url(data:font/woff2;base64,%s) format('woff2')}\n" % (w, b)
+    b = base64.b64encode(open(os.path.join(SRC, "fonts", "pixel-zh.woff2"), "rb").read()).decode()
+    fonts += "@font-face{font-family:'RJPixel';src:url(data:font/woff2;base64,%s) format('woff2')}\n" % b
     html = open(os.path.join(SRC, "index.html"), encoding="utf-8").read()
-    body = html[html.index("<body>") + 6: html.index('<script src="./platform.js">')]
-    js = open(os.path.join(SRC, "app.js"), encoding="utf-8").read()
-    proto = "<title>人生假如</title>\n<meta name=\"claude:viewport-fit-sides\" content=\"cover\">\n<style>\n/* 由 xhs-minitool/build.py 生成，源码在 xhs-minitool/src/ */\n" + fonts + css + "</style>\n" + body + "<script>\n" + js + "</script>\n"
+    body = html[html.index("<body>") + 6: html.index('<script src="./data.js">')]
+    data = open(os.path.join(SRC, "data.js"), encoding="utf-8").read()
+    js = open(os.path.join(SRC, "music.js"), encoding="utf-8").read() + "\n" + open(os.path.join(SRC, "app.js"), encoding="utf-8").read()
+    proto = "<title>人生假如</title>\n<meta name=\"claude:viewport-fit-sides\" content=\"cover\">\n<style>\n/* 由 xhs-minitool/build.py 生成，源码在 xhs-minitool/src/ */\n" + fonts + css + "</style>\n" + body + "<script>\n" + data + "</script>\n<script>\n" + js + "</script>\n"
     open(PROTO, "w", encoding="utf-8").write(proto)
     print("✓ 原型：prototype/relife.html")
 

@@ -122,3 +122,14 @@ footer details{margin-top:6px}
 .dm i.sw,.nm i.sw{display:inline-block;width:10px;height:10px;margin-right:4px;border:1px solid var(--ink);vertical-align:middle}
 .codein{display:block;width:100%;font:700 22px/1.2 Silkscreen,monospace;letter-spacing:.06em;padding:12px;margin:10px 0 4px;border:3px solid var(--ink);background:#fff;color:var(--ink);-webkit-user-select:text;user-select:text}
 .selectable{-webkit-user-select:text;user-select:text}
+/* 像素字体：只用在标题、年龄、标签（12px 的整数倍才清晰）；正文保持系统字体 */
+.mark{font-family:RJPixel,Silkscreen,monospace;font-weight:400;font-size:24px;letter-spacing:0}
+h1,h2{font-family:RJPixel,sans-serif;font-weight:400;font-size:24px;line-height:1.35;letter-spacing:0}
+.tr b{font-family:RJPixel,sans-serif;font-weight:400;font-size:36px;letter-spacing:.15em}
+.stn,.dh b,.ph b,.age,.lab{font-family:RJPixel,sans-serif;font-weight:400}
+.dh b,.ph b{font-size:24px}
+.stn,.age{font-size:12px}
+.btn{font-family:inherit}
+.btn>span.px,.pc{font-family:RJPixel,sans-serif;font-size:12px}
+.topr{display:flex;align-items:center}
+.mus{font:12px RJPixel,sans-serif;margin-left:8px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:4px 8px;min-height:32px;cursor:pointer}

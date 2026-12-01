@@ -8,9 +8,11 @@
 | --- | --- |
 | `src/index.html` | 入口；JS 执行前就能看到标题、场景框和首屏文字 |
 | `src/style.css` | 样式（Chrome 61 基线：不用 aspect-ratio、flex gap、inset；`max()`、`overflow-x:clip` 只作增强） |
-| `src/app.js` | 全部逻辑：种子随机（mulberry32，不用 `Math.random`）、联合国 WPP 2024 数据子集、地域细节、时间流、精力分配、事件、回放、档案卡、起点码、记录 |
+| `src/data.js` | 联合国 WPP 2024：232 个国家和地区 2023 年的出生数、性别比、生育率、分性别预期寿命、0–100 岁逐岁死亡概率（约 218 KB），由 `../data/build_wpp_subset.py` 生成 |
+| `src/app.js` | 全部逻辑：种子随机（mulberry32，不用 `Math.random`）、地域细节（中国 32 座城市 + 10 类乡村、30 多个国家和地区的专属细节、其余按区域和气候）、时间流、精力分配、五个维度、事件（57 张）、四季与天气、事件场景建筑、回放、档案卡、起点码、记录 |
+| `src/music.js` | 配乐：WebAudio 现场合成的原创钢琴主旋律，按人生阶段换编制（房间 / 童年八音盒 / 青年拨弦 / 中年弦乐 / 晚年独奏 / 回放）；默认有音乐，第一次点击屏幕后开始，右上角可静音 |
 | `src/platform.js` | 容器接口封装：Storage（9.46+）、保存到相册（9.42+）、发笔记、评论区草稿（9.49+）；每次调用先查版本和方法，失败只返回状态，不回退浏览器存储 |
-| `src/fonts/` | Silkscreen 像素字体（拉丁子集，SIL OFL 1.1，许可全文在 `fonts.css` 注释里） |
+| `src/fonts/` | 中文像素字体「俐方体 11 号」（Cubic 11，SIL OFL 1.1，未修改）+ Silkscreen 数字字体（OFL 1.1）；许可全文在 `fonts.css` 注释里 |
 | `build.py` | 复制到 `dist/`、静态检查、打包 `renshengjiaru-minitool.zip`、生成网页预览用的单文件 `../prototype/relife.html` |
 | `test.mjs` | 离线走查（file://，拦截一切网络请求）：装容器接口桩的手机走完一生，检查 Storage、相册、发笔记、评论区调用和重新打开后的记录恢复；不装接口的手机检查降级提示，并用第一台的起点码复现同一个出生 |
 | `renshengjiaru-minitool.zip` | 上传用的包（`index.html` 在根目录） |
@@ -22,7 +24,7 @@ python3 <minitool-zip-builder>/scripts/audit_artifact.py marketing/life-sim/xhs-
 node marketing/life-sim/xhs-minitool/test.mjs [截图目录]
 ```
 
-当前结果：官方审计 `PASS: 7 file(s), 0 warning(s)`（目录和 zip 都是）；所有 JS 可按 ES2017 解析；离线走查通过；zip 约 65 KB。
+当前结果：官方审计 `PASS: 10 file(s), 0 warning(s)`（目录和 zip 都是）；所有 JS 可按 ES2017 解析；离线走查通过；zip 约 550 KB。
 
 ## 容器能力的用法
 
@@ -34,6 +36,8 @@ node marketing/life-sim/xhs-minitool/test.mjs [截图目录]
 | 把起点码发到评论区（附档案卡） | `interactionOpenApi`（9.49+），调用后容器会关闭小工具 | 显示起点码，提示抄给朋友 |
 | 起点码 | `RJ-XXXXX-XXXX`：32 位种子 + 愿望编号 + 校验位，Crockford base32；输入时不分大小写，忽略空格横杠，O/0、I/L/1 视为相同 | 定制的人生不出起点码 |
 
+配乐用 WebAudio 合成，未在真机验证容器是否允许出声。
+
 没有使用：剪贴板、浏览器存储、网络请求、Worker、MediaRecorder（录视频未在真机验证，先不放）、`share`（仅全屏容器可用）。
 
 ## 上传与验证
@@ -44,5 +48,5 @@ node marketing/life-sim/xhs-minitool/test.mjs [截图目录]
 
 ## 已知限制
 
-- 数据：出生地、性别比、寿命、逐岁死亡概率、生育率来自联合国 WPP 2024（19 个国家，约占全球出生 58%）；中国的城镇化、大学、初婚年龄来自统计公报摘录；其他国家的城镇和大学比例、收入、花销、健康系数是模型参数。
+- 数据：出生地（232 个国家和地区，按出生数加权；科索沃、西撒哈拉、福克兰群岛、巴勒斯坦不纳入）、性别比、寿命、逐岁死亡概率、生育率来自联合国 WPP 2024；中国的城镇化、大学、初婚年龄来自统计公报摘录；其他国家的城镇和大学比例、收入、花销、健康系数是模型参数。
 - 起点码只能防输错，挡不住读源码伪造，朋友间娱乐够用。
