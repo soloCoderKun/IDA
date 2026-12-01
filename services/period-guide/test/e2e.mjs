@@ -47,7 +47,7 @@ async function run(name, viewport, scale) {
     await page.locator("#s4").screenshot({ path: `${OUT}/${name}-order-${which === "月经杯" ? "cup" : "tampon"}.png` });
   }
   // 5 迷思
-  for (let i = 0; i < 11; i++) { await page.click("#game-myth .btn.false"); if (i === 0) await page.locator("#s5").screenshot({ path: `${OUT}/${name}-myth.png` }); await page.click("#game-myth .verdict + p .btn"); }
+  for (let i = 0; await page.locator("#game-myth .btn.false").count(); i++) { await page.click("#game-myth .btn.false"); if (i === 0) await page.locator("#s5").screenshot({ path: `${OUT}/${name}-myth.png` }); await page.click("#game-myth .verdict + p .btn"); }
   // 6 一天
   for (let i = 0; i < 6; i++) {
     const btn = page.locator("#game-day .event .btns .btn").first();

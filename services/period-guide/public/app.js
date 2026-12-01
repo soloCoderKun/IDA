@@ -37,9 +37,9 @@
     { k: "body", t: "月经是什么", big: "🌙", c: "#d9506b", line: "内膜脱落 + 一点血，2–7 天，青春期周期 21–45 天" },
     { k: "gear", t: "装备图鉴", big: "🎒", c: "#9a6bc7", line: "没有最好的，只有最适合此刻的" },
     { k: "scene", t: "场景选装备", big: "🏊", c: "#6b8fd6", line: "游泳用棉条或杯，过夜用夜用巾或月经裤" },
-    { k: "tampon", t: "棉条步骤", big: "🧭", c: "#6b8fd6", line: "放松，朝后腰方向，放够深就没感觉" },
+    { k: "tampon", t: "棉条步骤", big: "🧭", c: "#6b8fd6", line: "放松，斜向后背方向，放够深就没感觉" },
     { k: "cup", t: "月经杯步骤", big: "🌷", c: "#5f9b84", line: "折小放入，捏底解压再取出" },
-    { k: "myth", t: "迷思粉碎", big: "💥", c: "#f2b544", line: "棉条丢不进肚子，也和「是不是处女」无关" },
+    { k: "myth", t: "迷思粉碎", big: "💥", c: "#f2b544", line: "棉条丢不进肚子里，第一次用也不用怕" },
     { k: "time", t: "更换时间", big: "⏰", c: "#e07a3a", line: "棉条 4–8 小时，最长 8 小时；留意 TSS" },
     { k: "doctor", t: "看医生信号", big: "🩺", c: "#c8324a", line: "1–2 小时湿透、超过 7 天、痛到上不了学" },
   ];
@@ -48,11 +48,31 @@
   let toastTimer;
   const toast = (msg) => { toastEl.textContent = msg; toastEl.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("on"), 2600); };
 
+  // 讲解员：静态的 .guide-say 插入头像；游戏里用 say() 生成反应气泡
+  const guideSvg = (expr) => (window.Guide ? window.Guide.svg(expr) : "");
+  $$(".guide-say").forEach((el) => el.insertAdjacentHTML("afterbegin", `<span class="guide-av" aria-hidden="true">${guideSvg(el.dataset.expr || "normal")}</span>`));
+  const say = (expr, html) => h("div", { class: "guide-say small", html: `<span class="guide-av" aria-hidden="true">${guideSvg(expr)}</span><p>${html}</p>` });
+  function confetti() {
+    if (reduced) return;
+    const box = h("div", { class: "confetti", "aria-hidden": "true" });
+    const colors = ["#d9506b", "#f2b544", "#5f9b84", "#6b8fd6", "#9a6bc7", "#ff8fa6"];
+    for (let n = 0; n < 18; n++) {
+      const c = h("i"); c.style.background = colors[n % colors.length];
+      c.style.setProperty("--x", (Math.random() * 240 - 120).toFixed(0) + "px");
+      c.style.setProperty("--y", (-(Math.random() * 160 + 90)).toFixed(0) + "px");
+      c.style.setProperty("--r", (Math.random() * 720 - 360).toFixed(0) + "deg");
+      c.style.animationDelay = (Math.random() * 0.12).toFixed(2) + "s";
+      box.append(c);
+    }
+    document.body.append(box); setTimeout(() => box.remove(), 1400);
+  }
   function unlock(k) {
     if (state.cards.includes(k)) return;
     state.cards.push(k); save();
     const c = CARDS.find((x) => x.k === k);
-    toast(`${c.big} 解锁知识卡「${c.t}」 ${state.cards.length}/8`);
+    toastEl.innerHTML = `<span class="guide-av" aria-hidden="true">${guideSvg("happy")}</span><span>解锁知识卡「${c.t}」 ${c.big} ${state.cards.length}/8</span>`;
+    toastEl.classList.add("on"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("on"), 2800);
+    confetti();
     renderProgress(); renderCards();
   }
   function renderProgress() {
@@ -163,7 +183,7 @@
         });
         fb.innerHTML = "";
         const [lv0] = s.r[g];
-        fb.append(h("p", { style: "margin:0;font-weight:700" }, lv0 === G ? "好选择！" : lv0 === M ? "可以，但要注意一下：" : "这件在这里不太行，看看其他的："));
+        fb.append(say(lv0 === G ? "happy" : lv0 === M ? "think" : "wow", lv0 === G ? "好选择！下面是每件装备在这里的表现：" : lv0 === M ? "可以，不过要注意一下：" : "这件在这里不太行，看看其他的："));
         const order = [g, ...Object.keys(GEAR).filter((x) => x !== g)];
         for (const x of order) {
           const [lv, txt] = s.r[x];
@@ -184,13 +204,13 @@
   const ORDERS = {
     tampon: {
       label: "卫生棉条（导管式）", card: "tampon",
-      steps: ["洗手，选一支吸收量最低、但够用的棉条", "找个放松的姿势：坐在马桶上膝盖分开，或一只脚踩在凳子上", "握住外管中间的握手处，管口对准阴道口", "朝后腰的方向斜着，把外管慢慢推进去，直到手指碰到身体", "用食指把内管推到底，把棉条推出去", "抽出导管，让线留在身体外面", "站起来走两步：感觉不到它，就是放对了"],
-      after: [`取出时：放松，捏住线，斜向下慢慢拉出来。${cite(13)}`, "有异物感，通常是放得不够深。取出来换一支新的重放，别把同一支往里推。", `棉条丢不进肚子里：宫颈口太小，它过不去。线缩进去了就蹲下放松，用洗干净的手指找；实在取不出就去看医生。${cite(9, 10)}`, `至少每 4–8 小时换一次，一次只放一支。${cite(1, 3)}`],
+      steps: ["洗手，选一支吸收量最低、但够用的棉条", "找个放松的姿势：坐在马桶上膝盖分开，或一只脚踩在凳子上", "握住外管中间的握手处，管口对准阴道口", "朝后背的方向斜着，把外管慢慢推进去，直到手指碰到身体", "用食指把内管推到底，把棉条推出去", "抽出导管，让线留在身体外面", "站起来走两步：感觉不到它，就是放对了"],
+      after: [`取出时：放松，捏住线，斜向下慢慢拉出来。${cite(12)}`, "有异物感，通常是放得不够深。取出来换一支新的重放，别把同一支往里推。", `棉条丢不进肚子里：宫颈口太小，它过不去。线缩进去了就蹲下放松，用洗干净的手指找；实在取不出就去看医生。${cite(9, 10)}`, `至少每 4–8 小时换一次，一次只放一支。${cite(1, 3)}`],
     },
     cup: {
       label: "月经杯", card: "cup",
       steps: ["洗手，杯子是干净的（经期开始前已经煮沸消毒）", "选一种折法（上面三种），把杯子折小", "放松，捏紧折好的杯子，朝尾骨的方向放进去", "松手让杯子弹开，可以捏住杯底轻轻转一下，确认它完全打开", "要取出时：先捏住杯底放掉吸力，再左右轻轻晃着拉出来，杯口保持朝上", "把经血倒进马桶，用清水冲洗杯子，再放回去", "经期结束：按说明书煮沸消毒，晾干，放进透气的收纳袋"],
-      after: [`别只拽尾柄硬拉：不先放掉吸力会很痛。${cite(14)}`, `一般 8–12 小时倒空一次，量多要更勤。${cite(1)}`, `上了宫内节育器（IUD）的人，先问医生；取杯时一定先解除吸力。${cite(11)}`],
+      after: [`别只拽尾柄硬拉：不先放掉吸力会很痛。${cite(13)}`, `一般 8–12 小时倒空一次，量多要更勤。${cite(1)}`, `如果放置了宫内节育器，使用月经杯前请先咨询医生。${cite(11)}`],
     },
   };
   const FOLDS = [
@@ -198,6 +218,14 @@
     { k: "p", n: "下压折", d: "用一根手指把杯口一侧压进杯底，再捏紧两边。顶端最小，新手常用。", svg: '<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M30 18h60c0 30-12 46-30 46S30 48 30 18z" fill="#e1f1ea" stroke="#5f9b84" stroke-width="3"/><path d="M30 18 60 46 90 18" fill="#fff" stroke="#5f9b84" stroke-width="3" stroke-linejoin="round"/><path d="M60 4v20" stroke="#d9506b" stroke-width="3" stroke-linecap="round"/><path d="M54 18l6 8 6-8" fill="none" stroke="#d9506b" stroke-width="3" stroke-linecap="round"/><path d="M60 64v14" stroke="#5f9b84" stroke-width="4" stroke-linecap="round"/></svg>' },
     { k: "7", n: "7 折", d: "压扁后，把杯口一角斜着往下折，看起来像数字 7。顶端也比较小。", svg: '<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M30 18h60c0 30-12 46-30 46S30 48 30 18z" fill="#e1f1ea" stroke="#5f9b84" stroke-width="3"/><path d="M30 18h60L52 58" fill="none" stroke="#5f9b84" stroke-width="4" stroke-linejoin="round"/><path d="M60 64v14" stroke="#5f9b84" stroke-width="4" stroke-linecap="round"/></svg>' },
   ];
+  // 抽象方向示意：只有方向箭头和用品，不画身体
+  const DIR_SVG = (which) => `<svg viewBox="0 0 260 150" role="img" aria-label="方向示意：用品沿着斜向后背的箭头移动；笔直向上的箭头被划掉">
+    <text x="22" y="20" font-size="12" fill="#6e5a60">上</text><text x="206" y="142" font-size="12" fill="#6e5a60">后背 →</text><text x="4" y="142" font-size="12" fill="#6e5a60">← 前</text>
+    <path d="M60 136V36" stroke="#c9b6b9" stroke-width="3" stroke-dasharray="5 5"/><path d="M52 44l8-10 8 10" fill="none" stroke="#c9b6b9" stroke-width="3"/>
+    <path d="M44 70l32 32M76 70l-32 32" stroke="#c8324a" stroke-width="4" stroke-linecap="round"/>
+    <path d="M110 136 214 32" stroke="#5f9b84" stroke-width="3.5" stroke-dasharray="6 5"/><path d="M200 30h16v16" fill="none" stroke="#5f9b84" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="178" y="92" font-size="13" font-weight="700" fill="#2f6a55">斜着 ✓</text>
+    <g class="dir-mover"><g transform="rotate(45)"><use href="#i-${which === "cup" ? "cup" : "tampon"}" x="-18" y="-18" width="36" height="36"/></g></g></svg>`;
   (function orderGame() {
     const root = $("#game-order"); if (!root) return;
     let which = "tampon";
@@ -215,6 +243,7 @@
         FOLDS.forEach((f) => folds.append(h("button", { type: "button", class: "fold", "aria-pressed": "false", html: f.svg + `<span>${f.n}</span>`, onclick: (e) => { $$(".fold", folds).forEach((b) => b.setAttribute("aria-pressed", b === e.currentTarget)); desc.textContent = f.d; } })));
         box.append(folds, desc);
       }
+      box.append(h("div", { class: "dir-demo", html: DIR_SVG(which) }), h("p", { class: "note dir-text" }, which === "tampon" ? "放入方向：沿着身体的自然角度，向后背方向斜着推入，不是笔直向上。" : "放入方向：和棉条一样，朝后背（尾骨）的方向斜着放入，不是笔直向上。"));
       const slots = h("ol", { class: "order-slots", "aria-live": "polite" });
       o.steps.forEach(() => slots.append(h("li", {}, "")));
       const pool = h("div", { class: "order-pool" });
@@ -251,15 +280,14 @@
 
   // ---------- 5 迷思粉碎机 ----------
   const MYTHS = [
-    { s: "用了棉条或月经杯，就不是处女了。", a: "f", why: `假的。处女膜是阴道口一圈有弹性的薄膜组织，本来就有开口（经血就是从这里流出来的），每个人的形状都不一样。WHO 等机构明确说过，处女膜的样子不能证明一个人有没有过性行为。用棉条和有没有性经历，是两回事。${cite(12, 15)}` },
+    { s: "第一次用棉条或月经杯，会伤到身体、影响身体的「完整」。", a: "f", why: `假的。阴道口周围的组织本来就有弹性、也有开口（经血就是从这里流出来的）。青春期的女生也可以用棉条，第一次选最小号、放松、慢慢来就好；觉得疼就停下，下次再试，或者先用卫生巾。用不用棉条，不会改变你的身体是否健康，也不会改变你是谁。${cite(12)}` },
     { s: "棉条可能会跑进肚子里，再也找不到。", a: "f", why: `假的。阴道顶端是宫颈，宫颈口非常小，棉条过不去。它最多待在阴道里，线缩进去了也能找到；实在取不出来，去看医生就好，很常见，不用不好意思。${cite(9, 10)}` },
-    { s: "来月经就不能游泳。", a: "f", why: `假的。用棉条或月经杯就可以下水。${cite(13)} 当然，不想下水也完全可以。` },
+    { s: "来月经就不能游泳。", a: "f", why: `假的。用棉条或月经杯就可以下水。${cite(12)} 当然，不想下水也完全可以。` },
     { s: "棉条可以戴一整晚，睡多久都没关系。", a: "f", why: `假的。棉条最长不能超过 8 小时。睡得久的话，晚上换成夜用卫生巾或月经裤更稳妥。${cite(1, 3)}` },
     { s: "经血是「脏血」，是身体在排毒。", a: "f", why: `假的。经血是脱落的子宫内膜和血，不是毒素，也不脏。${cite(1)}` },
     { s: "刚来月经的头几年，周期不太规律很正常。", a: "t", why: `真的。青春期两次月经之间隔 21–45 天都算正常。超出这个范围，或者 3 个月以上没来，再去看医生。${cite(1, 2)}` },
     { s: "棉条吸收量越大越保险，直接选最大号。", a: "f", why: `假的。要选「够用的最低吸收量」。吸收量越高，TSS 的风险越高；放了很久还干干的，就该换小一号。${cite(3)}` },
-    { s: "上了节育环（IUD），用月经杯不用跟医生说。", a: "f", why: `假的。研究里有用月经杯后节育器移位的报告，用之前先问医生。${cite(11)}` },
-    { s: "一只月经杯，保养得好可以用好几年。", a: "t", why: `真的。按说明书清洁消毒，通常可以用好几年。英国 NHS 儿童医院的资料写的是 5–10 年。${cite(14)}` },
+    { s: "一只月经杯，保养得好可以用好几年。", a: "t", why: `真的。按说明书清洁消毒，通常可以用好几年。英国 NHS 儿童医院的资料写的是 5–10 年。${cite(13)}` },
     { s: "痛经是正常的，再痛都只能忍着。", a: "f", why: `假的。轻微的痛很常见，但痛到吃了止痛药也没用、影响上学，就该去看医生，不用硬扛。${cite(7)}` },
     { s: "用过的卫生巾可以冲进马桶。", a: "f", why: "假的。卫生巾和棉条都会堵住下水道。卷起来包好，丢进垃圾桶。棉条的导管也一样。" },
   ];
@@ -282,8 +310,8 @@
       function answer(x) {
         const ok = x === m.a; if (ok) right++;
         btns.remove();
-        root.append(h("div", { class: "verdict", role: "status" },
-          h("span", { class: "stamp " + m.a }, m.a === "t" ? "真的" : "粉碎！"), " ", h("b", {}, ok ? "答对了。" : "这条容易搞错。"),
+        root.append(say(ok ? "happy" : "think", ok ? "答对了！" : "这条很多人都会搞错，没关系。"), h("div", { class: "verdict", role: "status" },
+          h("span", { class: "stamp " + m.a }, m.a === "t" ? "真的" : "粉碎！"), " ", 
           h("p", { style: "margin:6px 0 0", html: m.why })),
           h("p", { style: "margin:14px 0 0" }, h("button", { class: "btn small", type: "button", onclick: () => { i++; render(); } }, i === MYTHS.length - 1 ? "看结果" : "下一条")));
       }
@@ -379,8 +407,8 @@
     { s: "来月经第二年，这次隔了 38 天才来。", a: "ok", why: `青春期 21–45 天都在正常范围里。记下日期，继续观察就好。${cite(1)}` },
     { s: "每次月经 5 天左右就结束了。", a: "ok", why: `2–7 天都正常。${cite(1)}` },
     { s: "第一天小腹坠坠地痛，热敷或吃了止痛药就好多了。", a: "ok", why: `轻到中等的痛经很常见，能缓解、不影响生活就不用太担心。${cite(1)}` },
-    { s: "差不多每个小时就得换一片卫生巾，还是会漏。", a: "doc", why: `1–2 小时就湿透一片，属于经量过多，值得去看医生，可能需要查一下有没有贫血等问题。${cite(2, 7)}` },
-    { s: "痛到吃了药也没用，只能请假躺着。", a: "doc", why: `影响上学的严重痛经不用硬扛，医生有办法帮你。${cite(7)}` },
+    { s: "差不多每个小时就得换一片卫生巾，还是会漏。", a: "doc", why: `1–2 小时就湿透一片，属于经量过多，请及时就医。${cite(2, 7)}` },
+    { s: "痛到吃了药也没用，只能请假躺着。", a: "doc", why: `影响上学的严重痛经不用硬扛，请及时就医。${cite(7)}` },
     { s: "这次月经已经第 10 天了，还没停。", a: "doc", why: `超过 7 天，去看看医生。${cite(1, 2)}` },
     { s: "已经 16 岁了，还从来没来过月经。", a: "doc", why: `满 15 岁还没来，建议去医院检查一下。${cite(1, 2)}` },
     { s: "两次月经中间，又出了几天血。", a: "doc", why: `经间期出血要找医生看看原因。${cite(7)}` },
@@ -407,7 +435,7 @@
       function ans(x) {
         btns.remove();
         const ok = x === it.a;
-        root.append(h("div", { class: "verdict", role: "status" }, h("b", {}, (ok ? "没错，" : "应该是：") + L[it.a]), h("p", { style: "margin:6px 0 0", html: it.why })),
+        root.append(say(it.a === "now" ? "wow" : ok ? "happy" : "think", ok ? "没错！" : "这里要更小心一点。"), h("div", { class: "verdict", role: "status" }, h("b", {}, (ok ? "答案：" : "应该是：") + L[it.a]), h("p", { style: "margin:6px 0 0", html: it.why })),
           h("p", { style: "margin:12px 0 0" }, h("button", { class: "btn small", type: "button", onclick: () => { i++; render(); } }, i === order.length - 1 ? "完成" : "下一个")));
       }
     }
@@ -418,9 +446,11 @@
   (function calc() {
     const ids = ["c-n", "c-m", "c-pad", "c-tam", "c-cup", "c-pp", "c-pn"];
     const out = $("#calc-out"); if (!out) return;
-    const yuan = (x) => "¥" + (Math.round(x) || 0).toLocaleString("zh-CN");
+    const yuan = (x, ok) => (ok ? (Math.round(x) || 0).toLocaleString("zh-CN") + " 元" : "填价格后显示");
     function run() {
-      const v = Object.fromEntries(ids.map((id) => [id, Math.max(0, parseFloat($("#" + id).value) || 0)]));
+      const raw = Object.fromEntries(ids.map((id) => [id, $("#" + id).value.trim()]));
+      const v = Object.fromEntries(ids.map((id) => [id, Math.max(0, parseFloat(raw[id]) || 0)]));
+      const has = (id) => raw[id] !== "" && !isNaN(parseFloat(raw[id]));
       const per = v["c-n"] * v["c-m"];
       const rows = [
         ["卫生巾", per * v["c-pad"], per * v["c-pad"] * 5, `每年约 ${Math.round(per)} 片`, "随处能买到，换下来要有垃圾桶"],
@@ -429,7 +459,8 @@
         ["月经裤", v["c-pp"] * v["c-pn"], v["c-pp"] * v["c-pn"], "几乎没有", "需要清洗和晾干的条件"],
       ];
       out.innerHTML = "";
-      for (const r of rows) out.append(h("tr", {}, h("td", {}, r[0]), h("td", { class: "num" }, yuan(r[1])), h("td", { class: "num" }, yuan(r[2])), h("td", {}, r[3]), h("td", {}, r[4])));
+      const okk = [has("c-pad"), has("c-tam"), has("c-cup"), has("c-pp")];
+      rows.forEach((r, n) => out.append(h("tr", {}, h("td", {}, r[0]), h("td", { class: "num" + (okk[n] ? "" : " muted") }, yuan(r[1], okk[n])), h("td", { class: "num" + (okk[n] ? "" : " muted") }, yuan(r[2], okk[n])), h("td", {}, r[3]), h("td", {}, r[4]))));
     }
     ids.forEach((id) => $("#" + id).addEventListener("input", run));
     run();
@@ -471,6 +502,7 @@
       try { await Promise.all([document.fonts.load(`700 60px "PG Sans"`, allText), document.fonts.load(`400 36px "PG Sans"`, allText)]); } catch (e) { /* 字体加载失败时用系统字体 */ }
       const imgs = await Promise.all(picks.map(svgImg));
       const drop = await svgImg("drop");
+      const guide = await new Promise((res) => { if (!window.Guide) return res(null); const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(window.Guide.svg("happy")); });
       ctx.fillStyle = "#fff8f3"; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = "#ffe8df"; ctx.beginPath(); ctx.arc(W - 80, 120, 260, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = "#fde5ea"; ctx.beginPath(); ctx.arc(60, H - 80, 200, 0, Math.PI * 2); ctx.fill();
@@ -523,6 +555,7 @@
           ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
         });
       }
+      if (guide) ctx.drawImage(guide, W - 250, 40, 190, 190);
       ctx.fillStyle = "#6e5a60"; ctx.font = `400 28px ${F}`; ctx.textAlign = "center";
       ctx.fillText("经期小百科 · 装备研究所", W / 2, H - 82);
       ctx.fillText("健康科普，不替代医生建议", W / 2, H - 40);
