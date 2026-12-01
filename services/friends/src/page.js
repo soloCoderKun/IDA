@@ -2,7 +2,8 @@
 import { BRAND, LANGS, UNLOCK_MIN, HIDDEN_MIN, OPERATOR, CONTACT_EMAIL } from "./config.js";
 import { UI, fill } from "./i18n.js";
 import { SELF_QUESTIONS, OTHER_QUESTIONS, SCALE, ADJECTIVES, PICK } from "./quiz.js";
-import { SCENES, titleOf, filterTier, matchTier, agentTitle, QUOTES, HIDDEN } from "./content.js";
+import { SCENES, titleOf, filterTier, matchTier, agentTitle, QUOTES, HIDDEN, typeLabel, POLE_DESC, gapTier, agreeTier } from "./content.js";
+import { compare } from "./quiz.js";
 import { RESEARCH, PRIVACY, TERMS, LEGAL_UPDATED } from "./legal.js";
 import { qrSvg } from "./qr.js";
 
@@ -158,26 +159,37 @@ export function renderStart(ctx, { mode, error, via, nickname = "" }) {
 }
 
 // ---------- Owner page ----------
-function dimBars(lang, cmp) {
+// opts: { more, agree, selfLabel, otherLabel, desc (show what the other side's leaning pole means) }
+function dimBars(lang, cmp, opts = {}) {
   const t = UI[lang];
+  const more = opts.more || t.more, agree = opts.agree || t.agree;
+  const sl = opts.selfLabel || t.legendSelf, ol = opts.otherLabel || t.legendFriends;
   return cmp.dims.map((d) => {
     const posS = 100 - d.self;
     const posF = 100 - d.friends;
-    const line = d.size < 8 ? fill(t.agree, { a: t.dimEnds[d.a], b: t.dimEnds[d.b] }) : fill(t.more, { pole: t.poles[d.toward], size: d.size });
+    const line = d.size < 8 ? fill(agree, { a: t.dimEnds[d.a], b: t.dimEnds[d.b] }) : fill(more, { pole: t.poles[d.toward], size: d.size });
+    const lean = d.friends >= 50 ? d.a : d.b;
     return `<div class="dim"><div class="ends"><span>${d.a} ${t.dimEnds[d.a]}</span><span>${t.dimEnds[d.b]} ${d.b}</span></div>
-<div class="track" role="img" aria-label="${esc(`${t.legendSelf} ${d.self}% ${d.a} · ${t.legendFriends} ${d.friends}% ${d.a}`)}"><span class="mark s" style="left:${posS}%"></span><span class="mark f" style="left:${posF}%"></span></div><p>${esc(line)}</p></div>`;
+<div class="track" role="img" aria-label="${esc(`${sl} ${d.self}% ${d.a} · ${ol} ${d.friends}% ${d.a}`)}"><span class="mark s" style="left:${posS}%"></span><span class="mark f" style="left:${posF}%"></span></div><p>${esc(line)}</p>${opts.desc && d.size >= 8 ? `<p class="poledesc">${esc(t.dimEnds[lean])}：${esc(POLE_DESC[lean][lang])}</p>` : ""}</div>`;
   }).join("");
 }
+const legend = (a, b) => `<div class="legend"><span><i style="background:var(--self)"></i>${a}</span><span><i style="background:var(--fr)"></i>${b}</span></div>`;
 
-export function headlineText(lang, self, cmp) {
+export function headlineText(lang, self, cmp, mode = "game") {
   const t = UI[lang];
+  if (mode === "classic") {
+    const n = (ty) => typeLabel("classic", lang, ty)[0];
+    if (cmp.friendType === self.type) return fill(t.c.headSame, { type: self.type, name: n(self.type) });
+    const d = [...cmp.dims].sort((x, y) => y.size - x.size)[0];
+    return fill(t.c.headDiff, { a: self.type, an: n(self.type), b: cmp.friendType, bn: n(cmp.friendType), da: t.dimEnds[d.a], db: t.dimEnds[d.b], line: fill(t.more, { pole: t.poles[d.toward], size: d.size }) });
+  }
   const a = titleOf(lang, self.type)[0], b = titleOf(lang, cmp.friendType)[0];
   if (cmp.friendType === self.type) return fill(t.titleSame, { a });
   return `${fill(t.titleContrast, { a, b })}${t.flip[cmp.headline.pole] ? " " + t.flip[cmp.headline.pole] : ""}`;
 }
 
-const typeBox = (cls, label, type, lang) => {
-  const [name, , line] = titleOf(lang, type);
+const typeBox = (cls, label, type, lang, mode = "game") => {
+  const [name, , line] = typeLabel(mode, lang, type);
   return `<div class="type ${cls}"><small>${label}</small><strong>${esc(name)}</strong><b>${type}</b><em>${esc(line)}</em></div>`;
 };
 
@@ -188,7 +200,8 @@ export function renderMe(ctx, { profile, cmp, board, avgMatch, hidden, inviteBas
   const game = profile.mode === "game";
   const unlocked = cmp && n >= UNLOCK_MIN;
   const name = profile.nickname;
-  const [myTitle, myRoast, myLine] = titleOf(l, profile.type);
+  const mode = profile.mode;
+  const [myTitle, myRoast, myLine] = typeLabel(mode, l, profile.type);
   const link = (ch) => `${inviteBase}?ch=${ch}`;
   const textsSet = t.shareTexts[game ? "game" : "classic"];
   // One message at a time: small platform tabs switch which ready-made text is shown (CSS :has, no JS needed).
@@ -209,15 +222,15 @@ export function renderMe(ctx, { profile, cmp, board, avgMatch, hidden, inviteBas
 <p class="tiny muted" style="margin:6px 0 4px">${t.sameBrowserTip}</p><p class="tiny muted" style="margin:0">${t.bookmarkHint}</p></section>`;
 
   const verdict = `<section class="card file"><p class="kicker">${esc(BRAND[l].report)} · ${t.fileNo} ${esc(profile.id)}</p>
-<p class="small muted" style="margin:6px 0 2px">${esc(name)} · ${t.selfVerdict}</p>
+<p class="small muted" style="margin:6px 0 2px">${esc(name)} · ${game ? t.selfVerdict : t.c.selfVerdict}</p>
 <h1 class="bigtitle">${esc(q(myTitle, l))}</h1><p class="typecode">${profile.type}</p><p class="roast">${esc(myRoast)}</p>
-<p class="tiny" style="margin:-8px 0 14px"><a class="muted" href="mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("FBTI title feedback: " + profile.type)}">${t.titleFeedback}</a></p>
+${game ? "" : "<!--"}<p class="tiny" style="margin:-8px 0 14px"><a class="muted" href="mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("FBTI title feedback: " + profile.type)}">${t.titleFeedback}</a></p>${game ? "" : "-->"}
 </section>`;
 
   const invite = `<section class="card invite" id="invite"><h2>📨 ${t.inviteTitle}</h2><p class="small">${t.inviteBody}</p>
 <button type="button" class="btn grad block" data-copy="${esc(inviteText)}" data-toast="${esc(t.copiedInvite)}" data-ev="copy_text">${t.copyInvite}</button>
 <p class="linkline">${esc(link("link"))}</p>
-<button type="button" class="btn ghost block" data-card="${game ? "a" : "invite"}">${t.makeCardMoments}</button>
+<button type="button" class="btn ghost block" data-card="${game ? "a" : "invite"}">${game ? t.makeCardMoments : t.makeInviteCard}</button>
 ${n === 0 ? `<p class="tiny muted" style="margin:12px 0 0">${t.nobodyTip}</p>` : ""}
 <details class="more"><summary>${t.moreShare}</summary>
 <p class="field small" style="margin:12px 0 0;font-weight:700">${t.inviteLinkLabel}</p>
@@ -228,22 +241,24 @@ ${n === 0 ? `<p class="tiny muted" style="margin:12px 0 0">${t.nobodyTip}</p>` :
 
   let result;
   if (unlocked) {
-    const head = headlineText(l, profile, cmp);
-    const ft = filterTier(cmp.filter)[l];
+    const head = headlineText(l, profile, cmp, mode);
+    const ft = (game ? filterTier : gapTier)(cmp.filter)[l];
     const j = (ids) => (ids.length ? `<div class="adjs">${ids.map((id) => `<span class="adj">${adjLabel(l, id)}</span>`).join("")}</div>` : `<div class="tiny muted" style="margin-top:6px">${t.johariEmpty}</div>`);
     const quote = QUOTES[l][[...profile.id].reduce((s, c) => s + c.charCodeAt(0), 0) % QUOTES[l].length];
-    const mt = avgMatch != null ? matchTier(avgMatch)[l] : null;
-    result = `<section class="card report"><p class="kicker">${t.resultTitle}</p><p class="tiny muted">${fill(t.basedOn, { count: n })}</p>
-<div class="types">${typeBox("s", t.youThink, profile.type, l)}${typeBox("f", t.friendsSee, cmp.friendType, l)}</div>
-<p class="headline">${esc(head)}</p>
-<div class="meter"><span class="mlabel">${t.filterTitle}</span><span class="mnum">${cmp.filter}<small>%</small></span><span class="mtier">${esc(ft[0])}</span><p class="small">${esc(ft[1])}</p></div>
-${mt ? `<div class="meter alt"><span class="mlabel">${t.matchAvgTitle}</span><span class="mnum">${avgMatch}<small>%</small></span><span class="mtier">${esc(mt[0])}</span><p class="small">${esc(mt[1])}</p></div>` : ""}
-${hidden ? `<div class="hidden-badge"><span>🏅 ${t.hiddenTitle}</span><b>${esc(q(hidden[l][0], l))}</b><p class="small">${esc(hidden[l][1])}</p></div>` : n < HIDDEN_MIN ? `<div class="hidden-next"><p class="small">${esc(fill(t.hiddenMore, { left: HIDDEN_MIN - n, names: HIDDEN.slice(0, 3).map((h) => h[l][0]).join(" / ") }))}</p><button type="button" class="btn small" data-copy="${esc(inviteText)}" data-toast="${esc(t.copiedInvite)}" data-ev="copy_text">${t.sendAnother}</button></div>` : ""}
+    const mt = avgMatch != null ? (game ? matchTier : agreeTier)(avgMatch)[l] : null;
+    const youL = game ? t.youThink : t.c.youThink, frL = game ? t.friendsSee : t.c.friendsSee;
+    result = `<section class="card report"><p class="kicker">${game ? t.resultTitle : t.c.reportTitle}</p><p class="tiny muted">${fill(t.basedOn, { count: n })}</p>
+<div class="types">${typeBox("s", youL, profile.type, l, mode)}${typeBox("f", frL, cmp.friendType, l, mode)}</div>
+<p class="headline${game ? "" : " serious"}">${esc(head)}</p>
+<div class="meter"><span class="mlabel">${game ? t.filterTitle : t.c.gapTitle}</span><span class="mnum">${cmp.filter}<small>%</small></span><span class="mtier">${esc(ft[0])}</span><p class="small">${esc(ft[1])}</p></div>
+${mt ? `<div class="meter alt"><span class="mlabel">${game ? t.matchAvgTitle : t.c.agreeTitle}</span><span class="mnum">${avgMatch}<small>%</small></span><span class="mtier">${esc(mt[0])}</span><p class="small">${esc(mt[1])}</p></div>` : ""}
+${!game ? "" : hidden ? `<div class="hidden-badge"><span>🏅 ${t.hiddenTitle}</span><b>${esc(q(hidden[l][0], l))}</b><p class="small">${esc(hidden[l][1])}</p></div>` : n < HIDDEN_MIN ? `<div class="hidden-next"><p class="small">${esc(fill(t.hiddenMore, { left: HIDDEN_MIN - n, names: HIDDEN.slice(0, 3).map((h) => h[l][0]).join(" / ") }))}</p><button type="button" class="btn small" data-copy="${esc(inviteText)}" data-toast="${esc(t.copiedInvite)}" data-ev="copy_text">${t.sendAnother}</button></div>` : ""}
 <button type="button" class="btn grad block" style="margin-top:14px" data-card="result">${t.makeResultCard}</button>
 <button type="button" class="linkbtn" data-card="result" data-noqr>${t.makeXhsCard}</button>
-<p class="quote">“${esc(quote)}”</p></section>
+${game ? `<p class="quote">“${esc(quote)}”</p>` : ""}</section>
+${game ? "" : `<section class="card"><h2>${t.c.readTitle}</h2><p class="small"><b>${esc(fill(t.c.selfRead, { type: profile.type, name: myTitle }))}</b><br>${esc(myRoast)}</p>${cmp.friendType !== profile.type ? `<p class="small"><b>${esc(fill(t.c.friendRead, { type: cmp.friendType, name: typeLabel(mode, l, cmp.friendType)[0] }))}</b><br>${esc(typeLabel(mode, l, cmp.friendType)[1])}</p>` : ""}</section>`}
 ${avgMatch != null || board.length ? `<section class="card"><h2>${t.boardTitle}</h2>${board.length ? `<ol class="board">${board.map((r) => `<li><span>${esc(r.name)}</span><b>${r.match}%</b></li>`).join("")}</ol>` : `<p class="small muted">${t.boardEmpty}</p>`}</section>` : ""}
-<section class="card"><h2>${t.dimsTitle}</h2><div class="legend"><span><i style="background:var(--self)"></i>${t.legendSelf}</span><span><i style="background:var(--fr)"></i>${t.legendFriends}</span></div>${dimBars(l, cmp)}</section>
+<section class="card"><h2>${t.dimsTitle}</h2>${legend(t.legendSelf, t.legendFriends)}${game ? "" : `<p class="tiny muted">${t.c.dimsNote}</p>`}${dimBars(l, cmp, { desc: !game })}</section>
 ${game ? "" : `<section class="card"><h2>${t.adjTopTitle}</h2><div class="adjs">${cmp.topAdjectives.map((a) => `<span class="adj">${adjLabel(l, a.id)}<small>×${a.count}</small></span>`).join("")}</div></section>
 <section class="card"><h2>${t.johariTitle}</h2><div class="johari">
 <div class="jbox"><b>${t.johariOpen}</b><span>${t.johariOpenHint}</span>${j(cmp.open)}</div>
@@ -252,7 +267,7 @@ ${game ? "" : `<section class="card"><h2>${t.adjTopTitle}</h2><div class="adjs">
 <p class="tiny muted center">${t.updatesNote} · <a href="/${l}/research">${t.footerResearch}</a></p>`;
   } else {
     result = `<section class="card"><h3 style="font-size:17px;margin:0">${fill(t.progressTitle, { count: n })}</h3><div class="progress" aria-hidden="true">${progress}</div>
-<div class="types">${typeBox("s", t.youThink, profile.type, l)}<div class="type lock"><small>${t.friendsSee}</small><strong>？？？</strong><b>????</b><em>🔒 ${n} / ${UNLOCK_MIN}</em></div></div>
+<div class="types">${typeBox("s", game ? t.youThink : t.c.youThink, profile.type, l, mode)}<div class="type lock"><small>${game ? t.friendsSee : t.c.friendsSee}</small><strong>？？？</strong><b>????</b><em>🔒 ${n} / ${UNLOCK_MIN}</em></div></div>
 <p class="small${n >= 1 ? "" : " muted"}" style="margin:12px 0 0">${n >= 1 ? t.teaser : fill(t.progressLocked, { left: UNLOCK_MIN - n, min: UNLOCK_MIN })}</p>
 <p class="tiny muted" style="margin:8px 0 0">${t.returnTip}</p></section>`;
   }
@@ -284,7 +299,7 @@ ${profile.email ? `<form method="post" action="/me/${esc(ctx.token)}/email"><inp
       title: fill(t.cardResultTitle, { n: name }),
       selfLabel: t.youThink, friendsLabel: t.friendsSee,
       selfType: profile.type, friendType: cmp.friendType,
-      selfName: titleOf(l, profile.type)[0], friendName: titleOf(l, cmp.friendType)[0],
+      selfName: typeLabel(mode, l, profile.type)[0], friendName: typeLabel(mode, l, cmp.friendType)[0],
       filterLabel: t.cardFilter, filter: cmp.filter, filterTier: filterTier(cmp.filter)[l][0],
       king: king ? `${t.cardKing}：${king.name} ${king.match}%` : "",
       based: fill(t.basedOn, { count: n }), homeScan: t.cardBScan,
@@ -343,19 +358,26 @@ export function renderThanks(ctx, { profile, mine }) {
   const name = esc(profile.nickname);
   let body;
   if (mine) {
-    const mt = matchTier(mine.match)[l];
-    const [tag, roast] = titleOf(l, mine.type);
-    const ownTitle = titleOf(l, profile.type)[0];
+    const game = profile.mode === "game";
+    const mode = profile.mode;
+    const mt = (game ? matchTier : agreeTier)(mine.match)[l];
+    const [tag, roast] = typeLabel(mode, l, mine.type);
+    const ownTitle = typeLabel(mode, l, profile.type)[0];
+    // Trusted-friend view: their self-rating next to your rating, dimension by dimension.
+    const ownPct = typeof profile.pct === "string" ? JSON.parse(profile.pct) : profile.pct;
+    const cmp1 = compare({ pct: ownPct, type: profile.type, adjectives: [] }, [{ pct: mine.pct, adjectives: [] }]);
+    const diffs = `<section class="card"><h2 style="font-size:17px">${t.c.dimsTitle}</h2>${legend(t.c.legendSelf, t.c.legendYou)}${dimBars(l, cmp1, { more: t.c.more, agree: t.c.agree, selfLabel: t.c.legendSelf, otherLabel: t.c.legendYou, desc: !game })}<p class="tiny muted" style="margin:6px 0 0">${t.c.trustNote}</p></section>`;
     const join = mine.publicName
       ? `<p class="small" style="color:var(--ok)">${fill(t.boardJoined, { n: name })}</p>`
       : `<form method="post" action="/f/${esc(profile.id)}/name" class="urlrow"><input type="hidden" name="lang" value="${l}"><input type="text" name="name" maxlength="20" required placeholder="${esc(t.boardJoinPh)}" aria-label="${esc(t.boardJoinPh)}"><button class="btn small" type="submit">${t.boardJoinBtn}</button></form>`;
     body = `<div class="wrap">
-<section class="card center report" style="margin-top:16px"><p class="kicker">${t.thanksTitle}</p>
-<div class="meter alt"><span class="mlabel">${fill(t.matchLabel, { n: name })}</span><span class="mnum">${mine.match}<small>%</small></span><span class="mtier">${esc(mt[0])}</span><p class="small">${esc(mt[1])}</p></div>
-<p class="small muted" style="margin:14px 0 2px">${t.agentLabel}</p><p class="agent">${esc(agentTitle(l, mine.match))}</p>
+<section class="card center report" style="margin-top:16px"><p class="kicker">${game ? t.thanksTitle : t.c.done}</p>
+<div class="meter alt"><span class="mlabel">${fill(game ? t.matchLabel : t.c.matchLabel, { n: name })}</span><span class="mnum">${mine.match}<small>%</small></span><span class="mtier">${esc(mt[0])}</span><p class="small">${esc(mt[1])}</p></div>
+${game ? `<p class="small muted" style="margin:14px 0 2px">${t.agentLabel}</p><p class="agent">${esc(agentTitle(l, mine.match))}</p>` : ""}
 <button type="button" class="btn block" style="margin-top:14px" data-copy="${esc(fill(t.tellOwnerText, { x: mine.match }))}" data-toast="${esc(fill(t.copiedTell, { n: profile.nickname }))}" data-ev="tell_owner">💬 ${fill(t.tellOwner, { n: name })}</button>
-<div class="reveal"><div><small>${fill(t.ownerSelfIs, { n: name })}</small><b>${esc(q(ownTitle, l))}</b><span class="typecode">${profile.type}</span></div><div><small>${fill(t.youTagged, { n: name })}</small><b>${esc(q(tag, l))}</b><span class="typecode">${mine.type}</span></div></div><p class="small">${esc(roast)}</p>
+<div class="reveal"><div><small>${fill(game ? t.ownerSelfIs : t.c.theirView, { n: name })}</small><b>${esc(game ? q(ownTitle, l) : ownTitle)}</b><span class="typecode">${profile.type}</span></div><div><small>${fill(game ? t.youTagged : t.c.yourView, { n: name })}</small><b>${esc(game ? q(tag, l) : tag)}</b><span class="typecode">${mine.type}</span></div></div><p class="small" style="text-align:left">${esc(roast)}</p>
 <p class="tiny muted" style="margin-top:12px">${n >= UNLOCK_MIN ? fill(t.thanksBodyUnlocked, { n: name }) : fill(t.thanksBody, { n: name, min: UNLOCK_MIN, count: n })}</p></section>
+${diffs}
 ${cta(l)}
 <section class="card"><h2 style="font-size:17px">${fill(t.boardJoinTitle, { n: name })}</h2><p class="small muted">${fill(t.boardJoinBody, { n: name })}</p>${join}<p class="tiny muted" style="margin:10px 0 0">${fill(t.doneAnon, { n: name })}</p></section></div>`;
   } else {

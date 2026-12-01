@@ -135,3 +135,58 @@ export const QUOTES = {
   ja: ["自分を演じているつもりでも、友だちは台本を見抜いている。", "鏡に映るのは顔だけ。友だちには、あなたのキャラが映っている。", "フィルターで自分はだませても、一緒にご飯を食べた人はだませない。", "「自分はおおらか」と言うあなたに、友だち「慣れただけだよ」。", "いちばんの年末ふり返りは、友だちが書いてくれたもの。", "見抜かれるのも悪くない。ちゃんと見てくれている人がいるということ。", "このレポートは娯楽です。でも友だちは本物です。"],
   en: ["You think you're playing yourself; your friends have read the script.", "A mirror shows your face. Friends show your persona.", "A filter can fool you, but not the people you've shared meals with.", "You say you're easygoing. Your friends: \"We just got used to it.\"", "Your best year-end review is the one your friends wrote.", "Being seen through isn't bad — it means someone's really looking.", "This report is just for fun. Your friends are real."],
 };
+
+// ---------- Classic mode: a more serious register ----------
+// Our own descriptive names (not taken from any other test) + a longer interpretation per type.
+export const CLASSIC_TYPES = {
+  ISTJ: { zh: ["严谨的执行者", "重视责任与规则，做事踏实细致，言出必行。在别人眼里通常是可靠、值得托付的人，但有时会显得不够灵活。"], ja: ["誠実な実行者", "責任とルールを大切にし、着実で丁寧、言ったことは必ずやり遂げる。周りからは頼れる人と見られやすい一方、融通が利かないと思われることも。"], en: ["The Diligent Executor", "Values responsibility and rules, works carefully and keeps their word. Others usually see them as dependable, though sometimes as inflexible."] },
+  ISFJ: { zh: ["细心的照顾者", "温和体贴，记得别人的需要，默默把事情做好。重视稳定和承诺，但可能不太习惯为自己发声。"], ja: ["細やかな世話役", "穏やかで思いやりがあり、人の必要を覚えていて、黙々と物事をこなす。安定と約束を大切にするが、自分の意見を言うのは苦手なことも。"], en: ["The Attentive Carer", "Gentle and considerate, remembers what others need and quietly gets things done. Values stability and commitment, but may rarely speak up for themselves."] },
+  INFJ: { zh: ["洞察的理想者", "安静而有主见，善于理解他人的内心，对意义和价值有执着的追求。常被视为值得倾诉的人，但内心世界不轻易向人敞开。"], ja: ["洞察する理想家", "物静かで芯があり、人の内面を理解するのが得意。意味や価値を強く求める。相談相手として頼られやすいが、自分の内面はなかなか見せない。"], en: ["The Insightful Idealist", "Quiet but principled, good at understanding others' inner worlds, driven by meaning and values. Often the one people confide in, yet slow to open up themselves."] },
+  INTJ: { zh: ["独立的规划者", "理性、目标明确，喜欢从全局出发制定长期计划。独立思考能力强，但有时会显得疏离或过于挑剔。"], ja: ["自立したプランナー", "論理的で目標がはっきりしており、全体を見渡して長期計画を立てるのが好き。自分の頭で考える力が強いが、距離がある、厳しいと思われることも。"], en: ["The Independent Planner", "Rational and goal-driven, likes building long-term plans from the big picture. A strong independent thinker, but can come across as distant or exacting."] },
+  ISTP: { zh: ["冷静的实干者", "务实、冷静，擅长动手解决具体问题，遇事不慌。重视自由和效率，不太喜欢空谈和过多的情绪表达。"], ja: ["冷静な実務家", "現実的で冷静、具体的な問題を手を動かして解決するのが得意で、慌てない。自由と効率を重んじ、空論や感情表現の多さは苦手。"], en: ["The Calm Practitioner", "Practical and composed, good at hands-on problem solving and unflappable. Values freedom and efficiency; not keen on empty talk or lots of emotional display."] },
+  ISFP: { zh: ["温和的体验者", "随和、敏感，重视当下的感受和审美，以自己的方式默默表达关心。不喜欢冲突，有时会把想法藏在心里。"], ja: ["穏やかな感性派", "おおらかで繊細、今の感覚や美しさを大切にし、自分なりのやり方でそっと思いやりを示す。衝突は苦手で、考えを胸にしまうことも。"], en: ["The Gentle Experiencer", "Easygoing and sensitive, attuned to the present and to beauty, showing care in their own quiet way. Avoids conflict and may keep thoughts to themselves."] },
+  INFP: { zh: ["真诚的理想主义者", "重视内心的价值和真诚，想象力丰富，对他人怀有同理心。外表安静，内心却有坚定的原则。"], ja: ["誠実な理想主義者", "内なる価値観と誠実さを大切にし、想像力が豊かで、人への共感が深い。物静かに見えて、心には揺るがない信念がある。"], en: ["The Sincere Idealist", "Guided by inner values and sincerity, imaginative and empathetic. Quiet on the outside, with firm principles within."] },
+  INTP: { zh: ["好奇的分析者", "热衷于理解事物背后的原理，思维灵活、喜欢推敲。常有独到的见解，但可能对日常琐事不太上心。"], ja: ["好奇心旺盛な分析家", "物事の仕組みを理解するのに夢中で、柔軟に考え、突き詰めるのが好き。独自の視点を持つが、日常の雑事には無頓着なことも。"], en: ["The Curious Analyst", "Driven to understand how things work, flexible and fond of thinking things through. Often original, though everyday chores may slip."] },
+  ESTP: { zh: ["敏捷的行动派", "反应快、适应力强，喜欢在行动中解决问题，享受新鲜刺激。临场表现出色，但可能对长期规划缺乏耐心。"], ja: ["機敏な行動派", "反応が速く適応力が高い。動きながら問題を解決し、新しい刺激を楽しむ。本番に強いが、長期計画には飽きやすいことも。"], en: ["The Agile Doer", "Quick to react and adaptable, solves problems on the move and enjoys novelty. Excellent in the moment, less patient with long-term plans."] },
+  ESFP: { zh: ["热情的感染者", "开朗、活泼，善于活跃气氛，乐于和身边的人分享快乐。注重当下体验，有时会把麻烦事往后放。"], ja: ["明るい盛り上げ役", "朗らかで活発、場を明るくするのが上手で、周りと楽しさを分かち合う。今を大切にする分、面倒なことは後回しにしがち。"], en: ["The Warm Entertainer", "Cheerful and lively, lifts the mood and loves sharing good times. Lives in the moment and may put off the tedious stuff."] },
+  ENFP: { zh: ["热忱的启发者", "充满好奇和热情，善于发现可能性并鼓舞他人。点子多、人缘好，但可能同时开启太多事情。"], ja: ["情熱的な触発者", "好奇心と熱意にあふれ、可能性を見つけて人を元気づけるのが得意。アイデアが多く人に好かれるが、手を広げすぎることも。"], en: ["The Enthusiastic Inspirer", "Curious and passionate, spots possibilities and lifts others up. Full of ideas and well liked, but may start too many things at once."] },
+  ENTP: { zh: ["机敏的创新者", "思维敏捷，喜欢挑战既有观点、提出新方案。善于讨论和即兴发挥，但对重复性的执行工作容易失去兴趣。"], ja: ["機知に富むイノベーター", "頭の回転が速く、既存の考えに挑み新しい案を出すのが好き。議論や即興は得意だが、繰り返しの作業には飽きやすい。"], en: ["The Quick-Witted Innovator", "Sharp and inventive, enjoys challenging assumptions and proposing new ideas. Great at discussion and improvisation, but repetitive execution bores them."] },
+  ESTJ: { zh: ["果断的管理者", "务实、有条理，善于组织资源、推动事情落地。重视规则和效率，有时会显得过于直接。"], ja: ["決断力のある管理者", "現実的で筋道立っており、人や資源をまとめて物事を前に進めるのが得意。ルールと効率を重んじ、率直すぎると思われることも。"], en: ["The Decisive Manager", "Practical and organised, good at marshalling resources and getting things done. Values rules and efficiency; can come across as blunt."] },
+  ESFJ: { zh: ["热心的协调者", "重视人际关系和群体和谐，乐于照顾和组织身边的人。责任心强，也比较在意他人的评价。"], ja: ["面倒見のよい調整役", "人間関係と集団の調和を大切にし、周りの人の世話やまとめ役を進んで引き受ける。責任感が強く、人からの評価も気になりやすい。"], en: ["The Caring Coordinator", "Values relationships and group harmony, happy to look after and organise people. Highly responsible, and mindful of what others think."] },
+  ENFJ: { zh: ["有感召力的引导者", "善解人意且富有感染力，乐于帮助他人成长，常自然地成为团队的凝聚者。有时会为他人付出过多而忽略自己。"], ja: ["人を惹きつける導き手", "人の気持ちを汲み取り、周りを巻き込む力がある。人の成長を助けるのが好きで、自然とチームの要になる。人のために尽くしすぎて自分を後回しにすることも。"], en: ["The Inspiring Guide", "Empathetic and magnetic, enjoys helping others grow and naturally holds teams together. May give so much to others that they neglect themselves."] },
+  ENTJ: { zh: ["坚定的决策者", "目标导向、果断自信，善于制定战略并带领团队执行。效率高，但有时会让人感到压力。"], ja: ["揺るがない意思決定者", "目標志向で決断力と自信があり、戦略を立ててチームを率いて実行するのが得意。効率的だが、周りにプレッシャーを与えることも。"], en: ["The Resolute Leader", "Goal-oriented, decisive and confident, good at setting strategy and leading teams to deliver. Highly efficient, though others may feel the pressure."] },
+};
+
+// What each pole means (shown in classic reports and on the friend comparison).
+export const POLE_DESC = {
+  E: { zh: "倾向于从与人交往中获得能量，喜欢在交流中整理思路，在社交场合比较主动。", ja: "人との交流からエネルギーを得て、話しながら考えをまとめ、社交の場では積極的な傾向。", en: "Tends to draw energy from people, thinks out loud, and takes the initiative socially." },
+  I: { zh: "倾向于从独处中恢复能量，习惯先想清楚再表达，更偏好小范围、深入的交流。", ja: "ひとりの時間で回復し、考えてから話し、少人数での深い交流を好む傾向。", en: "Tends to recharge alone, thinks before speaking, and prefers small, deep conversations." },
+  S: { zh: "更关注具体事实和亲身经验，做事讲求实际，偏好经过验证的方法。", ja: "具体的な事実や実体験を重視し、現実的に物事を進め、実績のある方法を好む傾向。", en: "Focuses on concrete facts and experience, is practical, and prefers proven methods." },
+  N: { zh: "更关注可能性和事物之间的联系，善于想象，容易被新想法吸引。", ja: "可能性や物事のつながりに目を向け、想像力があり、新しいアイデアに惹かれる傾向。", en: "Focuses on possibilities and connections, is imaginative, and is drawn to new ideas." },
+  T: { zh: "做决定时更看重逻辑、一致性和效率，愿意直接指出问题。", ja: "判断するときに論理・一貫性・効率を重視し、問題をはっきり指摘する傾向。", en: "Decides by logic, consistency and efficiency, and will point out problems directly." },
+  F: { zh: "做决定时更看重人的感受和关系的和谐，表达时注重体贴。", ja: "判断するときに人の気持ちや関係の調和を重視し、伝え方に気を配る傾向。", en: "Decides with people's feelings and harmony in mind, and words things considerately." },
+  J: { zh: "偏好有计划、有条理的生活，喜欢尽早把事情定下来。", ja: "計画的で整った生活を好み、物事を早めに決めたい傾向。", en: "Prefers a planned, orderly life and likes to settle things early." },
+  P: { zh: "偏好灵活、开放的安排，愿意保留选择，随情况调整。", ja: "柔軟で開かれた予定を好み、選択肢を残して状況に応じて調整する傾向。", en: "Prefers flexible, open plans, keeps options open and adapts as things change." },
+};
+
+// Neutral tiers for the classic report (gap between self- and friend-ratings; agreement).
+export const GAP_TIERS = [
+  { max: 15, zh: ["高度一致", "你的自我认识与朋友对你的印象高度吻合。你在别人面前呈现的样子，和你对自己的理解非常接近。"], ja: ["非常に一致", "自己認識と友だちの印象がほぼ一致しています。人に見せている姿と、自分が思う自分がとても近い状態です。"], en: ["Highly consistent", "Your self-view and your friends' impression of you closely match. How you come across is very close to how you see yourself."] },
+  { max: 35, zh: ["略有差异", "整体一致，个别方面存在差异。这些差异往往来自不同场合下的表现不同，值得留意但不必在意。"], ja: ["やや差がある", "全体としては一致していますが、一部に差があります。場面によって見せる姿が違うことから生じる、よくある差です。"], en: ["Slight differences", "Broadly consistent, with a few differences — often because you behave differently in different settings."] },
+  { max: 55, zh: ["明显差异", "在一些维度上，你对自己的看法与朋友的印象明显不同。可以对照下面的维度，想想朋友看到的是你的哪一面。"], ja: ["はっきりした差", "いくつかの軸で、自己認識と友だちの印象にはっきりした差があります。下の各軸を見て、友だちがどんな面を見ているのか考えてみましょう。"], en: ["Clear differences", "On some dimensions your self-view clearly differs from your friends' impression. Use the breakdown below to see which side of you they notice."] },
+  { max: 75, zh: ["差异较大", "朋友眼中的你与你的自我认识有较大差距。这可能是你在人前与独处时差别较大，也可能是一些特质你自己还没有意识到。"], ja: ["差が大きい", "友だちから見たあなたと自己認識に大きな差があります。人前とひとりのときの差が大きいのか、自分ではまだ気づいていない特性があるのかもしれません。"], en: ["Large differences", "There's a sizeable gap between how friends see you and how you see yourself — perhaps you act very differently in company, or there are traits you haven't noticed."] },
+  { max: 100, zh: ["差异很大", "自评与他评几乎相反。建议和信任的朋友聊聊具体的事例，看看彼此的印象从何而来。"], ja: ["大きく異なる", "自己評価と他者評価がほぼ逆になっています。信頼できる友だちと具体的なエピソードを話し合い、印象の違いがどこから来るのか確かめてみましょう。"], en: ["Very different", "Self- and friend-ratings are almost opposite. Talk through concrete examples with a trusted friend to see where the impressions come from."] },
+];
+export const AGREE_TIERS = [
+  { max: 40, zh: ["吻合度较低", "这位朋友对你的印象与你的自评差别较大。"], ja: ["一致度は低め", "この友だちの印象は、自己評価とかなり異なります。"], en: ["Low agreement", "This friend's impression differs quite a lot from your self-rating."] },
+  { max: 70, zh: ["吻合度中等", "朋友的印象与自评部分一致，部分不同。"], ja: ["一致度はふつう", "友だちの印象は、自己評価と一部一致し、一部異なります。"], en: ["Moderate agreement", "Friends' impressions partly match your self-rating."] },
+  { max: 100, zh: ["吻合度较高", "朋友的印象与自评大体一致。"], ja: ["一致度は高め", "友だちの印象は、自己評価とおおむね一致しています。"], en: ["High agreement", "Friends' impressions broadly match your self-rating."] },
+];
+export const gapTier = (n) => GAP_TIERS.find((t) => n <= t.max) ?? GAP_TIERS[GAP_TIERS.length - 1];
+export const agreeTier = (n) => AGREE_TIERS.find((t) => n <= t.max) ?? AGREE_TIERS[AGREE_TIERS.length - 1];
+
+/** Name, description, short line for a type, in the register of the mode. */
+export const typeLabel = (mode, lang, type) => {
+  if (mode === "classic") { const c = CLASSIC_TYPES[type]?.[lang] ?? ["", ""]; return [c[0], c[1], c[0]]; }
+  return titleOf(lang, type);
+};

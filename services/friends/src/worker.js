@@ -213,7 +213,7 @@ async function ratePage(request, env, ctx, id, sub) {
     let mine = null;
     if (myHash) {
       const r = await env.DB.prepare("SELECT pct, match, public_name FROM ratings WHERE profile_id = ? AND rater_hash = ?").bind(id, myHash).first();
-      if (r) mine = { match: r.match ?? classicMatch(JSON.parse(row.pct), JSON.parse(r.pct)), type: typeOf(JSON.parse(r.pct)), publicName: r.public_name };
+      if (r) mine = { match: r.match ?? classicMatch(JSON.parse(row.pct), JSON.parse(r.pct)), type: typeOf(JSON.parse(r.pct)), pct: JSON.parse(r.pct), publicName: r.public_name };
     }
     return html(env, renderThanks(makeCtx(env, request, lang), { profile, mine }));
   }

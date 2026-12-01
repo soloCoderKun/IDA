@@ -271,6 +271,8 @@ details.more summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--m
 .reveal small{display:block;font-size:12px;color:var(--muted)}
 .reveal b{display:block;font-size:17px;line-height:1.35;margin-top:4px}
 .wxtip{font-weight:800;font-size:15px;color:var(--fr);background:var(--fr-soft);border-radius:12px;padding:10px;margin:4px 0 0}
+.poledesc{font-size:13px;color:var(--muted);margin:4px 0 0!important;line-height:1.55}
+.headline.serious{font-size:17px;font-weight:600;line-height:1.7}
 /* Docs */
 .doc h1{font-size:28px;margin-top:10px}
 .doc h2{font-size:18px;margin-top:28px}
