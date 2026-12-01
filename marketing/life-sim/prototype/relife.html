@@ -84,6 +84,35 @@ footer details{margin-top:6px}
 .mini{font:inherit;font-size:14px;font-weight:600;background:var(--paper);color:var(--ink);border:2px solid var(--ink);padding:8px 12px;min-height:40px;cursor:pointer}
 .scene{cursor:pointer}
 .scene canvas.gl{image-rendering:auto;pointer-events:none}
+.yb{height:4px;background:var(--line);margin-top:8px}
+.yb i{display:block;height:100%;width:0;background:var(--lamp)}
+#ag{display:inline-block;transition:transform .25s}
+#ag.bump{transform:translateY(-3px)}
+.log li.pick{font-weight:700}
+.log li.act{color:var(--sea)}
+.res{font-size:16px}
+.res .tiny{display:block;margin-top:6px}
+.panel{padding:12px 14px}
+.panel.glow{box-shadow:0 0 0 4px var(--lamp)}
+.ph{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.ph b{font-size:17px}
+.panel .dots i{width:10px;height:10px;margin:1px 2px 1px 0;border-width:1.5px}
+.ten{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));grid-gap:3px;margin-top:10px}
+.ten i{height:18px;border:2px solid var(--ink)}
+.tenl{font-size:13px;color:var(--soft);margin:6px 0 2px}
+.tenl b{color:var(--ink)}
+.nm i.sw{display:inline-block;width:10px;height:10px;margin-right:4px;border:1px solid var(--ink)}
+.chips{display:flex;flex-wrap:wrap;margin-top:8px}
+.chips button{font:inherit;font-size:13px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:6px 10px;margin:4px 6px 0 0;min-height:36px;cursor:pointer}
+.chips button[disabled]{opacity:.45;cursor:default}
+.seg{display:flex}
+.seg button{font:inherit;font-size:14px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:6px 12px;min-height:38px;margin-right:-2px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.lab{display:block;font-weight:700;margin:12px 0 4px}
+.lab select{display:block;width:100%;font:inherit;font-size:16px;margin-top:4px;padding:8px;border:2px solid var(--ink);background:var(--paper);color:var(--ink)}
+.pick{display:flex;flex-wrap:wrap}
+.pick button{font:inherit;font-size:14px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:6px 10px;margin:0 6px 6px 0;min-height:38px;cursor:pointer}
+.pick button.on{background:var(--ink);color:var(--paper)}
 </style>
 
 <div class="wrap">
@@ -116,13 +145,13 @@ var STAGES=[
 var SKY=['#F3C969','#F6D98A','#9CC3D5','#9CC3D5','#B8C4CC','#E89B5B','#7A84A8','#2E3350'];
 var WISHES=[
   {id:'rich',t:'出生在大城市的富裕家庭',d:'起点很高，家里什么都替你想好了。',set:{urban:true,q:5}},
-  {id:'artist',t:'年少成名的画家',d:'做喜欢的事，被很多人看见。',set:{path:'artist'}},
+  {id:'artist',t:'年少成名的画家',d:'做喜欢的事，被很多人看见。',set:{path:'artist',job:'artist'}},
   {id:'free',t:'三十岁就财务自由',d:'不用再为钱工作。',set:{path:'free'}},
-  {id:'shop',t:'在海边开一家小店',d:'慢一点，有海风。',set:{path:'shop'}},
+  {id:'shop',t:'在海边开一家小店',d:'慢一点，有海风。',set:{path:'shop',job:'shop'}},
   {id:'travel',t:'一个人，自由地走遍世界',d:'不被任何人绑住。',set:{path:'travel',solo:true}},
-  {id:'doctor',t:'成为一名医生',d:'受人尊敬，收入稳定。',set:{path:'doctor',minWork:6}},
+  {id:'doctor',t:'成为一名医生',d:'受人尊敬，收入稳定。',set:{path:'doctor',job:'doctor',minWork:6}},
   {id:'family',t:'早早成家，儿孙满堂',d:'热热闹闹的一大家子。',set:{path:'family'}},
-  {id:'phd',t:'读到博士，做研究',d:'把一个问题想得比谁都深。',set:{path:'phd'}}];
+  {id:'phd',t:'读到博士，做研究',d:'把一个问题想得比谁都深。',set:{path:'phd',job:'phd'}}];
 var QUOTES={
   early:['这一生很短，但它确实发生过，被人好好地爱过。','有些事情不由你决定，比如天气；有些事情由你决定，比如出门时带不带伞。'],
   divorce:['有些人陪你走一段，路分开了，走过的那段还在。'],
@@ -188,6 +217,8 @@ var COUNTRY_FLAVOR={
 var cv=document.getElementById('sc'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
 var SPR={
  adult:['...hhhhhh...','..hhhhhhhh..','..hssssssh..','..sessssess.','..ssssssss..','...ssssss...','....ssss....','..cccccccc..','.cccccccccc.','.sccccccccs.','.sccccccccs.','..pppppppp..','..ppp..ppp..','..ppp..ppp..','..ppp..ppp..','..kkk..kkk..'],
+ adultB:['...hhhhhh...','..hhhhhhhh..','..hssssssh..','..sessssess.','..ssssssss..','...ssssss...','....ssss....','..cccccccc..','.cccccccccc.','.sccccccccs.','.sccccccccs.','..pppppppp..','..ppp..ppp..','.ppp....ppp.','.pp......pp.','.kk......kk.'],
+ kidB:['..hhhhhh..','.hhhhhhhh.','.hssssssh.','.sesssses.','..ssssss..','.cccccccc.','scccccccs.','.cccccccc.','.pp....pp.','.pp....pp.','.kk....kk.'],
  kid:['..hhhhhh..','.hhhhhhhh.','.hssssssh.','.sesssses.','..ssssss..','.cccccccc.','scccccccs.','.cccccccc.','..pp..pp..','..pp..pp..','..kk..kk..'],
  baby:['..hhhh..','.ssssss.','.esssse.','.ssssss.','cccccccc','cccccccc','.cccccc.']};
 function spr(name,x,y,pal,flip,alpha){var m=SPR[name];g.globalAlpha=alpha==null?1:alpha;for(var r=0;r<m.length;r++)for(var c=0;c<m[r].length;c++){var k=m[r][flip?m[r].length-1-c:c];if(k==='.')continue;g.fillStyle=pal[k]||'#3B3540';g.fillRect(x+c,y+r,1,1)}g.globalAlpha=1}
@@ -210,16 +241,18 @@ function drawRoom(){
 function drawLife(){
   var sky=skyAt(S.age);
   rect(sky,0,0,180,112);
-  var r=sub('land');
-  if(S.urban){for(var i=0;i<9;i++){var h=18+(r()*34|0),w=12+(r()*10|0),x=i*21-4;rect(S.age>=62?'#3C5F7D':'#B8C4CC',x,74-h,w,h);for(var y=78-h;y<70;y+=6)for(var xx=x+2;xx<x+w-2;xx+=4)rect(S.age>=62?'#F3C969':'#EEF2F3',xx,y,2,2)}}
-  else{rect(S.biome==='arid'?'#D9B87A':S.biome==='cold'?'#EEF2F3':'#A9C47F',0,62,180,14);for(var j=0;j<6;j++){var tx=(r()*170|0);rect('#3F6248',tx,48,8,12);rect('#6E4630',tx+3,60,2,6)}rect('#C8A35F',0,70,180,4)}
-  if(S.path==='shop'||S.path==='travel'){rect('#5E8FAF',0,66,180,10)}
+  var r=sub('land'),off=(S.scroll||0);
+  for(var cl=0;cl<3;cl++){var cx=((cl*70-off*0.15)%220+220)%220-30;rect('rgba(244,236,216,.55)',cx,10+cl*7,22,4);rect('rgba(244,236,216,.55)',cx+5,7+cl*7,12,3)}
+  if(S.urban){for(var i=0;i<9;i++){var h=18+(r()*34|0),w=12+(r()*10|0),x=((i*21-off*0.5)%189+189)%189-12;rect(S.age>=62?'#3C5F7D':'#B8C4CC',x,74-h,w,h);for(var y=78-h;y<70;y+=6)for(var xx=x+2;xx<x+w-2;xx+=4)rect(S.age>=62?'#F3C969':'#EEF2F3',xx,y,2,2)}}
+  else{rect(S.biome==='arid'?'#D9B87A':S.biome==='cold'?'#EEF2F3':'#A9C47F',0,62,180,14);for(var j=0;j<6;j++){var tx=(((r()*170|0)-off*0.6)%190+190)%190-10;rect('#3F6248',tx,48,8,12);rect('#6E4630',tx+3,60,2,6)}rect('#C8A35F',0,70,180,4)}
+  if(S.job==='shop'||S.path==='travel'){rect('#5E8FAF',0,66,180,10)}
   rect(S.biome==='arid'?'#C8A35F':'#9B7048',0,76,180,36);rect(S.biome==='arid'?'#B8945A':S.biome==='cold'?'#EEF2F3':S.biome==='tropical'?'#3F6248':'#6E9A5A',0,76,180,3);
   if(S.biome==='mountain'){g.fillStyle='rgba(122,132,168,.6)';g.beginPath();g.moveTo(0,62);g.lineTo(40,30);g.lineTo(80,60);g.lineTo(125,26);g.lineTo(180,58);g.lineTo(180,64);g.lineTo(0,64);g.fill()}
-  var me=S.age,mx=78,base=96;
-  var body=bodyFor(me),h=SPR[body].length;
+  for(var st2=0;st2<12;st2++){var sx=((st2*17-off)%204+204)%204-12;rect('rgba(0,0,0,.12)',sx,86,6,1)}
+  var me=S.age,mx=78,base=96,walk=S.walking&&me>=2,wf=walk&&(Math.floor(off/4)%2===1);
+  var body=bodyFor(me),h=SPR[body].length;var bodyD=wf&&SPR[body+'B']?body+'B':body;var bob=me<2&&S.walking&&Math.floor(off/6)%2?1:0;
   var hair=me>=60?'#EEF2F3':me>=50?'#B8C4CC':'#3B3540';
-  spr(body,mx,base-h,pal(hair,S.path==='doctor'&&me>24?'#EEF2F3':'#C8604E',S.skin));
+  spr(bodyD,mx,base-h-bob,pal(hair,S.job==='doctor'&&me>24?'#EEF2F3':'#C8604E',S.skin));
   if(me>=75)rect('#6E4630',mx+12,base-10,1,10);
   // 身边的人：越亲近站得越近
   var ppl=[];
@@ -228,7 +261,7 @@ function drawLife(){
   S.kids.forEach(function(k,i){ppl.push({who:'kid',c:k.close,side:i%2?-1:1,sp:S.age-k.born>=18?'adult':'kid',p:pal('#3B3540','#F3C969'),i:i})});
   if(S.friends>0)ppl.push({who:'friend',c:S.friends,side:1,sp:'adult',p:pal('#9B7048','#7A84A8')});
   var used={'-1':0,'1':0},th=[];
-  ppl.forEach(function(q){var n=used[q.side]++;var dist=14+n*11+(100-q.c)*0.62;var x=q.side<0?mx-dist:mx+dist;var hh=SPR[q.sp].length;var a=q.c<20?.45:1;spr(q.sp,Math.round(x),base-hh,q.p,q.c<30&&q.side>0,a);if(q.c>35)th.push({x1:mx+6,y1:base-h*0.55,x2:Math.round(x)+SPR[q.sp][0].length/2,y2:base-hh*0.55,a:(q.c-35)/65})});
+  ppl.forEach(function(q){var n=used[q.side]++;var dist=14+n*11+(100-q.c)*0.62;var x=q.side<0?mx-dist:mx+dist;var hh=SPR[q.sp].length;var a=q.c<20?.45:1;var spd=wf&&SPR[q.sp+'B']?q.sp+'B':q.sp;spr(spd,Math.round(x),base-hh,q.p,q.c<30&&q.side>0,a);if(q.c>35)th.push({x1:mx+6,y1:base-h*0.55,x2:Math.round(x)+SPR[q.sp][0].length/2,y2:base-hh*0.55,a:(q.c-35)/65})});
   var sunA=S.age<62?.55:.25;LIGHT={threads:th,glows:[{x:mx+6,y:base-h*0.55,r:12,a:.5}].concat(S.urban&&S.age>=62?[{x:30,y:50,r:20,a:.25,c:'#F3C969'},{x:150,y:46,r:22,a:.25,c:'#F3C969'}]:[]),sun:{x:150,y:S.age<20?18:S.age<50?14:S.age<70?60:70,r:60,a:sunA,c:S.age<50?'#FFF1C9':'#F2A97A'}};
   // 胶片：走过的阶段
   for(var k=1;k<STAGES.length;k++){rect(k<=S.stage?'#F4ECD8':'rgba(244,236,216,.25)',6+(k-1)*12,4,9,6)}
@@ -251,16 +284,18 @@ function snapNow(){var c=document.createElement('canvas');c.width=360;c.height=2
 function skyAt(a){var K=[0,10,20,35,50,62,75,92],i=0;while(i<K.length-2&&a>K[i+1])i++;var f=Math.max(0,Math.min(1,(a-K[i])/(K[i+1]-K[i])));function c(s){return[1,3,5].map(function(k){return parseInt(s.substr(k,2),16)})}var A=c(SKY[i]),B=c(SKY[i+1]);return'rgb('+A.map(function(v,k){return Math.round(v+(B[k]-v)*f)}).join(',')+')'}
 /* ---------- 状态 ---------- */
 var lives=[],S=null,view=document.getElementById('view');
-function newLife(seed,wish){
+function newLife(seed,wish,custom){
   S={seed:seed,wish:wish||null,stage:0,age:0,path:'',solo:false,minWork:0,urban:false,q:3,edu:'basic',money:0,health:80,heart:60,career:20,
-     parents:{alive:true,close:70,age:28},partner:null,kids:[],friends:55,alloc:{w:4,f:3,b:2,s:1},flags:{},log:[],path_:[],peakMoney:0,retireTo:0,cause:'',skin:'#F2CDA8',moved:false,checked:-99,house:0};
+     parents:{alive:true,close:70,age:28},job:'',special:'',studyUntil:0,cd:{},partner:null,kids:[],friends:55,alloc:{w:4,f:3,b:2,s:1},flags:{},log:[],path_:[],peakMoney:0,retireTo:0,cause:'',skin:'#F2CDA8',moved:false,checked:-99,house:0};
   var r=sub('birth');
   var tot=COUNTRIES.reduce(function(s,c){return s+c.births},0),x=r()*tot;S.C=COUNTRIES[COUNTRIES.length-1];
   for(var ci=0;ci<COUNTRIES.length;ci++){x-=COUNTRIES[ci].births;if(x<0){S.C=COUNTRIES[ci];break}}
   S.cn=S.C.code===156;S.sex=r()<S.C.srb/(1+S.C.srb)?0:1;S.urban=r()<PARAM[S.C.code].u;S.q=1+(r()*5|0);
   S.skin=['#F2CDA8','#D9A47A','#A86E4A','#6E4630'][S.cn||S.C.code===392?(r()*2|0):(r()*4|0)];
   if(wish){var w=wish.set;for(var k in w){if(k==='q')S.q=w.q;else if(k==='urban')S.urban=w.urban;else S[k]=w[k]}}
-  if(S.cn){var L=S.urban?CN_CITY:CN_RURAL;S.place=L[r()*L.length|0];S.biome=S.place.b;S.food=S.place.food;S.placeName='中国'+S.place.n}
+  applyCustom(custom);
+  if(S.special==='orphan'){S.parents.alive=false;S.parents.close=0}if(S.special==='left')S.parents.close=35;if(S.special==='single'){S.q=Math.max(1,S.q-1);S.parents.close=78}
+  if(S.cn){var L=S.urban?CN_CITY:CN_RURAL;S.place=S.customPlace?(S.customPlace[0]==='c'?CN_CITY:CN_RURAL)[+S.customPlace.slice(1)]:L[r()*L.length|0];S.biome=S.place.b;S.food=S.place.food;S.placeName='中国'+S.place.n}
   else{var F=COUNTRY_FLAVOR[S.C.code];S.place={k:'',l:F.l,n:S.urban?F.u:F.r};S.biome=F.b;S.food=F.food;S.placeName=S.C.name+'的'+S.place.n}
   S.money=[2000,8000,20000,50000,200000][S.q-1];
   document.getElementById('code').textContent=codeOf(seed);
@@ -268,11 +303,11 @@ function newLife(seed,wish){
 function clamp(v){return Math.max(0,Math.min(100,v))}
 function yearCost(){var base=((S.urban?DATA.incU:DATA.incR)*0.42+0.3*(S.lastInc||0))*(S.age<23?0.5:1);return base+S.kids.filter(function(k){return S.age-k.born<22}).length*16000+S.house+S.alloc.b*700+S.alloc.s*900}
 function yearIncome(){
-  if(S.age<18)return 0;
+  if(S.age<Math.max(18,S.studyUntil||0))return 0;
   if(S.retired)return S.pension;
   if(S.path==='free'&&S.flags.windfall)return 0;
   var base=(S.urban?DATA.incU:DATA.incR)*({basic:.75,craft:.95,college:1.25,phd:1.35}[S.edu]);
-  var mult={artist:0.5+sub('art',S.age)()*2.2,shop:.85,doctor:S.age<30?.6:1.6,phd:S.age<32?.45:1.15}[S.path]||1;
+  var mult=careerMult();
   return base*mult*(0.4+0.12*S.alloc.w)*(0.6+S.career/100)*(S.sick?0.6:1);
 }
 function monthsLeft(){return Math.max(0,Math.round(S.money/(yearCost()/12)))}
@@ -282,11 +317,11 @@ function hazard(age){var q=qx(age,S.sex);return Math.min(0.7,q*(age<18?1:Math.ex
 
 function simYear(){
   var a=S.alloc,inc=yearIncome(),cost=yearCost();S.lastInc=inc;
-  S.money+=inc-cost;S.peakMoney=Math.max(S.peakMoney,S.money);
+  if(S.age>=18)S.money+=inc-cost;S.peakMoney=Math.max(S.peakMoney,S.money);
   var decline=S.age>40?(S.age-40)*0.05:0;
   if(S.age>=18){
-    S.health=clamp(S.health+(a.b-2)*1.2-Math.max(0,a.w-5)*1.3-decline-(S.money<0?1:0)+(S.path==='shop'?0.5:0));
-    S.heart=clamp(S.heart+(a.s-2)*1.4-Math.max(0,a.w-6)*1.5+(closeAvg()-50)/30-(S.money<0?2:0)+(S.path==='artist'||S.path==='travel'?0.8:0));
+    S.health=clamp(S.health+(a.b-2)*1.2-Math.max(0,a.w-5)*1.3-decline-(S.money<0?1:0)+(S.job==='shop'?0.5:0)+((CAREERS[S.job]||{}).hp||0)*(S.retired?0:1));
+    S.heart=clamp(S.heart+(a.s-2)*1.4-Math.max(0,a.w-6)*1.5+(closeAvg()-50)/30-(S.money<0?2:0)+(S.job==='artist'||S.path==='travel'?0.8:0));
     if(!S.retired)S.career=clamp(S.career+(a.w-4)*1.6);
     if(S.partner)S.partner.close=clamp(S.partner.close+(a.f-2.5)*2.4-(a.w>=7?1.5:0));
     S.kids.forEach(function(k){k.close=clamp(k.close+(a.f-2.5)*2.2)});
@@ -304,8 +339,8 @@ var EV=[
    {l:'抱着一本书',f:function(){S.flags.reader=1;S.heart+=5}},
    {l:'帮家里干活',f:function(){S.flags.helper=1;S.career+=6}},
    {l:'在外面跑到天黑',f:function(){S.health+=8;S.friends+=10}}]},
- {st:2,t:function(){var p=S.cn?(S.urban?.72:.48)+(S.q-3)*.07:PARAM[S.C.code].uni*(S.urban?1.25:.7)+(S.q-3)*.06;if(S.wish&&S.wish.id==='phd')p=.95;S.admit=sub('exam')()<p;return S.admit?'录取通知到了。你可以去读大学了。':'分数差了一点，没考上想去的学校。'},o:function(){return S.admit?[
-   {l:'去读大学',c:'四年学费和生活费 '+money(-60000),f:function(){S.edu=S.path==='phd'?'phd':'college';S.money-=60000;S.career+=10}},
+ {st:2,t:function(){var p=S.cn?(S.urban?.72:.48)+(S.q-3)*.07:PARAM[S.C.code].uni*(S.urban?1.25:.7)+(S.q-3)*.06;if(S.wish&&S.wish.id==='phd')p=.95;if(CAREERS[S.job]&&CAREERS[S.job].uni)p=Math.max(p,.92);S.admit=sub('exam')()<p;return S.admit?'录取通知到了。你可以去读大学了。':'分数差了一点，没考上想去的学校。'},o:function(){return S.admit?[
+   {l:'去读大学',c:'四年学费和生活费 '+money(-60000),f:function(){S.edu=S.job==='phd'?'phd':'college';S.studyUntil=S.edu==='phd'?27:22;S.money-=60000*(S.cn?1:yearCost()/30000);S.career+=10;return '你收拾好行李，去了大学。'}},
    {l:'先去工作，早点赚钱',f:function(){S.career+=12;S.money+=20000}}]:[
    {l:'再考一年',c:'一年 '+money(-15000),f:function(){S.money-=15000;if(sub('re')()<.55){S.edu='college';note('第二年，你考上了。')}else note('第二年也没考上。你去学了一门手艺。'),S.edu=S.edu==='college'?'college':'craft'}},
    {l:'学一门手艺',f:function(){S.edu='craft';S.career+=8}},
@@ -327,7 +362,7 @@ var EV=[
  {st:3,if:function(){return S.age<70&&S.path!=='free'},t:function(){return '领导问你，愿不愿意接一个大项目。接下来两年会常常加班。'},o:[
    {l:'接',c:'职位会升，身体和家人会被挤掉一些',f:function(){S.career+=18;S.health-=8;if(S.partner)S.partner.close-=10;S.money+=40000}},
    {l:'不接',f:function(){S.career-=6;S.heart+=5}}]},
- {st:3,if:function(){return S.path==='artist'},t:function(){return '有一年，你的画一张都没卖出去。一家公司请你画商业稿，报酬不错。'},o:[
+ {st:3,if:function(){return S.job==='artist'},t:function(){return '有一年，你的画一张都没卖出去。一家公司请你画商业稿，报酬不错。'},o:[
    {l:'接商业稿',f:function(){S.money+=80000;S.heart-=10}},
    {l:'继续画自己的',f:function(){S.money-=20000;S.heart+=8}}]},
  {st:3,if:function(){return S.path==='free'},t:function(){return '你做的一个小程序，被一家公司买下了。账户里多了很多个零。'},o:[
@@ -346,7 +381,7 @@ var EV=[
  {st:4,if:function(){return S.parents.alive},t:function(){return '电话里，妈妈说爸爸住院了，让你别担心。'},o:[
    {l:'请假回去陪几天',c:'工作会受点影响',f:function(){S.parents.close+=15;S.career-=6;S.money-=10000}},
    {l:'打钱请护工',c:money(-30000),f:function(){S.money-=30000;S.parents.close+=2}}]},
- {st:4,if:function(){return S.path==='doctor'},t:function(){return '这个月你连续值了七个夜班。下班的路上，天刚亮。'},o:[
+ {st:4,if:function(){return S.job==='doctor'},t:function(){return '这个月你连续值了七个夜班。下班的路上，天刚亮。'},o:[
    {l:'调一个轻松点的科室',f:function(){S.career-=10;S.health+=6}},
    {l:'再坚持一下',f:function(){S.health-=8;S.career+=10;S.heart+=4}}]},
  {st:5,if:function(){return S.partner&&S.partner.close<55},t:function(){return 'TA 说：「我们好像很久没有好好说过话了。」'},o:[
@@ -362,7 +397,7 @@ var EV=[
  {st:5,if:function(){return S.kids.some(function(k){var a=S.age-k.born;return a>=10&&a<=18})},t:function(){return '孩子要考学了。补习班一年 ¥40,000，班里大部分同学都报了。'},o:[
    {l:'报',c:money(-80000)+'（两年）',f:function(){S.money-=80000}},
    {l:'不报，周末你陪着一起学',f:function(){S.kids.forEach(function(k){k.close+=12});S.career-=4}}]},
- {st:5,if:function(){return S.path==='shop'},t:function(){return '街口开了一家连锁店，东西比你便宜。'},o:[
+ {st:5,if:function(){return S.job==='shop'},t:function(){return '街口开了一家连锁店，东西比你便宜。'},o:[
    {l:'降价，硬撑',f:function(){S.money-=60000;S.health-=5}},
    {l:'改成只卖自己做的东西',f:function(){S.heart+=8;S.money-=20000}}]},
  {st:6,t:function(){var gap=yearCost()-S.pension;var yrs=gap<=0?99:Math.floor(Math.max(0,S.money)/gap);S.retireTo=S.age+yrs;return '到了退休的年纪。你坐下来算了一笔账：退休金'+(S.pension>=yearCost()?'够日常花销':'大约只够日常花销的 '+Math.round(S.pension/yearCost()*100)+'%')+'。'+(gap<=0?'够用了。':'加上积蓄，大概能撑到 '+(S.retireTo>110?'很久以后':S.retireTo+' 岁')+'。')},o:[
@@ -381,6 +416,35 @@ var EV=[
  {st:7,if:function(){return !S.partner&&closeAvg()<45},t:function(){return '过年的时候，屋里很安静。电视开着，你没在看。'},o:[
    {l:'去社区的书画班',f:function(){S.heart+=10;S.friends+=15}},
    {l:'给很久没联系的老朋友打个电话',f:function(){S.friends+=20}}]},
+ {st:1,if:function(){return S.special==='orphan'},t:function(){return '有一对夫妻，来福利院看了你好几次。'},o:function(){var ad=sub('adopt')()<.5;return[{l:'后来……',f:function(){if(ad){S.parents={alive:true,close:60,age:30};S.flags.adopted=1;return '他们成了你的爸爸妈妈。你有了一个家。'}S.friends+=12;return '他们最后没有带走你。那天晚上，阿姨抱了你很久。'}}]}},
+ {st:1,if:function(){return S.special==='left'},t:function(){return '爸妈打来电话，问你要不要去城里，跟他们一起读书。'},o:[
+   {l:'去城里',f:function(){S.urban=true;S.moved=true;S.parents.close+=20;S.friends-=10;return '新学校很大，你一开始听不太懂同学们说的话。'}},
+   {l:'留在爷爷奶奶身边',f:function(){S.friends+=8;S.parents.close-=5;return '奶奶给你煮了一碗面，什么也没说。'}}]},
+ {st:1,if:function(){return S.special==='single'},t:function(){return '家长会上，别人家来了两个人，你家只来了一个。'},o:[
+   {l:'放学后，你牵住了那只手',f:function(){S.parents.close+=10;S.heart+=3;return '回家的路上，你们一起吃了一根冰棍。'}}]},
+ {st:4,if:function(){return S.special==='orphan'},t:function(){return '你一直想知道，自己是在哪里出生的。'},o:[
+   {l:'去找找看',c:'要请几天假，花一些钱',f:function(){S.money-=yearCost()/8;var f=sub('root')()<.4;S.heart+=f?6:-2;return f?'你找到了当年的福利院。老院长还记得你，给你看了一张泛黄的照片。':'线索断在了一个已经拆掉的老街口。你在那里站了很久。'}},
+   {l:'不找了，现在的家就是家',f:function(){S.heart+=4;return '你把这件事放下了。'}}]},
+ {st:3,if:function(){return S.job==='coder'},t:function(){return '项目上线前一周，你几乎住在了公司。'},o:[
+   {l:'扛下来',c:'职位会升，身体和家人会被挤掉一些',f:function(){S.career+=15;S.health-=8;if(S.partner)S.partner.close-=8;return '上线那天凌晨，你在楼下便利店吃了一碗关东煮。'}},
+   {l:'跟领导说，需要休息',f:function(){S.career-=5;S.heart+=5;return '那个周末，你睡了两天。'}}]},
+ {st:4,if:function(){return S.job==='teacher'},t:function(){return '你带的第一届学生毕业了。有个孩子给你写了一封很长的信。'},o:[
+   {l:'把信收进抽屉',f:function(){S.heart+=12;return '后来很多年，你偶尔还会拿出来看。'}}]},
+ {st:4,if:function(){return S.job==='chef'},t:function(){return '你攒了一些钱，想开一家自己的小馆子。'},o:[
+   {l:'开',c:'差不多要用掉一年的收入',f:function(){S.money-=yearCost();S.job='shop';S.heart+=10;return '开张那天，来了很多老街坊。'}},
+   {l:'再等等',f:function(){return '你继续在别人的厨房里颠勺。'}}]},
+ {st:3,if:function(){return S.job==='athlete'},t:function(){return '这几年，你的膝盖越来越疼。'},o:[
+   {l:'退役，去当教练',f:function(){S.job='teacher';S.health+=6;return '你第一次站在场边，看别人跑。'}},
+   {l:'再拼一个赛季',f:function(){S.health-=12;S.career+=10;return '最后一场比赛，全场都在喊你的名字。'}}]},
+ {st:4,if:function(){return S.job==='driver'},t:function(){return '你一年有两百天在路上。孩子长得，比你想象的快。'},o:[
+   {l:'换一份离家近的活',f:function(){S.money-=yearCost()/4;S.kids.forEach(function(k){k.close+=12});return '你开始每天回家吃晚饭。'}},
+   {l:'继续跑',f:function(){S.money+=yearCost()/3;S.kids.forEach(function(k){k.close-=6});return '服务区的饭，你吃遍了。'}}]},
+ {st:4,if:function(){return S.job==='farmer'},t:function(){return '今年雨水不好，收成少了一半。'},o:[
+   {l:'去城里打几年工',f:function(){S.urban=true;S.moved=true;S.job='worker';S.parents.close-=8;return '你在城里的工地上，第一次看到那么高的楼。'}},
+   {l:'守着地，省着过',f:function(){S.money-=yearCost()/3;S.heart-=3;return '那年冬天，家里的炉子烧得很省。'}}]},
+ {st:5,if:function(){return S.job==='worker'},t:function(){return '厂里换了新机器，很多活要重新学。'},o:[
+   {l:'去学',f:function(){S.career+=10;return '你是车间里最后一个下班的，也是第一个学会的。'}},
+   {l:'换一家厂',f:function(){S.career-=5;S.moved=true;return '新厂离家更远，但工资多了一点。'}}]},
  {st:7,t:function(){return S.kids.length?'孩子打来电话，问你要不要搬去一起住。':'老朋友问你，要不要一起去海边住几年。'},o:function(){return[
    {l:S.kids.length?'搬过去':'一起去',f:function(){S.heart+=6;S.moved=true}},
    {l:'留在老房子',f:function(){S.friends+=6}}]}}
@@ -408,23 +472,31 @@ function pickWish(){
   var r=mulberry(freshSeed()),pool=WISHES.slice(),pick=[];
   while(pick.length<3)pick.push(pool.splice(r()*pool.length|0,1)[0]);
   show('<div class="card"><h2>你想过哪一种人生？</h2><p class="tiny">从三张里选一张。</p>'+pick.map(function(w){return'<button class="btn" data-w="'+w.id+'">'+h(w.t)+'<small>'+h(w.d)+'</small></button>'}).join('')+
-   '<button class="btn" id="back">算了，回房间</button></div>');
+   '<button class="btn door" id="cust">自己定制一个假如<small>出生在哪、家境、特别的起点、想做的工作、心愿</small></button><button class="btn" id="back">算了，回房间</button></div>');
+  on('cust',customUI);
   [].forEach.call(view.querySelectorAll('[data-w]'),function(b){b.addEventListener('click',function(){start(freshSeed(),WISHES.filter(function(w){return w.id===b.getAttribute('data-w')})[0])})});
   on('back',hub);
 }
-function start(seed,wish){newLife(seed,wish);S.pension=0;birth()}
+function start(seed,wish,custom){newLife(seed,wish,custom);S.pension=0;birth()}
 function hud(){
   return '<div class="hud"><div class="m"><b>积蓄</b><span>'+(S.money<0?'欠 ':'')+(S.cn?'¥'+Math.abs(Math.round(S.money/1000)).toLocaleString('zh-CN')+'k':Math.abs(Math.round(S.money/(yearCost()/12)))+' 个月')+'</span><div class="tiny">'+(S.money>0?'够活 '+monthsLeft()+' 个月':'在还债')+'</div></div>'+
    '<div class="m"><b>身体</b><span>'+Math.round(S.health)+'</span><div class="bar"><i style="width:'+S.health+'%"></i></div></div>'+
    '<div class="m"><b>心里</b><span>'+Math.round(S.heart)+'</span><div class="bar"><i style="width:'+S.heart+'%;background:#E89B5B"></i></div></div></div>';
 }
-var timer=null,fast=false,speedX=1;
+var timer=null,fast=false,SPEED={slow:2100,normal:1300,quick:500},speedK='normal';
+var CAREERS={
+ doctor:{n:'医生',inc:function(a){return a<30?.6:1.6},hp:-.3,uni:1},teacher:{n:'老师',inc:1,uni:1},coder:{n:'程序员',inc:function(a){return a<35?1.5:1.2},hp:-.4,uni:1},
+ artist:{n:'画家',inc:function(a){return .5+sub('art',a)()*2.2}},chef:{n:'厨师',inc:.9},athlete:{n:'运动员',inc:function(a){return a<32?1.3:.7},hp:.5},
+ shop:{n:'小店老板',inc:.85},phd:{n:'研究者',inc:function(a){return a<32?.45:1.15},uni:1},worker:{n:'工厂技工',inc:.9},driver:{n:'跑运输的司机',inc:.95,hp:-.2},
+ farmer:{n:'种地',inc:.6,hp:.2},office:{n:'公司职员',inc:1.1}};
+function careerMult(){var c=CAREERS[S.job];if(!c)return 1;return typeof c.inc==='function'?c.inc(S.age):c.inc}
 function birth(){
-  clearTimeout(timer);S.stage=0;S.age=0;S.frames=[];S.paused=false;S.marks={};drawLife();
+  clearTimeout(timer);S.stage=0;S.age=0;S.frames=[];S.paused=false;S.marks={};S.cd={};drawLife();
   var where=S.placeName;
   var fam=['家里的钱常常不够用','家里过得紧巴巴的','家里不算富裕，也不太缺什么','家里过得挺宽裕','家里很有钱'][S.q-1];
-  S.where=where;
-  var share=Math.round(WORLD.births/S.C.births);show('<div class="card"><div class="age">0 岁 · 降生</div><h2>你出生在'+h(where)+'，是个'+(S.sex?'女孩':'男孩')+'。</h2><p>'+fam+'。'+(S.wish?'这是你选的人生：<b>'+h(S.wish.t)+'</b>。':'')+'</p>'+
+  var sp={orphan:'你出生后不久，就被送到了福利院。阿姨们给你起了名字。',left:'你一岁那年，爸妈去外地打工了。你跟着爷爷奶奶长大，每年过年才能见到他们。',single:'家里只有'+(sub('sg')()<.75?'妈妈':'爸爸')+'和你。'}[S.special]||'';
+  var share=Math.round(WORLD.births/S.C.births);
+  show('<div class="card"><div class="age">0 岁 · 降生</div><h2>你出生在'+h(where)+'，是个'+(S.sex?'女孩':'男孩')+'。</h2><p>'+(S.special==='orphan'?'':fam+'。')+h(sp)+(S.wish?'这是你选的人生：<b>'+h(S.wish.t)+'</b>。':'')+'</p>'+
    '<p class="tiny">今天出生的婴儿里，约每 '+share+' 个就有 1 个出生在'+h(S.C.name)+'（联合国，2023）。'+(S.cn?'在中国，约 '+Math.round(DATA.urban*100)+'% 的人住在城镇（2025）。':'')+'</p>'+
    '<button class="btn main" id="go">开始这一生</button></div>');
   on('go',function(){frame('出生在'+where);startFlow()});
@@ -432,24 +504,31 @@ function birth(){
 function frame(txt){if(!S.frames)S.frames=[];if(S.frames.length>=14)S.frames.splice(1,1);S.frames.push({img:snapNow(),age:S.age,t:txt})}
 function flowUI(){
   show('<div class="card"><div class="clock"><span id="ag">'+S.age+'</span><small> 岁</small><span class="stn" id="stn">'+STAGES[S.stage].n+'</span></div>'+
-    '<ul class="log" id="log"></ul><div id="ask"></div>'+
-    '<div class="ctl"><button class="mini" id="spd">'+(speedX>1?'正常速度':'快一点 ▸▸')+'</button><span class="tiny">点画面跳到下一个路口</span></div></div><div id="hudw">'+hud()+'</div>');
-  on('spd',function(){speedX=speedX>1?1:3;this.textContent=speedX>1?'正常速度':'快一点 ▸▸'});
+    '<div class="yb"><i id="yb"></i></div><ul class="log" id="log"></ul><div id="ask"></div></div>'+
+    '<div class="card panel" id="panel"><div class="ph"><b>你的一周</b><span class="tiny" id="pnote">18 岁以后由你来分配</span></div><div id="alloc"></div><div class="chips" id="chips"></div></div>'+
+    '<div class="ctl"><div class="seg">'+['slow','normal','quick'].map(function(k){return'<button data-sp="'+k+'" class="'+(k===speedK?'on':'')+'">'+{slow:'慢',normal:'正常',quick:'快'}[k]+'</button>'}).join('')+'</div><span class="tiny">点画面跳到下一个路口</span></div>'+
+    '<div id="hudw">'+hud()+'</div>');
+  [].forEach.call(view.querySelectorAll('[data-sp]'),function(b){b.addEventListener('click',function(){speedK=b.getAttribute('data-sp');[].forEach.call(view.querySelectorAll('[data-sp]'),function(x){x.className=x===b?'on':''})})});
+  renderPanel();
 }
-function addLog(t,key){var ul=document.getElementById('log');if(!ul)return;var li=document.createElement('li');li.innerHTML='<b>'+S.age+' 岁</b> '+h(t);ul.insertBefore(li,ul.firstChild);while(ul.children.length>5)ul.removeChild(ul.lastChild);if(key)frame(t)}
+function addLog(t,key,cls){var ul=document.getElementById('log');if(!ul)return;var li=document.createElement('li');if(cls)li.className=cls;li.innerHTML='<b>'+S.age+' 岁</b> '+h(t);ul.insertBefore(li,ul.firstChild);while(ul.children.length>5)ul.removeChild(ul.lastChild);if(key)frame(t)}
 function note(t){addLog(t,true)}
-function startFlow(){S.stage=1;S.fired=0;S.queue=planEvents(1);flowUI();transition(function(){addLog('你来到了这个世界。');timer=setTimeout(tick,delay())})}
+function startFlow(){S.stage=1;S.fired=0;S.queue=planEvents(1);flowUI();transition(function(){addLog('你来到了这个世界。');schedule(delay())})}
 function planEvents(st){
   var s=STAGES[st],r=sub('fate',st);
   var list=EV.filter(function(e){return e.st===st&&(e.if||r()<.8)});
   var span=st===7?12:s.b-s.a;
-  return list.map(function(e,i){return{e:e,age:st===1?8:s.a+Math.floor(i*span/Math.max(list.length,1))}});
+  return list.map(function(e,i){return{e:e,age:st===1?[5,9,12,14][i]||15:s.a+1+Math.floor(i*(span-1)/Math.max(list.length,1))}});
 }
-function delay(){if(fast)return 40;return(S.stage<=1?240:520)/speedX}
+function delay(){return fast?70:SPEED[speedK]}
+function schedule(ms){
+  clearTimeout(timer);timer=setTimeout(tick,ms);
+  var yb=document.getElementById('yb');if(yb){yb.style.transition='none';yb.style.width='0%';void yb.offsetWidth;yb.style.transition='width '+ms+'ms linear';yb.style.width='100%'}
+}
 function transition(cb){
   var tr=document.getElementById('tr'),st=STAGES[S.stage];
   tr.innerHTML='<b>'+st.n+'</b><span>'+st.a+(S.stage===7?' 岁以后':'–'+st.b+' 岁')+'</span>';
-  tr.className='tr on';setTimeout(function(){tr.className='tr'},fast?300:1300);setTimeout(cb,fast?350:1500);
+  tr.className='tr on';setTimeout(function(){tr.className='tr'},fast?300:1600);setTimeout(cb,fast?350:1900);
 }
 function tick(){
   timer=null;if(!S||S.paused||S.dead)return;
@@ -458,42 +537,87 @@ function tick(){
   if(S.age>=st.b&&S.stage<7)return nextStage();
   S.age++;yearStep();
   if(S.dead)return end();
-  drawLife();var ag=document.getElementById('ag');if(ag)ag.textContent=S.age;var hw=document.getElementById('hudw');if(hw)hw.innerHTML=hud();
-  timer=setTimeout(tick,delay());
+  refresh();schedule(delay());
 }
+function refresh(){drawLife();var ag=document.getElementById('ag');if(ag){ag.textContent=S.age;ag.className='bump';setTimeout(function(){ag.className=''},300)}var hw=document.getElementById('hudw');if(hw)hw.innerHTML=hud();renderChips()}
 function nextStage(){
   S.stage++;S.fired=0;S.queue=planEvents(S.stage);
   if(S.stage===6&&!S.retired){S.pension=yearIncome()*0.45;S.retired=true;note('你退休了。最后一天，同事们送了你一束花。')}
   document.getElementById('stn').textContent=STAGES[S.stage].n;drawLife();
-  transition(function(){allocAsk()});
+  transition(function(){
+    if(S.stage===2&&!S.allocIntro){S.allocIntro=1;S.paused=true;renderPanel();
+      var box=document.getElementById('ask');box.innerHTML='<div class="askc"><h2>你就要 18 岁了。</h2><p>从现在起，下面的「你的一周」由你来分配：10 格精力，分给工作、家人、身体和自己。<b>随时都可以调</b>，调了马上生效。18 岁以后，面板下面还会出现几个小行动（打电话回家、去体检、出去走走……），也随时可以做。</p><button class="btn main" id="okintro">知道了</button></div>';
+      document.getElementById('panel').className='card panel glow';
+      on('okintro',function(){box.innerHTML='';document.getElementById('panel').className='card panel';S.paused=false;schedule(delay())});return}
+    addLog('进入「'+STAGES[S.stage].n+'」。');schedule(delay());
+  });
 }
-var NAMES={w:['工作','收入、职位'],f:['家人','伴侣、孩子、爸妈'],b:['身体','运动、体检，要花点钱'],s:['自己','爱好、朋友、学习']};
-function allocAsk(){
-  S.paused=true;fast=false;
-  var st=STAGES[S.stage],a=S.alloc,first=!S.allocated,box=document.getElementById('ask');
-  if(a.w<S.minWork){a.w=S.minWork;var over=a.w+a.f+a.b+a.s-10;while(over>0){if(a.s>0)a.s--;else if(a.b>0)a.b--;else a.f--;over--}}
-  function used(){return a.w+a.f+a.b+a.s}
-  function render(){
-    var left=10-used();
-    box.innerHTML='<div class="askc"><h2>'+(first?'这几年，你的一周怎么分？':'到了 '+st.a+' 岁。还照这样分吗？')+'</h2><p class="tiny">一共 10 格，要分完。'+(S.minWork?'当医生，工作至少 '+S.minWork+' 格。':'')+'</p>'+
-     '<div class="alloc">'+['w','f','b','s'].map(function(k){var dots='';for(var i=0;i<10;i++)dots+='<i class="'+(i<a[k]?(k==='w'&&i<S.minWork?'lock':'on'):'')+'"></i>';
-       return'<div class="row"><div class="nm">'+NAMES[k][0]+'<small>'+NAMES[k][1]+'</small></div><div class="dots">'+dots+'</div><div class="step"><button data-k="'+k+'" data-d="-1" aria-label="减少">−</button><button data-k="'+k+'" data-d="1" aria-label="增加">+</button></div></div>'}).join('')+'</div>'+
-     '<div class="left">'+(left?'还剩 '+left+' 格':'分好了')+'</div>'+
-     '<button class="btn main" id="ok" '+(left?'disabled':'')+'>'+(first?'就这样过':'就这样过下去')+'</button></div>';
-    [].forEach.call(box.querySelectorAll('[data-k]'),function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-k'),d=+b.getAttribute('data-d');if(d>0&&used()>=10)return;if(d<0&&(a[k]<=0||(k==='w'&&a.w<=S.minWork)))return;a[k]+=d;render()})});
-    on('ok',function(){S.allocated=true;S.path_.push(a.w*1000+a.f*100+a.b*10+a.s);box.innerHTML='';S.paused=false;var hw=document.getElementById('hudw');if(hw)hw.innerHTML=hud();timer=setTimeout(tick,300)});
-  }
-  render();
+var NAMES={w:['工作','收入、职位'],f:['家人','伴侣、孩子、爸妈'],b:['身体','运动、体检'],s:['自己','爱好、朋友']};
+function renderPanel(){
+  var box=document.getElementById('alloc'),pn=document.getElementById('pnote');if(!box)return;
+  var on18=S.age>=17;
+  if(pn)pn.textContent=on18?'随时可以调，加一格会从别处挪一格':'18 岁以后由你来分配';
+  if(!on18){box.innerHTML='<p class="tiny" style="margin:6px 0 0">现在，是大人们替你安排时间。</p>';renderChips();return}
+  var a=S.alloc;if(a.w<S.minWork){a.w=S.minWork;var over=a.w+a.f+a.b+a.s-10;while(over>0){if(a.s>0)a.s--;else if(a.b>0)a.b--;else a.f--;over--}}
+  var COL={w:'#5E8FAF',f:'#C8604E',b:'#6E9A5A',s:'#E89B5B'},bar='';['w','f','b','s'].forEach(function(k){for(var i=0;i<a[k];i++)bar+='<i style="background:'+COL[k]+'"></i>'});
+  box.innerHTML='<div class="ten">'+bar+'</div><p class="tenl">一共只有 <b>10</b> 格精力，永远是 10 格。多给一边，另一边就会少。</p>'+['w','f','b','s'].map(function(k){var dots='';for(var i=0;i<10;i++)dots+='<i class="'+(i<a[k]?(k==='w'&&i<S.minWork?'lock':'on'):'')+'" style="'+(i<a[k]&&!(k==='w'&&i<S.minWork)?'background:'+COL[k]:'')+'"></i>';
+    return'<div class="row"><div class="nm"><i class="sw" style="background:'+COL[k]+'"></i>'+NAMES[k][0]+'<small>'+NAMES[k][1]+'</small></div><div class="dots">'+dots+'</div><div class="step"><button data-k="'+k+'" data-d="-1" aria-label="少一格">−</button><button data-k="'+k+'" data-d="1" aria-label="多一格">+</button></div></div>'}).join('');
+  [].forEach.call(box.querySelectorAll('[data-k]'),function(b){b.addEventListener('click',function(e){e.stopPropagation();shift(b.getAttribute('data-k'),+b.getAttribute('data-d'))})});
+  renderChips();
+}
+function shift(k,d){
+  var a=S.alloc,keys=['w','f','b','s'].filter(function(x){return x!==k});
+  function minOf(x){return x==='w'?S.minWork:0}
+  if(d>0){if(a[k]>=10)return;var from=keys.filter(function(x){return a[x]>minOf(x)}).sort(function(x,y){return a[y]-a[x]})[0];if(!from)return;a[from]--;a[k]++}
+  else{if(a[k]<=minOf(k))return;var to=keys.sort(function(x,y){return a[x]-a[y]})[0];a[k]--;a[to]++}
+  renderPanel();
+}
+var ACTIONS=[
+ {id:'call',l:'打个电话回家',cd:1,ok:function(){return S.parents.alive&&S.age>=18},f:function(){S.parents.close+=6;return '你给家里打了个电话，聊了很久。'}},
+ {id:'date',l:'和 TA 约会',cd:2,ok:function(){return !!S.partner},f:function(){S.partner.close+=9;S.money-=yearCost()/24;return '你们去吃了一顿好的，像刚认识的时候一样。'}},
+ {id:'kids',l:'陪孩子一整天',cd:2,ok:function(){return S.kids.some(function(k){return S.age-k.born<18})},f:function(){S.kids.forEach(function(k){k.close+=8});S.career-=2;return '你请了一天假，陪孩子玩了一整天。'}},
+ {id:'check',l:'去做个体检',cd:2,ok:function(){return S.age>=25},f:function(){S.money-=1200*(S.cn?1:yearCost()/40000);S.checked=S.age;return '你去做了体检。医生说，还算可以。'}},
+ {id:'trip',l:'出去走走',cd:3,ok:function(){return S.age>=18},f:function(){S.money-=yearCost()/6;S.heart+=8;S.health+=2;return '你出去走了一趟。回来的时候，心里松快了很多。'}}];
+function renderChips(){
+  var box=document.getElementById('chips');if(!box||!S)return;
+  var list=ACTIONS.filter(function(a){return a.ok()});
+  box.innerHTML=list.map(function(a){var wait=(S.cd[a.id]||0)>S.age;return'<button data-a="'+a.id+'" '+(wait||S.paused?'disabled':'')+'>'+a.l+(wait?' · '+(S.cd[a.id]-S.age)+' 年后':'')+'</button>'}).join('');
+  [].forEach.call(box.querySelectorAll('[data-a]'),function(b){b.addEventListener('click',function(e){e.stopPropagation();var a=ACTIONS.filter(function(x){return x.id===b.getAttribute('data-a')})[0];var t=a.f();fix();S.cd[a.id]=S.age+a.cd;addLog(t,false,'act');var hw=document.getElementById('hudw');if(hw)hw.innerHTML=hud();drawLife();renderChips()})});
 }
 function ask(e){
-  S.paused=true;fast=false;drawLife();
+  S.paused=true;fast=false;drawLife();renderChips();
   var text=e.t(),opts=typeof e.o==='function'?e.o():e.o,box=document.getElementById('ask');
   box.innerHTML='<div class="askc"><p style="font-size:17px">'+h(text)+'</p>'+opts.map(function(o,j){return'<button class="btn" data-o="'+j+'">'+h(o.l)+(o.c?'<span class="cost">'+h(o.c)+'</span>':'')+'</button>'}).join('')+'</div>';
   var hw=document.getElementById('hudw');if(hw)hw.innerHTML=hud();
-  [].forEach.call(box.querySelectorAll('[data-o]'),function(b){b.addEventListener('click',function(){var o=opts[+b.getAttribute('data-o')];S.path_.push(+b.getAttribute('data-o'));o.f();fix();box.innerHTML='';drawLife();addLog(o.l,true);if(hw)hw.innerHTML=hud();S.paused=false;timer=setTimeout(tick,500)})});
+  [].forEach.call(box.querySelectorAll('[data-o]'),function(b){b.addEventListener('click',function(){var o=opts[+b.getAttribute('data-o')];S.path_.push(+b.getAttribute('data-o'));var res=o.f();fix();drawLife();if(hw)hw.innerHTML=hud();
+    addLog(o.l,true,'pick');box.innerHTML='<div class="askc res">'+h(typeof res==='string'?res:'你选择了：'+o.l)+'<span class="tiny">日子继续往前走……</span></div>';
+    setTimeout(function(){box.innerHTML='';S.paused=false;renderChips();schedule(delay()+300)},1800)})});
 }
 var FLAVOR=['那年冬天下了很大的雪。','你学会了做一道拿手菜。','老同学聚会，来了一半的人。','你养了一盆怎么也养不死的绿萝。','夏天的夜里，你在阳台上吹了很久的风。','你搬了一次家，扔掉了很多旧东西。','那一年过得很快，几乎想不起发生了什么。','你开始喜欢早起。','你在旧箱子里翻到一张小时候的照片。'];
+var QUIET=['日子平平常常地过着。','又是平常的一年。','春天来了又走了。','这一年没什么大事。'];
+function allocLine(a){
+  var A=S.alloc,P=[];
+  if(S.retired){if(A.f>=4&&S.kids.length)P.push('孙辈来家里住了几天，屋里热闹得不行。');if(A.b>=3)P.push('你每天早上去公园打一套拳。');if(A.s>=3)P.push('你在老年大学报了书法班。');if(A.w>=4)P.push('退休了，你还是闲不下来，到处帮忙。')}
+  else{
+  if(A.w>=6)P.push('又一个加班到深夜的周末。','你在工位上吃完了午饭。','你出差了大半个月。','年底，你拿到了一笔奖金。');
+  if(A.w<=2)P.push('你下班很准时，傍晚的时间都是自己的。');
+  if(A.f>=4&&S.partner)P.push('晚饭后，你们沿着河边散步。','周末你们一起去了菜市场。');
+  if(A.f>=4&&S.kids.length)P.push('你陪孩子搭了一下午积木。','家长会上，老师夸了你的孩子。');
+  if(A.f>=4&&S.parents.alive)P.push('你回家看了爸妈，带了一箱水果。');
+  if(A.f<=1&&(S.partner||S.kids.length))P.push('你已经很久没回家吃晚饭了。','TA 发来消息，你忙到半夜才看到。');
+  if(A.b>=3)P.push('你坚持每天早上跑步。','你学会了游泳。','体重秤上的数字，终于降了一点。');
+  if(A.b===0)P.push('你又熬了一个通宵。','你的腰开始隐隐地疼。');
+  if(A.s>=3)P.push('你报了一个画画班。','你读完了一本很厚的书。','你和老朋友去爬了一次山。');
+  if(A.s===0)P.push('你想不起来上一次只为自己做点什么，是什么时候。');}
+  return P.length?P[sub('al',a)()*P.length|0]:null;
+}
 function once(k){if(S.marks[k])return false;S.marks[k]=1;return true}
+function assignJob(a){
+  if(S.job||a<18||a<(S.studyUntil||18))return;
+  var L=S.edu==='college'||S.edu==='phd'?['teacher','coder','office','office','doctor']:S.edu==='craft'?['worker','chef','driver','shop']:S.urban?['worker','driver','chef','shop','office']:['farmer','farmer','worker','driver'];
+  S.job=L[sub('job')()*L.length|0];if(S.job==='doctor')S.minWork=Math.max(S.minWork,6);
+  note('你找到了第一份工作：'+CAREERS[S.job].n+'。');renderPanel();
+}
 function yearStep(){
   if(S.extra&&S.age<70){S.retired=false;S.extra--;if(!S.extra)S.retired=true}
   var p0=S.partner?S.partner.close:null;
@@ -501,26 +625,70 @@ function yearStep(){
   if(S.dead)return;
   if(S.partner&&S.partner.close<22&&!S.flags.divorced){S.flags.divorced=1;note('你们谈了很久，决定各自生活。');S.partner=null;S.heart-=12;S.money*=0.7}
   var a=S.age,said=false;function say(t,k){addLog(t,k);said=true}
-  if(a===1)say('你会走路了，摔了很多跤。');
-  if(a===3&&sub('kg')()<.93)say('你上幼儿园了，第一天哭了一上午。');
+  assignJob(a);
+  if(a===17)renderPanel();
+  if(a===1)say(S.special==='orphan'?'你在福利院学会了走路，阿姨们都来看。':'你会走路了，摔了很多跤。');
+  if(a===3&&S.special!=='orphan'&&sub('kg')()<.93)say('你上幼儿园了，第一天哭了一上午。');
+  if(a===4&&S.special==='orphan')say('福利院的阿姨记得每个孩子的生日。你的生日，有一块小蛋糕。');
+  if(a===4&&S.special==='left')say('过年爸妈回来了，你躲在奶奶身后，不敢叫人。',true);
+  if(a===5&&S.place.k&&S.special!=='orphan')say(S.place.k,true);
   if(a===6)say('你上小学了。书包比你还大。',true);
   if(a===12)say('你上初中了。');
   if(a===22&&S.edu==='college')say('大学毕业了。合影里大家都在笑。',true);
-  if(S.money>100000&&once('m10'))say('积蓄第一次到了 ¥10 万。');
-  if(S.money>1000000&&once('m100'))say('积蓄过了 ¥100 万。你反复看了好几遍账户。');
+  if(S.moved&&a>=20&&once('miss'))say('你开始想念家乡的'+S.food+'。');
+  if(S.moved&&(a===35||a===50)&&!S.solo)say('过年回家，第一件事是去吃一口'+S.food+'。');
+  if(S.money>100000*(S.cn?1:yearCost()/30000)&&a>=18&&once('m10'))say('你的积蓄，第一次够生活好几年了。');
   if(S.money<0&&a>=18&&once('debt'))say('这个月开始，钱不够用了。',true);
   if(S.health<60&&a>=30&&once('h60'))say('爬楼梯开始喘了。');
   if(S.health<40&&once('h40'))say('你开始每天按时吃药。',true);
   if(S.career>60&&once('c60'))say('你升职了。');
   if(S.career>88&&once('c88'))say('行里很多人都认识你了。');
   if(p0!=null&&S.partner&&S.partner.close<45&&p0>=45)say('你们最近常常吵架，又都不知道在吵什么。',true);
-  S.kids.forEach(function(k,i){var ka=a-k.born;if(ka===1)say('孩子会叫人了。');if(ka===6)say('孩子上小学了。');if(ka===18)say('孩子离家去读书了。家里一下子空了。',true)});
+  S.kids.forEach(function(k){var ka=a-k.born;if(ka===1)say('孩子会叫人了。');if(ka===6)say('孩子上小学了。');if(ka===18)say('孩子离家去读书了。家里一下子空了。',true)});
   if(S.parents.alive&&S.parents.age+a===75)say('爸妈的头发全白了。');
   if(S.friends<25&&a>=30&&once('fr'))say('你发现，能约出来吃饭的朋友越来越少了。');
-  if(a===5&&S.place.k)say(S.place.k,true);
-  if(S.moved&&a>=20&&once('miss'))say('你开始想念家乡的'+S.food+'。');
-  if(S.moved&&(a===35||a===50)&&!S.solo)say('过年回家，第一件事是去吃一口'+S.food+'。');
-  if(!said&&a>=6&&sub('fl',a)()<.3){var pl=sub('fl2',a)();var line=pl<.6?S.place.l[sub('fl3',a)()*S.place.l.length|0]:FLAVOR[sub('fl4',a)()*FLAVOR.length|0];if(once('fl:'+line))say(line)}
+  if(!said&&a>=4){var r=sub('fl',a)(),line=null;
+    if(a>=18&&r<.45)line=allocLine(a);
+    else if(r<.75)line=S.special==='orphan'&&a<18?['你和福利院里的弟弟妹妹一起长大。','有志愿者来教你们画画。','你帮阿姨照顾更小的孩子。'][sub('or',a)()*3|0]:S.place.l[sub('fl3',a)()*S.place.l.length|0];
+    else line=FLAVOR[sub('fl4',a)()*FLAVOR.length|0];
+    if(line&&once('fl:'+line+':'+Math.floor(a/8)))say(line);
+    else if(sub('q',a)()<.5)say(QUIET[sub('q2',a)()*QUIET.length|0]);}
+}
+/* ---------- 自己定制一个假如 ---------- */
+var CUSTOM_WISH=[{v:'',t:'随它去'},{v:'family',t:'儿孙满堂'},{v:'solo',t:'一个人自在'},{v:'travel',t:'走遍世界'},{v:'free',t:'三十岁财务自由'},{v:'rich',t:'出生就很有钱'}];
+function customUI(){
+  var sel={country:'',place:'',sex:'',q:'',special:'',job:'',wish:''};
+  function opt(v,t,cur){return'<option value="'+v+'"'+(v===cur?' selected':'')+'>'+h(t)+'</option>'}
+  function chips(g,list){return'<div class="pick">'+list.map(function(x){return'<button data-g="'+g+'" data-v="'+x.v+'" class="'+(sel[g]===x.v?'on':'')+'">'+h(x.t)+'</button>'}).join('')+'</div>'}
+  function render(){
+    var cn=sel.country==='156';
+    view.innerHTML=('<div class="card"><h2>定制一个假如</h2><p class="tiny">没选的部分，交给概率。选好的部分会实现，后面的路还是要自己走。</p>'+
+     '<label class="lab">出生在<select id="cty">'+opt('','随机（按全球出生人数）',sel.country)+COUNTRIES.map(function(c){return opt(String(c.code),c.name,sel.country)}).join('')+'</select></label>'+
+     (cn?'<label class="lab">中国的哪里<select id="cpl">'+opt('','随机',sel.place)+CN_CITY.map(function(p,i){return opt('c'+i,p.n,sel.place)}).join('')+CN_RURAL.map(function(p,i){return opt('r'+i,p.n,sel.place)}).join('')+'</select></label>':'')+
+     '<div class="lab">性别</div>'+chips('sex',[{v:'',t:'随机'},{v:'1',t:'女孩'},{v:'0',t:'男孩'}])+
+     '<div class="lab">家境</div>'+chips('q',[{v:'',t:'随机'},{v:'1',t:'很困难'},{v:'2',t:'紧巴巴'},{v:'3',t:'普通'},{v:'4',t:'宽裕'},{v:'5',t:'很有钱'}])+
+     '<div class="lab">特别的起点</div>'+chips('special',[{v:'',t:'没有'},{v:'orphan',t:'在福利院长大'},{v:'left',t:'爸妈在外地打工'},{v:'single',t:'单亲家庭'}])+
+     '<div class="lab">想做的工作</div>'+chips('job',[{v:'',t:'随它去'}].concat(Object.keys(CAREERS).map(function(k){return{v:k,t:CAREERS[k].n}})))+
+     '<div class="lab">心愿</div>'+chips('wish',CUSTOM_WISH)+
+     '<button class="btn main" id="cgo">就这样开始</button><button class="btn" id="cback">算了，回房间</button></div>');
+    var c=document.getElementById('cty');c.addEventListener('change',function(){sel.country=c.value;sel.place='';render()});
+    var p=document.getElementById('cpl');if(p)p.addEventListener('change',function(){sel.place=p.value});
+    [].forEach.call(view.querySelectorAll('[data-g]'),function(b){b.addEventListener('click',function(){sel[b.getAttribute('data-g')]=b.getAttribute('data-v');render()})});
+    on('cgo',function(){start(freshSeed(),null,sel)});on('cback',hub);
+  }
+  render();window.scrollTo(0,0);
+}
+function applyCustom(c){
+  if(!c)return;
+  var r=sub('custom');
+  if(c.country){S.C=COUNTRIES.filter(function(x){return String(x.code)===c.country})[0];S.cn=S.C.code===156;S.urban=r()<PARAM[S.C.code].u}
+  if(c.q)S.q=+c.q;if(c.sex)S.sex=+c.sex;if(c.special)S.special=c.special;
+  if(c.job){S.job=c.job;if(c.job==='doctor')S.minWork=6;if(['artist','doctor','shop','phd'].indexOf(c.job)>=0)S.path=c.job}
+  if(c.wish==='solo'){S.solo=true;S.flags.single=1}else if(c.wish==='rich'){S.q=5;S.urban=true}else if(c.wish){S.path=c.wish;if(c.wish==='travel')S.solo=true}
+  if(c.place){S.cn=true;S.C=COUNTRIES.filter(function(x){return x.code===156})[0];S.urban=c.place[0]==='c'}
+  if(S.special==='left')S.urban=false;
+  S.customPlace=c.place||'';
+  S.wish=null;S.custom=c;
 }
 function closeKids(){return S.kids.length?S.kids.reduce(function(s,k){return s+k.close},0)/S.kids.length:null}
 function fix(){S.health=clamp(S.health);S.heart=clamp(S.heart);S.career=clamp(S.career);S.friends=clamp(S.friends);S.parents.close=clamp(S.parents.close);if(S.partner)S.partner.close=clamp(S.partner.close);S.kids.forEach(function(k){k.close=clamp(k.close)})}
@@ -556,7 +724,7 @@ function end(){
    '<button class="btn main" id="home">回到房间</button></div>');
   var cc=document.getElementById('cardc'),fr=S.frames.slice(),fin=function(c){drawCard(c,mine,q,kw)};playReplay(cc,fr,fin);
   on('rep',function(){playReplay(cc,fr,fin)});on('vid',function(){recordReplay(cc,fr,fin,document.getElementById('vout'))});
-  on('again',function(){var w=S.wish;start(S.seed,w)});on('home',hub);
+  on('again',function(){start(S.seed,S.wish,S.custom)});on('home',hub);
 }
 var rpId=0;
 function playReplay(c,frames,finish,onDone){
@@ -618,6 +786,8 @@ function todayCard(k){
   on('home2',hub);
 }
 document.getElementById('scene').addEventListener('click',function(){if(S&&!S.paused&&!S.dead&&S.queue){fast=true}});
+var lastT=0;function sceneLoop(ts){var dt=Math.min(100,ts-lastT);lastT=ts;if(S&&S.queue&&!S.dead&&document.getElementById('ag')){var tr=document.getElementById('tr'),tron=tr&&tr.className==='tr on';var moving=!S.paused&&(!!timer||tron);S.walking=moving;if(moving){var boost=tron?5:1;S.scroll=(S.scroll||0)+dt*0.012*boost*(fast?4:speedK==='quick'?1.8:speedK==='slow'?.7:1)}if(ts-(S.lastDraw||0)>80){S.lastDraw=ts;drawLife()}}requestAnimationFrame(sceneLoop)}
+requestAnimationFrame(sceneLoop);
 requestAnimationFrame(glowLoop);
 hub();
 }
