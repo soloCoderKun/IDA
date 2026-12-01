@@ -17,6 +17,15 @@ const URL = pathToFileURL(join(here, "dist/index.html")).href;
 const browser = await chromium.launch();
 const net = [], errors = [], fails = [];
 const check = (ok, what) => { if (!ok) fails.push(what); };
+let stems = 0;
+// Every question must show its text (#stext) and, for scene cards, four non-empty options.
+async function checkQuestion(p, where) {
+  const q = await p.evaluate(() => ({ stem: document.getElementById("stext").textContent.trim(), count: document.getElementById("qcount").textContent,
+    opts: Array.from(document.querySelectorAll("#opts .opt span")).map((s) => s.textContent.trim()), slider: !document.getElementById("slide").hidden }));
+  stems++;
+  check(q.stem.length > 0, `${where} ${q.count}: empty question text`);
+  if (!q.slider) check(q.opts.length === 4 && q.opts.every(Boolean), `${where} ${q.count}: options missing`);
+}
 async function phone(init) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, offline: true });
   if (init) await ctx.addInitScript(init);
@@ -34,11 +43,12 @@ const saveCard = async (p, n) => {
   if (SHOTS && n) writeFileSync(join(SHOTS, `mt-${n}.png`), Buffer.from((await p.locator("#card-img").getAttribute("src")).split(",")[1], "base64"));
   await p.click("#close");
 };
-async function playH(p, picks, shotName) {
-  for (let i = 0; i < 8; i++) { if (shotName && i === 1) await shot(p, shotName); await p.locator(".opt").nth(picks[i]).click(); await p.waitForTimeout(330); }
+async function playH(p, picks, shotName, where = "互动版") {
+  for (let i = 0; i < 8; i++) { await checkQuestion(p, where); if (shotName && i === 1) await shot(p, shotName); await p.locator(".opt").nth(picks[i]).click(); await p.waitForTimeout(330); }
 }
-async function playB(p, vals, shotName) {
+async function playB(p, vals, shotName, where = "标准版") {
   for (let i = 0; i < vals.length; i++) {
+    await checkQuestion(p, where);
     await p.evaluate((v) => { const r = document.getElementById("range"); r.value = v; r.dispatchEvent(new Event("input")); }, vals[i]);
     if (shotName && i === 2) await shot(p, shotName);
     await p.click("#next"); await p.waitForTimeout(320);
@@ -196,6 +206,7 @@ console.log("  list:", bList);
 console.log("  report:", bReport);
 console.log("third phone rebuilds same 标准版 report:", viewerSame, "| testimony on another profile →", crossErr, "| comment fallback selects:", fallbackSel.slice(0, 12) + "…");
 console.log("container stub calls:", [...new Set(names)].join(", "), "| persisted after reload:", persisted);
+console.log("question texts checked:", stems, "(every question in 互动版 self / friend-with-code / friend-without-code, 标准版 self / friend)");
 console.log("network requests:", net.length ? net : "none", "| errors:", errors.length ? errors : "none", "| failed checks:", fails.length ? fails : "none");
 await browser.close();
 process.exitCode = net.length || errors.length || fails.length ? 1 : 0;
