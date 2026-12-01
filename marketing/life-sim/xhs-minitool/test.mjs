@@ -56,8 +56,12 @@ async function live(p, tag) {
 
 const browser = await chromium.launch();
 const a = await phone(browser, true);
+await a.waitForSelector("#skip");
+if (shots) await a.screenshot({ path: path.join(shots, "intro.png"), fullPage: true });
+await a.click("#skip");
 await a.click("#rand");
-const birthA = await a.textContent("h2");
+await a.click("#twb"); await a.waitForSelector("#go", { state: "visible" });
+const birthA = await a.textContent("#twb");
 const padTop = await a.evaluate(() => getComputedStyle(document.querySelector(".wrap")).paddingTop);
 if (padTop !== "92px") problems.push("顶部没有避让胶囊（padding-top = " + padTop + "）");
 const markBox = await a.evaluate(() => document.querySelector(".top").getBoundingClientRect().top);
@@ -70,14 +74,17 @@ await a.click("#postc"); await a.waitForTimeout(400);
 await a.click("#cmtc"); await a.waitForTimeout(400);
 for (const n of ["setStorage", "saveImageToPhotosAlbum", "postNote", "interactionOpenApi", "writeTempFile"]) if (!calls.includes(n)) problems.push("没有调用 " + n);
 await a.reload(); await a.waitForTimeout(800);
+if (await a.$("#skip")) problems.push("第二次打开仍然播放开场");
 const shelf = await a.$$(".pc");
 if (shelf.length !== 1) problems.push("重新打开后没有恢复记录（看到 " + shelf.length + " 条）");
 
 const b = await phone(browser, false);
+await b.click("#skip");
 await b.click("#usecode");
 await b.fill("#codein", codeA.toLowerCase().replace(/-/g, " "));
 await b.click("#codego");
-const birthB = await b.textContent("h2");
+await b.click("#twb"); await b.waitForSelector("#go", { state: "visible" });
+const birthB = await b.textContent("#twb");
 if (birthA !== birthB) problems.push("起点码复现失败：" + birthA + " / " + birthB);
 await live(b, "b");
 await b.click("#savec"); await b.waitForTimeout(300);

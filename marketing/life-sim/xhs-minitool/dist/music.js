@@ -9,12 +9,12 @@
   var MEL_B = [[76, 1], [74, 1], [72, 2], [67, 2], [69, 2], [72, 1], [74, 1], [72, 2], [71, 1], [74, 1], [72, 2]];
   var CHORDS = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62], [53, 57, 60], [55, 59, 62], [48, 52, 55], [48, 52, 55]];
   var SEC = {
-    room: { bpm: 62, mel: "piano", acc: "lh", wet: .55, vol: .8 },
-    child: { bpm: 80, mel: "box", acc: "arp", wet: .35, vol: .7 },
-    youth: { bpm: 88, mel: "piano", acc: "pluck", wet: .4, vol: .8 },
-    adult: { bpm: 74, mel: "piano", acc: "pad", wet: .5, vol: .8 },
-    elder: { bpm: 56, mel: "piano", acc: "sparse", wet: .7, vol: .75 },
-    end: { bpm: 60, mel: "piano", acc: "pad", wet: .65, vol: .8 }
+    room: { bpm: 62, mel: "piano", acc: "lh", wet: .55, vol: .5 },
+    child: { bpm: 92, mel: "box", acc: "arp", wet: .3, vol: .48 },
+    youth: { bpm: 86, mel: "piano", acc: "pluck", wet: .4, vol: .5 },
+    adult: { bpm: 72, mel: "piano", acc: "pad", wet: .5, vol: .5 },
+    elder: { bpm: 54, mel: "piano", acc: "sparse", wet: .7, vol: .45 },
+    end: { bpm: 58, mel: "piano", acc: "pad", wet: .65, vol: .5 }
   };
   var ac = null, master = null, dry = null, wet = null, on = false, sec = "room", bar = 0, nextBar = 0, iv = null;
   function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
@@ -72,20 +72,34 @@
     if (!on || !ac) return;
     while (nextBar < ac.currentTime + .6) { nextBar += scheduleBar(bar, nextBar); bar++; }
   }
+  var tickN = 0;
   var want = true; // 默认有音乐；第一次点击屏幕时开始（浏览器要求用户先操作才能出声），点按钮静音
   function start() {
     if (!ac && !setup()) return;
     on = true;
     if (ac.resume) ac.resume();
-    master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(SEC[sec].vol, ac.currentTime, .6);
+    master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(0, ac.currentTime); master.gain.setTargetAtTime(SEC[sec].vol, ac.currentTime, 1.2);
     nextBar = ac.currentTime + .1; bar = 0; clearInterval(iv); iv = setInterval(pump, 120); pump();
   }
-  function stop() { if (!ac) return; on = false; master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(0, ac.currentTime, .25); clearInterval(iv); }
+  function stop() { if (!ac) return; on = false; master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(0, ac.currentTime, .4); setTimeout(function () { if (!on) clearInterval(iv); }, 1500); }
   var M = {
     isOn: function () { return want; },
     toggle: function () { want = !want; if (want) start(); else stop(); return want; },
     kick: function () { if (want && !on) start(); },
-    set: function (s) { if (!SEC[s] || s === sec) return; sec = s; if (on && ac) master.gain.setTargetAtTime(SEC[s].vol, ac.currentTime, .8); }
+    // 换阶段：先淡出到一半，下一小节换编制，再淡入
+    set: function (s) {
+      if (!SEC[s] || s === sec) return; sec = s;
+      if (on && ac) { var n = ac.currentTime; master.gain.cancelScheduledValues(n); master.gain.setTargetAtTime(SEC[s].vol * .35, n, .35); master.gain.setTargetAtTime(SEC[s].vol, n + 1.4, .7); }
+    },
+    setWant: function (w) { want = !!w; if (!want) stop(); },
+    // 打字音：很轻的短促一声；静音或还没开始时不出声
+    tick: function () {
+      if (!on || !ac) return;
+      var n = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sine"; o.frequency.value = 1500 + ((tickN++ % 3) * 90);
+      g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(.025, n + .004); g.gain.exponentialRampToValueAtTime(.0004, n + .05);
+      o.connect(g); g.connect(ac.destination); o.start(n); o.stop(n + .06);
+    }
   };
   if (root.document) root.document.addEventListener("pointerdown", function () { M.kick(); }, true);
   if (root.document) root.document.addEventListener("visibilitychange", function () {

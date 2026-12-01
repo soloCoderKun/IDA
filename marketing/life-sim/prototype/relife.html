@@ -149,6 +149,11 @@ h1,h2{font-family:RJPixel,sans-serif;font-weight:400;font-size:24px;line-height:
 .src{margin:-4px 0 8px;color:var(--sea)}
 .dm.wd{grid-template-columns:5.6em minmax(0,1fr)}
 .dm.wd span{font-family:RJPixel,sans-serif;font-size:12px;text-align:left}
+.twbox p.tw{margin:0 0 6px;font-size:17px;line-height:1.6}
+.twbox.big p.tw{font-family:RJPixel,sans-serif;font-size:24px;line-height:1.45}
+.twbox.q p.tw{font-size:17px}
+.intro{position:relative;padding-top:44px;min-height:220px}
+.skip{position:absolute;right:12px;top:10px;font:12px RJPixel,sans-serif;border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:4px 10px;min-height:32px;cursor:pointer}
 </style>
 
 <div class="wrap">
@@ -176,12 +181,12 @@ window.RJ_WPP={"source":"UN DESA Population Division, World Population Prospects
   var MEL_B = [[76, 1], [74, 1], [72, 2], [67, 2], [69, 2], [72, 1], [74, 1], [72, 2], [71, 1], [74, 1], [72, 2]];
   var CHORDS = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62], [53, 57, 60], [55, 59, 62], [48, 52, 55], [48, 52, 55]];
   var SEC = {
-    room: { bpm: 62, mel: "piano", acc: "lh", wet: .55, vol: .8 },
-    child: { bpm: 80, mel: "box", acc: "arp", wet: .35, vol: .7 },
-    youth: { bpm: 88, mel: "piano", acc: "pluck", wet: .4, vol: .8 },
-    adult: { bpm: 74, mel: "piano", acc: "pad", wet: .5, vol: .8 },
-    elder: { bpm: 56, mel: "piano", acc: "sparse", wet: .7, vol: .75 },
-    end: { bpm: 60, mel: "piano", acc: "pad", wet: .65, vol: .8 }
+    room: { bpm: 62, mel: "piano", acc: "lh", wet: .55, vol: .5 },
+    child: { bpm: 92, mel: "box", acc: "arp", wet: .3, vol: .48 },
+    youth: { bpm: 86, mel: "piano", acc: "pluck", wet: .4, vol: .5 },
+    adult: { bpm: 72, mel: "piano", acc: "pad", wet: .5, vol: .5 },
+    elder: { bpm: 54, mel: "piano", acc: "sparse", wet: .7, vol: .45 },
+    end: { bpm: 58, mel: "piano", acc: "pad", wet: .65, vol: .5 }
   };
   var ac = null, master = null, dry = null, wet = null, on = false, sec = "room", bar = 0, nextBar = 0, iv = null;
   function mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); }
@@ -239,20 +244,34 @@ window.RJ_WPP={"source":"UN DESA Population Division, World Population Prospects
     if (!on || !ac) return;
     while (nextBar < ac.currentTime + .6) { nextBar += scheduleBar(bar, nextBar); bar++; }
   }
+  var tickN = 0;
   var want = true; // 默认有音乐；第一次点击屏幕时开始（浏览器要求用户先操作才能出声），点按钮静音
   function start() {
     if (!ac && !setup()) return;
     on = true;
     if (ac.resume) ac.resume();
-    master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(SEC[sec].vol, ac.currentTime, .6);
+    master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(0, ac.currentTime); master.gain.setTargetAtTime(SEC[sec].vol, ac.currentTime, 1.2);
     nextBar = ac.currentTime + .1; bar = 0; clearInterval(iv); iv = setInterval(pump, 120); pump();
   }
-  function stop() { if (!ac) return; on = false; master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(0, ac.currentTime, .25); clearInterval(iv); }
+  function stop() { if (!ac) return; on = false; master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(0, ac.currentTime, .4); setTimeout(function () { if (!on) clearInterval(iv); }, 1500); }
   var M = {
     isOn: function () { return want; },
     toggle: function () { want = !want; if (want) start(); else stop(); return want; },
     kick: function () { if (want && !on) start(); },
-    set: function (s) { if (!SEC[s] || s === sec) return; sec = s; if (on && ac) master.gain.setTargetAtTime(SEC[s].vol, ac.currentTime, .8); }
+    // 换阶段：先淡出到一半，下一小节换编制，再淡入
+    set: function (s) {
+      if (!SEC[s] || s === sec) return; sec = s;
+      if (on && ac) { var n = ac.currentTime; master.gain.cancelScheduledValues(n); master.gain.setTargetAtTime(SEC[s].vol * .35, n, .35); master.gain.setTargetAtTime(SEC[s].vol, n + 1.4, .7); }
+    },
+    setWant: function (w) { want = !!w; if (!want) stop(); },
+    // 打字音：很轻的短促一声；静音或还没开始时不出声
+    tick: function () {
+      if (!on || !ac) return;
+      var n = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sine"; o.frequency.value = 1500 + ((tickN++ % 3) * 90);
+      g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(.025, n + .004); g.gain.exponentialRampToValueAtTime(.0004, n + .05);
+      o.connect(g); g.connect(ac.destination); o.start(n); o.stop(n + .06);
+    }
   };
   if (root.document) root.document.addEventListener("pointerdown", function () { M.kick(); }, true);
   if (root.document) root.document.addEventListener("visibilitychange", function () {
@@ -303,7 +322,7 @@ var QUOTES={
 /* ---------- 联合国 WPP 2024（232 个国家和地区，2023 年估计值；CC BY 3.0 IGO），数据在 data.js ---------- */
 var RAW=window.RJ_WPP;
 var WORLD={births:RAW.world.births,e0:RAW.world.e0,tfr:RAW.world.tfr};
-/* 审核稳妥起见，以下国家和地区暂不作为出生地（处在冲突或局势敏感、主权表述易引发争议的地区），数据保留在 data.js */
+/* 暂不作为出生地的国家和地区（数据也已从 data.js 移除） */
 var SKIP={158:1,344:1,446:1,408:1,376:1,760:1,368:1,364:1,4:1,887:1,729:1,728:1,706:1,434:1,804:1,643:1,104:1,422:1,332:1,466:1,854:1,562:1,140:1,180:1,196:1,292:1};
 var COUNTRIES=RAW.c.filter(function(r){return !SKIP[r[0]]}).map(function(r){return{code:r[0],name:r[1],region:r[2],b:r[3],births:r[4],srb:r[5],tfr:r[6],e0:[r[7],r[8]],qx:[r[9],r[10]]}}).sort(function(x,y){return y.births-x.births});
 /* 模型参数（不是统计数据，待接入世界银行 / UNESCO）：城镇比例、上大学的大致概率。中国用统计公报；其余按预期寿命粗略估计 */
@@ -416,16 +435,17 @@ function pal(h,c,s){return{h:h,s:s||'#F2CDA8',e:'#3B3540',c:c,p:'#3B3540',k:'#3B
 function rect(c,x,y,w,h){g.fillStyle=c;g.fillRect(x,y,w,h)}
 function bodyFor(age){return age<3?'baby':age<14?'kid':'adult'}
 
+var LAMP=1;
 function drawRoom(){
   rect('#2E3350',0,0,180,112);
   rect('#3C5F7D',18,14,52,40);rect('#7A84A8',20,16,48,36);
   for(var i=0;i<14;i++){var r=mulberry(hash('star',i));rect('#EEF2F3',21+(r()*46|0),17+(r()*20|0),1,1)}
   rect('#2E3350',43,16,2,36);rect('#2E3350',20,33,48,2);
   rect('#5b4a3f',0,84,180,28);rect('#9B7048',96,62,70,6);rect('#6E4630',100,68,4,22);rect('#6E4630',158,68,4,22);
-  rect('#F3C969',140,44,10,6);rect('#C8A35F',144,50,2,12);g.globalAlpha=.18;rect('#F3C969',112,40,66,30);g.globalAlpha=1;
-  rect('#9CC3D5',112,50,20,12);rect('#3B3540',111,49,22,1);rect('#3B3540',120,62,4,2);
+  rect(LAMP>.5?'#F3C969':'#6B6070',140,44,10,6);rect('#C8A35F',144,50,2,12);g.globalAlpha=.18*LAMP;rect('#F3C969',112,40,66,30);g.globalAlpha=1;
+  rect(LAMP>.8?'#9CC3D5':'#3C5F7D',112,50,20,12);rect('#3B3540',111,49,22,1);rect('#3B3540',120,62,4,2);
   spr('adult',112,58,pal('#3B3540','#C8604E'));rect('#6B6070',108,72,22,4);rect('#6B6070',110,76,3,10);
-  LIGHT={glows:[{x:145,y:47,r:34,a:.75},{x:122,y:56,r:14,a:.35,c:'#9CC3D5'}],threads:[],sun:{x:44,y:30,r:30,a:.25,c:'#9AA6C8'}};
+  LIGHT={glows:[{x:145,y:47,r:34,a:.75*LAMP},{x:122,y:56,r:14,a:.35*Math.max(0,LAMP*5-4),c:'#9CC3D5'}],threads:[],sun:{x:44,y:30,r:30,a:.25,c:'#9AA6C8'}};
   lives.forEach(function(l,i){rect(['#F4ECD8','#E6D9BC','#C9B793'][i%3],20+i*9,64-(i%2)*2,7,9);rect('#3B3540',20+i*9,64-(i%2)*2,7,1)});
 }
 var JOBC={doctor:'#EEF2F3',coder:'#6B6070',worker:'#3C5F7D',chef:'#EEF2F3',farmer:'#9B7048',athlete:'#C8604E',teacher:'#7A84A8',driver:'#9B7048',office:'#3B3540',shop:'#E89B5B',artist:'#6E9A5A',phd:'#5E8FAF'};
@@ -772,9 +792,10 @@ function birth(){
   var fam=['家里过得很节俭','家里过日子精打细算','家里过得平平稳稳','家里过得挺宽裕','家里条件不错'][S.q-1];
   var sp='';
   var share=Math.round(WORLD.births/S.C.births);
-  show('<div class="card"><div class="age">0 岁 · 降生</div><h2>你出生在'+h(where)+'，是个'+(S.sex?'女孩':'男孩')+'。</h2><p>'+(S.special==='orphan'?'':fam+'。')+h(sp)+(S.wish?'这是你选的人生：<b>'+h(S.wish.t)+'</b>。':'')+'</p>'+
+  show('<div class="card"><div class="age">0 岁 · 降生</div><div id="twb" class="twbox big"></div><div id="brest" hidden>'+
    '<p class="tiny">今天出生的婴儿里，约每 '+share+' 个就有 1 个出生在'+h(S.C.name)+'（联合国，2023）。'+(S.cn?'在中国，约 '+Math.round(DATA.urban*100)+'% 的人住在城镇（2025）。':'')+'</p>'+
-   '<button class="btn main" id="go">开始这一生</button></div>');
+   '<button class="btn main" id="go">开始这一生</button></div></div>');
+  typeLines(document.getElementById('twb'),['你出生在'+where+'，是个'+(S.sex?'女孩':'男孩')+'。',fam+'。'+(S.wish?'这是你选的人生：'+S.wish.t+'。':'')],function(){var r=document.getElementById('brest');if(r){r.hidden=false;r.className='fade'}});
   on('go',function(){frame('出生在'+where);startFlow()});
 }
 function frame(txt){if(!S.frames)S.frames=[];if(S.frames.length>=14)S.frames.splice(1,1);S.frames.push({img:snapNow(),age:S.age,t:txt})}
@@ -788,7 +809,29 @@ function flowUI(){
 }
 function addLog(t,key,cls){var ul=document.getElementById('log');if(!ul)return;var li=document.createElement('li');if(cls)li.className=cls;li.innerHTML='<b>'+S.age+' 岁</b> '+h(t);ul.insertBefore(li,ul.firstChild);while(ul.children.length>5)ul.removeChild(ul.lastChild);if(key)frame(t)}
 function note(t){addLog(t,true)}
-function startFlow(){MUS.set('child');S.stage=1;S.fired=0;S.queue=planEvents(1);flowUI();transition(function(){addLog('你来到了这个世界。');schedule(delay())})}
+/* ---------- 打字机：一行一行打出来，轻微打字音；点屏幕直接打完 ---------- */
+var typing=null;
+function typeLines(el,lines,done){
+  if(typing)typing.finish(true);
+  el.innerHTML='';var li=0,ci=0,cur=null,tm=null,fin=false;
+  function all(){el.innerHTML=lines.map(function(l){return'<p class="tw">'+h(l)+'</p>'}).join('')}
+  function over(){fin=true;typing=null;if(done)setTimeout(done,260)}
+  function finish(silent){if(fin)return;clearTimeout(tm);all();fin=true;typing=null;if(done&&!silent)setTimeout(done,260)}
+  typing={finish:finish};
+  if(reduceM){finish();return}
+  function step(){if(fin)return;if(li>=lines.length){over();return}
+    if(!cur){cur=document.createElement('p');cur.className='tw';el.appendChild(cur)}
+    ci++;cur.textContent=lines[li].slice(0,ci);if(ci%2===1&&MUS.tick)MUS.tick();
+    if(ci>=lines[li].length){li++;ci=0;cur=null;tm=setTimeout(step,420)}else tm=setTimeout(step,/[，。、！？：；]/.test(lines[li][ci-1])?170:45)}
+  step();
+}
+document.addEventListener('pointerdown',function(e){if(typing&&!(e.target&&e.target.id==='mus'))typing.finish()},true);
+var STAGE_LINES={1:['你来到了这个世界。','世界很大，你还很小。'],2:['十八岁。','从这里开始，很多路要自己选了。'],3:['二十五岁。','你开始知道，时间是有限的。'],4:['三十五岁。','身边的人，开始需要你。'],5:['四十五岁。','有些事情，你终于想明白了。'],6:['六十岁。','日子慢了下来。'],7:['七十岁。','你开始常常想起从前。']};
+function stageIntro(then){
+  S.paused=true;var box=document.getElementById('ask');box.innerHTML='<div class="askc"><div id="twq" class="twbox"></div></div>';
+  typeLines(document.getElementById('twq'),STAGE_LINES[S.stage]||[],function(){setTimeout(then,700)});
+}
+function startFlow(){MUS.set('child');S.stage=1;S.fired=0;S.queue=planEvents(1);flowUI();transition(function(){stageIntro(function(){document.getElementById('ask').innerHTML='';S.paused=false;addLog('你来到了这个世界。');schedule(delay())})})}
 function planEvents(st){
   var s=STAGES[st],r=sub('fate',st);
   var list=EV.filter(function(e){return e.st===st&&(e.if||r()<.55)});
@@ -819,12 +862,12 @@ function nextStage(){
   S.stage++;S.fired=0;S.queue=planEvents(S.stage);
   if(S.stage===6&&!S.retired){S.pension=yearIncome()*0.6;S.retired=true;note('你退休了。最后一天，同事们送了你一束花。')}
   MUS.set(S.stage<=3?'youth':S.stage<=5?'adult':'elder');document.getElementById('stn').textContent=STAGES[S.stage].n;drawLife();
-  transition(function(){
+  transition(function(){stageIntro(function(){
     if(S.stage===2&&!S.allocIntro){S.allocIntro=1;S.paused=true;renderPanel();
       var box=document.getElementById('ask');box.innerHTML='<div class="askc"><h2>你就要 18 岁了。</h2><p>从现在起，下面的「你的一周」由你来分配：10 格精力，分给工作、家人、身体和自己。<b>随时都可以调</b>，调了马上生效。18 岁以后，面板下面还会出现几个小行动（打电话回家、去体检、出去走走……），也随时可以做。</p><button class="btn main" id="okintro">知道了</button></div>';
       document.getElementById('panel').className='card panel glow';
       on('okintro',function(){box.innerHTML='';document.getElementById('panel').className='card panel';S.paused=false;schedule(delay())});return}
-    addLog('进入「'+STAGES[S.stage].n+'」。');schedule(delay());
+    document.getElementById('ask').innerHTML='';S.paused=false;addLog('进入「'+STAGES[S.stage].n+'」。');schedule(delay());})
   });
 }
 var NAMES={w:['工作','→ 事业'],f:['家人','→ 亲密关系'],b:['身体','→ 身体'],s:['自己','→ 心情']};
@@ -862,11 +905,15 @@ function renderChips(){
 function ask(e){
   S.paused=true;fast=false;S.lm=e.lm||null;drawLife();renderChips();
   var text=e.t(),opts=typeof e.o==='function'?e.o():e.o,box=document.getElementById('ask');
-  box.innerHTML='<div class="askc"><p style="font-size:17px">'+h(text)+'</p>'+(e.src?'<p class="tiny src">'+h(e.src)+'</p>':'')+(e.src&&S.cn?'<p class="tiny src">'+h(e.src)+'</p>':'')+opts.map(function(o,j){return'<button class="btn" data-o="'+j+'">'+h(o.l)+(o.c?'<span class="cost">'+h(o.c)+'</span>':'')+'</button>'}).join('')+'</div>';
+  box.innerHTML='<div class="askc"><div id="twq" class="twbox q"></div><div id="opts"></div></div>';
   var hw=document.getElementById('hudw');if(hw)hw.innerHTML=hud();
-  [].forEach.call(box.querySelectorAll('[data-o]'),function(b){b.addEventListener('click',function(){var o=opts[+b.getAttribute('data-o')];S.path_.push(+b.getAttribute('data-o'));var res=o.f();fix();drawLife();if(hw)hw.innerHTML=hud();
-    addLog(o.l,true,'pick');box.innerHTML='<div class="askc res">'+h(typeof res==='string'?res:'你选择了：'+o.l)+'<span class="tiny">日子继续往前走……</span></div>';
-    setTimeout(function(){box.innerHTML='';S.lm=null;S.paused=false;renderChips();schedule(delay()+300)},1800)})});
+  typeLines(document.getElementById('twq'),[text],function(){
+    var ob=document.getElementById('opts');if(!ob)return;
+    ob.innerHTML=(e.src&&S.cn?'<p class="tiny src">'+h(e.src)+'</p>':'')+opts.map(function(o,j){return'<button class="btn fade" data-o="'+j+'">'+h(o.l)+(o.c?'<span class="cost">'+h(o.c)+'</span>':'')+'</button>'}).join('');
+    [].forEach.call(ob.querySelectorAll('[data-o]'),function(b){b.addEventListener('click',function(){var o=opts[+b.getAttribute('data-o')];S.path_.push(+b.getAttribute('data-o'));var res=o.f();fix();drawLife();if(hw)hw.innerHTML=hud();
+      addLog(o.l,true,'pick');box.innerHTML='<div class="askc res"><div id="twr" class="twbox"></div><span class="tiny">日子继续往前走……</span></div>';
+      typeLines(document.getElementById('twr'),[typeof res==='string'?res:'你选择了：'+o.l],function(){setTimeout(function(){box.innerHTML='';S.lm=null;S.paused=false;renderChips();schedule(delay()+300)},1200)})})});
+  });
 }
 var FLAVOR=['那年冬天下了很大的雪。','你学会了做一道拿手菜。','老同学聚会，来了一半的人。','你养了一盆怎么也养得很好的绿萝。','夏天的夜里，你在阳台上吹了很久的风。','你搬了一次家，扔掉了很多旧东西。','那一年过得很快，几乎想不起发生了什么。','你开始喜欢早起。','你在旧箱子里翻到一张小时候的照片。'];
 var QUIET=['日子平平常常地过着。','又是平常的一年。','春天来了又走了。','这一年没什么大事。'];
@@ -985,16 +1032,16 @@ function end(){
   if(S.cn&&(S.edu==='college'||S.edu==='phd'))stats.push('你读了大学。中国高等教育毛入学率约 '+Math.round(DATA.he*100)+'%（2025）。');
   else if(S.cn&&S.age>=18)stats.push('你没有读大学。在中国，这一代年轻人里约 '+Math.round((1-DATA.he)*100)+'% 也没有读。');
   if(S.cn&&(S.partner||S.flags.divorced))stats.push('中国人平均在约 '+Math.round(DATA.marry)+' 岁第一次结婚（2020 年人口普查）。');
-  if(S.kids.length)stats.push(S.C.name+'平均每位女性一生生育约 '+S.C.tfr+' 个孩子（联合国，2023）。');
   lives.push({title:title,age:S.age,kw:kw,g:gl.g,l:gl.l,snap:snap,seed:S.seed,wish:S.wish,custom:!!S.custom,q:q,n:lives.length+1,place:S.placeName});persist();
   var mine=lives[lives.length-1];
-  show('<div class="card out"><div class="age">一生的记录</div><h2>'+S.age+' 岁那年'+(['春天','夏天','秋天','冬天'][sub('end')()*4|0])+'，'+'这段旅程慢慢走到了终点。</h2>'+
+  show('<div class="card out"><div class="age">一生的记录</div><div id="twe" class="twbox big"></div><div id="erest" hidden>'+
    '<canvas id="cardc" width="540" height="720"></canvas><div class="two" style="margin-top:8px"><button class="mini" id="rep">再看一遍回忆</button><button class="mini" id="savec">保存这张记录</button></div><div class="two" style="margin-top:8px"><button class="mini" id="postc">用这张图发笔记</button><button class="mini" id="cmtc">'+(S.custom?'发到评论区':'把起点码发到评论区')+'</button></div><p class="tiny" id="sharemsg"></p>'+
    '<div class="two" style="margin-top:12px"><div><b class="plus">得到了</b><ul class="chg">'+gl.g.map(function(x){return'<li>'+h(x)+'</li>'}).join('')+'</ul></div><div><b class="minus">没能留住</b><ul class="chg">'+gl.l.map(function(x){return'<li>'+h(x)+'</li>'}).join('')+'</ul></div></div>'+
    '<ul class="chg tiny" style="margin-top:10px">'+stats.map(function(x){return'<li>'+h(x)+'</li>'}).join('')+'</ul>'+
    '<button class="btn" id="again">从同一个起点再走一次<small>出生和际遇不变，看看换一种选择会怎样</small></button>'+
-   '<button class="btn main" id="home">回到房间</button></div>');
-  var cc=document.getElementById('cardc'),fr=S.frames.slice(),fin=function(c){drawCard(c,mine,q,kw)};playReplay(cc,fr,fin);
+   '<button class="btn main" id="home">回到房间</button></div></div>');
+  var cc=document.getElementById('cardc'),fr=S.frames.slice(),fin=function(c){drawCard(c,mine,q,kw)};var season=['春天','夏天','秋天','冬天'][sub('end')()*4|0];
+  typeLines(document.getElementById('twe'),[S.age+' 岁那年'+season+'。','这段旅程，慢慢走到了终点。'],function(){var r=document.getElementById('erest');if(r){r.hidden=false;r.className='fade'}playReplay(cc,fr,fin)});
   on('rep',function(){playReplay(cc,fr,fin)});
   var code=mine.custom?'':codeOf(mine.seed,wishIdx(mine.wish));
   on('savec',function(){shareMsg('正在保存…');RJ.saveImage(cardURL(mine)).then(function(r){shareMsg(r==='ok'?'已保存到相册。':r==='unsupported'?'这里不能直接保存，可以截图保存。':'没有保存成功，可以再试一次或截图。')})});
@@ -1065,15 +1112,16 @@ function todayCard(k){
 /* ---------- 记录：只存容器 Storage，拿不到时只在内存 ---------- */
 var RJ=window.RJ_PLATFORM||{load:function(){return Promise.resolve({ok:false,data:{}})},save:function(){return Promise.resolve(false)},saveImage:function(){return Promise.resolve('unsupported')},postNote:function(){return Promise.resolve('unsupported')},comment:function(){return Promise.resolve('unsupported')}};
 var storeOK=false;
-function persist(){if(!storeOK)return;RJ.save({v:1,lives:lives.slice(-12).map(function(l){var c=document.createElement('canvas');c.width=180;c.height=112;c.getContext('2d').drawImage(l.snap,0,0,180,112);return{title:l.title,age:l.age,kw:l.kw,g:l.g,l:l.l,seed:l.seed,wish:l.wish?l.wish.id:null,custom:l.custom,q:l.q,n:l.n,place:l.place,img:c.toDataURL('image/png')}})})}
+function persist(){if(!storeOK)return;RJ.save({v:1,seen:META.seen,muted:META.muted,lives:lives.slice(-12).map(function(l){var c=document.createElement('canvas');c.width=180;c.height=112;c.getContext('2d').drawImage(l.snap,0,0,180,112);return{title:l.title,age:l.age,kw:l.kw,g:l.g,l:l.l,seed:l.seed,wish:l.wish?l.wish.id:null,custom:l.custom,q:l.q,n:l.n,place:l.place,img:c.toDataURL('image/png')}})})}
 function restore(){
   RJ.load().then(function(r){
     storeOK=r.ok;var sn=document.getElementById('storenote');if(sn)sn.hidden=r.ok;
-    var L=r.data&&r.data.lives;if(!L||!L.length||lives.length)return;
-    L.forEach(function(d){var c=document.createElement('canvas');c.width=360;c.height=224;var img=new Image();img.onload=function(){var x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(img,0,0,360,224);if(!S)hub()};img.src=d.img;
+    var d0=r.data||{};META.seen=!!d0.seen;META.muted=!!d0.muted;if(META.muted&&MUS.setWant){MUS.setWant(false);musLabel()}
+    var L=d0.lives;
+    if(L&&L.length&&!lives.length)L.forEach(function(d){var c=document.createElement('canvas');c.width=360;c.height=224;var img=new Image();img.onload=function(){var x=c.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(img,0,0,360,224);if(!S&&!document.getElementById('twi'))hub()};img.src=d.img;
       lives.push({title:d.title,age:d.age,kw:d.kw||[],g:d.g||[],l:d.l||[],snap:c,seed:d.seed,wish:WISHES.filter(function(w){return w.id===d.wish})[0]||null,custom:!!d.custom,q:d.q||'',n:d.n,place:d.place||d.title})});
-    if(!S)hub();
-  });
+    if(!META.seen)intro();else hub();
+  },function(){intro()});
 }
 document.getElementById('scene').addEventListener('click',function(){if(S&&!S.paused&&!S.dead&&S.queue){fast=true}});
 var lastT=0;function sceneLoop(ts){var dt=Math.min(100,ts-lastT);lastT=ts;if(S&&S.queue&&!S.dead&&document.getElementById('ag')){var tr=document.getElementById('tr'),tron=tr&&tr.className==='tr on';var moving=!S.paused&&(!!timer||tron);S.walking=moving;if(moving){var boost=tron?5:1;S.scroll=(S.scroll||0)+dt*0.012*boost*(fast?4:speedK==='quick'?1.8:speedK==='slow'?.7:1)}if(ts-(S.lastDraw||0)>80){S.lastDraw=ts;drawLife()}}requestAnimationFrame(sceneLoop)}
@@ -1081,8 +1129,18 @@ requestAnimationFrame(sceneLoop);
 requestAnimationFrame(glowLoop);
 var MUS=window.RJ_MUSIC||{set:function(){},toggle:function(){return false},isOn:function(){return false}};
 function musLabel(){var b=document.getElementById('mus');if(b)b.textContent=MUS.isOn()?'音乐 开':'音乐 关'}
-var mb=document.getElementById('mus');if(mb)mb.addEventListener('click',function(e){e.stopPropagation();MUS.toggle();musLabel()});musLabel();
-hub();restore();
+var mb=document.getElementById('mus');if(mb)mb.addEventListener('click',function(e){e.stopPropagation();MUS.toggle();META.muted=!MUS.isOn();musLabel();persist()});musLabel();
+var META={seen:false,muted:false};
+function intro(){
+  LAMP=0;drawRoom();var t0=null;
+  show('<div class="card intro"><button class="skip" id="skip">跳过</button><div id="twi" class="twbox big"></div><div id="irest" hidden><button class="btn main" id="istart">打开假如机</button></div></div>');
+  function lamp(ts){if(t0==null)t0=ts;LAMP=reduceM?1:Math.min(1,(ts-t0)/1400);if(!S)drawRoom();if(LAMP<1&&document.getElementById('twi'))requestAnimationFrame(lamp)}
+  requestAnimationFrame(lamp);
+  function done(){META.seen=true;persist();LAMP=1;if(typing)typing.finish(true);hub()}
+  on('skip',done);on('istart',done);
+  setTimeout(function(){var el=document.getElementById('twi');if(el)typeLines(el,['一个普通的晚上。','台灯亮了。','你打开了一台「假如机」。','它可以让你，试一试另一种人生。'],function(){var r=document.getElementById('irest');if(r){r.hidden=false;r.className='fade'}})},reduceM?0:900);
+}
+restore();
 /* 顶部避让：内容从系统安全区和可见宿主按钮（胶囊或返回 / 作者 / 分享）的下方开始 */
 if(RJ.windowInfo)RJ.windowInfo().then(function(info){if(!info||!info.safeArea)return;var mb=info.menuButtons||{};function ok(r){return r&&r.width>0&&r.height>0}
   var rects=ok(mb.capsule)?[mb.capsule]:[mb.back,mb.me,mb.share].filter(ok);var top=rects.reduce(function(m,r){return Math.max(m,r.bottom)},info.safeArea.top||0);

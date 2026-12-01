@@ -142,3 +142,8 @@ h1,h2{font-family:RJPixel,sans-serif;font-weight:400;font-size:24px;line-height:
 .src{margin:-4px 0 8px;color:var(--sea)}
 .dm.wd{grid-template-columns:5.6em minmax(0,1fr)}
 .dm.wd span{font-family:RJPixel,sans-serif;font-size:12px;text-align:left}
+.twbox p.tw{margin:0 0 6px;font-size:17px;line-height:1.6}
+.twbox.big p.tw{font-family:RJPixel,sans-serif;font-size:24px;line-height:1.45}
+.twbox.q p.tw{font-size:17px}
+.intro{position:relative;padding-top:44px;min-height:220px}
+.skip{position:absolute;right:12px;top:10px;font:12px RJPixel,sans-serif;border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:4px 10px;min-height:32px;cursor:pointer}
