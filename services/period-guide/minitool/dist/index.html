@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>经期小百科 · 装备研究所</title>
+<meta name="description" content="卫生巾、棉条、月经杯怎么选、怎么用、多久换？跟着月月一关一关闯过去。健康科普，不替代医生建议。" />
+<link rel="stylesheet" href="./fonts/fonts.css" />
+<link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-pad" viewBox="0 0 64 64"><path d="M32 6c7 0 11 5 11 12v6c4 0 9 2 9 5s-5 5-9 5v12c0 7-4 12-11 12s-11-5-11-12V34c-4 0-9-2-9-5s5-5 9-5v-6c0-7 4-12 11-12z" fill="#ffe0e8" stroke="#ec6f8f" stroke-width="2.5" stroke-linejoin="round"/><rect x="26" y="14" width="12" height="36" rx="6" fill="#fff" stroke="#f5a9bb" stroke-width="2" stroke-dasharray="3 3"/></symbol>
+    <symbol id="i-liner" viewBox="0 0 64 64"><path d="M32 8c6 0 9 4 9 10v28c0 6-3 10-9 10s-9-4-9-10V18c0-6 3-10 9-10z" fill="#fff4d6" stroke="#e0a32a" stroke-width="2.5"/><path d="M32 16v32" stroke="#f2c661" stroke-width="2" stroke-dasharray="3 3"/></symbol>
+    <symbol id="i-tampon" viewBox="0 0 64 64"><rect x="22" y="6" width="20" height="36" rx="10" fill="#e5edfb" stroke="#5a8ad6" stroke-width="2.5"/><path d="M22 20h20M22 28h20" stroke="#a9bfeb" stroke-width="2"/><path d="M32 42c0 6-4 8-2 12s4 4 2 6" fill="none" stroke="#5a8ad6" stroke-width="2.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-cup" viewBox="0 0 64 64"><path d="M14 10h36c0 18-6 32-18 32S14 28 14 10z" fill="#e1f4ee" stroke="#4fb39a" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="32" cy="10" rx="18" ry="4" fill="#fff" stroke="#4fb39a" stroke-width="2.5"/><path d="M32 42v14" stroke="#4fb39a" stroke-width="4" stroke-linecap="round"/><path d="M22 22c2 8 6 12 10 12" fill="none" stroke="#9fd8c8" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-pants" viewBox="0 0 64 64"><path d="M8 14h48l-2 14c-6 2-12 8-14 22H24C22 36 16 30 10 28z" fill="#efe6fd" stroke="#9b7fe0" stroke-width="2.5" stroke-linejoin="round"/><path d="M26 30h12v18H26z" fill="#d9cbf7"/><path d="M8 19h48" stroke="#9b7fe0" stroke-width="2"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 64 64"><circle cx="32" cy="32" r="24" fill="#ffe7a3" stroke="#e9b44c" stroke-width="3"/><path d="M40 10a24 24 0 0 1 0 44 20 20 0 0 0 0-44z" fill="#ffd66e"/><circle cx="26" cy="26" r="3" fill="#f7c45c"/><circle cx="34" cy="40" r="2" fill="#f7c45c"/></symbol>
+  </defs>
+</svg>
+
+<main id="app">
+  <!-- 首页：不依赖 JS 也能看到 -->
+  <section class="screen on" id="v-home" aria-labelledby="home-title">
+    <div class="home">
+      <div class="home-guide" id="home-guide" aria-hidden="true"><svg viewBox="0 0 64 64" width="120" height="120"><use href="#i-moon"/></svg></div>
+      <p class="pill">写给第一次来月经、和还有点懵的你</p>
+      <h1 id="home-title">经期小百科<small>装备研究所</small></h1>
+      <div class="bubble big"><p>嗨，我是<b>月月</b>。第一次来月经别慌，这里每一条我都帮你查过出处。跟我一关一关来吧！</p></div>
+      <p class="talk-tip">💬 第一次使用棉条或月经杯前，可以先和妈妈、校医或你信任的大人聊聊。</p>
+      <div class="home-btns">
+        <button class="btn big" type="button" data-go="map">开始闯关</button>
+        <div class="row2">
+          <button class="btn ghost" type="button" data-go="bag">🎒 我的背包</button>
+          <button class="btn ghost" type="button" data-go="refs">📚 参考资料</button>
+        </div>
+      </div>
+      <p class="home-note" id="home-note">健康科普，不替代医生建议 · 不推荐任何品牌</p>
+      <noscript><p class="home-note">这个小工具需要开启 JavaScript 才能闯关。</p></noscript>
+    </div>
+  </section>
+
+  <section class="screen" id="v-map" aria-label="关卡地图"></section>
+  <section class="screen" id="v-level" aria-label="关卡"></section>
+  <section class="screen" id="v-bag" aria-label="我的背包"></section>
+  <section class="screen" id="v-card" aria-label="我的装备卡"></section>
+
+  <section class="screen" id="v-refs" aria-labelledby="refs-title">
+    <header class="bar"><button class="back" type="button" data-go="back" aria-label="返回">‹</button><h2 id="refs-title">参考资料</h2><span></span></header>
+    <div class="page">
+      <p class="note">页面里带 [数字] 的地方都对应以下来源。小工具里不能打开外部网页，地址仅供在浏览器里自行查阅。</p>
+      <ol class="refs" id="refs">
+        <li id="r1">美国妇产科医师学会（ACOG）. Your First Period（患者常见问题）. acog.org/womens-health/faqs/your-first-period</li>
+        <li id="r2">ACOG Committee Opinion No. 651（美国儿科学会认可）. Menstruation in Girls and Adolescents: Using the Menstrual Cycle as a Vital Sign. Obstet Gynecol. 2015;126(6):e143–e146. doi:10.1097/AOG.0000000000001215</li>
+        <li id="r3">美国食品药品监督管理局（FDA）. The Facts on Tampons—and How to Use Them Safely. fda.gov/consumers/consumer-updates/facts-tampons-and-how-use-them-safely</li>
+        <li id="r4">美国联邦法规 21 CFR 801.430：月经棉条的用户标签（吸收量分级）. ecfr.gov</li>
+        <li id="r5">美国联邦法规 21 CFR 884.5400：Menstrual cup（II 类医疗器械）. ecfr.gov</li>
+        <li id="r6">英国国家医疗服务体系（NHS）. Periods. nhs.uk/conditions/periods</li>
+        <li id="r7">NHS. Heavy periods. nhs.uk/conditions/heavy-periods</li>
+        <li id="r8">NHS. Toxic shock syndrome. nhs.uk/conditions/toxic-shock-syndrome</li>
+        <li id="r9">NHS inform（苏格兰）. Stuck or lost tampon. nhsinform.scot</li>
+        <li id="r10">healthdirect（澳大利亚政府健康信息服务）. Retained object or tampon. healthdirect.gov.au/retained-object-or-tampon</li>
+        <li id="r11">van Eijk AM, Zulaika G, Lenchner M, et al. Menstrual cup use, leakage, acceptability, safety, and availability: a systematic review and meta-analysis. Lancet Public Health. 2019;4(8):e376–e393. doi:10.1016/S2468-2667(19)30111-2</li>
+        <li id="r12">TeensHealth（Nemours 儿童健康）. How do I use a tampon? kidshealth.org/en/teens/use-tampon.html</li>
+        <li id="r13">Great Ormond Street Hospital（英国 NHS 儿童医院）. Period product information sheet. media.gosh.nhs.uk</li>
+        <li id="r14">NHS 111 Wales. Periods. 111.wales.nhs.uk/encyclopaedia/p/article/periods</li>
+        <li id="r15">联合国儿童基金会（UNICEF）. Guidance on Menstrual Health and Hygiene. 2019. unicef.org</li>
+        <li id="r16">世界卫生组织（WHO）. WHO statement on menstrual health and rights. 2022-06-22. who.int</li>
+        <li id="r17">中华人民共和国国家标准 GB/T 8939-2018《卫生巾（护垫）》. 国家市场监督管理总局、国家标准化管理委员会</li>
+        <li id="r18">中华人民共和国国家标准 GB 15979-2024《一次性使用卫生用品卫生要求》（2025-07-01 实施，适用于卫生巾、卫生棉条等经期卫生用品）. gov.cn</li>
+        <li id="r19">科普中国. 月经杯（科普词条）. cloud.kepuchina.cn</li>
+        <li id="r20">科普中国. 卫生棉条，月经杯，为何被很多女性拒绝？ kepuchina.cn/article/articleinfo?ar_id=68898</li>
+      </ol>
+      <p class="note">整体思路参考了 UNICEF 和 WHO 的立场：月经是健康和人权议题，每个人都应该得到准确的信息和合适的用品 [15][16]。</p>
+      <p class="disclaimer"><b>本内容为健康科普，不替代医生建议。</b>不做诊断，不推荐任何品牌，不含广告和商业推广。身体有任何不舒服或拿不准的地方，请及时就医。用品的具体用法以产品说明书为准。</p>
+      <p class="note">本工具不收集任何个人信息。闯关进度只保存在本机的小工具存储里。<button class="link" type="button" id="reset">清空进度</button></p>
+    </div>
+  </section>
+</main>
+
+<div class="sheet-mask" id="sheet-mask" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+  <div id="sheet-body"></div>
+  <button class="btn ghost sheet-close" type="button" id="sheet-close">知道了</button>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="./guide.js"></script>
+<script src="./content.js"></script>
+<script src="./platform.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>

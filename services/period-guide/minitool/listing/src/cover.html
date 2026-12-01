@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><link rel="stylesheet" href="common.css">
+<style>
+.blob1{position:absolute;right:-160px;top:-160px;width:620px;height:620px;border-radius:50%;background:#ffe8df}
+.blob2{position:absolute;left:-180px;bottom:-200px;width:560px;height:560px;border-radius:50%;background:#ffe6ec}
+.pill{position:absolute;left:0;right:0;top:120px;text-align:center}
+.pill span{display:inline-block;background:#ffe6ec;color:#c9506f;font-weight:700;font-size:40px;padding:8px 40px;border-radius:99px}
+h1{position:absolute;left:0;right:0;top:210px;text-align:center;font-size:150px;line-height:1.1;letter-spacing:8px;font-weight:700}
+h2{position:absolute;left:0;right:0;top:390px;text-align:center;font-size:52px;letter-spacing:24px;color:#c9506f;font-weight:700}
+.g{position:absolute;left:310px;top:500px;width:460px;height:460px}
+.bub{position:absolute;left:90px;right:90px;top:990px;background:#fff7e0;border:5px solid #f7dfa0;box-shadow:0 10px 0 #f1d48a;border-radius:44px;padding:30px 40px;font-size:52px;line-height:1.5;text-align:center}
+.items{position:absolute;left:0;right:0;top:1180px;text-align:center}
+.items div{display:inline-block;width:170px;margin:0 6px;background:#fff;border:4px solid #f4dfd8;border-radius:34px;box-shadow:0 8px 0 #f2d8d0;padding:14px 0 6px}
+.items svg{width:96px;height:96px;display:block;margin:0 auto}
+.items span{font-size:30px;font-weight:700}
+.foot{position:absolute;left:0;right:0;bottom:28px;text-align:center;font-size:28px;color:#74626a}
+</style></head><body>
+<div class="blob1"></div><div class="blob2"></div>
+<div class="pill"><span>写给第一次来月经、和还有点懵的你</span></div>
+<h1>经期小百科</h1>
+<h2>装备研究所</h2>
+<div class="g" id="g"></div>
+<div class="bub"><b>怎么选 · 怎么用 · 多久换</b></div>
+<div class="items" id="items"></div>
+<div class="foot">健康科普，不替代医生建议</div>
+<script src="../../../public/guide.js"></script>
+<script src="icons.js"></script>
+<script>
+document.getElementById("g").innerHTML=Guide.svg("happy","moon");
+var N={pad:"卫生巾",liner:"护垫",tampon:"卫生棉条",cup:"月经杯",pants:"月经裤"};
+document.getElementById("items").innerHTML=["pad","liner","tampon","cup","pants"].map(function(k){return "<div>"+ICON(k)+"<span>"+N[k]+"</span></div>";}).join("");
+</script>
+</body></html>

@@ -39,11 +39,10 @@ export default {
       return new Response(preview ? "User-agent: *\nDisallow: /\n" : "User-agent: *\nAllow: /\n", { headers });
     }
     let path = url.pathname === "/" || url.pathname === "/index.html" ? "/index.html" : url.pathname;
-    let status = 200;
-    if (!FILES[path]) { path = "/404.html"; status = 404; }
-    const f = FILES[path];
+        const f = FILES[path];
+    if (!f) return new Response("Not Found", { status: 404, headers });
     headers.set("Content-Type", f.type);
-    headers.set("Cache-Control", path.startsWith("/fonts/") && path.endsWith(".woff2") ? "public, max-age=31536000, immutable" : "public, max-age=300");
-    return new Response(request.method === "HEAD" ? null : body(path), { status, headers });
+    headers.set("Cache-Control", "public, max-age=300");
+    return new Response(request.method === "HEAD" ? null : body(path), { headers });
   },
 };
