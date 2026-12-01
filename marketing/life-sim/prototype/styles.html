@@ -1,0 +1,236 @@
+<title>Relife 画风提案</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed: dusk, memory, quiet music
+   IDEA a listening booth at night: three framed windows onto the same evening, each with its own record to play
+   PICTURE one large living canvas per proposal, all showing the same hillside at dusk with you and the people you love at different distances
+   COLOUR night #1B1E33, paper #F4ECD8, lamp #F3C969, peach #E89B5B, mist #9AA6C8
+   TYPE Noto Serif SC for headings + system sans for body; Silkscreen for labels
+   LAYOUT laptop: each proposal is a band, canvas 60% left and notes 40% right; phone: canvas then notes */
+:root{color-scheme:dark;--bg:#1B1E33;--ink:#F4ECD8;--soft:#B9B4C9;--line:#3A3F63;--lamp:#F3C969;--peach:#E89B5B}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(26px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin:0 auto}
+h1{font:700 clamp(30px,5vw,46px)/1.15 "Noto Serif SC",serif;margin:0 0 10px;letter-spacing:-.01em}
+h2{font:700 clamp(24px,3.4vw,32px)/1.2 "Noto Serif SC",serif;margin:4px 0 8px}
+.lead{max-width:62ch;color:var(--soft);margin:0}
+.tag{font:700 13px Silkscreen,monospace;color:var(--lamp)}
+.p{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-gap:clamp(18px,3vw,40px);align-items:start;border-top:1px solid var(--line)}
+.fig{position:relative;aspect-ratio:16/10;border-radius:4px;overflow:hidden;background:#000}
+.fig canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.pix canvas{image-rendering:pixelated}
+dl{margin:10px 0 0;display:grid;grid-template-columns:5.2em minmax(0,1fr);grid-gap:6px 12px;font-size:15px}
+dt{color:var(--soft)}
+dd{margin:0}
+.sw{display:flex;flex-wrap:wrap;margin-top:12px}
+.sw i{width:26px;height:26px;margin:0 6px 6px 0;border-radius:2px;border:1px solid rgba(255,255,255,.15)}
+.play{font:600 15px/1 inherit;font-family:inherit;margin-top:14px;padding:12px 16px;min-height:44px;border:1px solid var(--lamp);background:transparent;color:var(--lamp);border-radius:999px;cursor:pointer}
+.play:hover{background:rgba(243,201,105,.12)}
+.play.on{background:var(--lamp);color:#1B1E33}
+.rec{display:inline-block;font:700 12px Silkscreen,monospace;background:var(--lamp);color:#1B1E33;padding:3px 8px;border-radius:2px;margin-left:8px;vertical-align:middle}
+.cmp{overflow-x:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--soft);font-weight:600}
+.note{font-size:14px;color:var(--soft);margin-top:10px}
+@media(max-width:760px){.p{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:4.6em minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+
+<section class="band"><div class="in">
+  <div class="tag">RELIFE · 画风与音乐</div>
+  <h1>同一个傍晚，三种画法</h1>
+  <p class="lead">三幅图画的是同一个时刻：傍晚的山坡，远处的城镇亮起了灯，你站在中间。伴侣离你很近，爸妈站得远一些，朋友已经走到了画面边上。越亲近的人站得越近，这也是游戏里会一直变化的东西。每个方向都可以点「试听」，听一段配乐示意（浏览器现场合成的旋律，只用来感受调子，不是最终音乐）。</p>
+</div></section>
+
+<section class="band"><div class="in p">
+  <div class="fig pix"><canvas id="a"></canvas></div>
+  <div>
+    <div class="tag">提案 A</div>
+    <h2>台灯像素</h2>
+    <p>像一本被台灯照着的旧相册。低分辨率像素、小小的人物、暖黄的灯光，故事靠文字和音乐推进。最接近你说的 To the Moon 那种安静、私人、有点想哭的调子。</p>
+    <dl>
+      <dt>画面</dt><dd>160 × 100 像素，整数放大；天空用色带和抖动点过渡</dd>
+      <dt>角色</dt><dd>12 × 16 像素小人，靠姿势和位置表达情绪</dd>
+      <dt>音乐</dt><dd>八音盒和钢琴，单旋律，留白多</dd>
+      <dt>体积</dt><dd>美术约 0.5–0.8 MB，最省</dd>
+      <dt>难度</dt><dd>低，一名像素美术即可量产</dd>
+      <dt>风险</dt><dd>容易显得像「复古小游戏」，情绪要靠文字撑</dd>
+    </dl>
+    <div class="sw"><i style="background:#2E3350"></i><i style="background:#7A84A8"></i><i style="background:#E89B5B"></i><i style="background:#F3C969"></i><i style="background:#6E9A5A"></i><i style="background:#F4ECD8"></i></div>
+    <button class="play" data-s="a">▶ 试听 A：八音盒</button>
+  </div>
+</div></section>
+
+<section class="band"><div class="in p">
+  <div class="fig"><canvas id="b"></canvas></div>
+  <div>
+    <div class="tag">提案 B</div>
+    <h2>微光剪影</h2>
+    <p>没有像素和描边，只有大块柔和的渐变天空、层层远山和发光的人影。人和人之间连着一根细细的光线，越亲近越亮。这是光遇那种温柔、开阔、带一点仪式感的调子。</p>
+    <dl>
+      <dt>画面</dt><dd>全分辨率矢量 / 渐变，代码实时绘制</dd>
+      <dt>角色</dt><dd>没有五官的剪影，胸口一点暖光</dd>
+      <dt>音乐</dt><dd>长音弦乐垫底，钢琴零星落下，混响很大</dd>
+      <dt>体积</dt><dd>美术几乎为 0（程序绘制），音乐占大头</dd>
+      <dt>难度</dt><dd>中高，好看全靠光、动效和镜头的打磨</dd>
+      <dt>风险</dt><dd>做不好就显得空；低端机上光效要降级；档案卡的辨识度弱一些</dd>
+    </dl>
+    <div class="sw"><i style="background:#1F2547"></i><i style="background:#4A4F86"></i><i style="background:#C27BA0"></i><i style="background:#F2A97A"></i><i style="background:#FFE3B0"></i><i style="background:#9AA6C8"></i></div>
+    <button class="play" data-s="b">▶ 试听 B：弦乐与远处的钢琴</button>
+  </div>
+</div></section>
+
+<section class="band"><div class="in p">
+  <div class="fig"><canvas id="c"></canvas></div>
+  <div>
+    <div class="tag">提案 C <span class="rec">推荐</span></div>
+    <h2>像素与柔光</h2>
+    <p>人物和场景是像素画，光是柔的：天空平滑渐变，灯和人身上有光晕，空气里有慢慢飘的光点，人与人之间连着光线。既有像素的亲切和低成本，也有光遇式的温度。</p>
+    <dl>
+      <dt>画面</dt><dd>像素层 180 × 112，上面叠一层全分辨率的光照和粒子</dd>
+      <dt>角色</dt><dd>像素小人；亲近的人之间亮起光线</dd>
+      <dt>音乐</dt><dd>一段钢琴主旋律跟着人生走：童年是八音盒，青年加吉他，中年加弦乐，晚年回到独奏</dd>
+      <dt>体积</dt><dd>美术约 0.6–0.9 MB，加 4 段音乐，整包约 2–2.5 MB</dd>
+      <dt>难度</dt><dd>中，像素美术加少量光效代码</dd>
+      <dt>风险</dt><dd>两种质感要统一，需要先定调色板和光的规则</dd>
+    </dl>
+    <div class="sw"><i style="background:#2B2F55"></i><i style="background:#6C6FA8"></i><i style="background:#E89B5B"></i><i style="background:#F3C969"></i><i style="background:#FFF1C9"></i><i style="background:#6E9A5A"></i></div>
+    <button class="play" data-s="c">▶ 试听 C：主旋律（钢琴 + 弦乐）</button>
+  </div>
+</div></section>
+
+<section class="band"><div class="in">
+  <h2>三个方向对比</h2>
+  <div class="cmp"><table>
+    <thead><tr><th></th><th>A 台灯像素</th><th>B 微光剪影</th><th>C 像素与柔光</th></tr></thead>
+    <tbody>
+      <tr><td>情绪</td><td>私人、怀旧</td><td>开阔、温柔、仪式感</td><td>亲切，也有温度</td></tr>
+      <tr><td>「人与人的距离」怎么画</td><td>站位远近</td><td>光线亮暗</td><td>站位加光线</td></tr>
+      <tr><td>档案卡辨识度</td><td>高</td><td>中</td><td>高</td></tr>
+      <tr><td>包体</td><td>约 1.5 MB</td><td>约 1.5–2 MB</td><td>约 2–2.5 MB</td></tr>
+      <tr><td>制作成本</td><td>低</td><td>中高</td><td>中</td></tr>
+      <tr><td>低端安卓</td><td>稳</td><td>要降级光效</td><td>光效可以关，像素层保底</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">我推荐 C：它在小红书的小屏幕上最有辨识度，像素层保证低端机也能跑，光线把「越亲近越亮」这个核心机制直接画了出来。</p>
+  <p class="note">音乐建议：一段原创主旋律贯穿始终，按人生阶段换编制，共 4 段，每段 60–90 秒循环，96 kbps 时每段约 0.7–1 MB；默认静音，点一下开启（小工具容器要求用户先操作才能出声）。音乐要委托原创或使用写明 CC0 的素材，To the Moon 和光遇的曲子、画面、角色都只作为调子参考，一律不用、不仿。</p>
+</div></section>
+
+<script>
+{
+var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function seeded(s){return function(){s=s*16807%2147483647;return(s-1)/2147483646}}
+var MAN=['..hhhh..','.hhhhhh.','.hssssh.','.esssse.','..ssss..','.cccccc.','cccccccc','sccccccs','.cccccc.','.pp..pp.','.pp..pp.','.kk..kk.'];
+function sprite(g,x,y,c,hair,alpha){g.globalAlpha=alpha;var P={h:hair,s:'#F2CDA8',e:'#2B2F55',c:c,p:'#2B2F55',k:'#1B1E33'};for(var r=0;r<MAN.length;r++)for(var i=0;i<8;i++){var k=MAN[r][i];if(k!=='.'){g.fillStyle=P[k];g.fillRect(x+i,y+r,1,1)}}g.globalAlpha=1}
+var PEOPLE=[{dx:0,c:'#C8604E',h:'#2B2F55',a:1},{dx:13,c:'#6E9A5A',h:'#6E4630',a:1,link:.9},{dx:-34,c:'#5E8FAF',h:'#D8D8E0',a:.85,link:.45},{dx:-60,c:'#7A84A8',h:'#9B7048',a:.5,link:.18}];
+
+/* ---------- A 台灯像素 ---------- */
+function drawA(cv,t){
+  var W=160,H=100;cv.width=W;cv.height=H;var g=cv.getContext('2d');
+  var bands=['#2E3350','#3C4470','#5A5E8F','#7A84A8','#B98A86','#E89B5B'];
+  for(var i=0;i<bands.length;i++){g.fillStyle=bands[i];g.fillRect(0,i*9,W,9)}
+  for(var y=0;y<54;y+=2)for(var x=(y/2)%2;x<W;x+=2){if(y%9===8){g.fillStyle=bands[Math.min(5,(y/9|0)+1)];g.fillRect(x,y,1,1)}}
+  g.fillStyle='#F3C969';g.fillRect(118,44,10,4);g.fillRect(116,46,14,2);
+  var r=seeded(7);
+  for(var b=0;b<14;b++){var h=6+(r()*12|0),x=b*12-2;g.fillStyle='#3B3560';g.fillRect(x,58-h,10,h);
+    for(var wy=60-h;wy<56;wy+=3)for(var wx=x+2;wx<x+9;wx+=3){var on=r()<.5;var tw=Math.sin(t/700+wx*3+wy)>.85;g.fillStyle=on&&!tw?'#F3C969':'#2E3350';g.fillRect(wx,wy,1,1)}}
+  g.fillStyle='#6E9A5A';g.fillRect(0,62,W,38);g.fillStyle='#4E7A4A';for(var k=0;k<W;k+=4)g.fillRect(k,62+((k*7)%3),2,1);
+  g.fillStyle='#A9C47F';g.fillRect(0,60,W,2);
+  g.fillStyle='#2B2F55';g.fillRect(132,40,2,44);g.fillStyle='#F3C969';g.fillRect(130,38,6,3);
+  g.globalAlpha=.25;g.fillStyle='#F3C969';g.fillRect(124,42,18,40);g.globalAlpha=1;
+  var cx=88,base=88;
+  PEOPLE.forEach(function(p){sprite(g,cx+p.dx,base-12,p.c,p.h,p.a)});
+}
+
+/* ---------- B 微光剪影 ---------- */
+var motesB=[],motesC=[];
+(function(){var r=seeded(3);for(var i=0;i<46;i++){motesB.push({x:r(),y:r(),s:.4+r()*1.2,v:.02+r()*.05});motesC.push({x:r(),y:r(),s:.5+r(),v:.015+r()*.04})}})();
+function fit(cv){var d=Math.min(2,window.devicePixelRatio||1),w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}return{g:cv.getContext('2d'),W:cv.width,H:cv.height}}
+function mountains(g,W,H,layers){layers.forEach(function(L){g.fillStyle=L.c;g.beginPath();g.moveTo(0,H);for(var x=0;x<=W;x+=W/40){g.lineTo(x,H*L.y-Math.sin(x/W*L.f+L.p)*H*L.a-Math.sin(x/W*L.f*2.3)*H*L.a*.4)}g.lineTo(W,H);g.fill()})}
+function glow(g,x,y,r,c,a){var gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,c);gr.addColorStop(1,'rgba(0,0,0,0)');g.globalAlpha=a;g.fillStyle=gr;g.fillRect(x-r,y-r,r*2,r*2);g.globalAlpha=1}
+function drawB(cv,t){
+  var o=fit(cv),g=o.g,W=o.W,H=o.H;
+  var sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#1F2547');sky.addColorStop(.45,'#4A4F86');sky.addColorStop(.72,'#C27BA0');sky.addColorStop(.9,'#F2A97A');g.fillStyle=sky;g.fillRect(0,0,W,H);
+  glow(g,W*.7,H*.66,H*.55,'#FFE3B0',.9);
+  mountains(g,W,H,[{c:'#8E7FB0',y:.66,f:5,p:1,a:.05},{c:'#6A5F96',y:.72,f:3.5,p:2,a:.06},{c:'#3F3A6E',y:.8,f:2.6,p:.3,a:.05}]);
+  var r=seeded(11);for(var i=0;i<26;i++){var x=W*(.05+r()*.55),y=H*(.74+r()*.04);glow(g,x,y,H*.02,'#FFE3B0',.7)}
+  g.fillStyle='#262447';g.beginPath();g.moveTo(0,H);g.quadraticCurveTo(W*.5,H*.78,W,H*.86);g.lineTo(W,H);g.fill();
+  var cx=W*.55,base=H*.9,u=H/100;
+  var pos=PEOPLE.map(function(p){return{x:cx+p.dx*u*1.3,p:p}});
+  pos.forEach(function(q){if(!q.p.link)return;g.strokeStyle='rgba(255,227,176,'+(q.p.link*.8)+')';g.lineWidth=u*.35;g.beginPath();g.moveTo(cx,base-u*9);g.quadraticCurveTo((cx+q.x)/2,base-u*(20+Math.abs(q.x-cx)/u*.15),q.x,base-u*9);g.stroke()});
+  pos.forEach(function(q){var a=q.p.a;g.globalAlpha=a;g.fillStyle='#14122B';g.beginPath();g.arc(q.x,base-u*15,u*2.4,0,7);g.fill();g.beginPath();g.moveTo(q.x-u*3.4,base);g.quadraticCurveTo(q.x,base-u*16,q.x+u*3.4,base);g.fill();g.globalAlpha=1;glow(g,q.x,base-u*9,u*(q.p.dx===0?7:5),'#FFE3B0',a*(q.p.link||1))});
+  motesB.forEach(function(m){var y=((m.y-(t/1000)*m.v)%1+1)%1;glow(g,m.x*W,y*H,u*m.s*1.4,'#FFF1C9',.55)});
+}
+
+/* ---------- C 像素与柔光 ---------- */
+var offC=document.createElement('canvas');offC.width=180;offC.height=112;
+(function(){var g=offC.getContext('2d');var r=seeded(5);
+  for(var b=0;b<16;b++){var h=8+(r()*16|0),x=b*12-4;g.fillStyle='#3B3762';g.fillRect(x,70-h,10,h);for(var wy=72-h;wy<68;wy+=3)for(var wx=x+2;wx<x+9;wx+=3)if(r()<.45){g.fillStyle='#F3C969';g.fillRect(wx,wy,1,1)}}
+  g.fillStyle='#4E7A4A';g.fillRect(0,74,180,38);g.fillStyle='#6E9A5A';g.fillRect(0,72,180,4);for(var k=0;k<180;k+=3){g.fillStyle='#3F6248';g.fillRect(k,78+((k*5)%7),1,1)}
+  g.fillStyle='#2B2F55';g.fillRect(148,50,2,46);g.fillStyle='#F3C969';g.fillRect(146,48,6,3);
+  var cx=96,base=100;PEOPLE.forEach(function(p){sprite(g,cx+p.dx,base-12,p.c,p.h,p.a)});
+})();
+function drawC(cv,t){
+  var o=fit(cv),g=o.g,W=o.W,H=o.H,s=Math.min(W/180,H/112);
+  var sky=g.createLinearGradient(0,0,0,H*.7);sky.addColorStop(0,'#2B2F55');sky.addColorStop(.55,'#6C6FA8');sky.addColorStop(1,'#E89B5B');g.fillStyle=sky;g.fillRect(0,0,W,H);
+  glow(g,W*.72,H*.6,H*.45,'#FFE3B0',.75);
+  g.imageSmoothingEnabled=false;var ox=(W-180*s)/2,oy=(H-112*s)/2;g.drawImage(offC,ox,oy,180*s,112*s);
+  var px=function(x){return ox+x*s},py=function(y){return oy+y*s};
+  g.globalCompositeOperation='lighter';
+  glow(g,px(149),py(50),s*26,'#F3C969',.45);
+  var cx=96,base=100;
+  PEOPLE.forEach(function(p){if(!p.link)return;var x1=px(cx+4),x2=px(cx+p.dx+4),y=py(base-7);g.strokeStyle='rgba(255,227,176,'+(p.link*.7)+')';g.lineWidth=s*.6;g.beginPath();g.moveTo(x1,y);g.quadraticCurveTo((x1+x2)/2,y-s*(6+Math.abs(p.dx)*.18)+Math.sin(t/900)*s,x2,y);g.stroke();glow(g,x2,y,s*6,'#FFE3B0',p.link*.6)});
+  glow(g,px(cx+4),py(base-7),s*9,'#FFE3B0',.6);
+  motesC.forEach(function(m){var y=((m.y-(t/1000)*m.v)%1+1)%1;glow(g,m.x*W,y*H*.95,s*m.s*1.6,'#FFF1C9',.5)});
+  g.globalCompositeOperation='source-over';
+}
+
+var A=document.getElementById('a'),Bc=document.getElementById('b'),C=document.getElementById('c');
+function frame(t){drawA(A,t);drawB(Bc,t);drawC(C,t);if(!reduce)requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+var ro=new ResizeObserver(function(){if(reduce)frame(0)});ro.observe(Bc);
+
+/* ---------- 配乐示意：WebAudio 现场合成的原创短旋律 ---------- */
+var ac=null,stopAt=0,playing=null;
+var MEL=[[76,1],[74,1],[72,2],[67,1],[69,1],[72,2],[74,1],[76,1],[79,2],[77,1],[76,1],[74,4]];
+var CH=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]];
+function mtof(m){return 440*Math.pow(2,(m-69)/12)}
+function verb(){var len=ac.sampleRate*2.6,b=ac.createBuffer(2,len,ac.sampleRate);for(var c=0;c<2;c++){var d=b.getChannelData(c);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.4)}var cv=ac.createConvolver();cv.buffer=b;return cv}
+function note(dest,f,t0,dur,type,att,vol,harm){var o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.value=f;gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime(vol,t0+att);gn.gain.exponentialRampToValueAtTime(0.0008,t0+dur);o.connect(gn);gn.connect(dest);o.start(t0);o.stop(t0+dur+.05);
+  if(harm){var o2=ac.createOscillator(),g2=ac.createGain();o2.type='sine';o2.frequency.value=f*2;g2.gain.setValueAtTime(0,t0);g2.gain.linearRampToValueAtTime(vol*.3,t0+att);g2.gain.exponentialRampToValueAtTime(0.0005,t0+dur*.6);o2.connect(g2);g2.connect(dest);o2.start(t0);o2.stop(t0+dur)}}
+function play(style){
+  if(!ac){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ac=new AC()}
+  ac.resume&&ac.resume();
+  var master=ac.createGain();master.gain.value=.8;master.connect(ac.destination);
+  var wet=ac.createGain(),rv=verb();rv.connect(wet);wet.connect(master);
+  var dry=ac.createGain();dry.connect(master);
+  var t=ac.currentTime+.08,beat=style==='b'?.62:.48;
+  wet.gain.value={a:.25,b:.9,c:.5}[style];dry.gain.value={a:.9,b:.35,c:.75}[style];
+  var out=function(n){n.connect(dry);n.connect(rv)};
+  var bus=ac.createGain();out(bus);
+  var tt=t;MEL.forEach(function(m,i){var d=m[1]*beat;
+    if(style==='a')note(bus,mtof(m[0]+12),tt,Math.max(.5,d*1.2),'triangle',.005,.16,true);
+    if(style==='b'){if(i%3===0)note(bus,mtof(m[0]),tt,d*2.2,'sine',.02,.13,true)}
+    if(style==='c')note(bus,mtof(m[0]),tt,Math.max(.9,d*1.6),'sine',.01,.2,true);
+    tt+=d});
+  var total=tt-t;
+  if(style!=='a'){CH.forEach(function(ch,i){ch.forEach(function(m){note(bus,mtof(m),t+i*total/4,total/4+.8,style==='b'?'sawtooth':'triangle',style==='b'?1.2:.6,style==='b'?.018:.03,false)})})}
+  if(style==='a'){CH.forEach(function(ch,i){note(bus,mtof(ch[0]),t+i*total/4,total/4,'triangle',.01,.07,false)})}
+  stopAt=t+total+2.5;
+  setTimeout(function(){if(playing===style){setBtn(null)}},(total+2.5)*1000);
+  return master;
+}
+var masterNode=null;
+function setBtn(s){playing=s;[].forEach.call(document.querySelectorAll('.play'),function(b){var on=b.getAttribute('data-s')===s;b.classList.toggle('on',on);b.textContent=b.textContent.replace(/^[▶■]/,on?'■':'▶')})}
+[].forEach.call(document.querySelectorAll('.play'),function(b){b.addEventListener('click',function(){
+  var s=b.getAttribute('data-s');
+  if(masterNode){try{masterNode.gain.setTargetAtTime(0,ac.currentTime,.15)}catch(e){}masterNode=null}
+  if(playing===s){setBtn(null);return}
+  try{masterNode=play(s);setBtn(s)}catch(e){setBtn(null)}
+})});
+}
+</script>
