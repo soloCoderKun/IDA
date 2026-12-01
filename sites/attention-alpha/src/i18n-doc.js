@@ -258,6 +258,7 @@ export const CONTACT = {
     fail: "We couldn't send your message. Please email us instead:",
     geohint: "For a GEO quote, you can also use <a href=\"{{geo}}\" rel=\"noopener\">the form on the Free GEO report site ↗</a>.",
     signhint: "To try Alpha Sign (demo), you can also <a href=\"{{sign}}\" rel=\"noopener\">apply on the Alpha Sign demo site ↗</a>.",
+    nojs: "The form needs JavaScript. You can also email us:",
     alt: "Prefer email?", copy: "Copy", copied: "Copied",
   },
   ja: {
@@ -277,6 +278,7 @@ export const CONTACT = {
     fail: "送信できませんでした。お手数ですが、メールでお送りください：",
     geohint: "GEO のお見積もりは<a href=\"{{geo}}\" rel=\"noopener\">こちら（無料GEO診断のお問い合わせ）↗</a>からもどうぞ。",
     signhint: "Alpha Sign（デモ版）の試用申請は<a href=\"{{sign}}\" rel=\"noopener\">こちら（デモ版サイトのお申し込みフォーム）↗</a>からもどうぞ。",
+    nojs: "フォームの送信には JavaScript が必要です。メールでもお送りいただけます：",
     alt: "メールでも受け付けています", copy: "コピー", copied: "コピーしました",
   },
   zh: {
@@ -296,6 +298,7 @@ export const CONTACT = {
     fail: "发送失败。请直接发邮件给我们：",
     geohint: "GEO 报价也可以<a href=\"{{geo}}\" rel=\"noopener\">在免费 GEO 报告网站上咨询 ↗</a>。",
     signhint: "Alpha Sign（演示版）试用也可以<a href=\"{{sign}}\" rel=\"noopener\">在演示版网站上申请 ↗</a>。",
+    nojs: "表单需要启用 JavaScript，也可以直接发邮件：",
     alt: "也可以直接发邮件", copy: "复制", copied: "已复制",
   },
 };
@@ -307,7 +310,7 @@ export function contactBlock(lang, page, geoContact, signApply) {
   const c = CONTACT[lang];
   const msgs = JSON.stringify({ ok: c.ok, invalid: c.invalid, links: c.links, rate: c.rate, fail: c.fail, sending: c.sending, send: c.send, email: EMAIL }).replace(/</g, "\\u003c").replace(/'/g, "&#39;");
   return `<form class="cform" action="/api/contact" method="post" data-msgs='${msgs}'>
-        <input type="hidden" name="lang" value="${lang}"><input type="hidden" name="page" value="${page}">
+        <input type="hidden" name="lang" value="${lang}"><input type="hidden" name="page" value="${page}"><input type="hidden" name="t" value="">
         <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
         <div class="grid">
           <label><span>${c.name}</span><input name="name" required maxlength="100" autocomplete="name"></label>
@@ -319,6 +322,7 @@ export function contactBlock(lang, page, geoContact, signApply) {
           <label class="full"><span>${c.message}</span><textarea name="message" required maxlength="4000" rows="6"></textarea></label>
         </div>
         <p class="note">${c.note}</p>
+        <noscript><p class="note">${c.nojs} <a href="mailto:${EMAIL}">${EMAIL}</a></p></noscript>
         <div class="actions"><button class="btn" type="submit">${c.send}</button><p class="status" role="status" aria-live="polite"></p></div>
       </form>
       <div class="mail"><span>${c.alt}</span><a class="addr" href="mailto:${EMAIL}">${EMAIL}</a><button class="copy" type="button" data-copy="${EMAIL}" data-label="${c.copy}" data-done="${c.copied}">${c.copy}</button></div>`;
@@ -329,11 +333,16 @@ export const CONTACT_JS = `document.querySelectorAll(".cform").forEach((f) => {
   const m = JSON.parse(f.dataset.msgs), st = f.querySelector(".status"), btn = f.querySelector("button[type=submit]");
   const show = (code) => { st.className = "status " + (code === "ok" ? "ok" : "err"); st.textContent = m[code] || m.fail; if (code === "fail" || code === "rate") { const a = document.createElement("a"); a.href = "mailto:" + m.email; a.textContent = " " + m.email; st.append(a); } };
   const q = new URLSearchParams(location.search).get("contact"); if (q && f.closest("#contact, .doc")) show(q);
+  // 署名つきトークンを、フォームに触れたときに取りに行く（ロボット対策）
+  const tk = f.querySelector("input[name=t]"); let pending = null;
+  const getToken = () => pending || (pending = fetch("/api/contact/token", { cache: "no-store" }).then((r) => r.json()).then((j) => { tk.value = j.t; }).catch(() => { pending = null; }));
+  f.addEventListener("focusin", getToken, { once: true });
   f.addEventListener("submit", async (e) => {
     e.preventDefault(); if (!f.reportValidity()) return;
     btn.disabled = true; btn.textContent = m.sending; st.textContent = "";
     let code = "fail";
-    try { const r = await fetch(f.action, { method: "POST", body: new FormData(f), headers: { accept: "application/json" } }); code = (await r.json()).code || "fail"; } catch (_) {}
+    try {
+      if (!tk.value) await getToken(); const r = await fetch(f.action, { method: "POST", body: new FormData(f), headers: { accept: "application/json" } }); code = (await r.json()).code || "fail"; } catch (_) {}
     btn.disabled = false; btn.textContent = m.send; show(code);
     if (code === "ok") { f.querySelectorAll("input[name=name],input[name=email],input[name=company],textarea").forEach((x) => (x.value = "")); }
   });

@@ -1,7 +1,7 @@
 import home from "./home.html";
 import doc from "./doc.html";
 import { PRIVACY, CONTACT, ABOUT, EMAIL, contactBlock, CONTACT_JS } from "./i18n-doc.js";
-import { handleContact } from "./contact-api.js";
+import { handleContact, issueToken } from "./contact-api.js";
 import { langMenu, LANG_CSS, LANG_JS } from "./langmenu.js";
 import { FONT_FILES, FONT_CSS, FONT_PRELOAD } from "./fonts.gen.js";
 import { AA_MARK } from "./mark.js";
@@ -110,6 +110,9 @@ export default {
       return Response.redirect(url.toString(), 301);
     }
     const path = url.pathname.replace(/\/+$/, "") || "/";
+    if (path === "/api/contact/token") {
+      return new Response(JSON.stringify({ t: await issueToken(env) }), { headers: { "content-type": "application/json", "cache-control": "no-store", "x-robots-tag": "noindex" } });
+    }
     if (path === "/api/contact") {
       if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405, headers: { allow: "POST" } });
       try { return await handleContact(request, env); }

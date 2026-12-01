@@ -27,6 +27,24 @@ async function salt(db) {
   return (await db.prepare("SELECT v FROM meta WHERE k = 'ip_salt'").first()).v;
 }
 
+// フォーム用の署名つきトークン（JS がページ表示後に取得する）。接口へ直接 POST するロボットを弾く
+const MIN_AGE = 3000, MAX_AGE = 2 * 3600e3;
+async function hmac(key, msg) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(key), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(msg));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+export async function issueToken(env) {
+  const ts = String(Date.now());
+  return `${ts}.${await hmac(await salt(env.DB), "contact:" + ts)}`;
+}
+async function tokenOk(env, t) {
+  const [ts, sig] = String(t || "").split(".");
+  const age = Date.now() - Number(ts);
+  if (!sig || !(age >= MIN_AGE && age <= MAX_AGE)) return false;
+  return sig === (await hmac(await salt(env.DB), "contact:" + ts));
+}
+
 // RFC 2047（件名などのヘッダ）と、本文の base64（76 文字ごとに改行）
 const b64 = (s) => { const bytes = new TextEncoder().encode(s); let bin = ""; for (const b of bytes) bin += String.fromCharCode(b); return btoa(bin); };
 const hdr = (s) => (/^[\x20-\x7e]*$/.test(s) ? s : `=?UTF-8?B?${b64(s)}?=`);
@@ -67,6 +85,8 @@ export async function handleContact(request, env) {
   const back = page;
 
   if (clean(f.website, 200)) return reply(200, "ok", back); // honeypot：ロボットには成功したように見せる
+  // トークンが無い・不正・早すぎる（表示から 3 秒未満）→ ロボットとみなし、成功したように見せて捨てる
+  if (!(await tokenOk(env, f.t))) { console.log("contact dropped: token"); return reply(200, "ok", back); }
   const name = clean(f.name, 100), email = clean(f.email, 254), company = clean(f.company, 200), message = clean(f.message, 4000);
   const topic = TOPIC_KEYS.includes(f.topic) ? f.topic : "other";
   if (!name || name.length > 100 || !EMAIL_RE.test(email) || email.length > 254 || company.length > 200 || !message || message.length > 4000) return reply(400, "invalid", back);
