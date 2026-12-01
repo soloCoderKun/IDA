@@ -189,11 +189,9 @@ export function renderMe(ctx, { profile, cmp, board, avgMatch, hidden, inviteBas
   const [myTitle, myRoast, myLine] = titleOf(l, profile.type);
   const link = (ch) => `${inviteBase}?ch=${ch}`;
   const textsSet = t.shareTexts[game ? "game" : "classic"];
-  const chMap = { wechat: "wx", xhs: "xhs", line: "line", x: "x" };
-  const texts = Object.entries(textsSet).map(([k, s]) => {
-    const text = fill(s, { url: link(chMap[k]), type: profile.type, title: myTitle });
-    return `<button type="button" class="copytext" data-copy="${esc(text)}" data-ev="copy_text"><b>${t.platforms[k]}</b>${esc(text)}</button>`;
-  }).join("");
+  // One ready-made message is enough (the general one, with the link).
+  const oneText = fill(textsSet.wechat, { url: link("text"), type: profile.type, title: myTitle });
+  const texts = `<button type="button" class="copytext" data-copy="${esc(oneText)}" data-ev="copy_text">${esc(oneText)}</button>`;
   const progress = Array.from({ length: UNLOCK_MIN }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("");
   const keyBox = `<section class="card keybox" id="save"><h2>🔑 ${t.saveTitle}</h2><p class="small">${t.saveBody}</p>
 <p class="field small" style="margin:10px 0 0;font-weight:700">${t.privateLabel}</p>
@@ -210,7 +208,7 @@ ${game ? `<button type="button" class="btn grad block" data-card="a">${t.makeCar
 <div class="linkbox"><input type="text" readonly value="${esc(link("link"))}" aria-label="${esc(t.inviteLinkLabel)}"><button type="button" class="btn grad" data-copy="${esc(link("link"))}" data-ev="copy_link">${t.copyLink}</button></div>
 <div class="share-grid"><button type="button" class="btn ghost small" data-share>${t.share}</button><button type="button" class="btn ghost small" data-card="${game ? "a" : "invite"}">${game ? t.makeCardA : t.makeInviteCard}</button></div>
 <div class="qrbox">${qrSvg(qr, { label: t.inviteTitle })}<p class="small muted" style="margin:0">${t.qrHint}</p></div>
-<h3 style="font-size:15px;margin:20px 0 4px">${t.copyTextTitle}</h3><div class="texts">${texts}</div>${n === 0 ? `<p class="tiny muted" style="margin:12px 0 0">${t.nobodyTip}</p>` : ""}
+<h3 style="font-size:15px;margin:18px 0 4px">${t.copyTextTitle}</h3><div class="texts">${texts}</div>${n === 0 ? `<p class="tiny muted" style="margin:12px 0 0">${t.nobodyTip}</p>` : ""}
 <p class="small returntip">↩︎ ${t.returnTip}</p></section>`;
 
   let result;

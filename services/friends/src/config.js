@@ -26,4 +26,4 @@ export const MAX_RATINGS = 100; // per page
 export const LIMITS = { self: 20, rate: 40, ratePerPage: 3, email: 10, ev: 300, name: 20 }; // per IP per day
 
 export const COOKIE = { lang: "fr_lang", owner: "fr_owner", rater: "fr_r", rated: "fr_rated", ref: "fr_ref" };
-export const CHANNELS = ["wx", "xhs", "line", "x", "qr", "card", "link"]; // ?ch= on invite links
+export const CHANNELS = ["wx", "xhs", "line", "x", "qr", "card", "link", "text", "share"]; // ?ch= on invite links
