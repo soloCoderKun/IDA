@@ -72,13 +72,18 @@ import { gameScore, parseChoices, matchRate, filterIndex, hiddenTitle } from "..
 
 test("game content: 8 scenes, 2 per axis, 4 options in 3 languages, 16 titles", () => {
   assert.equal(SCENES.length, 8);
-  for (const d of ["EI", "SN", "TF", "JP"]) assert.equal(SCENES.filter((s) => s.dim === d).length, 2);
+  for (const d of ["EI", "SN", "TF", "JP"]) {
+    assert.equal(SCENES.filter((s) => s.dim === d).length, 2);
+    assert.equal(SCENES.filter((s) => s.dim2 === d).length, 2);
+  }
   for (const s of SCENES) {
     for (const l of ["zh", "ja", "en"]) assert.ok(s.text[l]);
     assert.equal(s.options.length, 4);
     for (const o of s.options) for (const l of ["zh", "ja", "en"]) assert.ok(o[l]);
-    // each scene can push its own axis both ways
-    assert.ok(s.options.some((o) => o.w[s.dim] > 0) && s.options.some((o) => o.w[s.dim] < 0));
+    // v2: the 4 options are exactly the 4 quadrants of (dim, dim2)
+    const quads = new Set(s.options.map((o) => `${Math.sign(o.w[s.dim])}${Math.sign(o.w[s.dim2])}`));
+    assert.equal(quads.size, 4, s.id);
+    assert.ok(s.options.every((o) => Math.abs(o.w[s.dim]) === 2 && Math.abs(o.w[s.dim2]) === 1), s.id);
   }
   assert.equal(Object.keys(TITLES).length, 16);
   const names = Object.values(TITLES).map((t) => t.zh[0]);
@@ -87,8 +92,9 @@ test("game content: 8 scenes, 2 per axis, 4 options in 3 languages, 16 titles", 
 });
 
 test("game scoring, match, filter tiers", () => {
-  const allA = SCENES.map((s) => s.options.findIndex((o) => o.w[s.dim] === 2));
-  const allB = SCENES.map((s) => s.options.findIndex((o) => o.w[s.dim] === -2));
+  // Pick, per card, the option that is "first pole" on both of its axes (and the opposite).
+  const allA = SCENES.map((s) => s.options.findIndex((o) => o.w[s.dim] > 0 && o.w[s.dim2] > 0));
+  const allB = SCENES.map((s) => s.options.findIndex((o) => o.w[s.dim] < 0 && o.w[s.dim2] < 0));
   assert.equal(typeOf(gameScore(allA)), "ESTJ");
   assert.equal(typeOf(gameScore(allB)), "INFP");
   assert.equal(matchRate(allA, allA), 100);
@@ -97,6 +103,14 @@ test("game scoring, match, filter tiers", () => {
   assert.equal(parseChoices((k) => (k === "c3" ? "7" : "1")).error, "incomplete");
   assert.equal(filterIndex(gameScore(allA), gameScore(allA)), 0);
   assert.equal(filterIndex(gameScore(allA), gameScore(allB)), 100);
+  // tie on the total → decided by the main cards
+  // EI: first main card +2, second main card −2, secondaries +1 and −1 → total 0 → first main card decides.
+  const eiMain = SCENES.filter((s) => s.dim === "EI").map((s) => s.id), eiSec = SCENES.filter((s) => s.dim2 === "EI").map((s) => s.id);
+  const pickTie = (firstSign) => SCENES.map((s) => s.options.findIndex((o) =>
+    s.id === eiMain[0] ? Math.sign(o.w.EI) === firstSign : s.id === eiMain[1] ? Math.sign(o.w.EI) === -firstSign
+      : s.id === eiSec[0] ? o.w.EI > 0 : s.id === eiSec[1] ? o.w.EI < 0 : true));
+  assert.equal(typeOf(gameScore(pickTie(1)))[0], "E");
+  assert.equal(typeOf(gameScore(pickTie(-1)))[0], "I");
   assert.equal(filterTier(0).zh[0], FILTER_TIERS[0].zh[0]);
   assert.equal(filterTier(100).zh[0], FILTER_TIERS.at(-1).zh[0]);
   assert.equal(matchTier(72).zh[0], MATCH_TIERS[3].zh[0]);

@@ -227,12 +227,21 @@ export function compare(self, ratings) {
 /** choices: array of option indexes, one per scene → percent map (same shape as score()). */
 export function gameScore(choices) {
   const sum = { EI: 0, SN: 0, TF: 0, JP: 0 };
+  const firstMain = {}; // the answer's sign on the first card where the axis is the main one
+  const max = { EI: 0, SN: 0, TF: 0, JP: 0 };
   SCENES.forEach((s, i) => {
     const w = s.options[choices[i]]?.w || {};
     for (const k of Object.keys(w)) sum[k] += w[k];
+    if (w[s.dim] && firstMain[s.dim] == null) firstMain[s.dim] = Math.sign(w[s.dim]);
+    for (const k of Object.keys(max)) max[k] += Math.max(...s.options.map((o) => Math.abs(o.w[k] || 0)));
   });
   const out = {};
-  for (const d of DIMS) out[d.id] = Math.max(0, Math.min(100, Math.round(50 + sum[d.id] * 12.5)));
+  for (const d of DIMS) {
+    let pct = 50 + (sum[d.id] / (max[d.id] || 1)) * 50;
+    // Exact tie (possible: +2 −2 +1 −1): decide by the first card where this axis is the main one.
+    if (sum[d.id] === 0 && firstMain[d.id]) pct = firstMain[d.id] > 0 ? 52 : 48;
+    out[d.id] = Math.max(0, Math.min(100, Math.round(pct)));
+  }
   return out;
 }
 

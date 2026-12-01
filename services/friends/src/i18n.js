@@ -56,7 +56,7 @@ export const UI = {
     noJs: "请回答下面所有题目，然后提交。",
     // Game self
     gameStartTitle: "交一份自述",
-    gameStartSub: "8 张场景卡，凭第一反应选。别想太多，朋友们会替你核实的。",
+    gameStartSub: "8 张场景卡，凭第一反应选。没有一模一样的？选最接近你的那个就行——朋友们会替你核实。",
     gameSubmit: "提交自述，看我的称号",
     friendPrompt: "你觉得 {n} 会怎么选？",
     // Classic self
@@ -294,7 +294,7 @@ export const UI = {
     soundOff: "効果音：オフ",
     noJs: "下のすべての質問に答えてから送信してください。",
     gameStartTitle: "自己申告",
-    gameStartSub: "シーンカード8枚。直感で選んでOK。裏づけは友だちが取ってくれます。",
+    gameStartSub: "シーンカード8枚。直感で選んでOK。ぴったりのがなければ、いちばん近いものを。裏づけは友だちが取ってくれます。",
     gameSubmit: "申告して称号を見る",
     friendPrompt: "{n}さんなら、どれを選ぶと思う？",
     startTitle: "スタンダード版・自分を診断",
@@ -526,7 +526,7 @@ export const UI = {
     soundOff: "Sound: off",
     noJs: "Please answer every question below, then submit.",
     gameStartTitle: "File your statement",
-    gameStartSub: "Eight scene cards. Go with your gut — your friends will fact-check you later.",
+    gameStartSub: "Eight scene cards. Go with your gut. No exact match? Pick the closest — your friends will fact-check you.",
     gameSubmit: "Submit and see my title",
     friendPrompt: "What would {n} pick?",
     startTitle: "Classic · Rate yourself",
