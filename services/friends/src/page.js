@@ -207,7 +207,7 @@ const typeBox = (cls, label, type, lang, mode = "game") => {
   return `<div class="type ${cls}"><small>${label}</small><strong>${esc(name)}</strong><b>${type}</b><em>${esc(line)}</em></div>`;
 };
 
-export function renderMe(ctx, { profile, cmp, board, avgMatch, hidden, inviteBase, ownerUrl, qr, isNew, emailSaved }) {
+export function renderMe(ctx, { profile, cmp, board, avgMatch, hidden, inviteBase, ownerUrl, qr, isNew, emailSaved, researchSaved }) {
   const t = UI[ctx.lang];
   const l = ctx.lang;
   const n = profile.rating_count;
@@ -291,13 +291,18 @@ ${game ? "" : `<section class="card"><h2>${t.adjTopTitle}</h2><div class="adjs">
 ${emailSaved ? `<p class="small" style="color:var(--ok)">✓ ${t.emailSaved}</p>` : ""}
 <form method="post" action="/me/${esc(ctx.token)}/email" class="urlrow"><input type="email" name="email" maxlength="200" placeholder="${esc(t.emailPh)}" value="${esc(profile.email || "")}" aria-label="Email"><button class="btn small ghost" type="submit">${t.emailSave}</button></form>
 ${profile.email ? `<form method="post" action="/me/${esc(ctx.token)}/email"><input type="hidden" name="email" value=""><button class="linkbtn" type="submit">${t.emailRemove}</button></form>` : ""}</section>`;
+  // Opt-in research consent (off by default); turning it off deletes the snapshot.
+  const research = `<section class="card"><h2 style="font-size:16px">${t.optInTitle}</h2><p class="small muted">${t.optInBody}</p>
+${profile.research_ok ? `<p class="small" style="color:var(--ok)">✓ ${researchSaved ? t.optInThanks : t.optInOn}</p><form method="post" action="/me/${esc(ctx.token)}/research"><input type="hidden" name="research" value="0"><button class="linkbtn" type="submit">${t.optInStop}</button></form>`
+    : `<form method="post" action="/me/${esc(ctx.token)}/research"><input type="hidden" name="research" value="1"><button class="btn small ghost" type="submit">${t.optInAgree}</button></form>`}
+<p class="tiny muted" style="margin:8px 0 0"><a href="/${ctx.lang}/privacy">${t.privacyTitle}</a></p></section>`;
   const del = `<section class="card"><details class="danger"><summary>${t.deleteTitle}</summary><p class="small" style="margin-top:10px">${t.deleteBody}</p>
 <form method="post" action="/me/${esc(ctx.token)}/delete" data-confirm="${esc(t.deleteConfirm)}"><button class="btn small danger" type="submit">${t.deleteBtn}</button></form></details></section>`;
 
   const banner = isNew ? `<div class="newbanner" role="status">${t.newBanner}</div>` : "";
   const sticky = `<div class="stickybar jsonly-flex"><button type="button" class="btn grad" data-copy="${esc(inviteText)}" data-toast="${esc(t.copiedInvite)}" data-ev="copy_text">📨 ${t.copyInvite}</button></div>`;
   const order = unlocked ? [banner, result, invite, keyBox, verdict] : [banner, verdict, invite, result, keyBox];
-  const body = `<div class="wrap owner">${order.join("")}${email}${del}</div>${sticky}
+  const body = `<div class="wrap owner">${order.join("")}${email}${research}${del}</div>${sticky}
 <div class="modal" id="cardModal" role="dialog" aria-modal="true"><div class="inner"><img alt="" id="cardImg"><p class="tiny muted" id="cardTip">${t.cardHint}</p><p class="wxtip" id="cardTipWx" hidden>👆 ${t.cardHintWx}</p><div class="row" id="cardRow"><button type="button" class="btn small ghost" id="cardSave">${t.saveImage}</button><button type="button" class="btn small grad" id="cardShare">${t.shareImage}</button></div><button type="button" class="linkbtn" data-close>${t.close}</button></div></div>`;
 
   const b = BRAND[l];
@@ -436,7 +441,7 @@ export function renderStats(ctx, { rows, totals }) {
   const metrics = [...new Set([...STAT_METRICS, ...rows.map((r) => r.metric)])];
   const cell = (d, m) => rows.find((r) => r.day === d && r.metric === m)?.n ?? "";
   const body = `<div class="wrap wide stats"><h1>Stats</h1>
-<section class="card"><p>Profiles: <b>${totals.profiles}</b> (game ${totals.game} · classic ${totals.classic}) · Ratings: <b>${totals.ratings}</b> · Unlocked (≥${UNLOCK_MIN}): <b>${totals.unlocked}</b> · Avg match: <b>${totals.avg_match ?? "–"}%</b> · Board joins: <b>${totals.board}</b> · Emails: <b>${totals.emails}</b></p>
+<section class="card"><p>Profiles: <b>${totals.profiles}</b> (game ${totals.game} · classic ${totals.classic}) · Ratings: <b>${totals.ratings}</b> · Unlocked (≥${UNLOCK_MIN}): <b>${totals.unlocked}</b> · Avg match: <b>${totals.avg_match ?? "–"}%</b> · Board joins: <b>${totals.board}</b> · Emails: <b>${totals.emails}</b> · Research opt-ins: <b>${totals.research_ok}</b> (snapshots ${totals.research_rows}, avg filter ${totals.research_filter ?? "–"})</p>
 <p>Ratings per profile: <b>${perProfile.toFixed(2)}</b> · Friend → self: <b>${(conv * 100).toFixed(1)}%</b> · <b>K ≈ ${(perProfile * conv).toFixed(2)}</b></p></section>
 <div class="card" style="overflow:auto"><table><tr><th>day</th>${metrics.map((m) => `<th>${m}</th>`).join("")}</tr>${days.map((d) => `<tr><td>${d}</td>${metrics.map((m) => `<td>${cell(d, m)}</td>`).join("")}</tr>`).join("")}</table></div></div>`;
   return layout({ ...ctx, path: "/stats" }, { title: "Stats", body, noindex: true, ogImage: false });
