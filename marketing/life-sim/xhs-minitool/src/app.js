@@ -42,7 +42,7 @@ var RAW=window.RJ_WPP;
 var WORLD={births:RAW.world.births,e0:RAW.world.e0,tfr:RAW.world.tfr};
 /* 审核稳妥起见，以下国家和地区暂不作为出生地（处在冲突或局势敏感、主权表述易引发争议的地区），数据保留在 data.js */
 var SKIP={158:1,344:1,446:1,408:1,376:1,760:1,368:1,364:1,4:1,887:1,729:1,728:1,706:1,434:1,804:1,643:1,104:1,422:1,332:1,466:1,854:1,562:1,140:1,180:1,196:1,292:1};
-var COUNTRIES=RAW.c.filter(function(r){return !SKIP[r[0]]}).map(function(r){return{code:r[0],name:r[1],region:r[2],b:r[3],births:r[4],srb:r[5],tfr:r[6],e0:[r[7],r[8]],qx:[r[9],r[10]]}}).sort(function(x,y){return y.births-x.births});
+var COUNTRIES=RAW.c.filter(function(r){return r[0]===156}).map(function(r){return{code:r[0],name:r[1],region:r[2],b:r[3],births:r[4],srb:r[5],tfr:r[6],e0:[r[7],r[8]],qx:[r[9],r[10]]}}).sort(function(x,y){return y.births-x.births});
 /* 模型参数（不是统计数据，待接入世界银行 / UNESCO）：城镇比例、上大学的大致概率。中国用统计公报；其余按预期寿命粗略估计 */
 var PARAM0={156:{u:DATA.urban,uni:DATA.he},840:{u:.8,uni:.6},392:{u:.9,uni:.6},276:{u:.75,uni:.55},250:{u:.8,uni:.6},620:{u:.65,uni:.55},152:{u:.85,uni:.55},
   76:{u:.85,uni:.35},484:{u:.8,uni:.35},704:{u:.4,uni:.3},360:{u:.55,uni:.3},608:{u:.5,uni:.3},818:{u:.43,uni:.3},356:{u:.36,uni:.28},50:{u:.4,uni:.2},586:{u:.38,uni:.12},
@@ -470,7 +470,7 @@ EV.forEach(function(e){var s=String(e.t);for(var k in LMMAP)if(s.indexOf(k)>=0){
 function KIDOPTS(again){return[
   {l:'要一个孩子',f:function(){var r=sub('kids'),tf=S.C.tfr,L=Math.exp(-tf),n=0,pp=1;do{n++;pp*=r()}while(pp>L);n=Math.max(1,Math.min(4,n-1));if(S.path==='family')n=Math.max(n,3);for(var ki=0;ki<n;ki++)S.kids.push({born:S.age+1+ki*2,close:70});if(n>1)note('后来，家里一共有了 '+n+' 个孩子。');return '一年后，家里多了一个很小的人。'}},
   {l:again?'还是再等等吧':'再等等',f:function(){if(!again)S.flags.kidLater=1;else S.flags.nokid=1;return again?'后来，这件事就慢慢不再提了。':'你们说好，过几年再说。'}},
-  {l:'我们决定不要孩子',f:function(){S.flags.nokid=1;S.heart+=2;return '你们把那间小屋，改成了书房。'}}]}
+  {l:'两个人的日子也很好',f:function(){S.flags.nokid=1;S.heart+=2;return '你们把那间小屋，改成了书房。'}}]}
 /* ---------- 流程 ---------- */
 function h(s){return String(s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 function show(html){view.innerHTML='<div class="fade">'+html+'</div>';window.scrollTo(0,0)}
@@ -498,7 +498,7 @@ function pickWish(){
   var r=mulberry(freshSeed()),pool=WISHES.slice(),pick=[];
   while(pick.length<3)pick.push(pool.splice(r()*pool.length|0,1)[0]);
   show('<div class="card"><h2>你想过哪一种人生？</h2><p class="tiny">从三张里选一张。</p>'+pick.map(function(w){return'<button class="btn" data-w="'+w.id+'">'+h(w.t)+'<small>'+h(w.d)+'</small></button>'}).join('')+
-   '<button class="btn door" id="cust">自己定制一个假如<small>出生在哪、家境、特别的起点、想做的工作、心愿</small></button><button class="btn" id="back">算了，回房间</button></div>');
+   '<button class="btn door" id="cust">自己定制一个假如<small>出生在哪座城市、家境、想做的工作、心愿</small></button><button class="btn" id="back">算了，回房间</button></div>');
   on('cust',customUI);
   [].forEach.call(view.querySelectorAll('[data-w]'),function(b){b.addEventListener('click',function(){start(freshSeed(),WISHES.filter(function(w){return w.id===b.getAttribute('data-w')})[0])})});
   on('back',hub);
@@ -525,7 +525,7 @@ function birth(){
   var sp={orphan:'你出生后不久，就被送到了福利院。阿姨们给你起了名字。',left:'你一岁那年，爸妈去外地打工了。你跟着爷爷奶奶长大，每年过年才能见到他们。',single:'家里只有'+(sub('sg')()<.75?'妈妈':'爸爸')+'和你。'}[S.special]||'';
   var share=Math.round(WORLD.births/S.C.births);
   show('<div class="card"><div class="age">0 岁 · 降生</div><h2>你出生在'+h(where)+'，是个'+(S.sex?'女孩':'男孩')+'。</h2><p>'+(S.special==='orphan'?'':fam+'。')+h(sp)+(S.wish?'这是你选的人生：<b>'+h(S.wish.t)+'</b>。':'')+'</p>'+
-   '<p class="tiny">今天出生的婴儿里，约每 '+share+' 个就有 1 个出生在'+h(S.C.name)+'（联合国，2023）。'+(S.cn?'在中国，约 '+Math.round(DATA.urban*100)+'% 的人住在城镇（2025）。':'')+'</p>'+
+   '<p class="tiny">2025 年，中国出生人口约 792 万（国家统计局）。你是其中之一。'+(S.cn?'在中国，约 '+Math.round(DATA.urban*100)+'% 的人住在城镇（2025）。':'')+'</p>'+
    '<button class="btn main" id="go">开始这一生</button></div>');
   on('go',function(){frame('出生在'+where);startFlow()});
 }
@@ -690,15 +690,12 @@ function customUI(){
   function render(){
     var cn=sel.country==='156';
     view.innerHTML=('<div class="card"><h2>定制一个假如</h2><p class="tiny">没选的部分，交给概率。选好的部分会实现，后面的路还是要自己走。</p>'+
-     '<label class="lab">出生在<select id="cty">'+opt('','随机（按全球出生人数）',sel.country)+COUNTRIES.map(function(c){return opt(String(c.code),c.name,sel.country)}).join('')+'</select></label>'+
-     (cn?'<label class="lab">中国的哪里<select id="cpl">'+opt('','随机',sel.place)+CN_CITY.map(function(p,i){return opt('c'+i,p.n,sel.place)}).join('')+CN_RURAL.map(function(p,i){return opt('r'+i,p.n,sel.place)}).join('')+'</select></label>':'')+
+     (true?'<label class="lab">中国的哪里<select id="cpl">'+opt('','随机',sel.place)+CN_CITY.map(function(p,i){return opt('c'+i,p.n,sel.place)}).join('')+CN_RURAL.map(function(p,i){return opt('r'+i,p.n,sel.place)}).join('')+'</select></label>':'')+
      '<div class="lab">性别</div>'+chips('sex',[{v:'',t:'随机'},{v:'1',t:'女孩'},{v:'0',t:'男孩'}])+
      '<div class="lab">家境</div>'+chips('q',[{v:'',t:'随机'},{v:'1',t:'很困难'},{v:'2',t:'紧巴巴'},{v:'3',t:'普通'},{v:'4',t:'宽裕'},{v:'5',t:'条件很好'}])+
-     '<div class="lab">特别的起点</div>'+chips('special',[{v:'',t:'没有'},{v:'orphan',t:'在福利院长大'},{v:'left',t:'爸妈在外地打工'},{v:'single',t:'单亲家庭'}])+
      '<div class="lab">想做的工作</div>'+chips('job',[{v:'',t:'随它去'}].concat(Object.keys(CAREERS).map(function(k){return{v:k,t:CAREERS[k].n}})))+
      '<div class="lab">心愿</div>'+chips('wish',CUSTOM_WISH)+
      '<button class="btn main" id="cgo">就这样开始</button><button class="btn" id="cback">算了，回房间</button></div>');
-    var c=document.getElementById('cty');c.addEventListener('change',function(){sel.country=c.value;sel.place='';render()});
     var p=document.getElementById('cpl');if(p)p.addEventListener('change',function(){sel.place=p.value});
     [].forEach.call(view.querySelectorAll('[data-g]'),function(b){b.addEventListener('click',function(){sel[b.getAttribute('data-g')]=b.getAttribute('data-v');render()})});
     on('cgo',function(){start(freshSeed(),null,sel)});on('cback',hub);
@@ -736,11 +733,10 @@ function end(){
   var snap=snapNow();
   var kw=keywords(),q=quote(),gl=gains();
   var title=S.wish?S.wish.t:S.placeName;
-  var stats=['你活到了 '+S.age+' 岁。'+(S.cn?'中国人均预期寿命约 '+Math.round(DATA.e0)+' 岁（国家卫健委，2025）。':S.C.name+'的'+(S.sex?'女性':'男性')+'平均能活到约 '+Math.round(S.C.e0[S.sex])+' 岁（联合国，2023）。'),'全世界今天出生的婴儿，平均能活到约 '+Math.round((WORLD.e0[0]+WORLD.e0[1])/2)+' 岁（联合国，2023）。'];
+  var stats=['你活到了 '+S.age+' 岁。'+(S.cn?'中国人均预期寿命约 '+Math.round(DATA.e0)+' 岁（国家卫健委，2025）。':S.C.name+'的'+(S.sex?'女性':'男性')+'平均能活到约 '+Math.round(S.C.e0[S.sex])+' 岁（联合国，2023）。')];
   if(S.cn&&(S.edu==='college'||S.edu==='phd'))stats.push('你读了大学。中国高等教育毛入学率约 '+Math.round(DATA.he*100)+'%（2025）。');
   else if(S.cn&&S.age>=18)stats.push('你没有读大学。在中国，这一代年轻人里约 '+Math.round((1-DATA.he)*100)+'% 也没有读。');
   if(S.cn&&(S.partner||S.flags.divorced))stats.push('中国人平均在约 '+Math.round(DATA.marry)+' 岁第一次结婚（2020 年人口普查）。');
-  if(S.kids.length)stats.push(S.C.name+'平均每位女性一生生育约 '+S.C.tfr+' 个孩子（联合国，2023）。');
   lives.push({title:title,age:S.age,kw:kw,g:gl.g,l:gl.l,snap:snap,seed:S.seed,wish:S.wish,custom:!!S.custom,q:q,n:lives.length+1,place:S.placeName});persist();
   var mine=lives[lives.length-1];
   show('<div class="card out"><div class="age">落幕</div><h2>'+S.age+' 岁那年'+(['春天','夏天','秋天','冬天'][sub('end')()*4|0])+'，'+h(S.cause)+'让这段旅程停在了这里。</h2>'+
