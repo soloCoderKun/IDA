@@ -66,9 +66,12 @@ npm test                                  # unit tests (scoring, compare, i18n c
 npm run db:local && npx wrangler dev --env preview --port 8799 --var CANONICAL_ORIGIN:http://localhost:8799
 BASE=http://localhost:8799 node test/e2e/game.mjs   # interactive: self → 3 friends guess (1 joins the board) → report → cards
 BASE=http://localhost:8799 node test/e2e/flow.mjs   # classic flow
+# research opt-in (needs /stats, so start wrangler dev with an extra --var STATS_KEY:localtest):
+BASE=http://localhost:8799 STATS_KEY=localtest node test/e2e/research.mjs   # off by default → opt in → snapshot after unlock → opt out / delete removes it
 npm run fonts                             # after changing any copy (a unit test fails if a character is missing)
 npm run deploy:preview
 ```
+`test/e2e/research.mjs` reads `/stats`, so it only runs where `STATS_KEY` is set. Production has no `STATS_KEY`, so this test is for local dev only.
 Secret: `RL_SALT` (`openssl rand -hex 32 | npx wrangler secret put RL_SALT [--env preview]`).
 
 ## 正式部署 (production go-live) — only after the user approves
