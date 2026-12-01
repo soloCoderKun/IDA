@@ -10,7 +10,7 @@
     "e2e": "node test/e2e/run.mjs",
     "db:local": "wrangler d1 migrations apply friends-preview --local --env preview",
     "deploy:preview": "wrangler d1 migrations apply friends-preview --remote --env preview && wrangler deploy --env preview",
-    "deploy:production": "wrangler d1 migrations apply friends --remote && wrangler deploy",
+    "deploy:production": "wrangler d1 migrations apply friends-preview --remote && wrangler deploy",
     "stats:preview": "node scripts/stats.mjs --env preview",
     "stats": "node scripts/stats.mjs",
     "fonts": "node scripts/build-fonts.mjs"
