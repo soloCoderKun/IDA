@@ -220,7 +220,7 @@ await xp.click("[data-home]"); await xp.click('[data-go="collect"]');
 for (const t of xt) await addT(xp, t);
 await xp.click("#make-report"); await xp.waitForSelector("#modal:not([hidden])"); await xp.click("#post-note"); await xp.waitForTimeout(1200);
 const noteHint = await xp.locator("#modal-hint").innerText(); await xp.click("#close"); await closeAch(xp);
-await xp.reload(); await xp.waitForTimeout(400);
+await xp.waitForTimeout(500); await xp.reload(); await xp.waitForFunction(() => !document.getElementById("last").hidden, null, { timeout: 5000 }).catch(() => {});
 check(await xp.locator("#intro").isHidden(), "intro not replayed after it was seen (container Storage)");
 const persisted = (await xp.locator("#last").innerText()).includes("小林");
 const calls = await xp.evaluate(() => window.__calls);
