@@ -199,13 +199,13 @@ export const UI = {
     shareTexts: {
       game: {
         wechat: "帮我做个鉴定🕵️ 20 秒猜猜我会怎么选，看看你有多懂我（不用登录）👉 {url}",
-        xhs: "FBTI 说我是「{title}」……真的吗？🤔 朋友们来当探员，猜猜我会怎么选，答完能看到我们的默契度👉 {url} #FBTI #朋友眼中的我 #年度报告",
+        xhs: "FBTI 说我是「{title}」……真的吗？🤔 朋友们来当探员，猜猜我会怎么选，答完能看到我们的默契度。想玩的搜「FBTI 朋友调查局」～ #FBTI #朋友眼中的我 #年度报告",
         line: "能帮我做个 20 秒的小调查吗？猜猜我会怎么选，答完就能看到我们的默契度 😆 {url}",
         x: "FBTI 认定我是「{title}」。不服，请朋友来鉴定：20 秒猜猜我会怎么选 👇 {url}",
       },
       classic: {
         wechat: "帮个忙🙏 花 1 分钟匿名帮我做个人格鉴定：在你眼里，我是哪种人格？👉 {url}",
-        xhs: "自测是 {type}，可朋友眼中的我是什么样？🤔 求朋友们匿名帮我测一下～ {url} #FBTI #朋友眼中的我",
+        xhs: "自测是 {type}，可朋友眼中的我是什么样？🤔 求朋友们匿名帮我测一下～ 搜「FBTI 朋友调查局」就能玩 #FBTI #朋友眼中的我",
         line: "能帮我做个 1 分钟的匿名小测试吗？想知道在你眼里我是什么样的人 😊 {url}",
         x: "我自测是 {type}。在朋友眼里我会是什么？匿名帮我测一下（1 分钟）👇 {url}",
       },
@@ -407,13 +407,13 @@ export const UI = {
     shareTexts: {
       game: {
         wechat: "鑑定お願い🕵️ 20秒で私の選択を予想して、どれくらい私をわかってるか確かめてみて（登録不要）👉 {url}",
-        xhs: "FBTIによると私は「{title}」…ほんと？🤔 友だちのみなさん、調査員になって私の選択を予想してください。相性度もわかります👉 {url} #FBTI",
+        xhs: "FBTIによると私は「{title}」…ほんと？🤔 友だちのみなさん、調査員になって私の選択を予想してください。相性度もわかります。「FBTI」で検索してね #FBTI",
         line: "20秒の調査に協力してくれない？私がどれを選ぶか予想すると、相性度がわかるよ😆 {url}",
         x: "FBTIに「{title}」と認定された。異議あり。友だちに鑑定してもらいます：20秒で私の選択を予想して👇 {url}",
       },
       classic: {
         wechat: "お願い🙏 1分で終わるから、匿名で私の性格を鑑定してくれない？あなたから見た私はどのタイプ？ {url}",
-        xhs: "自己診断は {type}。でも友だちから見た私は…？🤔 匿名で診断してもらえたらうれしいです！ {url} #FBTI",
+        xhs: "自己診断は {type}。でも友だちから見た私は…？🤔 匿名で診断してもらえたらうれしいです！「FBTI」で検索してね #FBTI",
         line: "ちょっとお願い！1分の匿名診断で、あなたから見た私がどんな人か教えてほしいな😊 {url}",
         x: "自己診断では {type}。友だちから見た私はどのタイプ？匿名・1分で診断できます👇 {url}",
       },
@@ -614,13 +614,13 @@ export const UI = {
     shareTexts: {
       game: {
         wechat: "Settle this for me 🕵️ Guess my picks in 20 seconds and see how well you know me (no sign-up) 👉 {url}",
-        xhs: "FBTI says I'm “{title}”… really? 🤔 Friends, be my agents: guess what I'd pick and see our match 👉 {url} #FBTI",
+        xhs: "FBTI says I'm “{title}”… really? 🤔 Friends, be my agents: guess what I'd pick and see our match. Search “FBTI” to play #FBTI",
         line: "Could you do a quick 20-second investigation? Guess what I'd pick and see how well we match 😆 {url}",
         x: "FBTI certified me as “{title}”. I object. Friends, guess my picks in 20 sec 👇 {url}",
       },
       classic: {
         wechat: "Quick favor 🙏 Could you take 1 minute to rate my personality anonymously? Which type am I through your eyes? {url}",
-        xhs: "I tested as {type}… but what do my friends see? 🤔 Rate me anonymously: {url} #FBTI",
+        xhs: "I tested as {type}… but what do my friends see? 🤔 Search “FBTI” and rate me anonymously #FBTI",
         line: "Hey! Could you do a quick 1-minute anonymous quiz about me? I'm curious how you see me 😊 {url}",
         x: "I think I'm {type}. What do my friends think? Rate me anonymously (1 min) 👇 {url}",
       },
