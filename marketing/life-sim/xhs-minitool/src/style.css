@@ -133,3 +133,10 @@ h1,h2{font-family:RJPixel,sans-serif;font-weight:400;font-size:24px;line-height:
 .btn>span.px,.pc{font-family:RJPixel,sans-serif;font-size:12px}
 .topr{display:flex;align-items:center}
 .mus{font:12px RJPixel,sans-serif;margin-left:8px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);padding:4px 8px;min-height:32px;cursor:pointer}
+/* 顶部避让：小红书容器顶部有状态栏和宿主按钮（胶囊「更多 / 关闭」或返回、作者、分享按钮）。
+   默认留出安全区 + 52px；拿到 getWindowInfo（9.49+）后由 app.js 按实际按钮位置改写 --top。 */
+.wrap{padding-top:52px;padding-top:calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 52px)}
+.wrap.measured{padding-top:var(--top)}
+.wrap{padding-bottom:40px;padding-bottom:calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 40px)}
+.top{min-height:36px}
+.src{margin:-4px 0 8px;color:var(--sea)}

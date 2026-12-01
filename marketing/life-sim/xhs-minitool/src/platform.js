@@ -78,6 +78,13 @@
         });
       });
     },
+    // → Promise<info | null>：窗口尺寸、安全区、顶部按钮位置（9.49+；胶囊矩形 9.55+）
+    windowInfo: function () {
+      return tool(9490, ["getWindowInfo"]).then(function (mt) {
+        if (!mt) return null;
+        return call(mt, "getWindowInfo").then(function (r) { return r || null; }, function () { return null; });
+      });
+    },
     canComment: function () { return tool(9490, ["interactionOpenApi"]).then(function (mt) { return !!mt; }); },
     // o: { content, dataUrl? } → Promise<"ok" | "unsupported" | "fail">。调用后容器会关闭小工具，再拉起评论区。
     comment: function (o) {

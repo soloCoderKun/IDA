@@ -465,6 +465,8 @@ var EV=[
    {l:'留在老房子',f:function(){S.friends+=6}}]}}
 ];
 
+var SRC={'录取':'数据：中国高等教育毛入学率约 61%（教育部，2025）','火车站':'数据：中国常住人口城镇化率约 68%（国家统计局，2025）','公交站':'数据：中国人平均初婚年龄约 28.7 岁（第七次全国人口普查）','退休':'数据：中国人均预期寿命约 79 岁（国家卫健委，2025）','体检':'数据：中国人均预期寿命约 79 岁（国家卫健委，2025）'};
+EV.forEach(function(e){var s=String(e.t);for(var k in SRC)if(s.indexOf(k)>=0){e.src=SRC[k];break}});
 var LMMAP={'录取':'school','分数':'school','补习班':'school','学生':'school','书画班':'school','火车站':'station','房东':'home','凌晨三点':'home','福利院':'home','搬去一起住':'home','小孙子':'home','老房子':'home','领导':'office','项目':'office','体检':'clinic','住院':'clinic','医院':'clinic','复查':'clinic','夜班':'clinic','膝盖':'clinic','搬到别的城市':'factory','厂里':'factory','新机器':'factory','公交站':'cafe','小馆子':'cafe','连锁店':'cafe','退休':'home'};
 EV.forEach(function(e){var s=String(e.t);for(var k in LMMAP)if(s.indexOf(k)>=0){e.lm=LMMAP[k];break}});
 function KIDOPTS(again){return[
@@ -614,7 +616,7 @@ function renderChips(){
 function ask(e){
   S.paused=true;fast=false;S.lm=e.lm||null;drawLife();renderChips();
   var text=e.t(),opts=typeof e.o==='function'?e.o():e.o,box=document.getElementById('ask');
-  box.innerHTML='<div class="askc"><p style="font-size:17px">'+h(text)+'</p>'+opts.map(function(o,j){return'<button class="btn" data-o="'+j+'">'+h(o.l)+(o.c?'<span class="cost">'+h(o.c)+'</span>':'')+'</button>'}).join('')+'</div>';
+  box.innerHTML='<div class="askc"><p style="font-size:17px">'+h(text)+'</p>'+(e.src&&S.cn?'<p class="tiny src">'+h(e.src)+'</p>':'')+opts.map(function(o,j){return'<button class="btn" data-o="'+j+'">'+h(o.l)+(o.c?'<span class="cost">'+h(o.c)+'</span>':'')+'</button>'}).join('')+'</div>';
   var hw=document.getElementById('hudw');if(hw)hw.innerHTML=hud();
   [].forEach.call(box.querySelectorAll('[data-o]'),function(b){b.addEventListener('click',function(){var o=opts[+b.getAttribute('data-o')];S.path_.push(+b.getAttribute('data-o'));var res=o.f();fix();drawLife();if(hw)hw.innerHTML=hud();
     addLog(o.l,true,'pick');box.innerHTML='<div class="askc res">'+h(typeof res==='string'?res:'你选择了：'+o.l)+'<span class="tiny">日子继续往前走……</span></div>';
@@ -838,5 +840,9 @@ var MUS=window.RJ_MUSIC||{set:function(){},toggle:function(){return false},isOn:
 function musLabel(){var b=document.getElementById('mus');if(b)b.textContent=MUS.isOn()?'音乐 开':'音乐 关'}
 var mb=document.getElementById('mus');if(mb)mb.addEventListener('click',function(e){e.stopPropagation();MUS.toggle();musLabel()});musLabel();
 hub();restore();
+/* 顶部避让：内容从系统安全区和可见宿主按钮（胶囊或返回 / 作者 / 分享）的下方开始 */
+if(RJ.windowInfo)RJ.windowInfo().then(function(info){if(!info||!info.safeArea)return;var mb=info.menuButtons||{};function ok(r){return r&&r.width>0&&r.height>0}
+  var rects=ok(mb.capsule)?[mb.capsule]:[mb.back,mb.me,mb.share].filter(ok);var top=rects.reduce(function(m,r){return Math.max(m,r.bottom)},info.safeArea.top||0);
+  var w=document.querySelector('.wrap');if(w&&top>=0){w.style.setProperty('--top',Math.round(top+10)+'px');w.className+=' measured'}});
 try{if(document.fonts&&document.fonts.load){document.fonts.load('12px RJPixel');document.fonts.load('12px Silkscreen')}}catch(e){}
 }
