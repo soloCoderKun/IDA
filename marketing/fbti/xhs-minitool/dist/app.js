@@ -331,6 +331,13 @@
     card = B
       ? { lead: "朋友眼中的 " + p.name, title: label("B", frType)[0], type: frType, roast: "自评：" + label("B", selfType)[0] + "（" + selfType + "）\n差异指数 " + filter + "% · " + ft.t[0] + "\n朋友平均吻合度 " + am + "%", hook: h ? "🏅 隐藏称号「" + h[0] + "」" : "基于 " + n + " 位朋友的评价", code: null }
       : { lead: "朋友认证 " + p.name + " 是", title: "「" + D.titles[frType][0] + "」", type: frType, roast: "我以为自己是「" + D.titles[selfType][0] + "」\n自我滤镜厚度 " + filter + "% · " + ft.t[0] + "\n默契王：" + best.name + " " + best.m + "%", hook: h ? "🏅 隐藏称号「" + h[0] + "」" : "基于 " + n + " 份朋友证词", code: null };
+    // Extra pictures for a note (postNote takes 1–18 images): how I see myself, plus the hidden title if any.
+    card.extras = [{ lead: p.name + (B ? " 的自评类型" : " 自认是"), title: named(p.mode, selfType), type: selfType, roast: label(p.mode, selfType)[1], hook: selfType === frType ? "朋友也这么觉得！" : "可朋友眼中的我是另一个样子……", code: null }];
+    if (h) card.extras.push({ lead: "隐藏称号解锁 · " + p.name, title: "「" + h[0] + "」", type: null, roast: h[1], hook: "基于 " + n + " 份朋友证词", code: null });
+    card.note = (B ? "朋友眼中的我是「" + label("B", frType)[0] + "」（" + frType + "），我的自评是「" + label("B", selfType)[0] + "」（" + selfType + "）。差异指数 " + filter + "%。"
+      : "朋友认证我是「" + D.titles[frType][0] + "」，可我一直以为自己是「" + D.titles[selfType][0] + "」😂 自我滤镜厚度 " + filter + "%（" + ft.t[0] + "）。") +
+      "\n" + n + " 位朋友交了证词，" + (B ? "平均吻合度 " : "默契王是 " + best.name + "，平均默契度 ") + am + "%。" + (h ? "\n还解锁了隐藏称号「" + h[0] + "」！" : "") +
+      "\n你在朋友眼里又是什么样？打开笔记里的小工具测一测～";
   }
   $("t-go").addEventListener("click", function () {
     var err = $("t-err");
@@ -464,10 +471,15 @@
   });
   $("post-note").addEventListener("click", function () {
     if (!shown) return;
-    var k = shown.card, text = "我的 FBTI 结果🕵️ " + k.lead + " " + k.title + "\n你们觉得准吗？" + (k.code ? "\n我的暗号：" + k.code + "\n打开笔记里的小工具，用暗号来" + (k.code.indexOf("FBTI-B") === 0 ? "评评我" : "猜猜我") + "～" : "") + "\n#FBTI #朋友眼中的我 #人格测试";
-    P.postNote({ title: "FBTI 朋友调查局", content: text, dataUrl: shown.dataUrl }).then(function (r) {
-      if (r !== "ok") $("modal-hint").textContent = r === "unsupported" ? "当前环境不能直接发笔记，可以截图后去发布。" : "没能打开发布页，可以截图后去发布。";
-    });
+    var k = shown.card;
+    var text = (k.note || "我的 FBTI 结果🕵️ " + k.lead + " " + k.title + "\n你们觉得准吗？") + (k.code ? "\n我的暗号：" + k.code + "\n打开笔记里的小工具，用暗号来" + (k.code.indexOf("FBTI-B") === 0 ? "评评我" : "猜猜我") + "～" : "") + "\n#FBTI #朋友眼中的我 #人格测试";
+    var extras = (k.extras || []).slice(0, 17);
+    $("modal-hint").textContent = extras.length ? "正在准备 " + (extras.length + 1) + " 张图…" : "正在打开发布页…";
+    extras.reduce(function (pr, x) { return pr.then(function (urls) { return renderCard(x).then(function (u) { return urls.concat(u); }); }); }, Promise.resolve([shown.dataUrl]))
+      .then(function (urls) { return P.postNote({ title: "FBTI 朋友调查局", content: text, dataUrls: urls }); })
+      .then(function (r) {
+        $("modal-hint").textContent = r === "ok" ? "已打开发布页，编辑后就能发布" : r === "unsupported" ? "当前环境不能直接发笔记，可以截图后去发布。" : "没能打开发布页，可以截图后去发布。";
+      });
   });
   $("close").addEventListener("click", function () { $("modal").hidden = true; if (achQueue.length) nextAch(); });
   $("modal").addEventListener("click", function (e) { if (e.target.id === "modal") $("modal").hidden = true; });

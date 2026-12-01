@@ -201,7 +201,7 @@ const stub = () => {
     setStorage: async ({ key, data }) => { rec("setStorage", key); sessionStorage.setItem("xhs:" + key, data); return { errMsg: "setStorage:ok" }; },
     writeTempFile: async ({ data }) => { rec("writeTempFile", data.slice(0, 22)); return { errMsg: "writeTempFile:ok", filePath: "xhsfile://tmp/1.png" }; },
     saveImageToPhotosAlbum: async (a) => { rec("saveImageToPhotosAlbum", a); return { errMsg: "saveImageToPhotosAlbum:ok" }; },
-    postNote: async (a) => { rec("postNote", { title: a.title, content: a.content, url: a.mediaInfo.image_resources[0].url }); return { errMsg: "postNote:ok" }; },
+    postNote: async (a) => { rec("postNote", { title: a.title, content: a.content, n: a.mediaInfo.image_resources.length, url: a.mediaInfo.image_resources[0].url }); return { errMsg: "postNote:ok" }; },
     interactionOpenApi: async (a) => { rec("interactionOpenApi", a); return { routed: true }; },
   } };
 };
@@ -214,6 +214,12 @@ await xp.click('[data-comment="profile"]'); await xp.waitForTimeout(800);
 await xp.click("#make-card"); await xp.waitForSelector("#modal:not([hidden])"); await xp.click("#save-img"); await xp.waitForTimeout(300);
 const saveHint = await xp.locator("#modal-hint").innerText();
 await xp.click("#post-note"); await xp.waitForTimeout(300); await xp.click("#close");
+// Report note with several pictures: two friends' testimonies made in-page, then 发笔记 from the report card
+const xt = await xp.evaluate(() => { const K = window.FBTI_CODES, p = K.readProfile(document.getElementById("r-code").textContent); return [[2, 3, 0, 3, 0, 2, 3, 1], [2, 3, 0, 3, 0, 2, 3, 0]].map((a, i) => K.makeTestimony(p, a, ["阿杰", "Momo"][i])); });
+await xp.click("[data-home]"); await xp.click('[data-go="collect"]');
+for (const t of xt) await addT(xp, t);
+await xp.click("#make-report"); await xp.waitForSelector("#modal:not([hidden])"); await xp.click("#post-note"); await xp.waitForTimeout(1200);
+const noteHint = await xp.locator("#modal-hint").innerText(); await xp.click("#close"); await closeAch(xp);
 await xp.reload(); await xp.waitForTimeout(400);
 check(await xp.locator("#intro").isHidden(), "intro not replayed after it was seen (container Storage)");
 const persisted = (await xp.locator("#last").innerText()).includes("小林");
@@ -224,6 +230,11 @@ check(names.includes("setStorage"), "Storage used"); check(persisted, "Storage p
 check(comment && comment[1].payload.action === "post_comment" && comment[1].payload.content.includes(xCode) && comment[1].payload.media_bean[0].cover_image_url === "xhsfile://tmp/1.png", "comment carries the code and the card image");
 check(names.includes("saveImageToPhotosAlbum") && /已保存/.test(saveHint), "save to album");
 check(names.includes("postNote"), "post note");
+const notes = calls.filter((c) => c[0] === "postNote").map((c) => c[1]);
+const reportNote = notes[notes.length - 1];
+check(reportNote && reportNote.n >= 2 && reportNote.n <= 18 && reportNote.title.length <= 20 && reportNote.content.length <= 1000 && /朋友认证我是/.test(reportNote.content), "report note carries 2–18 pictures and a summary");
+console.log("notes:", notes.map((n) => n.n + " 张图 · 标题 " + n.title.length + " 字 · 正文 " + n.content.length + " 字").join(" | "), "|", noteHint);
+console.log("report note text:", reportNote && reportNote.content.replace(/\n/g, " / "));
 check(viewerSame, "third phone report"); check(/标准版/.test(mixErr), "mode mix message"); check(/证词码对不上/.test(crossErr), "cross-profile message");
 check(/档案暗号/.test(kindErr) && /证词码/.test(pKind), "wrong-box messages"); check(fallbackSel.startsWith("FBTI-B-"), "comment fallback selects the code");
 

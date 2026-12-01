@@ -1,4 +1,4 @@
-// Build the FBTI offline mini tool (Xiaohongshu 小工具) into dist/ and fbti-minitool-v3.3.zip.
+// Build the FBTI offline mini tool (Xiaohongshu 小工具) into dist/ and fbti-minitool-v3.4.zip.
 // Local only: nothing is uploaded. Needs services/friends deps (@fontsource) and `pip install fonttools brotli`.
 // Usage: node marketing/fbti/xhs-minitool/build.mjs
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, readdirSync, statSync } from "node:fs";
@@ -193,7 +193,7 @@ if (!/width=device-width, initial-scale=1\.0[^"]*viewport-fit=cover/.test(html))
 for (const m of html.matchAll(/(?:src|href)="([^"]+)"/g)) if (!files.some(([r]) => "./" + r === m[1] || r === m[1])) problems.push(`index.html references a missing file: ${m[1]}`);
 
 // 5) Zip (forward-slash entry names) with Python's zipfile
-const zipPath = join(here, "fbti-minitool-v3.3.zip");
+const zipPath = join(here, "fbti-minitool-v3.4.zip");
 rmSync(zipPath, { force: true });
 execFileSync("python3", ["-c", `
 import os, sys, zipfile

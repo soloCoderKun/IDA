@@ -43,7 +43,7 @@
 
 ## 文件
 
-- `fbti-minitool-v3.3.zip`：上传用的包（入口 `index.html` 在根目录）。
+- `fbti-minitool-v3.4.zip`：上传用的包（入口 `index.html` 在根目录）。
 - `src/`：源码。`codes.js`（暗号和证词码）、`score.js`（计分）、`platform.js`（容器接口封装：Storage、评论区、相册、发笔记，每次都先检查方法和客户端版本）、`app.js`。`dist/` 是构建结果。
 - `build.mjs`：从 `services/friends/src` 生成题库和文案；计分一致性（互动版、标准版各 2000 组随机答案）；两个版本的暗号各 3000 次往返、输错、配错、随机伪造、改版本字母、混用版本的测试；把 Noto Sans SC 子集化到用到的字；
   按官方规范检查（文件类型、单一 index.html、禁用 Web API 和浏览器存储、内联脚本 / 行内事件、外部引用、ES2017 语法、Chrome 61 CSS、包体大小）；打包 ZIP（路径用正斜杠，`index.html` 在根）。
@@ -55,7 +55,7 @@ cd services/friends && npm install && pip install fonttools brotli   # 字体依
 node marketing/fbti/xhs-minitool/build.mjs
 node marketing/fbti/xhs-minitool/test.mjs [截图目录]
 python3 <minitool-zip-builder>/scripts/audit_artifact.py marketing/fbti/xhs-minitool/dist      # 官方审计脚本
-python3 <minitool-zip-builder>/scripts/audit_artifact.py marketing/fbti/xhs-minitool/fbti-minitool-v3.3.zip
+python3 <minitool-zip-builder>/scripts/audit_artifact.py marketing/fbti/xhs-minitool/fbti-minitool-v3.4.zip
 ```
 
 上传：小红书创作者服务中心 → 小工具上传页（由账号本人操作）。上传后请依次在**创服平台模拟器**、**Android 真机扫码**、**iOS 真机扫码**验证同一个包。

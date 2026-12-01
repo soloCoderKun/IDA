@@ -72,12 +72,13 @@
         });
       });
     },
-    /** o: { title, content, dataUrl } → Promise<"ok" | "unsupported" | "fail"> */
+    /** o: { title, content, dataUrls: [1–18 data URLs] } → Promise<"ok" | "unsupported" | "fail"> (user-triggered; the user edits and publishes) */
     postNote: function (o) {
       return tool(0, ["postNote"]).then(function (mt) {
         if (!mt) return "unsupported";
-        return localImage(o.dataUrl).then(function (path) {
-          return call(mt, "postNote", { title: o.title.slice(0, 20), content: o.content.slice(0, 1000), pageType: "photo_publish", mediaInfo: { image_resources: [{ url: path }] } })
+        var urls = (o.dataUrls || [o.dataUrl]).slice(0, 18);
+        return urls.reduce(function (pr, u) { return pr.then(function (paths) { return localImage(u).then(function (p) { return paths.concat(p); }); }); }, Promise.resolve([])).then(function (paths) {
+          return call(mt, "postNote", { title: o.title.slice(0, 20), content: o.content.slice(0, 1000), pageType: "photo_publish", mediaInfo: { image_resources: paths.map(function (p) { return { url: p }; }) } })
             .then(function () { return "ok"; }, function () { return "fail"; });
         });
       });
