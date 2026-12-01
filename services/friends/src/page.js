@@ -198,6 +198,7 @@ export function renderMe(ctx, { profile, cmp, board, avgMatch, hidden, inviteBas
   const verdict = `<section class="card file"><p class="kicker">${esc(BRAND[l].report)} · ${t.fileNo} ${esc(profile.id)}</p>
 <p class="small muted" style="margin:6px 0 2px">${esc(name)} · ${t.selfVerdict}</p>
 <h1 class="bigtitle">${esc(q(myTitle, l))}</h1><p class="typecode">${profile.type}</p><p class="roast">${esc(myRoast)}</p>
+<p class="tiny" style="margin:-8px 0 14px"><a class="muted" href="mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("FBTI title feedback: " + profile.type)}">${t.titleFeedback}</a></p>
 ${game ? `<button type="button" class="btn grad block" data-card="a">${t.makeCardA}</button>` : ""}</section>`;
 
   const invite = `<section class="card" id="invite"><h2>${t.inviteTitle}</h2><p class="small">${t.inviteBody}</p>
