@@ -2,7 +2,7 @@
 // Routes:
 //   /                       → redirect to /zh | /ja | /en (cookie, then Accept-Language)
 //   /{lang}                 home            /{lang}/game | /{lang}/classic   self test (GET form, POST create)
-//   /me/{ownerKey}          private owner page (+ POST /email, /delete)
+//   /me/{ownerKey}          private owner page (+ POST /email, /research, /delete)
 //   /f/{id}                 friend rates / guesses (GET form, POST submit), /f/{id}/thanks, POST /f/{id}/name (opt-in board)
 //   /{lang}/research|privacy|terms, /stats (needs STATS_KEY), /api/ev (usage beacons)
 //   /app.js /style.css /fonts.css /fonts/* /og/{lang}.jpg /favicon.svg /robots.txt /sitemap.xml /healthz
@@ -149,12 +149,15 @@ async function ownerPage(request, env, ctx, key, sub) {
   if (!row) return html(env, renderMessage(c, { title: UI[lang].err.gone }), { status: 404, extra: noRef });
 
   if (request.method === "POST") {
-    if (!sameOrigin(request)) return new Response("Forbidden", { status: 403 });
+    // This page sends "Referrer-Policy: no-referrer", so browsers post its forms with "Origin: null".
+    // The secret key in the URL already authorises the owner, so a null origin is accepted here.
+    if (!sameOrigin(request) && request.headers.get("origin") !== "null") return new Response("Forbidden", { status: 403 });
     let form;
     try { form = await request.formData(); } catch { form = new FormData(); }
     if (sub === "delete") {
       await env.DB.batch([
         env.DB.prepare("DELETE FROM ratings WHERE profile_id = ?").bind(row.id),
+        env.DB.prepare("DELETE FROM research WHERE profile_id = ?").bind(row.id),
         env.DB.prepare("DELETE FROM profiles WHERE id = ?").bind(row.id),
       ]);
       return html(env, renderMessage(c, { title: UI[lang].deleted }), { cookies: [setCookie(COOKIE.owner, "", 0)], extra: noRef });
@@ -167,6 +170,14 @@ async function ownerPage(request, env, ctx, key, sub) {
       if (email && !valid) return redirect(`/me/${key}`);
       await env.DB.prepare("UPDATE profiles SET email = ? WHERE id = ?").bind(email || null, row.id).run();
       return redirect(`/me/${key}${email ? "?saved=1" : ""}`);
+    }
+    if (sub === "research") {
+      // Opt-in only. Turning it off deletes the snapshot right away.
+      const on = form.get("research") === "1" ? 1 : 0;
+      const stmts = [env.DB.prepare("UPDATE profiles SET research_ok = ? WHERE id = ?").bind(on, row.id)];
+      if (!on) stmts.push(env.DB.prepare("DELETE FROM research WHERE profile_id = ?").bind(row.id));
+      await env.DB.batch(stmts);
+      return redirect(`/me/${key}${on ? "?research=1" : ""}`);
     }
     return new Response("Not found", { status: 404 });
   }
@@ -182,15 +193,26 @@ async function ownerPage(request, env, ctx, key, sub) {
     if (matches.length) avgMatch = Math.round(matches.reduce((a, b) => a + b, 0) / matches.length);
     board = results.filter((r) => r.public_name && r.match != null).map((r) => ({ name: r.public_name, match: r.match })).sort((a, b) => b.match - a.match).slice(0, 10);
     hidden = hiddenTitle({ n: results.length, min: HIDDEN_MIN, filter: cmp.filter, raterTypes: cmp.raterTypes });
+    if (profile.research_ok) ctx.waitUntil(saveResearch(env, profile, cmp, avgMatch).catch(() => {}));
   }
   ctx.waitUntil(env.DB.prepare("UPDATE profiles SET last_seen = datetime('now') WHERE id = ?").bind(row.id).run().catch(() => {}));
   const origin = publicOrigin(env, request);
   const inviteBase = `${origin}/f/${row.id}`;
   c.homeQr = qrMatrix(`${origin}/${lang}?ch=card`);
-  const body = renderMe(c, { profile, cmp, board, avgMatch, hidden, inviteBase, ownerUrl: `${origin}/me/${key}`, qr: qrMatrix(`${inviteBase}?ch=qr`), isNew: url.searchParams.has("new"), emailSaved: url.searchParams.has("saved") });
+  const body = renderMe(c, { profile, cmp, board, avgMatch, hidden, inviteBase, ownerUrl: `${origin}/me/${key}`, qr: qrMatrix(`${inviteBase}?ch=qr`), isNew: url.searchParams.has("new"), emailSaved: url.searchParams.has("saved"), researchSaved: url.searchParams.has("research") });
   const cookies = [setCookie(COOKIE.owner, key)];
   if (LANGS.includes(qLang)) cookies.push(setCookie(COOKIE.lang, qLang, 31536000, false));
   return html(env, body, { cookies, extra: noRef });
+}
+
+/** De-identified snapshot of an unlocked report, only for owners who opted in (see PRIVACY "research"). */
+function saveResearch(env, profile, cmp, avgMatch) {
+  const friends = Object.fromEntries(cmp.dims.map((d) => [d.id, d.friends]));
+  return env.DB.prepare(`INSERT INTO research (profile_id, updated, mode, lang, n, self_type, friend_type, filter, avg_match, self_pct, friends_pct)
+    VALUES (?, date('now'), ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(profile_id) DO UPDATE SET updated = excluded.updated, mode = excluded.mode, lang = excluded.lang, n = excluded.n, self_type = excluded.self_type,
+      friend_type = excluded.friend_type, filter = excluded.filter, avg_match = excluded.avg_match, self_pct = excluded.self_pct, friends_pct = excluded.friends_pct`)
+    .bind(profile.id, profile.mode || "classic", profile.lang || "zh", cmp.n, profile.type, cmp.friendType, cmp.filter, avgMatch, JSON.stringify(profile.pct), JSON.stringify(friends)).run();
 }
 
 async function isOwner(request, row) {
@@ -298,6 +320,9 @@ async function stats(request, env) {
       (SELECT ROUND(AVG(match)) FROM ratings WHERE match IS NOT NULL) AS avg_match,
       (SELECT COUNT(*) FROM ratings WHERE public_name IS NOT NULL) AS board,
       (SELECT COUNT(*) FROM profiles WHERE email IS NOT NULL) AS emails,
+      (SELECT COUNT(*) FROM profiles WHERE research_ok = 1) AS research_ok,
+      (SELECT COUNT(*) FROM research) AS research_rows,
+      (SELECT ROUND(AVG(filter)) FROM research) AS research_filter,
       (SELECT COUNT(*) FROM profiles WHERE ref IS NOT NULL) AS converted`).first();
   return html(env, renderStats(makeCtx(env, request, "en"), { rows, totals: t }), { extra: { "referrer-policy": "no-referrer" } });
 }
@@ -350,7 +375,7 @@ export default {
       if (path === "/") return redirect(`/${negotiate(request)}`, [], 302);
 
       let m;
-      if ((m = /^\/me\/([^/]+)(?:\/(email|delete))?$/.exec(path))) return ownerPage(request, env, ctx, m[1], m[2]);
+      if ((m = /^\/me\/([^/]+)(?:\/(email|research|delete))?$/.exec(path))) return ownerPage(request, env, ctx, m[1], m[2]);
       if ((m = /^\/f\/([^/]+)(?:\/(thanks|name))?$/.exec(path))) return ratePage(request, env, ctx, m[1], m[2]);
 
       if ((m = /^\/(zh|ja|en)\/start$/.exec(path))) return redirect(`/${m[1]}/game${url.search}`, [], 301);
