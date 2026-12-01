@@ -143,6 +143,12 @@ h1,h2{font-family:RJPixel,sans-serif;font-weight:400;font-size:24px;line-height:
 .dm.wd{grid-template-columns:5.6em minmax(0,1fr)}
 .dm.wd span{font-family:RJPixel,sans-serif;font-size:12px;text-align:left}
 .src{margin:-4px 0 8px;color:var(--sea)}
+/* 顶部避让：小红书容器顶部有状态栏和宿主按钮（胶囊「更多 / 关闭」或返回、作者、分享按钮）。
+   默认留出安全区 + 52px；拿到 getWindowInfo（9.49+）后由 app.js 按实际按钮位置改写 --top。 */
+.wrap{padding-top:52px;padding-top:calc(var(--safe-area-inset-top, env(safe-area-inset-top, 0px)) + 52px)}
+.wrap.measured{padding-top:var(--top)}
+.wrap{padding-bottom:40px;padding-bottom:calc(var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + 40px)}
+.top{min-height:36px}
 </style>
 
 <div class="wrap">
@@ -1027,6 +1033,10 @@ var MUS=window.RJ_MUSIC||{set:function(){},toggle:function(){return false},isOn:
 function musLabel(){var b=document.getElementById('mus');if(b)b.textContent=MUS.isOn()?'音乐 开':'音乐 关'}
 var mb=document.getElementById('mus');if(mb)mb.addEventListener('click',function(e){e.stopPropagation();MUS.toggle();musLabel()});musLabel();
 hub();restore();
+/* 顶部避让：内容从系统安全区和可见宿主按钮（胶囊或返回 / 作者 / 分享）的下方开始 */
+if(RJ.windowInfo)RJ.windowInfo().then(function(info){if(!info||!info.safeArea)return;var mb=info.menuButtons||{};function ok(r){return r&&r.width>0&&r.height>0}
+  var rects=ok(mb.capsule)?[mb.capsule]:[mb.back,mb.me,mb.share].filter(ok);var top=rects.reduce(function(m,r){return Math.max(m,r.bottom)},info.safeArea.top||0);
+  var w=document.querySelector('.wrap');if(w&&top>=0){w.style.setProperty('--top',Math.round(top+10)+'px');w.className+=' measured'}});
 try{if(document.fonts&&document.fonts.load){document.fonts.load('12px RJPixel');document.fonts.load('12px Silkscreen')}}catch(e){}
 }
 </script>

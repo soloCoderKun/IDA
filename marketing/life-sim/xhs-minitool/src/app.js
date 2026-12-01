@@ -769,5 +769,9 @@ var MUS=window.RJ_MUSIC||{set:function(){},toggle:function(){return false},isOn:
 function musLabel(){var b=document.getElementById('mus');if(b)b.textContent=MUS.isOn()?'音乐 开':'音乐 关'}
 var mb=document.getElementById('mus');if(mb)mb.addEventListener('click',function(e){e.stopPropagation();MUS.toggle();musLabel()});musLabel();
 hub();restore();
+/* 顶部避让：内容从系统安全区和可见宿主按钮（胶囊或返回 / 作者 / 分享）的下方开始 */
+if(RJ.windowInfo)RJ.windowInfo().then(function(info){if(!info||!info.safeArea)return;var mb=info.menuButtons||{};function ok(r){return r&&r.width>0&&r.height>0}
+  var rects=ok(mb.capsule)?[mb.capsule]:[mb.back,mb.me,mb.share].filter(ok);var top=rects.reduce(function(m,r){return Math.max(m,r.bottom)},info.safeArea.top||0);
+  var w=document.querySelector('.wrap');if(w&&top>=0){w.style.setProperty('--top',Math.round(top+10)+'px');w.className+=' measured'}});
 try{if(document.fonts&&document.fonts.load){document.fonts.load('12px RJPixel');document.fonts.load('12px Silkscreen')}}catch(e){}
 }

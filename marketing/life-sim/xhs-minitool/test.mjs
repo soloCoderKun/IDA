@@ -26,11 +26,12 @@ async function phone(browser, withStub) {
       if (name === "getStorage") { if (!(arg.key in store)) throw { errMsg: "getStorage:fail" }; return { errMsg: "getStorage:ok", data: store[arg.key] }; }
       if (name === "writeTempFile") return { filePath: "/tmp/x.png" };
       if (name === "interactionOpenApi") return { routed: true };
+      if (name === "getWindowInfo") return { errMsg: "getWindowInfo:ok", windowWidth: 390, windowHeight: 844, statusBarHeight: 44, safeArea: { left: 0, top: 44, right: 390, bottom: 810, width: 390, height: 766 }, menuButtons: { capsule: { left: 296, top: 50, right: 382, bottom: 82, width: 86, height: 32 }, back: null, me: null, share: null } };
       return { errMsg: name + ":ok" };
     });
     await p.addInitScript(() => {
       const m = {};
-      ["getStorage", "setStorage", "writeTempFile", "saveImageToPhotosAlbum", "postNote", "interactionOpenApi"].forEach((n) => (m[n] = (a) => window.__stub(n, a)));
+      ["getStorage", "setStorage", "writeTempFile", "saveImageToPhotosAlbum", "postNote", "interactionOpenApi", "getWindowInfo"].forEach((n) => (m[n] = (a) => window.__stub(n, a)));
       window.xhs = { launchOptions: { miniToolEnv: { buildVersion: 9550001 } }, miniTool: m };
     });
   }
@@ -57,6 +58,10 @@ const browser = await chromium.launch();
 const a = await phone(browser, true);
 await a.click("#rand");
 const birthA = await a.textContent("h2");
+const padTop = await a.evaluate(() => getComputedStyle(document.querySelector(".wrap")).paddingTop);
+if (padTop !== "92px") problems.push("顶部没有避让胶囊（padding-top = " + padTop + "）");
+const markBox = await a.evaluate(() => document.querySelector(".top").getBoundingClientRect().top);
+if (markBox < 82) problems.push("标题仍在胶囊区域内（top = " + markBox + "）");
 const codeA = await live(a, "a");
 await a.waitForTimeout(500);
 if (shots) await a.screenshot({ path: path.join(shots, "end.png"), fullPage: true });
