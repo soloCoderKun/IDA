@@ -1,0 +1,18 @@
+{
+  "name": "period-guide",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "经期用品科普互动小游戏（纯静态，Cloudflare Workers Static Assets）",
+  "scripts": {
+    "dev": "wrangler dev --env preview --port 8790",
+    "test": "node --test test/*.test.mjs",
+    "fonts": "node scripts/build-fonts.mjs",
+    "deploy:preview": "wrangler deploy --env preview"
+  },
+  "engines": { "node": ">=22" },
+  "devDependencies": {
+    "@fontsource/noto-sans-sc": "^5.3.1",
+    "wrangler": "^4.169.1"
+  }
+}

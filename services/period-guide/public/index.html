@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>经期小百科 · 装备研究所</title>
+<meta name="description" content="卫生巾、棉条、月经杯怎么选、怎么用、多久换？几个小游戏把经期装备研究明白。有依据的健康科普，不替代医生建议。">
+<meta name="theme-color" content="#fff8f3">
+<meta property="og:title" content="经期小百科 · 装备研究所">
+<meta property="og:description" content="卫生巾、棉条、月经杯怎么选、怎么用、多久换？几个小游戏把经期装备研究明白。">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-pad" viewBox="0 0 64 64"><path d="M32 6c7 0 11 5 11 12v6c4 0 9 2 9 5s-5 5-9 5v12c0 7-4 12-11 12s-11-5-11-12V34c-4 0-9-2-9-5s5-5 9-5v-6c0-7 4-12 11-12z" fill="#ffd0da" stroke="#d9506b" stroke-width="2.5" stroke-linejoin="round"/><rect x="26" y="14" width="12" height="36" rx="6" fill="#fff" stroke="#f39cb0" stroke-width="2" stroke-dasharray="3 3"/></symbol>
+    <symbol id="i-liner" viewBox="0 0 64 64"><path d="M32 8c6 0 9 4 9 10v28c0 6-3 10-9 10s-9-4-9-10V18c0-6 3-10 9-10z" fill="#fff4d6" stroke="#e0a32a" stroke-width="2.5"/><path d="M32 16v32" stroke="#f2c661" stroke-width="2" stroke-dasharray="3 3"/></symbol>
+    <symbol id="i-tampon" viewBox="0 0 64 64"><rect x="22" y="6" width="20" height="36" rx="10" fill="#e5edfb" stroke="#6b8fd6" stroke-width="2.5"/><path d="M22 20h20M22 28h20" stroke="#a9bfeb" stroke-width="2"/><path d="M32 42c0 6-4 8-2 12s4 4 2 6" fill="none" stroke="#6b8fd6" stroke-width="2.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-cup" viewBox="0 0 64 64"><path d="M14 10h36c0 18-6 32-18 32S14 28 14 10z" fill="#e1f1ea" stroke="#5f9b84" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="32" cy="10" rx="18" ry="4" fill="#fff" stroke="#5f9b84" stroke-width="2.5"/><path d="M32 42v14" stroke="#5f9b84" stroke-width="4" stroke-linecap="round"/><path d="M22 22c2 8 6 12 10 12" fill="none" stroke="#9fcbb9" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-pants" viewBox="0 0 64 64"><path d="M8 14h48l-2 14c-6 2-12 8-14 22H24C22 36 16 30 10 28z" fill="#f1e4fb" stroke="#9a6bc7" stroke-width="2.5" stroke-linejoin="round"/><path d="M26 30h12v18H26z" fill="#d8bff0"/><path d="M8 19h48" stroke="#9a6bc7" stroke-width="2"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 64 64"><path d="M32 6C24 20 14 30 14 42a18 18 0 0 0 36 0C50 30 40 20 32 6z" fill="#d9506b"/><path d="M24 42a8 8 0 0 0 8 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top"><svg aria-hidden="true"><use href="#i-drop"/></svg>经期小百科<span class="t2"> · 装备研究所</span></a>
+    <div class="progress" aria-live="polite">
+      <span id="prog-text">知识卡 0/8</span>
+      <div class="dots" id="prog-dots" aria-hidden="true"></div>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap">
+    <section class="hero">
+      <span class="pill">写给第一次来月经、和还有点懵的你</span>
+      <h1>月经来了？<br>先别慌，<b>装备</b>研究一下</h1>
+      <p>卫生巾、棉条、月经杯到底怎么选、怎么放、多久换？我们用几个小游戏，一关一关搞明白。每过一关，解锁一张知识卡。</p>
+      <svg class="hero-art" viewBox="0 0 320 132" role="img" aria-label="卫生巾、护垫、棉条、月经杯、月经裤五件装备排成一排">
+        <circle cx="160" cy="70" r="56" fill="#ffe8df"/>
+        <use href="#i-pad" x="10" y="36" width="64" height="64"/>
+        <use href="#i-liner" x="70" y="46" width="52" height="52"/>
+        <use href="#i-tampon" x="128" y="28" width="64" height="64"/>
+        <use href="#i-cup" x="190" y="40" width="58" height="58"/>
+        <use href="#i-pants" x="250" y="42" width="60" height="60"/>
+      </svg>
+      <p><a class="btn" href="#s1">开始闯关</a></p>
+      <nav class="map" aria-label="关卡">
+        <a href="#s1" data-k="body"><span class="n">1</span>月经是什么</a>
+        <a href="#s2" data-k="gear"><span class="n">2</span>装备图鉴</a>
+        <a href="#s3" data-k="scene"><span class="n">3</span>选装备</a>
+        <a href="#s4" data-k="tampon"><span class="n">4</span>步骤排序</a>
+        <a href="#s5" data-k="myth"><span class="n">5</span>迷思粉碎机</a>
+        <a href="#s6" data-k="time"><span class="n">6</span>一天时间管理</a>
+        <a href="#s7" data-k="doctor"><span class="n">7</span>要看医生吗</a>
+        <a href="#s9" data-k="card"><span class="n">★</span>我的装备卡</a>
+      </nav>
+    </section>
+
+    <!-- 1 月经是什么 -->
+    <section class="stage" id="s1">
+      <div class="stage-head"><span class="num">1</span><h2>先认识一下：月经是什么</h2></div>
+      <p class="lead">不神秘，也不脏。它就是身体每个月的一次「大扫除」。</p>
+      <div class="box diagram">
+        <svg viewBox="0 0 200 180" role="img" aria-label="几何化的子宫示意图：子宫、两侧输卵管和卵巢，下方是开口很小的宫颈和阴道">
+          <path d="M100 38c-16 0-30 6-44 0-8-4-16 0-20 6" fill="none" stroke="#e7a0ae" stroke-width="5" stroke-linecap="round"/>
+          <path d="M100 38c16 0 30 6 44 0 8-4 16 0 20 6" fill="none" stroke="#e7a0ae" stroke-width="5" stroke-linecap="round"/>
+          <ellipse cx="30" cy="56" rx="12" ry="9" fill="#ffd9c7" stroke="#e7a0ae" stroke-width="3"/>
+          <ellipse cx="170" cy="56" rx="12" ry="9" fill="#ffd9c7" stroke="#e7a0ae" stroke-width="3"/>
+          <path d="M62 34h76c4 30-6 58-26 72h-24c-20-14-30-42-26-72z" fill="#fde5ea" stroke="#d9506b" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M74 44h52c2 22-6 40-20 50h-12c-14-10-22-28-20-50z" fill="#f6a5b6"/>
+          <rect x="90" y="104" width="20" height="16" rx="5" fill="#fde5ea" stroke="#d9506b" stroke-width="3"/>
+          <circle cx="100" cy="120" r="2.5" fill="#d9506b"/>
+          <path d="M88 120h24l4 46H84z" fill="#fff4f0" stroke="#d9506b" stroke-width="3" stroke-linejoin="round"/>
+          <text x="100" y="74" text-anchor="middle" font-size="11" fill="#7a2a3a">子宫内膜</text>
+          <text x="152" y="118" font-size="11" fill="#6e5a60">宫颈口</text>
+          <path d="M150 115l-34 5" stroke="#6e5a60" stroke-width="1.5"/>
+          <text x="124" y="156" font-size="11" fill="#6e5a60">阴道</text>
+        </svg>
+        <ol>
+          <li>每个月，子宫内壁会长出一层厚厚的<b>内膜</b>，给可能到来的受精卵准备「床铺」。</li>
+          <li>没有怀孕，这层内膜就会脱落，和一些血一起从<b>阴道</b>流出来，这就是月经。<a class="cite" href="#r1">1</a></li>
+          <li>宫颈口（子宫的出口）非常小，经血能出来，但棉条、月经杯是进不去子宫的。<a class="cite" href="#r9">9</a><a class="cite" href="#r10">10</a></li>
+        </ol>
+      </div>
+      <div class="facts">
+        <div class="fact"><b>2–7 天</b><span>一次月经通常持续的天数<a class="cite" href="#r1">1</a><a class="cite" href="#r6">6</a></span></div>
+        <div class="fact"><b>21–45 天</b><span>青春期两次月经之间的间隔，都算正常<a class="cite" href="#r1">1</a></span></div>
+        <div class="fact"><b>约 30–72 ml</b><span>一次月经大约流的血，比看上去少得多<a class="cite" href="#r16">16</a></span></div>
+      </div>
+      <div class="box">
+        <p>刚来月经的头几年，周期乱一点很常见，身体还在「调试」。可以用手机日历或小本子记下每次开始和结束的日子，下次去医院时很有用。<a class="cite" href="#r2">2</a></p>
+        <p class="note">绝大多数人在 15 岁之前来第一次月经，早一点晚一点都正常。<a class="cite" href="#r2">2</a> 每个人的节奏不一样，不用和同学比。</p>
+        <button class="btn small" data-unlock="body" type="button">我懂了，收下这张卡</button>
+      </div>
+    </section>
+
+    <!-- 2 装备图鉴 -->
+    <section class="stage" id="s2">
+      <div class="stage-head"><span class="num">2</span><h2>装备图鉴</h2></div>
+      <p class="lead">五件装备挨个点开看看。没有「最好的」，只有「这会儿最适合你的」。</p>
+      <div class="gear-tabs" role="tablist" aria-label="经期用品">
+        <button class="chip" role="tab" id="t-pad" aria-controls="g-pad" aria-selected="true" data-gear="pad"><svg aria-hidden="true"><use href="#i-pad"/></svg>卫生巾</button>
+        <button class="chip" role="tab" id="t-liner" aria-controls="g-liner" aria-selected="false" data-gear="liner"><svg aria-hidden="true"><use href="#i-liner"/></svg>护垫</button>
+        <button class="chip" role="tab" id="t-tampon" aria-controls="g-tampon" aria-selected="false" data-gear="tampon"><svg aria-hidden="true"><use href="#i-tampon"/></svg>卫生棉条</button>
+        <button class="chip" role="tab" id="t-cup" aria-controls="g-cup" aria-selected="false" data-gear="cup"><svg aria-hidden="true"><use href="#i-cup"/></svg>月经杯</button>
+        <button class="chip" role="tab" id="t-pants" aria-controls="g-pants" aria-selected="false" data-gear="pants"><svg aria-hidden="true"><use href="#i-pants"/></svg>月经裤</button>
+      </div>
+
+      <article class="box gear-panel on" id="g-pad" role="tabpanel" aria-labelledby="t-pad">
+        <div class="gear-top"><svg aria-hidden="true"><use href="#i-pad"/></svg><div><h3>卫生巾</h3><p>新手村第一件装备，贴上就能用</p></div></div>
+        <dl class="spec">
+          <dt>原理</dt><dd>贴在内裤上，表层把经血导下去，中间的吸收层锁住。两边的「护翼」包住内裤边，防侧漏。在国内，卫生巾要符合 GB/T 8939 和 GB 15979 等国家标准。<a class="cite" href="#r19">19</a><a class="cite" href="#r20">20</a></dd>
+          <dt>怎么选</dt><dd>看长度和吸收量：量少用短一点的日用；量多或者睡觉，用更长的夜用（后面更长，躺着不容易漏）。</dd>
+          <dt>怎么用</dt><dd><ol><li>洗手，撕开包装。</li><li>撕掉背胶纸，贴在内裤中间，较宽的一头朝后。</li><li>有护翼的，把护翼折到内裤背面粘住。</li><li>换下来的卷起来，用包装纸或纸巾包好丢进垃圾桶，<b>别冲马桶</b>。</li></ol></dd>
+          <dt>多久换</dt><dd>至少每 4–8 小时换一次；量多、摸着潮了就早点换，不用等。<a class="cite" href="#r1">1</a></dd>
+        </dl>
+        <div class="tagrow"><span class="tag">第一次来月经</span><span class="tag">过夜</span><span class="tag">不想放进身体里</span><span class="tag no">游泳 ✕</span></div>
+      </article>
+
+      <article class="box gear-panel" id="g-liner" role="tabpanel" aria-labelledby="t-liner" hidden>
+        <div class="gear-top"><svg aria-hidden="true"><use href="#i-liner"/></svg><div><h3>护垫</h3><p>很薄的小号卫生巾，打辅助用</p></div></div>
+        <dl class="spec">
+          <dt>原理</dt><dd>和卫生巾一样贴在内裤上，但更薄、吸收量小得多。和卫生巾同属 GB/T 8939 管的产品。<a class="cite" href="#r19">19</a></dd>
+          <dt>什么时候用</dt><dd>月经最后一两天量很少的时候；或者用棉条、月经杯时垫一片当「备份」。</dd>
+          <dt>别这样用</dt><dd>量正常的日子用它扛不住，会漏。平时没来月经，护垫不是必需品；要用的话也记得勤换。</dd>
+        </dl>
+        <div class="tagrow"><span class="tag">量很少的日子</span><span class="tag">棉条 / 杯的备份</span><span class="tag no">量多 ✕</span><span class="tag no">游泳 ✕</span></div>
+      </article>
+
+      <article class="box gear-panel" id="g-tampon" role="tabpanel" aria-labelledby="t-tampon" hidden>
+        <div class="gear-top"><svg aria-hidden="true"><use href="#i-tampon"/></svg><div><h3>卫生棉条</h3><p>放进阴道里，经血流出来之前就吸住</p></div></div>
+        <dl class="spec">
+          <dt>原理</dt><dd>压紧的吸收材料做成的小圆柱，尾巴有一根线，用来拉出来。分「导管式」（带塑料或纸质推管，新手更好上手）和「指推式」。</dd>
+          <dt>怎么选</dt><dd>按吸收量分级（美国 FDA 规定从「轻量」到「超大」有统一的克数标准）。<a class="cite" href="#r4">4</a> 选<b>够用的最低吸收量</b>：放了好几个小时取出来还是干干的，说明吸收量太大了，换小一号。<a class="cite" href="#r3">3</a> 第一次建议从最小号开始。</dd>
+          <dt>怎么放</dt><dd>步骤在第 4 关的排序游戏里，一边玩一边记。核心就一句：<b>放松，朝后腰的方向斜着放，放够深就感觉不到了。</b><a class="cite" href="#r13">13</a></dd>
+          <dt>多久换</dt><dd><b>至少每 4–8 小时换一次，最多不超过 8 小时。</b>一次只放一支，只在月经期间用。<a class="cite" href="#r1">1</a><a class="cite" href="#r3">3</a> 睡觉超过 8 小时的话，晚上换成夜用卫生巾或月经裤更稳。</dd>
+        </dl>
+        <div class="box warn" style="margin:12px 0 0;box-shadow:none">
+          <h3>要记住的：中毒性休克综合征（TSS）</h3>
+          <p>很少见，但很严重。用棉条（或月经杯）期间，如果<b>突然发高烧、呕吐或腹泻、起晒伤一样的皮疹、头晕、站起来就像要晕倒、肌肉酸痛</b>：</p>
+          <p><b>马上取出棉条，尽快去医院</b>，并告诉医生你在用棉条。<a class="cite" href="#r3">3</a><a class="cite" href="#r8">8</a></p>
+        </div>
+        <div class="tagrow"><span class="tag">游泳</span><span class="tag">体育课</span><span class="tag">不想有「垫着」的感觉</span><span class="tag no">超过 8 小时 ✕</span></div>
+      </article>
+
+      <article class="box gear-panel" id="g-cup" role="tabpanel" aria-labelledby="t-cup" hidden>
+        <div class="gear-top"><svg aria-hidden="true"><use href="#i-cup"/></svg><div><h3>月经杯</h3><p>一个软软的小杯子，接住而不是吸住</p></div></div>
+        <dl class="spec">
+          <dt>原理</dt><dd>一般用医用硅胶做成。折小了放进阴道，弹开后贴住阴道壁，经血流进杯里。在美国按 II 类医疗器械管理。<a class="cite" href="#r5">5</a></dd>
+          <dt>怎么选</dt><dd>各家尺码不统一，通常按年龄、经量和个人身体情况选。青少年一般从小号开始，看清说明书再买。</dd>
+          <dt>效果</dt><dd>2019 年《柳叶刀·公共卫生》的系统综述发现：月经杯的漏液情况和卫生巾、棉条差不多，有的研究里还更少。<a class="cite" href="#r11">11</a></dd>
+          <dt>多久倒</dt><dd>一般每 8–12 小时倒空一次，量多要更勤，以说明书为准。<a class="cite" href="#r1">1</a></dd>
+          <dt>清洁</dt><dd>每次倒完用清水冲干净再放回；经期结束后按说明书煮沸消毒，晾干放进透气的收纳袋。照顾得好可以用好几年（英国 NHS 儿童医院的资料写的是 5–10 年）。<a class="cite" href="#r14">14</a></dd>
+          <dt>注意</dt><dd><b>上了宫内节育器（IUD，俗称「上环」）的人，先问医生再用。</b>综述里有用月经杯后节育器移位的报告。<a class="cite" href="#r11">11</a> 月经杯也有极少数 TSS 报告，警示症状和棉条一样。<a class="cite" href="#r11">11</a><a class="cite" href="#r8">8</a></dd>
+        </dl>
+        <div class="tagrow"><span class="tag">游泳</span><span class="tag">长时间在外</span><span class="tag">想少产生垃圾</span><span class="tag no">有 IUD 先问医生</span></div>
+      </article>
+
+      <article class="box gear-panel" id="g-pants" role="tabpanel" aria-labelledby="t-pants" hidden>
+        <div class="gear-top"><svg aria-hidden="true"><use href="#i-pants"/></svg><div><h3>月经裤</h3><p>像普通内裤一样穿，里面藏着吸收层</p></div></div>
+        <dl class="spec">
+          <dt>原理</dt><dd>裆部有好几层吸收、防漏的布料，穿上就行，不用另外垫东西。<a class="cite" href="#r1">1</a></dd>
+          <dt>什么时候用</dt><dd>量少的日子单穿；过夜；或者配合棉条、月经杯当「保险」。量多的日子可能撑不满一整天，要带一条备用。</dd>
+          <dt>怎么洗</dt><dd>换下后先用冷水冲到水变清，再按标签手洗或机洗，晾干。具体以产品说明为准。</dd>
+          <dt>注意</dt><dd>普通月经裤不是泳衣，不能穿着下水。</dd>
+        </dl>
+        <div class="tagrow"><span class="tag">过夜</span><span class="tag">量少的日子</span><span class="tag">当备份</span><span class="tag no">游泳 ✕</span></div>
+      </article>
+    </section>
+
+    <!-- 3 选装备 -->
+    <section class="stage" id="s3">
+      <div class="stage-head"><span class="num">3</span><h2>选装备：今天带哪个？</h2></div>
+      <p class="lead">6 个场景，每个选一件你会用的。没有唯一答案，看看每件装备在这里表现怎么样。</p>
+      <div class="box scene" id="game-scene"><noscript>这个小游戏需要开启 JavaScript。</noscript></div>
+    </section>
+
+    <!-- 4 步骤排序 -->
+    <section class="stage" id="s4">
+      <div class="stage-head"><span class="num">4</span><h2>步骤排序：按顺序点一点</h2></div>
+      <p class="lead">把打乱的步骤按正确顺序点出来。点错了也没关系，会告诉你哪里不对。</p>
+      <div id="game-order"><noscript>这个小游戏需要开启 JavaScript。</noscript></div>
+    </section>
+
+    <!-- 5 迷思 -->
+    <section class="stage" id="s5">
+      <div class="stage-head"><span class="num">5</span><h2>迷思粉碎机</h2></div>
+      <p class="lead">关于月经的传言很多。真的还是假的？你来判断。</p>
+      <div class="box myth-card" id="game-myth"><noscript>这个小游戏需要开启 JavaScript。</noscript></div>
+    </section>
+
+    <!-- 6 时间管理 -->
+    <section class="stage" id="s6">
+      <div class="stage-head"><span class="num">6</span><h2>一天时间管理</h2></div>
+      <p class="lead">经期第二天，量中等。白天用普通吸收量的棉条，帮自己安排什么时候换。</p>
+      <div class="box" id="game-day"><noscript>这个小游戏需要开启 JavaScript。</noscript></div>
+    </section>
+
+    <!-- 7 看医生 -->
+    <section class="stage" id="s7">
+      <div class="stage-head"><span class="num">7</span><h2>这种情况，要看医生吗？</h2></div>
+      <p class="lead">大多数时候月经是正常的。但有些信号值得认真对待。给每种情况亮个灯。</p>
+      <div class="box" id="game-light"><noscript>这个小游戏需要开启 JavaScript。</noscript></div>
+      <div class="box">
+        <h3>记住这份「去看医生」清单</h3>
+        <ul class="redlist">
+          <li>满 15 岁还没来过月经。<a class="cite" href="#r1">1</a><a class="cite" href="#r2">2</a></li>
+          <li>每 1–2 小时就湿透一片卫生巾或一支棉条，或者要两种一起用才不漏。<a class="cite" href="#r2">2</a><a class="cite" href="#r7">7</a></li>
+          <li>一次月经超过 7 天。<a class="cite" href="#r1">1</a><a class="cite" href="#r2">2</a></li>
+          <li>两次月经间隔短于 21 天，或长于 45 天；或者已经规律了，又突然 3 个月以上没来。<a class="cite" href="#r1">1</a><a class="cite" href="#r2">2</a></li>
+          <li>痛经严重到吃了止痛药也不管用，影响上学和生活。<a class="cite" href="#r7">7</a></li>
+          <li>两次月经之间也在出血。<a class="cite" href="#r7">7</a></li>
+          <li><b>用棉条或月经杯时突然高烧、呕吐腹泻、起皮疹、头晕：马上取出，立刻就医。</b><a class="cite" href="#r3">3</a><a class="cite" href="#r8">8</a></li>
+        </ul>
+        <p class="note" style="margin-top:8px">可以叫上妈妈、姐姐或你信任的大人陪你去。看妇科或青春期门诊，问医生是很正常的事。</p>
+      </div>
+    </section>
+
+    <!-- 8 算账 -->
+    <section class="stage" id="s8">
+      <div class="stage-head"><span class="num">8</span><h2>算笔账：花费和环保</h2></div>
+      <p class="lead">下面的价格只是举例，不是市场调查。改成你那边的价格，算算一年要花多少。</p>
+      <div class="box">
+        <div class="calc" id="calc">
+          <label>每次月经大约用几片 / 几支<input type="number" inputmode="numeric" min="1" max="80" id="c-n" value="20"></label>
+          <label>一年来几次月经<input type="number" inputmode="numeric" min="1" max="16" id="c-m" value="12"></label>
+          <label>卫生巾每片（元）<input type="number" inputmode="decimal" min="0" step="0.1" id="c-pad" value="1"></label>
+          <label>棉条每支（元）<input type="number" inputmode="decimal" min="0" step="0.1" id="c-tam" value="2.5"></label>
+          <label>月经杯一只（元）<input type="number" inputmode="decimal" min="0" step="1" id="c-cup" value="150"></label>
+          <label>月经裤一条（元），备几条<span style="display:flex;gap:6px"><input type="number" inputmode="decimal" min="0" step="1" id="c-pp" value="60" aria-label="月经裤单价"><input type="number" inputmode="numeric" min="1" max="10" id="c-pn" value="3" aria-label="月经裤条数"></span></label>
+        </div>
+        <div class="table-wrap" style="margin-top:14px">
+          <table class="cmp">
+            <thead><tr><th>装备</th><th>第 1 年</th><th>5 年合计</th><th>垃圾</th><th>需要的条件</th></tr></thead>
+            <tbody id="calc-out"></tbody>
+          </table>
+        </div>
+        <p class="note" style="margin-top:10px">月经杯和月经裤的「5 年」按 5 年里不用换新来算，实际寿命看产品和保养情况。综述也提到，可重复使用的月经杯在长期花费和垃圾量上都有优势。<a class="cite" href="#r11">11</a> 不过它们需要干净的水来清洗；条件不方便时，一次性用品更省心。选什么都可以，舒服、安全、负担得起最重要。</p>
+      </div>
+    </section>
+
+    <!-- 知识卡收集 -->
+    <section class="stage" id="s-cards">
+      <div class="stage-head"><span class="num">♡</span><h2>你的知识卡</h2></div>
+      <p class="lead">过关就解锁。收齐 8 张，你就是自己的经期顾问了。</p>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <!-- 9 我的卡片 -->
+    <section class="stage" id="s9">
+      <div class="stage-head"><span class="num">★</span><h2>生成我的装备卡</h2></div>
+      <p class="lead">选出你的装备组合，生成一张 3:4 的小卡片，存到手机里，下次忘了就翻出来看看。</p>
+      <div class="box">
+        <p class="note" style="margin-bottom:4px">我的装备（可多选）</p>
+        <div class="picker" id="picker"></div>
+        <div class="card-out" id="card-out"></div>
+        <div class="card-actions">
+          <button class="btn" id="make-card" type="button">生成卡片</button>
+          <a class="btn ghost" id="save-card" download="我的经期装备卡.png" hidden>保存图片</a>
+        </div>
+        <p class="note" style="text-align:center;margin-top:8px" id="save-hint" hidden>在手机上也可以长按图片保存。图片只在你的设备上生成，不会上传。</p>
+      </div>
+    </section>
+
+    <!-- 参考资料 -->
+    <section class="stage" id="refs">
+      <div class="stage-head"><span class="num">📚</span><h2>参考资料</h2></div>
+      <p class="lead">文中带 [数字] 的地方都对应下面的来源。</p>
+      <ol class="refs">
+        <li id="r1">美国妇产科医师学会（ACOG）. Your First Period（患者 FAQ）. <a href="https://www.acog.org/womens-health/faqs/your-first-period" rel="noopener" target="_blank">acog.org</a></li>
+        <li id="r2">ACOG Committee Opinion No. 651（AAP 认可）. Menstruation in Girls and Adolescents: Using the Menstrual Cycle as a Vital Sign. Obstet Gynecol. 2015;126(6):e143–e146. <a href="https://doi.org/10.1097/AOG.0000000000001215" rel="noopener" target="_blank">doi:10.1097/AOG.0000000000001215</a></li>
+        <li id="r3">美国食品药品监督管理局（FDA）. The Facts on Tampons—and How to Use Them Safely. <a href="https://www.fda.gov/consumers/consumer-updates/facts-tampons-and-how-use-them-safely" rel="noopener" target="_blank">fda.gov</a></li>
+        <li id="r4">美国联邦法规 21 CFR 801.430：月经棉条的用户标签（吸收量分级）. <a href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-801/subpart-H/section-801.430" rel="noopener" target="_blank">ecfr.gov</a></li>
+        <li id="r5">美国联邦法规 21 CFR 884.5400：Menstrual cup（II 类医疗器械）. <a href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-884/subpart-F" rel="noopener" target="_blank">ecfr.gov</a></li>
+        <li id="r6">英国国家医疗服务体系（NHS）. Periods. <a href="https://www.nhs.uk/conditions/periods/" rel="noopener" target="_blank">nhs.uk</a></li>
+        <li id="r7">NHS. Heavy periods. <a href="https://www.nhs.uk/conditions/heavy-periods/" rel="noopener" target="_blank">nhs.uk</a></li>
+        <li id="r8">NHS. Toxic shock syndrome. <a href="https://www.nhs.uk/conditions/toxic-shock-syndrome/" rel="noopener" target="_blank">nhs.uk</a></li>
+        <li id="r9">NHS inform（苏格兰）. Stuck or lost tampon. <a href="https://www.nhsinform.scot/healthy-living/womens-health/girls-and-young-women-puberty-to-around-25/periods-and-menstrual-health/stuck-or-lost-tampon" rel="noopener" target="_blank">nhsinform.scot</a></li>
+        <li id="r10">healthdirect（澳大利亚政府健康信息服务）. Retained object or tampon. <a href="https://www.healthdirect.gov.au/retained-object-or-tampon" rel="noopener" target="_blank">healthdirect.gov.au</a></li>
+        <li id="r11">van Eijk AM, Zulaika G, Lenchner M, et al. Menstrual cup use, leakage, acceptability, safety, and availability: a systematic review and meta-analysis. Lancet Public Health. 2019;4(8):e376–e393. <a href="https://doi.org/10.1016/S2468-2667(19)30111-2" rel="noopener" target="_blank">doi:10.1016/S2468-2667(19)30111-2</a></li>
+        <li id="r12">世界卫生组织（WHO）、联合国人权高专办、联合国妇女署. Eliminating virginity testing: an interagency statement. 2018. <a href="https://www.who.int/publications/i/item/eliminating-virginity-testing-an-interagency-statement" rel="noopener" target="_blank">who.int</a></li>
+        <li id="r13">TeensHealth（Nemours 儿童健康）. How do I use a tampon? <a href="https://kidshealth.org/en/teens/use-tampon.html" rel="noopener" target="_blank">kidshealth.org</a></li>
+        <li id="r14">Great Ormond Street Hospital（NHS 信托）. Period product information sheet. <a href="https://media.gosh.nhs.uk/documents/Period_Product_Information_Sheet_V4.pdf" rel="noopener" target="_blank">gosh.nhs.uk（PDF）</a></li>
+        <li id="r15">TeensHealth（Nemours 儿童健康）. Can you tell if someone is a virgin? <a href="https://kidshealth.org/en/teens/virgin.html" rel="noopener" target="_blank">kidshealth.org</a></li>
+        <li id="r16">NHS 111 Wales. Periods. <a href="https://111.wales.nhs.uk/encyclopaedia/p/article/periods/" rel="noopener" target="_blank">111.wales.nhs.uk</a></li>
+        <li id="r17">联合国儿童基金会（UNICEF）. Guidance on Menstrual Health and Hygiene. 2019. <a href="https://www.unicef.org/documents/guidance-menstrual-health-and-hygiene" rel="noopener" target="_blank">unicef.org</a></li>
+        <li id="r18">WHO. WHO statement on menstrual health and rights. 2022-06-22. <a href="https://www.who.int/news/item/22-06-2022-who-statement-on-menstrual-health-and-rights" rel="noopener" target="_blank">who.int</a></li>
+        <li id="r19">中华人民共和国国家标准 GB/T 8939-2018《卫生巾（护垫）》. 国家市场监督管理总局、国家标准化管理委员会. <a href="https://openstd.samr.gov.cn/bzgk/gb/" rel="noopener" target="_blank">国家标准全文公开系统</a></li>
+        <li id="r20">中华人民共和国国家标准 GB 15979-2024《一次性使用卫生用品卫生要求》（2025-07-01 实施，适用于卫生巾、卫生棉条等）. <a href="https://www.gov.cn/lianbo/bumen/202407/P020240719683972998710.pdf" rel="noopener" target="_blank">gov.cn（PDF）</a></li>
+      </ol>
+      <p class="note">整体思路参考了 UNICEF 和 WHO 的立场：月经是健康和人权议题，每个人都应该得到准确的信息和合适的用品。<a class="cite" href="#r17">17</a><a class="cite" href="#r18">18</a></p>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="disclaimer"><b>本内容为健康科普，不替代医生建议。</b>不做诊断，不推荐任何品牌。身体有任何不舒服或拿不准的地方，请咨询医生。用品的具体用法以产品说明书为准。</p>
+    <p>本页不收集任何个人信息。游戏进度只保存在你自己的浏览器里，<button type="button" class="btn small ghost" id="reset">清空进度</button></p>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js" defer></script>
+</body>
+</html>
