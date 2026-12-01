@@ -1,14 +1,14 @@
 // Friend-rated personality test. Cloudflare Worker + D1. No LLM calls.
 // Routes:
 //   /                       → redirect to /zh | /ja | /en (cookie, then Accept-Language)
-//   /{lang}                 home            /{lang}/start   self quiz (GET form, POST create)
+//   /{lang}                 home            /{lang}/game | /{lang}/classic   self test (GET form, POST create)
 //   /me/{ownerKey}          private owner page (+ POST /email, /delete)
-//   /f/{id}                 friend rates (GET form, POST submit), /f/{id}/thanks
+//   /f/{id}                 friend rates / guesses (GET form, POST submit), /f/{id}/thanks, POST /f/{id}/name (opt-in board)
 //   /{lang}/research|privacy|terms, /stats (needs STATS_KEY), /api/ev (usage beacons)
 //   /app.js /style.css /fonts.css /fonts/* /og/{lang}.jpg /favicon.svg /robots.txt /sitemap.xml /healthz
-import { LANGS, DEFAULT_LANG, MIN_RATINGS, MAX_RATINGS, COOKIE } from "./config.js";
+import { LANGS, DEFAULT_LANG, UNLOCK_MIN, HIDDEN_MIN, MAX_RATINGS, COOKIE, CHANNELS } from "./config.js";
 import { UI } from "./i18n.js";
-import { score, typeOf, parseAnswers, compare } from "./quiz.js";
+import { score, typeOf, parseAnswers, compare, gameScore, parseChoices, matchRate, hiddenTitle } from "./quiz.js";
 import { hit, prune, sha256hex, today } from "./ratelimit.js";
 import { qrMatrix } from "./qr.js";
 import { cleanNickname } from "./util.js";
@@ -77,7 +77,7 @@ const ID_RE = /^[0-9A-Za-z]{8}$/;
 const KEY_RE = /^[0-9A-Za-z]{32}$/;
 
 
-const METRICS = new Set(["share_click", "copy_link", "copy_text", "copy_owner", "card_invite", "card_result", "card_share"]);
+const METRICS = new Set(["share_invite", "copy_link", "copy_text", "copy_owner", "share_card_a", "share_card_b", "card_invite", "card_share", "start_friend"]);
 function count(env, ctx, metric) {
   if (!env.DB) return;
   ctx.waitUntil(env.DB.prepare("INSERT INTO daily (day, metric, n) VALUES (?, ?, 1) ON CONFLICT (day, metric) DO UPDATE SET n = n + 1").bind(today(), metric).run().catch(() => {}));
@@ -99,7 +99,7 @@ async function loadProfileByKey(env, key) {
   if (!env.DB || !KEY_RE.test(key)) return null;
   return env.DB.prepare("SELECT * FROM profiles WHERE owner_hash = ?").bind(await sha256hex(key)).first();
 }
-const parseProfile = (p) => ({ ...p, pct: JSON.parse(p.pct), adjectives: p.adjectives.split(",") });
+const parseProfile = (p) => ({ ...p, pct: JSON.parse(p.pct), adjectives: p.adjectives ? p.adjectives.split(",") : [], choices: p.choices ? JSON.parse(p.choices) : null });
 
 function makeCtx(env, request, lang, extra = {}) {
   const url = new URL(request.url);
@@ -109,31 +109,32 @@ const publicOrigin = (env, request) => env.CANONICAL_ORIGIN || new URL(request.u
 
 // ---------- Handlers ----------
 
-async function createProfile(request, env, ctx, lang) {
+async function createProfile(request, env, ctx, lang, mode) {
   if (!sameOrigin(request)) return new Response("Forbidden", { status: 403 });
   let form;
   try { form = await request.formData(); } catch { form = new FormData(); }
   const c = makeCtx(env, request, lang);
   if (String(form.get("website") || "")) return redirect(`/${lang}`); // honeypot
   const nickname = cleanNickname(form.get("nickname"));
-  const parsed = parseAnswers((k) => form.get(k), (k) => form.getAll(k));
-  const retry = (code) => html(env, renderStart(c, { error: code, nickname: String(form.get("nickname") || "").slice(0, 20) }), { status: 400 });
+  const game = mode === "game";
+  const parsed = game ? parseChoices((k) => form.get(k)) : parseAnswers((k) => form.get(k), (k) => form.getAll(k));
+  const retry = (code) => html(env, renderStart(c, { mode, error: code, nickname: String(form.get("nickname") || "").slice(0, 20) }), { status: 400 });
   if (!nickname) return retry("nickname");
   if (!parsed.ok) return retry(parsed.error);
   if (!env.DB) return retry("generic");
   const rl = await hit(env.DB, { salt: salt(env), scope: "self", ip: ipOf(request) });
   if (!rl.ok) return html(env, renderMessage(c, { title: UI[lang].err.rate, home: false }), { status: 429 });
 
-  const pct = score(parsed.answers);
+  const pct = game ? gameScore(parsed.choices) : score(parsed.answers);
   const type = typeOf(pct);
   const key = randomId(32);
   const id = randomId(8);
   const refCookie = cookieOf(request, COOKIE.ref);
   const ref = refCookie && ID_RE.test(refCookie) ? refCookie : form.get("via") === "rate" ? "rate" : null;
-  await env.DB.prepare("INSERT INTO profiles (id, owner_hash, nickname, lang, pct, type, adjectives, ref) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
-    .bind(id, await sha256hex(key), nickname, lang, JSON.stringify(pct), type, parsed.adjectives.join(","), ref).run();
-  count(env, ctx, "self_done");
-  if (ref) count(env, ctx, "converted");
+  await env.DB.prepare("INSERT INTO profiles (id, owner_hash, nickname, lang, pct, type, adjectives, ref, mode, choices) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(id, await sha256hex(key), nickname, lang, JSON.stringify(pct), type, game ? "" : parsed.adjectives.join(","), ref, mode, game ? JSON.stringify(parsed.choices) : null).run();
+  count(env, ctx, `finish_self:${mode}`);
+  if (ref) count(env, ctx, "friend_to_self");
   if (Math.random() < 0.02) ctx.waitUntil(prune(env.DB).catch(() => {}));
   return redirect(`/me/${key}?new=1`, [setCookie(COOKIE.owner, key), setCookie(COOKIE.ref, "", 0), setCookie(COOKIE.lang, lang, 31536000, false)]);
 }
@@ -172,14 +173,22 @@ async function ownerPage(request, env, ctx, key, sub) {
 
   const profile = parseProfile(row);
   let cmp = null;
-  if (profile.rating_count >= MIN_RATINGS) {
-    const { results } = await env.DB.prepare("SELECT pct, adjectives FROM ratings WHERE profile_id = ?").bind(row.id).all();
-    cmp = compare(profile, results.map((r) => ({ pct: JSON.parse(r.pct), adjectives: r.adjectives.split(",") })));
+  let board = [], avgMatch = null, hidden = null;
+  if (profile.rating_count >= UNLOCK_MIN) {
+    const { results } = await env.DB.prepare("SELECT pct, adjectives, match, public_name FROM ratings WHERE profile_id = ?").bind(row.id).all();
+    cmp = compare(profile, results.map((r) => ({ pct: JSON.parse(r.pct), adjectives: r.adjectives ? r.adjectives.split(",") : [] })));
+    const matches = results.map((r) => r.match).filter((m) => m != null);
+    // Hide the average when exactly one friend is anonymous and the rest are on the board:
+    // it would reveal that one friend's individual match.
+    const anon = results.filter((r) => r.match != null && !r.public_name).length;
+    if (matches.length && anon !== 1) avgMatch = Math.round(matches.reduce((a, b) => a + b, 0) / matches.length);
+    board = results.filter((r) => r.public_name && r.match != null).map((r) => ({ name: r.public_name, match: r.match })).sort((a, b) => b.match - a.match).slice(0, 10);
+    hidden = hiddenTitle({ n: results.length, min: HIDDEN_MIN, filter: cmp.filter, raterTypes: cmp.raterTypes });
   }
   ctx.waitUntil(env.DB.prepare("UPDATE profiles SET last_seen = datetime('now') WHERE id = ?").bind(row.id).run().catch(() => {}));
   const origin = publicOrigin(env, request);
-  const inviteUrl = `${origin}/f/${row.id}`;
-  const body = renderMe(c, { profile, cmp, inviteUrl, ownerUrl: `${origin}/me/${key}`, qr: qrMatrix(inviteUrl), isNew: url.searchParams.has("new"), emailSaved: url.searchParams.has("saved") });
+  const inviteBase = `${origin}/f/${row.id}`;
+  const body = renderMe(c, { profile, cmp, board, avgMatch, hidden, inviteBase, ownerUrl: `${origin}/me/${key}`, qr: qrMatrix(`${inviteBase}?ch=qr`), isNew: url.searchParams.has("new"), emailSaved: url.searchParams.has("saved") });
   const cookies = [setCookie(COOKIE.owner, key)];
   if (LANGS.includes(qLang)) cookies.push(setCookie(COOKIE.lang, qLang, 31536000, false));
   return html(env, body, { cookies, extra: noRef });
@@ -199,7 +208,31 @@ async function ratePage(request, env, ctx, id, sub) {
   if (!row) return html(env, renderMessage(makeCtx(env, request, lang), { title: UI[lang].err.gone }), { status: 404 });
   const profile = { ...row };
 
-  if (sub === "thanks") return html(env, renderThanks(makeCtx(env, request, lang), { profile }));
+  const raterCookie = cookieOf(request, COOKIE.rater);
+  const myHash = raterCookie && /^[0-9A-Za-z]{24}$/.test(raterCookie) ? await sha256hex(`${salt(env)}|${raterCookie}|${id}`, 16) : null;
+  if (sub === "thanks") {
+    let mine = null;
+    if (myHash && row.mode === "game") {
+      const r = await env.DB.prepare("SELECT pct, match, public_name FROM ratings WHERE profile_id = ? AND rater_hash = ?").bind(id, myHash).first();
+      if (r) mine = { match: r.match, type: typeOf(JSON.parse(r.pct)), publicName: r.public_name };
+    }
+    return html(env, renderThanks(makeCtx(env, request, lang), { profile, mine }));
+  }
+  if (sub === "name") {
+    if (request.method !== "POST" || !sameOrigin(request)) return new Response("Forbidden", { status: 403 });
+    let form;
+    try { form = await request.formData(); } catch { form = new FormData(); }
+    if (LANGS.includes(form.get("lang"))) lang = form.get("lang");
+    const name = cleanNickname(form.get("name"));
+    if (name && myHash) {
+      const rl = await hit(env.DB, { salt: salt(env), scope: "name", ip: ipOf(request) });
+      if (rl.ok) {
+        const res = await env.DB.prepare("UPDATE ratings SET public_name = ? WHERE profile_id = ? AND rater_hash = ? AND public_name IS NULL").bind(name, id, myHash).run();
+        if (res.meta?.changes) count(env, ctx, "board_join");
+      }
+    }
+    return redirect(`/f/${id}/thanks?lang=${lang}`);
+  }
 
   if (request.method === "POST") {
     if (!sameOrigin(request)) return new Response("Forbidden", { status: 403 });
@@ -212,7 +245,8 @@ async function ratePage(request, env, ctx, id, sub) {
     if (ownerKey) return html(env, renderRate({ ...c, ownerToken: ownerKey }, { profile, state: "own" }));
     if (ratedList(request).includes(id)) return html(env, renderRate(c, { profile, state: "already" }));
     const relation = String(form.get("relation") || "");
-    const parsed = parseAnswers((k) => form.get(k), (k) => form.getAll(k));
+    const game = row.mode === "game";
+    const parsed = game ? parseChoices((k) => form.get(k)) : parseAnswers((k) => form.get(k), (k) => form.getAll(k));
     if (!Object.keys(UI.zh.relations).includes(relation)) return html(env, renderRate(c, { profile, state: "form", error: "incomplete" }), { status: 400 });
     if (!parsed.ok) return html(env, renderRate(c, { profile, state: "form", error: parsed.error }), { status: 400 });
     if (row.rating_count >= MAX_RATINGS) return html(env, renderMessage(c, { title: UI[lang].err.full }), { status: 409 });
@@ -224,14 +258,15 @@ async function ratePage(request, env, ctx, id, sub) {
     const raterId = cookieOf(request, COOKIE.rater);
     const rid = raterId && /^[0-9A-Za-z]{24}$/.test(raterId) ? raterId : randomId(24);
     const raterHash = await sha256hex(`${salt(env)}|${rid}|${id}`, 16);
-    const pct = score(parsed.answers);
-    const res = await env.DB.prepare("INSERT INTO ratings (profile_id, relation, pct, adjectives, rater_hash) VALUES (?, ?, ?, ?, ?) ON CONFLICT (profile_id, rater_hash) DO NOTHING")
-      .bind(id, relation, JSON.stringify(pct), parsed.adjectives.join(","), raterHash).run();
+    const pct = game ? gameScore(parsed.choices) : score(parsed.answers);
+    const match = game ? matchRate(JSON.parse(row.choices), parsed.choices) : null;
+    const res = await env.DB.prepare("INSERT INTO ratings (profile_id, relation, pct, adjectives, rater_hash, choices, match) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (profile_id, rater_hash) DO NOTHING")
+      .bind(id, relation, JSON.stringify(pct), game ? "" : parsed.adjectives.join(","), raterHash, game ? JSON.stringify(parsed.choices) : null, match).run();
     const cookies = [setCookie(COOKIE.rater, rid), setCookie(COOKIE.rated, [id, ...ratedList(request).filter((x) => x !== id)].slice(0, 40).join(".")), setCookie(COOKIE.ref, id, 30 * 86400)];
     if (res.meta?.changes) {
       const up = await env.DB.prepare("UPDATE profiles SET rating_count = rating_count + 1 WHERE id = ? RETURNING rating_count").bind(id).first();
-      count(env, ctx, "rating_done");
-      if (up?.rating_count === MIN_RATINGS) count(env, ctx, "unlock");
+      count(env, ctx, "finish_friend");
+      if ([1, UNLOCK_MIN, HIDDEN_MIN].includes(up?.rating_count)) count(env, ctx, `unlock_tier:${up.rating_count}`);
     }
     return redirect(`/f/${id}/thanks?lang=${lang}`, cookies);
   }
@@ -240,10 +275,12 @@ async function ratePage(request, env, ctx, id, sub) {
   const ownerKey = await isOwner(request, row);
   if (ownerKey) return html(env, renderRate({ ...c, ownerToken: ownerKey }, { profile, state: "own" }));
   if (ratedList(request).includes(id)) return html(env, renderRate(c, { profile, state: "already" }));
-  count(env, ctx, "invite_open");
+  count(env, ctx, "open_invite");
+  const ch = url.searchParams.get("ch");
+  if (CHANNELS.includes(ch)) count(env, ctx, `open_invite:${ch}`);
   ctx.waitUntil(env.DB.prepare("UPDATE profiles SET opens = opens + 1 WHERE id = ?").bind(id).run().catch(() => {}));
   const cookies = cookieOf(request, COOKIE.rater) ? [] : [setCookie(COOKIE.rater, randomId(24))];
-  return html(env, renderRate(c, { profile, state: "form" }), { cookies });
+  return html(env, renderRate({ ...c, ch: CHANNELS.includes(ch) ? ch : "" }, { profile, state: "form" }), { cookies });
 }
 
 async function stats(request, env) {
@@ -256,7 +293,11 @@ async function stats(request, env) {
   const t = await env.DB.prepare(`SELECT
       (SELECT COUNT(*) FROM profiles) AS profiles,
       (SELECT COUNT(*) FROM ratings) AS ratings,
-      (SELECT COUNT(*) FROM profiles WHERE rating_count >= ${MIN_RATINGS}) AS unlocked,
+      (SELECT COUNT(*) FROM profiles WHERE rating_count >= ${UNLOCK_MIN}) AS unlocked,
+      (SELECT COUNT(*) FROM profiles WHERE mode = 'game') AS game,
+      (SELECT COUNT(*) FROM profiles WHERE mode = 'classic') AS classic,
+      (SELECT ROUND(AVG(match)) FROM ratings WHERE match IS NOT NULL) AS avg_match,
+      (SELECT COUNT(*) FROM ratings WHERE public_name IS NOT NULL) AS board,
       (SELECT COUNT(*) FROM profiles WHERE email IS NOT NULL) AS emails,
       (SELECT COUNT(*) FROM profiles WHERE ref IS NOT NULL) AS converted`).first();
   return html(env, renderStats(makeCtx(env, request, "en"), { rows, totals: t }), { extra: { "referrer-policy": "no-referrer" } });
@@ -269,7 +310,7 @@ function siteFiles(env, request, path) {
     return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
   }
   if (path === "/sitemap.xml") {
-    const pages = ["", "/start", "/research", "/privacy", "/terms"];
+    const pages = ["", "/game", "/classic", "/research", "/privacy", "/terms"];
     const urls = pages.flatMap((p) => LANGS.map((l) => `<url><loc>${origin}/${l}${p}</loc></url>`)).join("");
     return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`, { headers: { "content-type": "application/xml", "cache-control": "public, max-age=3600" } });
   }
@@ -311,25 +352,26 @@ export default {
 
       let m;
       if ((m = /^\/me\/([^/]+)(?:\/(email|delete))?$/.exec(path))) return ownerPage(request, env, ctx, m[1], m[2]);
-      if ((m = /^\/f\/([^/]+)(?:\/(thanks))?$/.exec(path))) return ratePage(request, env, ctx, m[1], m[2]);
+      if ((m = /^\/f\/([^/]+)(?:\/(thanks|name))?$/.exec(path))) return ratePage(request, env, ctx, m[1], m[2]);
 
-      if ((m = /^\/(zh|ja|en)(?:\/(start|research|privacy|terms))?$/.exec(path))) {
+      if ((m = /^\/(zh|ja|en)\/start$/.exec(path))) return redirect(`/${m[1]}/game${url.search}`, [], 301);
+      if ((m = /^\/(zh|ja|en)(?:\/(game|classic|research|privacy|terms))?$/.exec(path))) {
         const lang = m[1];
         const page = m[2];
         const c = makeCtx(env, request, lang);
         const langCookie = setCookie(COOKIE.lang, lang, 31536000, false);
-        if (page === "start" && method === "POST") return createProfile(request, env, ctx, lang);
+        if ((page === "game" || page === "classic") && method === "POST") return createProfile(request, env, ctx, lang, page);
         if (method !== "GET" && method !== "HEAD") return new Response("Method not allowed", { status: 405 });
         if (!page) {
-          count(env, ctx, "home_view");
+          count(env, ctx, "view_home");
           const k = cookieOf(request, COOKIE.owner);
           return html(env, renderHome(c, { ownerToken: k && KEY_RE.test(k) ? k : null }), { cookies: [langCookie] });
         }
-        if (page === "start") {
+        if (page === "game" || page === "classic") {
           const via = url.searchParams.get("via") === "rate" ? "rate" : "";
-          count(env, ctx, "start_view");
+          count(env, ctx, `start_self:${page}`);
           if (via) count(env, ctx, "rater_cta");
-          return html(env, renderStart(c, { via }), { cookies: [langCookie] });
+          return html(env, renderStart(c, { mode: page, via }), { cookies: [langCookie] });
         }
         return html(env, renderDoc(c, page), { cookies: [langCookie] });
       }

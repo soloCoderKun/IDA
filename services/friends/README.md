@@ -1,6 +1,6 @@
-# 朋友版人格测试 (working name) — friend-rated personality test
+# FBTI — 朋友调查局 (Friends' Bureau of Type Investigation)
 
-Rate yourself, let friends rate you anonymously, compare "the type you think you are" with "the type your friends see".
+"FBTI 2026 年度调查报告": rate yourself, let friends investigate you anonymously, compare.
 A standalone Cloudflare Worker + D1. **No LLM calls, no third-party scripts.**
 
 - Preview: https://preview-friends.attention-alpha.com (Worker `friends-preview`, D1 `friends-preview`, noindex)
@@ -8,21 +8,25 @@ A standalone Cloudflare Worker + D1. **No LLM calls, no third-party scripts.**
 - Brand name, tagline, contact, unlock threshold and limits: `src/config.js`. Domain: taken from the request;
   set `CANONICAL_ORIGIN` in `wrangler.jsonc` to pin canonical / share links to one domain (e.g. after a domain move).
 
-## Flow
-1. `/{zh|ja|en}` home → `/{lang}/start`: nickname, 16 questions (4 dimensions × 4, 5-point agreement, half reverse-keyed),
-   pick 3 of 24 positive/neutral words → creates a profile.
-2. No account: the owner gets a private link `/me/{32-char key}` (cookie `fr_owner` + "save this link" box). Only `sha256(key)` is stored.
-3. Invite link `/f/{8-char id}`: friend picks a relationship, answers the third-person version, picks 3 words. Anonymous.
-   Then a thank-you page with the "rate yourself" CTA (`/{lang}/start?via=rate`; cookie `fr_ref` marks the conversion).
-4. Results unlock at ≥ 3 ratings (`MIN_RATINGS`): self vs friends type, per-dimension bars + contrast lines, top 3 words,
-   Johari window (open / blind / hidden), and a 1080×1440 share image drawn on `<canvas>` in the browser (QR = invite link).
-   Only aggregates are ever shown.
+## Modes (one site, both linked from the home page)
+- **Interactive** `/{lang}/game` (main): 8 scene cards (`src/content.js`, 4 options each, weights on the 4 axes) →
+  instant original title + four-letter code + share card A. Friends play the same cards as "what would {n} pick?" →
+  instantly see their **match %** (+ tier, agent rank, the title they gave), can opt in to the "who knows you best" board.
+- **Classic** `/{lang}/classic`: 16 Likert questions + 3 words; friends answer the third-person version; Johari window.
+
+Unlock tiers by real answers only (`src/config.js`): 1 friend → teaser · **2 → full report** (friend-certified title,
+**self-filter index** = RMS gap between self and friends' average × 1.3, average match, dimension bars) · 3+ → hidden titles.
+Only aggregates are shown; individual picks/matches are never shown to the owner unless a friend joins the board.
+Share cards (canvas, 1080×1440): A (title + "how thick is my self-filter?"), B (self vs certified + filter + best match), each
+also as a no-QR version for RED. Invite links carry `?ch=wx|xhs|line|x|qr|card|link|share` for channel stats.
+Titles, tiers, scenes and quotes live in `src/content.js` so single items can be changed or taken down.
 
 ## Layout
 ```
 src/worker.js       routing, cookies, rate limits, D1
 src/config.js       brand / domain / limits (rename here)
-src/quiz.js         questions (zh/ja/en, self + third person), words, type nicknames, scoring, compare() — pure
+src/quiz.js         classic questions + words, scoring for both modes, compare(), filter index, match, hidden titles — pure
+src/content.js      scene cards, 16 titles, filter / match tiers, agent ranks, hidden titles, quotes (zh master; ja/en draft)
 src/i18n.js         UI copy (zh primary, ja, en) incl. share texts per platform
 src/legal.js        research page (with DOIs), privacy policy, terms (ja authoritative)
 src/page.js         HTML rendering (all user values escaped)   src/style.js  CSS
@@ -30,7 +34,7 @@ src/app.client.js   browser script (quiz stepper, copy/share, canvas share image
 src/qr.js           QR matrix/SVG (qrcode-generator, MIT)       src/util.js   nickname cleaning
 src/fonts/          self-hosted Inter + Noto Sans SC/JP subsets (`npm run fonts`, committed)
 src/og/             link-preview images (`node scripts/build-og.mjs` against a dev server, committed)
-migrations/         D1: profiles, ratings, usage (rate limit), daily (stats)
+migrations/         D1: profiles, ratings, usage (rate limit), daily (stats); 0002 adds mode/choices/match/public_name
 ```
 
 ## Privacy & abuse
@@ -44,7 +48,7 @@ migrations/         D1: profiles, ratings, usage (rate limit), daily (stats)
 ## Stats
 `npm run stats:preview` / `npm run stats` (wrangler + D1, no secret needed): profiles, invite opens, ratings, unlocks,
 rater→initiator conversion and K ≈ ratings per profile × conversion, plus daily counters (home_view, start_view, self_done,
-invite_open, rating_done, rater_cta, converted, unlock, share/copy/card clicks).
+open_invite (+ per channel), start_friend, finish_friend, friend_to_self, unlock_tier:1/2/3, board_join, share_card_a/b, copy/share clicks).
 Optional web view: `/stats?key=…` after `npx wrangler secret put STATS_KEY [--env preview]` with a passphrase of your choice.
 
 ## Develop / test / deploy
@@ -52,7 +56,8 @@ Optional web view: `/stats?key=…` after `npx wrangler secret put STATS_KEY [--
 npm install && pip install fonttools brotli
 npm test                                  # unit tests (scoring, compare, i18n completeness, font coverage, QR, escaping)
 npm run db:local && npx wrangler dev --env preview --port 8799 --var CANONICAL_ORIGIN:http://localhost:8799
-BASE=http://localhost:8799 node test/e2e/flow.mjs   # Playwright: self test → 3 friends → unlocked result → share images
+BASE=http://localhost:8799 node test/e2e/game.mjs   # interactive: self → 3 friends guess (1 joins the board) → report → cards
+BASE=http://localhost:8799 node test/e2e/flow.mjs   # classic flow
 npm run fonts                             # after changing any copy (a unit test fails if a character is missing)
 npm run deploy:preview
 ```

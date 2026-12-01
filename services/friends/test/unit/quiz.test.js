@@ -54,3 +54,42 @@ test("compare: flip headline, johari, aggregates only", () => {
   const same = compare(self, [r(20, ["calm", "warm", "reliable"])]);
   assert.equal(same.headline.kind, "same");
 });
+
+import { SCENES, TITLES, FILTER_TIERS, MATCH_TIERS, filterTier, matchTier } from "../../src/content.js";
+import { gameScore, parseChoices, matchRate, filterIndex, hiddenTitle } from "../../src/quiz.js";
+
+test("game content: 8 scenes, 2 per axis, 4 options in 3 languages, 16 titles", () => {
+  assert.equal(SCENES.length, 8);
+  for (const d of ["EI", "SN", "TF", "JP"]) assert.equal(SCENES.filter((s) => s.dim === d).length, 2);
+  for (const s of SCENES) {
+    for (const l of ["zh", "ja", "en"]) assert.ok(s.text[l]);
+    assert.equal(s.options.length, 4);
+    for (const o of s.options) for (const l of ["zh", "ja", "en"]) assert.ok(o[l]);
+    // each scene can push its own axis both ways
+    assert.ok(s.options.some((o) => o.w[s.dim] > 0) && s.options.some((o) => o.w[s.dim] < 0));
+  }
+  assert.equal(Object.keys(TITLES).length, 16);
+  const names = Object.values(TITLES).map((t) => t.zh[0]);
+  assert.equal(new Set(names).size, 16);
+  for (const t of Object.values(TITLES)) for (const l of ["zh", "ja", "en"]) assert.equal(t[l].length, 3);
+});
+
+test("game scoring, match, filter tiers", () => {
+  const allA = SCENES.map((s) => s.options.findIndex((o) => o.w[s.dim] === 2));
+  const allB = SCENES.map((s) => s.options.findIndex((o) => o.w[s.dim] === -2));
+  assert.equal(typeOf(gameScore(allA)), "ESTJ");
+  assert.equal(typeOf(gameScore(allB)), "INFP");
+  assert.equal(matchRate(allA, allA), 100);
+  assert.equal(matchRate(allA, allB), 0);
+  assert.equal(parseChoices((k) => "1").ok, true);
+  assert.equal(parseChoices((k) => (k === "c3" ? "7" : "1")).error, "incomplete");
+  assert.equal(filterIndex(gameScore(allA), gameScore(allA)), 0);
+  assert.equal(filterIndex(gameScore(allA), gameScore(allB)), 100);
+  assert.equal(filterTier(0).zh[0], FILTER_TIERS[0].zh[0]);
+  assert.equal(filterTier(100).zh[0], FILTER_TIERS.at(-1).zh[0]);
+  assert.equal(matchTier(72).zh[0], MATCH_TIERS[3].zh[0]);
+  assert.equal(hiddenTitle({ n: 2, min: 3, filter: 0, raterTypes: [] }), null);
+  assert.equal(hiddenTitle({ n: 3, min: 3, filter: 40, raterTypes: ["INFP", "INFP", "INFP"] }).id, "unanimous");
+  assert.equal(hiddenTitle({ n: 3, min: 3, filter: 3, raterTypes: ["INFP", "ENFP", "INFP"] }).id, "transparent");
+  assert.equal(hiddenTitle({ n: 3, min: 3, filter: 40, raterTypes: ["INFP", "ENFP", "INFP"], now: new Date("2026-12-25") }).id, "yearend");
+});

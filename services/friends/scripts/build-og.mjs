@@ -16,13 +16,13 @@ for (const lang of ["zh", "ja", "en"]) {
   const t = UI[lang], b = BRAND[lang];
   await page.goto(`${BASE}/${lang}`);
   await page.evaluate(({ t, b }) => {
-    document.body.innerHTML = `<div id="og"><div class="l"><div class="brand"><svg viewBox="0 0 32 32" width="44" height="44"><circle cx="12" cy="16" r="9" fill="#F2603E"/><circle cx="20" cy="16" r="9" fill="#5B4BDB" fill-opacity=".85"/></svg>${b.name}</div><h1>${b.tagline}</h1><p>${t.meta}</p></div>
-    <div class="r"><div class="t s"><span>${t.sampleSelf}</span><b>INFJ</b></div><div class="t f"><span>${t.sampleFriends}</span><b>ENFP</b></div></div></div>`;
+    document.body.innerHTML = `<div id="og"><div class="l"><div class="brand"><svg viewBox="0 0 32 32" width="44" height="44"><circle cx="12" cy="16" r="9" fill="#F2603E"/><circle cx="20" cy="16" r="9" fill="#5B4BDB" fill-opacity=".85"/></svg>${b.report}</div><h1>${t.homeTitle}</h1><p>${t.gameMeta}</p></div>
+    <div class="r"><div class="t s"><span>${t.demoSelf}</span><b>${t.demoSelfTitle}</b></div><div class="t f"><span>${t.demoFriends}</span><b>${t.demoFriendsTitle}</b></div><div class="fl">${t.demoFilter}</div></div></div>`;
     const st = document.createElement("style");
     st.textContent = `body{margin:0}#og{width:1200px;height:630px;box-sizing:border-box;padding:64px 70px;display:flex;gap:40px;align-items:center;background:radial-gradient(circle at 8% 10%,rgba(242,96,62,.28),transparent 45%),radial-gradient(circle at 95% 95%,rgba(91,75,219,.28),transparent 50%),#FBF7F2}
-    .l{flex:1.25}.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:28px;margin-bottom:40px}h1{font-size:58px;line-height:1.25;margin:0 0 28px}p{font-size:24px;color:#6B6578;margin:0}
-    .r{flex:1;position:relative;height:420px}.t{position:absolute;width:300px;padding:26px;border-radius:30px;background:#fff;box-shadow:0 24px 50px -26px rgba(30,27,46,.5)}.t span{font-weight:700;font-size:22px}.t b{display:block;font-family:Inter;font-weight:800;font-size:92px;line-height:1.05}
-    .s{left:0;top:20px;transform:rotate(-5deg);color:#F2603E}.f{right:0;top:190px;transform:rotate(4deg);color:#5B4BDB}`;
+    .l{flex:1.25}.brand{display:flex;align-items:center;gap:12px;font-weight:700;font-size:28px;margin-bottom:40px}h1{font-size:50px;line-height:1.28;margin:0 0 24px}p{font-size:24px;color:#6B6578;margin:0}
+    .r{flex:1;position:relative;height:420px}.t{position:absolute;width:350px;padding:26px;border-radius:30px;background:#fff;box-shadow:0 24px 50px -26px rgba(30,27,46,.5)}.t span{font-weight:700;font-size:22px}.t b{display:block;font-weight:800;font-size:40px;line-height:1.25;margin-top:8px}.fl{position:absolute;left:10px;right:10px;bottom:0;background:#1E1B2E;color:#fff;border-radius:18px;padding:12px;text-align:center;font-weight:800;font-size:26px}
+    .s{left:0;top:0;transform:rotate(-5deg);color:#F2603E}.f{right:0;top:150px;transform:rotate(4deg);color:#5B4BDB}`;
     document.head.appendChild(st);
   }, { t, b });
   await page.evaluate(() => document.fonts.ready);

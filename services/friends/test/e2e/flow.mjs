@@ -28,7 +28,7 @@ async function answerAll(page, pattern) {
 const me = await newPage();
 await me.goto(`${BASE}/${LANG}`);
 if (SHOTS) await me.screenshot({ path: `${SHOTS}/home-${LANG}-m.png`, fullPage: true });
-await me.click(`a[href="/${LANG}/start"]`);
+await me.click(`a[href="/${LANG}/classic"]`);
 await me.fill("#nick", process.env.NICK || "小林");
 await me.click("[data-next]");
 await answerAll(me, [2, 2, 4, 4, 4, 4, 2, 2, 2, 2, 4, 4, 4, 4, 2, 2]);

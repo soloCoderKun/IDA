@@ -19,8 +19,14 @@ test("every UI key exists in all three languages", () => {
   }
 });
 
-test("no share-to-unlock wording (WeChat rules)", () => {
+test("no share-to-unlock wording, no MBTI in official copy except the disclaimer", () => {
   const text = JSON.stringify(UI);
+  for (const l of ["zh", "ja", "en"]) {
+    const { disclaimer, ...rest } = UI[l];
+    assert.doesNotMatch(JSON.stringify(rest), /MBTI/, l);
+    assert.match(disclaimer, /MBTI®/);
+    assert.doesNotMatch(JSON.stringify(BRAND[l]), /MBTI/);
+  }
   assert.doesNotMatch(text, /分享\s*\d+\s*次|分享后解锁|シェアして解除|share to unlock/i);
 });
 

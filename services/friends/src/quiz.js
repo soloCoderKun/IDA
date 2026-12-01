@@ -1,3 +1,4 @@
+import { SCENES, HIDDEN } from "./content.js";
 // Questions, adjectives, type labels and scoring. Pure functions only (unit-tested).
 // Four dimensions, 4 items each, 5-point agreement. key: +1 = agreeing points toward the first pole (a).
 // "other" is the third-person version friends answer: zh uses "TA", ja/en use the nickname ({n}).
@@ -183,9 +184,11 @@ export function compare(self, ratings) {
   const ranked = ADJ_IDS.filter((a) => counts[a]).sort((x, y) => counts[y] - counts[x] || ADJ_IDS.indexOf(x) - ADJ_IDS.indexOf(y));
   const threshold = ratings.length >= 5 ? 2 : 1;
   const seen = ranked.filter((a) => counts[a] >= threshold);
-  const mine = self.adjectives;
+  const mine = self.adjectives || [];
   return {
     n: ratings.length,
+    filter: filterIndex(self.pct, friendsPct),
+    raterTypes: ratings.map((r) => typeOf(r.pct)),
     friendType,
     friendsPct,
     dims,
@@ -195,4 +198,50 @@ export function compare(self, ratings) {
     blind: seen.filter((a) => !mine.includes(a)).slice(0, 4), // friends see it, you didn't pick it
     hidden: mine.filter((a) => !counts[a]), // you picked it, no friend did
   };
+}
+
+// ---------- Game mode (scene cards) ----------
+
+/** choices: array of option indexes, one per scene → percent map (same shape as score()). */
+export function gameScore(choices) {
+  const sum = { EI: 0, SN: 0, TF: 0, JP: 0 };
+  SCENES.forEach((s, i) => {
+    const w = s.options[choices[i]]?.w || {};
+    for (const k of Object.keys(w)) sum[k] += w[k];
+  });
+  const out = {};
+  for (const d of DIMS) out[d.id] = Math.max(0, Math.min(100, Math.round(50 + sum[d.id] * 12.5)));
+  return out;
+}
+
+/** Validate submitted scene choices: c0..cN, each a valid option index. */
+export function parseChoices(get) {
+  const choices = [];
+  for (let i = 0; i < SCENES.length; i++) {
+    const v = Number.parseInt(get(`c${i}`), 10);
+    if (!(v >= 0 && v < SCENES[i].options.length)) return { ok: false, error: "incomplete" };
+    choices.push(v);
+  }
+  return { ok: true, choices };
+}
+
+/** Share of scenes where the friend guessed the owner's choice, 0–100. */
+export const matchRate = (own, guess) => Math.round((own.filter((c, i) => c === guess[i]).length / own.length) * 100);
+
+/** Self-filter thickness 0–100: how far your self-view sits from your friends' average view. */
+export function filterIndex(selfPct, friendsPct) {
+  const sq = DIMS.reduce((s, d) => s + (selfPct[d.id] - friendsPct[d.id]) ** 2, 0) / DIMS.length;
+  return Math.min(100, Math.round(Math.sqrt(sq) * 1.3));
+}
+
+/** Hidden title for ≥ HIDDEN_MIN friends, or null. */
+export function hiddenTitle({ n, min, filter, raterTypes, now = new Date() }) {
+  if (n < min) return null;
+  const pick = (id) => HIDDEN.find((h) => h.id === id);
+  if (raterTypes.length >= min && raterTypes.every((t) => t === raterTypes[0])) return pick("unanimous");
+  if (filter <= 5) return pick("transparent");
+  if (filter >= 85) return pick("maxfilter");
+  const md = now.toISOString().slice(5, 10);
+  if (md >= "12-24" && md <= "12-31") return pick("yearend");
+  return null;
 }

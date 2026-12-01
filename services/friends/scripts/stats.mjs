@@ -4,7 +4,7 @@ const preview = process.argv.includes("--env") && process.argv.includes("preview
 const db = preview ? "friends-preview" : "friends";
 const q = (sql) => JSON.parse(execFileSync("npx", ["wrangler", "d1", "execute", db, "--remote", "--json", "--command", sql, ...(preview ? ["--env", "preview"] : [])], { encoding: "utf8" }))[0].results;
 const [t] = q(`SELECT (SELECT COUNT(*) FROM profiles) AS profiles, (SELECT COUNT(*) FROM ratings) AS ratings,
-  (SELECT COUNT(*) FROM profiles WHERE rating_count >= 3) AS unlocked, (SELECT COUNT(*) FROM profiles WHERE ref IS NOT NULL) AS converted,
+  (SELECT COUNT(*) FROM profiles WHERE rating_count >= 2) AS unlocked, (SELECT COUNT(*) FROM profiles WHERE ref IS NOT NULL) AS converted,
   (SELECT COALESCE(SUM(opens),0) FROM profiles) AS opens, (SELECT COUNT(*) FROM profiles WHERE email IS NOT NULL) AS emails`);
 const perProfile = t.profiles ? t.ratings / t.profiles : 0;
 const conv = t.ratings ? t.converted / t.ratings : 0;

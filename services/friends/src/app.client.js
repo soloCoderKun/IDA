@@ -33,6 +33,31 @@
     });
   }
 
+  // ---------- Sound (off by default; remembered per browser) ----------
+  var soundOn = false, actx = null;
+  try { soundOn = localStorage.getItem("fr_sound") === "1"; } catch (e) {}
+  function blip(freq) {
+    if (!soundOn) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.12, actx.currentTime + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.14);
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.15);
+    } catch (e) {}
+  }
+  function paintSound(b) { b.textContent = (soundOn ? "🔊 " : "🔇 ") + (soundOn ? b.dataset.on : b.dataset.off); b.setAttribute("aria-pressed", soundOn ? "true" : "false"); }
+  $$("[data-sound]").forEach(function (b) {
+    paintSound(b);
+    b.addEventListener("click", function () {
+      soundOn = !soundOn;
+      try { localStorage.setItem("fr_sound", soundOn ? "1" : "0"); } catch (e) {}
+      paintSound(b); blip(660);
+    });
+  });
+
   // ---------- Quiz ----------
   var form = $("form[data-quiz]");
   if (form) {
@@ -71,7 +96,11 @@
       var t = e.target.closest("[data-next],[data-back]");
       if (!t) return;
       e.preventDefault();
-      if (t.hasAttribute("data-next")) { if (cur === 0 && !introOk()) return; show(cur + 1); }
+      if (t.hasAttribute("data-next")) {
+        if (cur === 0 && !introOk()) return;
+        if (cur === 0 && form.dataset.startEv) ev(form.dataset.startEv);
+        show(cur + 1);
+      }
       else history.length > 1 ? history.back() : show(cur - 1);
     });
     form.addEventListener("keydown", function (e) {
@@ -79,8 +108,13 @@
     });
     form.addEventListener("change", function (e) {
       var el = e.target;
-      if (el.type === "radio" && /^q\d+$/.test(el.name)) {
-        setTimeout(function () { if (steps[cur].contains(el)) show(cur + 1); }, 220);
+      if (el.type === "radio" && /^[qc]\d+$/.test(el.name)) {
+        var step = steps[cur];
+        blip(el.name.charAt(0) === "c" ? 520 + Number(el.value) * 90 : 600);
+        if (form.classList.contains("game")) {
+          setTimeout(function () { if (step.contains(el)) step.classList.add("fly"); }, 120);
+          setTimeout(function () { step.classList.remove("fly"); if (steps[cur] === step) show(cur + 1); }, 400);
+        } else setTimeout(function () { if (steps[cur].contains(el)) show(cur + 1); }, 220);
       }
       if (el.name === "adj") updateAdj();
     });
@@ -92,7 +126,7 @@
       var k = boxes.filter(function (b) { return b.checked; }).length;
       boxes.forEach(function (b) { b.disabled = !b.checked && k >= pick; });
       if (count) count.textContent = countTpl.replace("{k}", k);
-      if (submit) submit.disabled = k !== pick;
+      if (submit && boxes.length) submit.disabled = k !== pick;
     }
     updateAdj();
     form.addEventListener("submit", function (e) {
@@ -103,7 +137,7 @@
       if (submit) { submit.disabled = true; }
     });
     if (err) {
-      for (var i = 1; i < total; i++) if (!steps[i].querySelector("input:checked")) { show(i, false); break; }
+      for (var i = 1; i < total - 1; i++) if (!steps[i].querySelector("input:checked")) { show(i, false); break; }
     }
   }
 
@@ -118,19 +152,19 @@
       if (c.dataset.ev) ev(c.dataset.ev);
     }
     if (e.target.closest("[data-share]")) {
-      ev("share_click");
-      if (navigator.share) navigator.share({ title: D.shareTitle, text: D.shareText, url: D.inviteUrl }).catch(function () {});
-      else copy(D.shareText + " " + D.inviteUrl).then(function () { toast(D.copied); });
+      ev("share_invite");
+      if (navigator.share) navigator.share({ title: D.shareTitle, text: D.shareText, url: D.shareUrl }).catch(function () {});
+      else copy(D.shareText + " " + D.shareUrl).then(function () { toast(D.copied); });
     }
     var cardBtn = e.target.closest("[data-card]");
-    if (cardBtn) makeCard(cardBtn.dataset.card);
+    if (cardBtn) makeCard(cardBtn.dataset.card, cardBtn.hasAttribute("data-noqr"));
     if (e.target.closest("[data-close]") || e.target.id === "cardModal") $("#cardModal").classList.remove("on");
   });
   $$("form[data-confirm]").forEach(function (f) {
     f.addEventListener("submit", function (e) { if (!confirm(f.dataset.confirm)) e.preventDefault(); });
   });
 
-  // ---------- Share images ----------
+  // ---------- Share images (drawn on <canvas>, 1080×1440) ----------
   var W = 1080, H = 1440;
   var C = { bg: "#FBF7F2", ink: "#1E1B2E", muted: "#6B6578", self: "#F2603E", selfSoft: "#FFE6DE", fr: "#5B4BDB", frSoft: "#E7E4FF", line: "#ECE5DA" };
   function cjkFamily() { return D.lang === "ja" ? '"Noto Sans JP"' : D.lang === "zh" ? '"Noto Sans SC"' : '"Noto Sans JP", "Noto Sans SC"'; }
@@ -139,7 +173,7 @@
     if (!document.fonts || !document.fonts.load) return Promise.resolve();
     var all = texts.join("");
     return Promise.all([
-      document.fonts.load(font(800, 100), "ENFPISTJ0123456789"),
+      document.fonts.load(font(800, 100), "FBTIENSPJ0123456789%"),
       document.fonts.load(font(700, 60), all),
       document.fonts.load(font(400, 40), all),
     ]).catch(function () {});
@@ -148,9 +182,9 @@
     ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
     ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
   }
-  // Line breaking that works for CJK (per character, no closing punctuation at line start) and Latin (per word).
+  // Line breaking for CJK (per character, no closing punctuation at line start) and Latin (per word).
   function wrap(ctx, text, maxW) {
-    var tokens = text.match(/[\u3000-\u9fff\uff00-\uffef\u3040-\u30ff]|[^\s\u3000-\u9fff\uff00-\uffef\u3040-\u30ff]+|\s+/g) || [];
+    var tokens = text.match(/[　-鿿＀-￯぀-ヿ]|[^\s　-鿿＀-￯぀-ヿ]+|\s+/g) || [];
     var lines = [], line = "";
     tokens.forEach(function (tok) {
       var test = line + tok;
@@ -176,6 +210,11 @@
     lines.forEach(function (l, i) { ctx.fillText(l, x, y + i * lh); });
     return lines.length * lh;
   }
+  // Largest font size (from max down) at which text fits in maxLines lines.
+  function fit(ctx, text, weight, max, min, maxW, maxLines) {
+    for (var s = max; s > min; s -= 4) { ctx.font = font(weight, s); if (wrap(ctx, text, maxW).length <= maxLines) return s; }
+    ctx.font = font(weight, min); return min;
+  }
   function background(ctx) {
     ctx.fillStyle = C.bg; ctx.fillRect(0, 0, W, H);
     var g1 = ctx.createRadialGradient(140, 160, 10, 140, 160, 620);
@@ -191,11 +230,16 @@
     ctx.globalAlpha = 0.85; ctx.fillStyle = C.fr; ctx.beginPath(); ctx.arc(x + s * 0.625, y + s / 2, s * 0.28, 0, 7); ctx.fill();
     ctx.restore();
   }
-  function brandRow(ctx) {
-    logo(ctx, 72, 70, 64);
-    ctx.fillStyle = C.ink; ctx.font = font(700, 34); ctx.textAlign = "left"; ctx.textBaseline = "middle";
-    ctx.fillText(D.brand, 148, 103);
+  // Header: logo + "FBTI 2026 年度调查报告" + a "CONFIDENTIAL"-style stamp.
+  function header(ctx) {
+    logo(ctx, 64, 64, 64);
+    ctx.fillStyle = C.ink; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.font = font(800, 34); ctx.fillText(D.report, 140, 97);
     ctx.textBaseline = "alphabetic";
+    ctx.save(); ctx.translate(930, 100); ctx.rotate(0.12);
+    ctx.strokeStyle = C.self; ctx.lineWidth = 4; rr(ctx, -82, -28, 164, 56, 10); ctx.stroke();
+    ctx.fillStyle = C.self; ctx.font = font(800, 24); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("FBTI · " + new Date().getFullYear(), 0, 2);
+    ctx.restore(); ctx.textBaseline = "alphabetic";
   }
   function qr(ctx, x, y, size) {
     var m = D.qr, n = m.length, q = 3, cell = size / (n + q * 2);
@@ -203,23 +247,56 @@
     ctx.fillStyle = C.ink;
     for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (m[r][c] === "1") ctx.fillRect(Math.floor(x + (c + q) * cell), Math.floor(y + (r + q) * cell), Math.ceil(cell), Math.ceil(cell));
   }
-  function footer(ctx, scan) {
-    var y = 1160, h = 210;
+  function footer(ctx, scan, noQr) {
+    var y = 1170, h = 200;
     ctx.fillStyle = "#fff"; rr(ctx, 60, y, W - 120, h, 36); ctx.fill();
-    qr(ctx, 80, y + 15, 180);
+    if (noQr) {
+      ctx.fillStyle = C.ink; ctx.font = font(800, 44); ctx.textAlign = "center"; ctx.fillText(D.noQr, W / 2, y + 95);
+      ctx.fillStyle = C.muted; ctx.font = font(400, 30); ctx.fillText(D.brand + " · " + D.report.replace(D.brand, "").trim(), W / 2, y + 145);
+      return;
+    }
+    qr(ctx, 80, y + 10, 180);
     ctx.fillStyle = C.ink; ctx.font = font(700, 38);
-    var used = textLines(ctx, scan, 300, y + 88, 680, 50, "left");
+    var used = textLines(ctx, scan, 300, y + 85, 680, 50, "left");
     ctx.fillStyle = C.muted; ctx.font = font(400, 30); ctx.textAlign = "left";
-    ctx.fillText(D.host, 300, y + 88 + used + 4);
+    ctx.fillText(D.host, 300, y + 85 + used + 4);
   }
-  function drawInvite(ctx) {
-    background(ctx); brandRow(ctx);
+  function drawA(ctx, noQr) {
+    var A = D.a;
+    background(ctx); header(ctx);
+    ctx.fillStyle = C.muted; ctx.font = font(700, 40); ctx.textAlign = "center";
+    ctx.fillText(D.nickname + " · " + A.iam, W / 2, 300);
+    // Big title in quotes, auto-fit to 2 lines.
+    ctx.fillStyle = C.ink;
+    var t = D.lang === "en" ? "“" + A.title + "”" : "「" + A.title + "」";
+    var s = fit(ctx, t, 800, 120, 64, 940, 2);
+    var used = textLines(ctx, t, W / 2, 300 + s * 1.25, 940, Math.round(s * 1.2));
+    var y = 300 + s * 1.25 + used - s * 0.2;
+    // Type code tiles.
+    var tw = 120, gap = 18, x0 = (W - (tw * 4 + gap * 3)) / 2, cols = [C.self, "#E0548A", "#9A4FD0", C.fr];
+    for (var i = 0; i < 4; i++) {
+      ctx.fillStyle = cols[i]; rr(ctx, x0 + i * (tw + gap), y + 20, tw, tw, 26); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = font(800, 72); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(A.type[i], x0 + i * (tw + gap) + tw / 2, y + 20 + tw / 2 + 4);
+    }
+    ctx.textBaseline = "alphabetic";
+    // Short line as a speech bubble.
+    y += tw + 110;
+    ctx.font = font(700, 44);
+    var bw = Math.min(900, ctx.measureText(A.line).width + 90);
+    ctx.fillStyle = C.ink; rr(ctx, (W - bw) / 2, y - 62, bw, 92, 46); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.fillText(A.line, W / 2, y);
+    // The question that drives the friend loop.
+    ctx.fillStyle = C.fr; ctx.font = font(800, 50);
+    textLines(ctx, A.question, W / 2, Math.max(y + 150, 980), 900, 66);
+    footer(ctx, A.scan, noQr);
+  }
+  function drawInvite(ctx, noQr) {
+    background(ctx); header(ctx);
     ctx.fillStyle = C.ink; ctx.font = font(800, 84);
     var lines = wrap(ctx, D.invite.title, 900).length;
-    var block = lines * 112 + 30 + 190 + 230; // title + tiles + name/meta
-    var top = 190 + (960 - block) / 2 + 84;
+    var top = 190 + (960 - (lines * 112 + 450)) / 2 + 84;
     var h = textLines(ctx, D.invite.title, W / 2, top, 900, 112);
-    // Four "?" tiles.
     var y = top + h - 20, tw = 190, gap = 24, x0 = (W - (tw * 4 + gap * 3)) / 2;
     var cols = [C.self, "#E0548A", "#9A4FD0", C.fr];
     for (var i = 0; i < 4; i++) {
@@ -231,63 +308,57 @@
     ctx.textBaseline = "alphabetic";
     ctx.fillStyle = C.ink; ctx.font = font(700, 54); ctx.textAlign = "center";
     ctx.fillText("— " + D.nickname, W / 2, y + tw + 120);
-    ctx.fillStyle = C.muted; ctx.font = font(400, 32);
-    ctx.fillText(D.invite.meta, W / 2, y + tw + 190);
-    footer(ctx, D.invite.scan);
+    footer(ctx, D.invite.scan, noQr);
   }
-  function drawResult(ctx) {
+  function drawResult(ctx, noQr) {
     var R = D.result;
-    background(ctx); brandRow(ctx);
-    ctx.fillStyle = C.ink; ctx.font = font(800, 58);
-    textLines(ctx, R.title, W / 2, 250, 940, 70);
-    var y = 320, pw = 450, ph = 400;
-    [[60, R.selfLabel, R.selfType, R.selfName, C.self, C.selfSoft, -0.03], [W - 60 - pw, R.friendsLabel, R.friendType, R.friendName, C.fr, C.frSoft, 0.03]].forEach(function (p) {
+    background(ctx); header(ctx);
+    ctx.fillStyle = C.ink; fit(ctx, R.title, 800, 56, 40, 940, 1);
+    ctx.textAlign = "center"; ctx.fillText(R.title, W / 2, 245);
+    // Two panels: what I thought vs friend-certified (title + code).
+    var y = 300, pw = 450, ph = 330;
+    [[60, R.selfLabel, R.selfName, R.selfType, C.self, C.selfSoft, -0.03], [W - 60 - pw, R.friendsLabel, R.friendName, R.friendType, C.fr, C.frSoft, 0.03]].forEach(function (p) {
       ctx.save(); ctx.translate(p[0] + pw / 2, y + ph / 2); ctx.rotate(p[6]);
-      ctx.fillStyle = p[5]; rr(ctx, -pw / 2, -ph / 2, pw, ph, 44); ctx.fill();
+      ctx.fillStyle = p[5]; rr(ctx, -pw / 2, -ph / 2, pw, ph, 40); ctx.fill();
       ctx.fillStyle = p[4]; ctx.textAlign = "center";
-      ctx.font = font(700, 36); ctx.fillText(p[1], 0, -110);
-      ctx.font = font(800, 150); ctx.fillText(p[2], 0, 50);
-      ctx.font = font(700, 34); ctx.fillText(p[3], 0, 130);
+      ctx.font = font(700, 32); ctx.fillText(p[1], 0, -ph / 2 + 64);
+      var s = fit(ctx, p[2], 800, 60, 36, pw - 60, 1);
+      if (wrap(ctx, p[2], pw - 60).length > 1) s = fit(ctx, p[2], 800, 56, 34, pw - 60, 2);
+      var lines = balanced(ctx, p[2], pw - 60);
+      var lh = Math.round(s * 1.2), top = -lines.length * lh / 2 + s * 0.85 + 10;
+      lines.forEach(function (l, i) { ctx.fillText(l, 0, top + i * lh); });
+      ctx.font = font(800, 34); ctx.globalAlpha = 0.7; ctx.fillText(p[3].split("").join(" "), 0, ph / 2 - 36); ctx.globalAlpha = 1;
       ctx.restore();
     });
-    // Arrow badge between the two.
-    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(W / 2, y + ph / 2, 46, 0, 7); ctx.fill();
-    ctx.fillStyle = "#fff"; ctx.font = font(800, 44); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("→", W / 2, y + ph / 2 + 2);
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(W / 2, y + ph / 2, 44, 0, 7); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = font(800, 40); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("→", W / 2, y + ph / 2 + 2);
     ctx.textBaseline = "alphabetic";
-    ctx.fillStyle = C.ink;
-    var hy = y + ph + 110, fs = 52;
-    // Shrink the headline until the headline + words fit above the footer (y 1160).
-    for (; fs > 34; fs -= 4) { ctx.font = font(700, fs); if (hy + wrap(ctx, R.headline, 900).length * fs * 1.36 + 40 + 100 <= 1140) break; }
-    var used = textLines(ctx, R.headline, W / 2, hy, 900, Math.round(fs * 1.36));
-    // Top words.
-    var cy = hy + used + 40;
-    ctx.fillStyle = C.muted; ctx.font = font(400, 30); ctx.textAlign = "center";
-    ctx.fillText(R.adjLabel, W / 2, cy);
-    ctx.font = font(700, 36);
-    var widths = R.adjectives.map(function (a) { return ctx.measureText(a).width + 60; });
-    var totalW = widths.reduce(function (s, w) { return s + w; }, 0) + 20 * (widths.length - 1);
-    var x = (W - totalW) / 2;
-    R.adjectives.forEach(function (a, i) {
-      ctx.fillStyle = "#fff"; rr(ctx, x, cy + 26, widths[i], 72, 36); ctx.fill();
-      ctx.fillStyle = C.fr; ctx.textAlign = "center"; ctx.fillText(a, x + widths[i] / 2, cy + 75);
-      x += widths[i] + 20;
-    });
-    footer(ctx, R.scan);
+    // Filter index: the core number.
+    var fy = y + ph + 60;
+    ctx.fillStyle = "#fff"; rr(ctx, 60, fy, W - 120, 300, 40); ctx.fill();
+    ctx.fillStyle = C.muted; ctx.font = font(700, 34); ctx.textAlign = "center"; ctx.fillText(R.filterLabel, W / 2, fy + 66);
+    ctx.fillStyle = C.self; ctx.font = font(800, 150); ctx.fillText(R.filter + "%", W / 2, fy + 210);
+    ctx.fillStyle = C.ink; ctx.font = font(800, 40); ctx.fillText(R.filterTier, W / 2, fy + 272);
+    // Extras: best match (if someone opted in) and hidden title.
+    var ey = fy + 300 + 70;
+    ctx.font = font(700, 38); ctx.fillStyle = C.fr;
+    [R.king, R.hidden].filter(Boolean).forEach(function (txt, i) { ctx.fillText(txt, W / 2, ey + i * 56); });
+    footer(ctx, R.scan, noQr);
   }
   var lastBlob = null;
-  function makeCard(kind) {
+  function makeCard(kind, noQr) {
     if (kind === "result" && !D.result) return;
-    ev(kind === "result" ? "card_result" : "card_invite");
+    ev(kind === "result" ? "share_card_b" : kind === "a" ? "share_card_a" : "card_invite");
     var canvas = document.createElement("canvas");
     canvas.width = W; canvas.height = H;
     var ctx = canvas.getContext("2d");
-    var texts = [D.brand, D.nickname, D.invite.title, D.invite.scan, D.invite.meta, D.host];
-    if (D.result) texts.push(D.result.title, D.result.headline, D.result.selfLabel, D.result.friendsLabel, D.result.selfName, D.result.friendName, D.result.adjLabel, D.result.scan, D.result.adjectives.join(""));
+    var texts = [D.brand, D.report, D.nickname, D.invite.title, D.invite.scan, D.host, D.noQr, D.a.iam, D.a.title, D.a.line, D.a.question, D.a.scan];
+    if (D.result) texts.push(D.result.title, D.result.selfLabel, D.result.friendsLabel, D.result.selfName, D.result.friendName, D.result.filterLabel, D.result.filterTier, D.result.king, D.result.hidden, D.result.scan);
     loadFonts(texts).then(function () {
-      kind === "result" ? drawResult(ctx) : drawInvite(ctx);
+      if (kind === "result") drawResult(ctx, noQr); else if (kind === "a") drawA(ctx, noQr); else drawInvite(ctx, noQr);
       var url = canvas.toDataURL("image/png");
-      var img = $("#cardImg"); img.src = url;
-      var a = $("#cardSave"); a.href = url; a.download = (kind === "result" ? "result" : "invite") + ".png";
+      $("#cardImg").src = url;
+      var a = $("#cardSave"); a.href = url; a.download = "fbti-" + kind + ".png";
       $("#cardModal").classList.add("on");
       lastBlob = null;
       if (canvas.toBlob) canvas.toBlob(function (b) { lastBlob = b; });
@@ -298,10 +369,10 @@
     shareBtn.addEventListener("click", function () {
       ev("card_share");
       if (lastBlob && navigator.canShare) {
-        var file = new File([lastBlob], "share.png", { type: "image/png" });
-        if (navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: D.shareTitle, text: D.inviteUrl }).catch(function () {}); return; }
+        var file = new File([lastBlob], "fbti.png", { type: "image/png" });
+        if (navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: D.shareTitle, text: D.shareUrl }).catch(function () {}); return; }
       }
-      if (navigator.share) navigator.share({ title: D.shareTitle, text: D.shareText, url: D.inviteUrl }).catch(function () {});
+      if (navigator.share) navigator.share({ title: D.shareTitle, text: D.shareText, url: D.shareUrl }).catch(function () {});
       else $("#cardSave").click();
     });
   }
