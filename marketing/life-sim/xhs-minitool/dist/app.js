@@ -20,7 +20,6 @@ var SKY=['#F3C969','#F6D98A','#9CC3D5','#9CC3D5','#B8C4CC','#E89B5B','#7A84A8','
 var WISHES=[
   {id:'rich',t:'出生在大城市的宽裕家庭',d:'起点不错，家里什么都替你想好了。',set:{urban:true,q:5}},
   {id:'artist',t:'年少成名的画家',d:'做喜欢的事，被很多人看见。',set:{path:'artist',job:'artist'}},
-  {id:'free',t:'三十岁就不用为钱发愁',d:'可以只做自己想做的事。',set:{path:'free'}},
   {id:'shop',t:'在海边开一家小店',d:'慢一点，有海风。',set:{path:'shop',job:'shop'}},
   {id:'travel',t:'一个人，自由地走遍世界',d:'不被任何人绑住。',set:{path:'travel',solo:true}},
   {id:'doctor',t:'成为一名医生',d:'受人尊敬，收入稳定。',set:{path:'doctor',job:'doctor',minWork:6}},
@@ -53,7 +52,7 @@ var CN_CITY=[
  {n:'武汉',b:'temperate',food:'热干面',k:'每天早上，你跟着大人去巷口「过早」，一碗热干面拌得满嘴芝麻香。',l:['夏天热得像蒸笼，晚上大家搬着竹床到街上睡。','春天，江边的樱花开了，人比花还多。','你学会了坐轮渡过江，风很大。']},
  {n:'上海',b:'coast',food:'生煎包',k:'弄堂里，隔壁阿婆总会塞给你一块糖。',l:['梅雨季来了，衣服一个星期都晾不干。','周末去江边吹风，对岸的楼一年比一年高。','早上排队买生煎，烫得直吸气。']},
  {n:'北京',b:'temperate',food:'炸酱面',k:'胡同口的大爷教你认鸽子。',l:['秋天的银杏黄了一整条街。','冬天屋里有暖气，窗户上结了一层雾。','春天刮了几场大风，嘴里都是沙子。']},
- {n:'广州',b:'tropical',food:'早茶点心',k:'周末全家去喝早茶，你一个人能吃三笼虾饺。',l:['回南天来了，墙上地上都在冒水。','台风过境，学校停了一天课。','街坊们在榕树下聊了一整个下午。']},
+ {n:'广州',b:'tropical',food:'早茶点心',k:'周末全家去喝早茶，你一个人能吃三笼虾饺。',l:['回南天来了，墙上地上都在冒水。','夏天的雨来得快，走得也快。','街坊们在榕树下聊了一整个下午。']},
  {n:'成都',b:'temperate',food:'火锅',k:'外婆带你去茶馆，一坐就是一下午。',l:['一年里难得见几次大太阳，出太阳那天全城都去晒。','朋友聚会，十次有八次是火锅。','日子过得慢悠悠的。']},
  {n:'重庆',b:'mountain',food:'小面',k:'你家住在坡上，上学要爬好多级台阶。',l:['轻轨从楼里穿过去，你早就见怪不怪了。','一碗小面，是你每天早上的开始。','雾很大的早晨，对面的山看不见了。']},
  {n:'西安',b:'temperate',food:'肉夹馍',k:'放学路过城墙根，你总要买一个肉夹馍。',l:['周末骑车上城墙，绕了一大圈。','你吃面的本事，家里没人比得过。','秋天下了一场雨，空气里都是土的味道。']},
@@ -61,7 +60,7 @@ var CN_CITY=[
  {n:'长沙',b:'temperate',food:'米粉',k:'早上一碗米粉，是一天里最重要的事。',l:['晚上的夜宵摊，比白天还热闹。','夏天的江风也是热的。','你吃辣的本事，是从小练出来的。']},
  {n:'哈尔滨',b:'cold',food:'红肠',k:'冬天，你在院子里堆了一个比你还高的雪人。',l:['零下三十度的早上，睫毛都冻上了霜。','冬天的冰灯一年比一年漂亮。','夏天很短，所以大家都特别珍惜。']},
  {n:'南京',b:'temperate',food:'鸭血粉丝汤',k:'梧桐树的影子铺满了你上学的路。',l:['夏天热得不想出门。','冬天湿冷，冷到骨头里。','路边的梧桐叶落了一地。']},
- {n:'厦门',b:'coast',food:'沙茶面',k:'你在海边捡了一口袋贝壳。',l:['台风来之前，天边的云是橙色的。','海风一年四季都吹着。','你学会了游泳，夏天总泡在海里。']},
+ {n:'厦门',b:'coast',food:'沙茶面',k:'你在海边捡了一口袋贝壳。',l:['傍晚，天边的云是橙色的。','海风一年四季都吹着。','你学会了游泳，夏天总泡在海里。']},
  {n:'郑州',b:'temperate',food:'烩面',k:'你家楼下的烩面馆，开了二十年。',l:['麦收的时候，城外一片金黄。','冬天的风很硬。','火车站人来人往，你常常想它们都去了哪里。']},
  {n:'深圳',b:'tropical',food:'肠粉',k:'楼下的小公园里，全是和你一样大的孩子。',l:['这座城市很年轻，身边的人都来自天南地北。','夏天的雨说来就来。','周末去海边，人挤人。']},
  {n:'天津',b:'coast',food:'煎饼果子',k:'早上排队买煎饼果子，摊主跟每个人都能聊两句。',l:['河边总有人在钓鱼。','冬天的海风吹得人直缩脖子。','街坊说话都带着笑。']},
@@ -71,11 +70,11 @@ var CN_CITY=[
  {n:'青岛',b:'coast',food:'海鲜大排档',k:'你小时候最喜欢去海边赶海。',l:['夏天的海边人山人海。','老城的红瓦屋顶，在坡上一层一层。','冬天的海雾，把整座城都包住了。']},
  {n:'合肥',b:'temperate',food:'小龙虾',k:'夏天的夜里，一家人在楼下吃小龙虾。',l:['梅雨季，雨一下就是半个月。','湖边的风很大。','这座城市每年都在长高。']},
  {n:'南昌',b:'temperate',food:'拌粉',k:'早上一碗拌粉，配一碗瓦罐汤。',l:['夏天热得出奇。','江边的楼上，晚上亮起了灯。','冬天没有暖气，大家都穿得很厚。']},
- {n:'福州',b:'coast',food:'鱼丸',k:'巷子里的老榕树，比你家的房子还老。',l:['台风天，全家关紧了窗。','夏天又湿又热。','你从小就会说一点本地话。']},
+ {n:'福州',b:'coast',food:'鱼丸',k:'巷子里的老榕树，比你家的房子还老。',l:['雨天，全家在屋里包了一下午鱼丸。','夏天又湿又热。','你从小就会说一点本地话。']},
  {n:'昆明',b:'mountain',food:'过桥米线',k:'这里一年四季都像春天，你很少穿厚衣服。',l:['冬天有很多海鸥从远方飞来。','花市里的花，便宜得像菜。','雨季的雨，下一阵就停。']},
  {n:'贵阳',b:'mountain',food:'肠旺面',k:'夏天很凉快，你家亲戚都来避暑。',l:['山城的路弯弯绕绕。','雨下得很勤，但不大。','早上一碗面，是一天的开始。']},
  {n:'南宁',b:'tropical',food:'老友粉',k:'路边的芒果树上，挂满了芒果。',l:['夏天很长，冬天很短。','街上到处都是绿树。','夜市的糖水，一碗接一碗。']},
- {n:'海口',b:'tropical',food:'清补凉',k:'你从小就在海边长大，皮肤晒得黝黑。',l:['台风季，学校常常停课。','椰子树下总有人在乘凉。','冬天也只穿一件短袖。']},
+ {n:'海口',b:'tropical',food:'清补凉',k:'你从小就在海边长大，皮肤晒得黝黑。',l:['夏天的海边，有很多放风筝的人。','椰子树下总有人在乘凉。','冬天也只穿一件短袖。']},
  {n:'太原',b:'temperate',food:'刀削面',k:'你看面馆师傅削面，一看就是半天。',l:['冬天的风又干又冷。','醋的味道，是家里的味道。','秋天的天特别蓝。']},
  {n:'石家庄',b:'temperate',food:'驴肉火烧',k:'放学路上，你总要买一个火烧。',l:['冬天常常是灰蒙蒙的。','夏天的夜晚，广场上有人跳舞。','这座城市在一年年变大。']},
  {n:'兰州',b:'arid',food:'牛肉面',k:'早上一碗牛肉面，是这座城市的开始。',l:['黄河从城中间流过。','夏天的瓜果特别甜。','风沙大的日子，出门要戴口罩。']},
@@ -89,13 +88,13 @@ var CN_RURAL=[
  {n:'河南的一个村子',b:'temperate',food:'蒸馍',k:'麦收的时候，你在麦垛上跑来跑去。',l:['六月麦子熟了，全家都下地。','冬天的晚上，大家围着火炉拉家常。','村口的大槐树下，总有人在下棋。']},
  {n:'湖南山里的一个村子',b:'mountain',food:'擂茶',k:'你放学要走一个小时的山路。',l:['油菜花开的时候，整座山都是黄的。','山里的雾，早上来，中午散。','过年的时候，在外打工的人都回来了。']},
  {n:'黄土高原上的一个村子',b:'arid',food:'油泼面',k:'你家住在窑洞里，冬暖夏凉。',l:['风一吹，满天都是黄土。','一场雨下来，大家都很高兴。','你学会了唱几句当地的老调子。']},
- {n:'广东的一个侨乡',b:'tropical',food:'艾糍',k:'村里的老房子，墙上还有百年前的雕花。',l:['春节的时候，从远方回来的亲戚带来了很多故事。','荔枝熟了，满树通红。','台风过后，你帮着家里扶起了倒下的香蕉树。']},
+ {n:'广东的一个侨乡',b:'tropical',food:'艾糍',k:'村里的老房子，墙上还有百年前的雕花。',l:['春节的时候，从远方回来的亲戚带来了很多故事。','荔枝熟了，满树通红。','你帮着家里摘香蕉，一串比你还重。']},
  {n:'山东的一个海边渔村',b:'coast',food:'鱼肉饺子',k:'你很小就跟着大人去码头等渔船回来。',l:['开海的日子，整个村子都忙起来。','冬天的海风很硬。','晒鱼干的味道，飘满了整个村子。']},
  {n:'云南的一个山村',b:'mountain',food:'饵块',k:'你家门口就能看见雪山。',l:['雨季来了，山上长出了很多菌子。','赶集的日子，山路上全是人。','茶树在山坡上一排一排。']},
  {n:'江西的一个茶村',b:'mountain',food:'米粉',k:'春天，你跟着妈妈去山上采茶。',l:['清明前的茶最贵。','山里的溪水，夏天也是凉的。','冬天，大家围着炭盆烤火。']}];
 var COUNTRY_FLAVOR={
- 158:{u:'一座海边的城市',r:'一个山脚下的小镇',food:'夜市小吃',l:['夜市的灯一亮，整条街都香了。','台风季，家里备好了手电和泡面。','你骑着机车，穿过一条条小巷。']},
- 344:{u:'一座高楼林立的海港城市',r:'一个海边的小村',food:'菠萝包',l:['茶餐厅的菠萝包，要配一杯奶茶。','你每天坐叮叮车上学。','台风信号挂起来，大家就不用上班上学了。']},
+ 158:{u:'一座海边的城市',r:'一个山脚下的小镇',food:'夜市小吃',l:['夜市的灯一亮，整条街都香了。','雨天，家里煮了一锅热汤。','你骑着机车，穿过一条条小巷。']},
+ 344:{u:'一座高楼林立的海港城市',r:'一个海边的小村',food:'菠萝包',l:['茶餐厅的菠萝包，要配一杯奶茶。','你每天坐叮叮车上学。','周末，你们一家去海边的步道散步。']},
  446:{u:'一座小小的海边城市',r:'一个海边的老街区',food:'葡式蛋挞',l:['老街的石板路，又窄又弯。','你家楼下的蛋挞，刚出炉的最好吃。','夏天的海风，吹着湿湿的咸味。']},
  356:{u:'一座热闹的大城市',r:'一个种水稻的村子',food:'街边的奶茶',l:['雨季来了，街道变成了小河。','街边的奶茶，一杯接一杯。','夏天最热的时候，热风吹得人睁不开眼。']},
  566:{u:'一座很大的海边城市',r:'一个种木薯的村子',food:'番茄焗饭',l:['市场上的人很多，声音很大。','雨季和旱季，是一年最重要的两件事。','家里的大锅饭，总是一群人一起吃。']},
@@ -104,9 +103,9 @@ var COUNTRY_FLAVOR={
  231:{u:'一座高原上的城市',r:'一个高原上的村子',food:'刚煮好的咖啡',l:['高原的早上很冷，中午又很晒。','家里来客人，要煮一壶咖啡。','你跑步很快，很多人说你可以去参加比赛。']},
  840:{u:'一座大城市的郊区',r:'一个种玉米的小镇',food:'周末的烤肉',l:['你每天坐黄色的校车上学。','秋天，满地都是落叶。','开车去哪里都要很久。']},
  76:{u:'一座海边的大城市',r:'一个内陆的小镇',food:'黑豆饭',l:['周末，大家都去海边。','街上的空地，永远有人在踢球。','周末的海滩上，总有人在打沙滩排球。']},
- 50:{u:'一座很大的城市',r:'一个河边的村子',food:'米饭配鱼',l:['雨季的时候，河水漫到了门口。','你学会了划小船。','米饭配鱼，是家里最常见的一顿饭。']},
+ 50:{u:'一座很大的城市',r:'一个河边的村子',food:'米饭配鱼',l:['雨季的时候，河水涨得很高，孩子们在岸边看船。','你学会了划小船。','米饭配鱼，是家里最常见的一顿饭。']},
  818:{u:'一座大河边的城市',r:'一个大河边的村子',food:'豆子饼',l:['夏天热得出奇，大家等到晚上才出门。','你常常坐在河边看船。','早上的豆子饼，又香又烫。']},
- 608:{u:'一座海边的大城市',r:'一个海岛上的村子',food:'烤鱼',l:['台风季，家里备好了蜡烛和水。','你很小就学会了游泳。','街上的小巴，花花绿绿的。']},
+ 608:{u:'一座海边的大城市',r:'一个海岛上的村子',food:'烤鱼',l:['雨季来了，屋檐下挂满了雨帘。','你很小就学会了游泳。','街上的小巴，花花绿绿的。']},
  484:{u:'一座高原上的大城市',r:'一个种玉米的村子',food:'玉米饼',l:['家里每天都做玉米饼。','节日的时候，整条街都挂满了彩纸。','中午的太阳很晒，下午大家都歇一会儿。']},
  704:{u:'一座摩托车很多的城市',r:'一个种水稻的村子',food:'一碗河粉',l:['早上一碗河粉，坐在路边的小板凳上吃。','街上的摩托车像河一样流。','雨季的午后，雨下得又急又大。']},
  392:{u:'一座很大的城市',r:'一个海边的小镇',food:'妈妈做的便当',l:['春天，学校门口的樱花开了。','你每天坐电车上学，车上很安静。','夏天的夜里，远处有人在放烟火。']},
@@ -114,7 +113,7 @@ var COUNTRY_FLAVOR={
  250:{u:'一座很大的城市',r:'一个种葡萄的小镇',food:'刚出炉的面包',l:['楼下的面包店，每天早上都飘着香味。','夏天的假期很长。','广场上的咖啡馆，总坐满了人。']},
  404:{u:'一座高原上的城市',r:'一个草原边的村子',food:'玉米糊',l:['草原上的日落，红得像火。','你跑步很快，常常跑在最前面。','雨季来了，草一下子绿了。']},
  620:{u:'一座海边的老城',r:'一个海边的小镇',food:'蛋挞',l:['海风一年四季都吹着。','你家楼下的小店卖最好吃的蛋挞。','老城的石板路，又陡又滑。']},
- 152:{u:'一座山脚下的大城市',r:'一个山谷里的小镇',food:'玉米派',l:['抬头就能看见远处的雪山。','地震演习，是学校里每年都有的事。','葡萄园在山谷里铺开一大片。']},
+ 152:{u:'一座山脚下的大城市',r:'一个山谷里的小镇',food:'玉米派',l:['抬头就能看见远处的雪山。','学校的操场上，抬头就能看见雪山。','葡萄园在山谷里铺开一大片。']},
  410:{u:'一座很大的城市',r:'一个海边的小镇',food:'泡菜汤',l:['冬天，全家一起腌了一缸泡菜。','你每天晚上都在补习班待到很晚。','秋天的山上，红叶漫山遍野。']},
  643:{u:'一座很大的城市',r:'一个森林边的村子',food:'红菜汤',l:['冬天的雪，可以一直下到四月。','夏天全家去郊外的小木屋住几周。','森林里能采到很多蘑菇。']},
  826:{u:'一座很大的城市',r:'一个丘陵间的小镇',food:'下午茶',l:['雨说下就下，大家都习惯了。','周末去公园喂鸭子。','下午茶的时候，奶奶会拿出饼干。']},
@@ -134,9 +133,9 @@ var REGION_FLAVOR={
  ca:{u:'一座草原边的城市',r:'一个山谷里的村子',food:'抓饭',l:['夏天很干，冬天很冷。','集市上的瓜，甜得流汁。','远处的雪山，一年四季都是白的。']},
  eu:{u:'一座有很多老房子的城市',r:'一个森林边的小镇',food:'刚出炉的面包',l:['冬天的天黑得很早。','周末，全家去郊外散步。','广场上的钟，每个小时都会响。']},
  la:{u:'一座热闹的城市',r:'一个山间的小镇',food:'玉米饼和豆子',l:['节日的时候，整条街都挂满了彩旗。','空地上永远有人在踢球。','午后的阳光很晒，大家都歇一会儿。']},
- cb:{u:'一座海边的小城',r:'一个海岛上的村子',food:'烤鱼和米饭',l:['风暴季，家家户户钉好了窗户。','你在海边长大，天天都在水里。','晚上，街上有人弹琴唱歌。']},
+ cb:{u:'一座海边的小城',r:'一个海岛上的村子',food:'烤鱼和米饭',l:['傍晚的海风，吹得椰子树沙沙响。','你在海边长大，天天都在水里。','晚上，街上有人弹琴唱歌。']},
  na:{u:'一座很大的城市',r:'一个平原上的小镇',food:'周末的烤肉',l:['冬天的雪下得很大。','开车去哪里都要很久。','秋天，满地都是落叶。']},
- oc:{u:'一座海边的城市',r:'一个海岛上的村子',food:'椰子和烤鱼',l:['海就在家门口。','台风季，大家都待在家里。','你很小就学会了划独木舟。']}};
+ oc:{u:'一座海边的城市',r:'一个海岛上的村子',food:'椰子和烤鱼',l:['海就在家门口。','雨季的晚上，大家都待在家里听雨。','你很小就学会了划独木舟。']}};
 /* ---------- 像素绘制 ---------- */
 var cv=document.getElementById('sc'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;
 var SPR={
@@ -269,7 +268,7 @@ function yearIncome(){
 function monthsLeft(){return Math.max(0,Math.round(S.money/(yearCost()/12)))}
 function closeAvg(){var a=[S.parents.alive?S.parents.close:null,S.partner?S.partner.close:null].concat(S.kids.map(function(k){return k.close}));a=a.filter(function(x){return x!=null});return a.length?a.reduce(function(s,x){return s+x},0)/a.length:S.friends}
 function qx(age,sex){return S.C.qx[sex][Math.min(100,age)]/1e5}
-function hazard(age){var q=qx(age,S.sex);return Math.min(0.7,q*(age<18?1:Math.exp((65-S.health)/50)))}
+function hazard(age){if(age<60)return 0;var q=qx(age,S.sex);return Math.min(0.7,q*(age<18?1:Math.exp((65-S.health)/50)))}
 
 function simYear(){
   var a=S.alloc,inc=yearIncome(),cost=yearCost();S.lastInc=inc;
@@ -284,8 +283,8 @@ function simYear(){
     if(S.parents.alive)S.parents.close=clamp(S.parents.close+(a.f-2.5)*1.4);
     S.friends=clamp(S.friends+(a.s-2)*1.2-(S.partner?0.4:0)-(S.age>65?0.6:0));
   }else S.health=clamp(S.health+0.6);
-  if(S.parents.alive){var pa=S.parents.age+S.age;if(sub('pd',S.age)()<qx(pa,0)){S.parents.alive=false;note('爸妈中的最后一位离开了。你在老房子里坐了一下午。')}}
-  if(sub('death',S.age)()<hazard(S.age)){S.dead=true;S.cause=S.age<40?'一次意外':S.age<70&&S.health<45?'一场病':S.age>=80?'年纪大了':'一场病'};
+  if(S.parents.alive){var pa=S.parents.age+S.age;if(sub('pd',S.age)()<qx(pa,0)){S.parents.alive=false;note('这一年，你常常想起小时候，爸妈牵着你的样子。')}}
+  if(sub('death',S.age)()<hazard(S.age)){S.dead=true;S.cause=''};
 }
 
 /* ---------- 事件 ---------- */
@@ -321,8 +320,6 @@ var EV=[
  {st:3,if:function(){return S.job==='artist'},t:function(){return '有一年，你的画一张都没卖出去。一家公司请你画商业稿，报酬不错。'},o:[
    {l:'接商业稿',f:function(){S.money+=80000;S.heart-=10}},
    {l:'继续画自己的',f:function(){S.money-=20000;S.heart+=8}}]},
- {st:3,if:function(){return S.path==='free'},t:function(){return '你做的一个小程序，被一家公司买下了。账户里多了很多个零。'},o:[
-   {l:'辞职，再也不用上班了',f:function(){S.money+=3000000;S.flags.windfall=1;S.career=0}}]},
  {st:3,if:function(){return S.path==='family'&&!S.partner},t:function(){return '二十三岁，你们决定早点成家。'},o:[{l:'就这样',f:function(){S.partner={close:80}}}]},
  {st:4,if:function(){return S.partner&&S.kids.length===0&&!S.flags.nokid&&!S.flags.kidLater},t:function(){return '一天晚上，你们聊起了要不要孩子。'},o:function(){return KIDOPTS()}},
  {st:5,if:function(){return S.partner&&S.kids.length===0&&S.flags.kidLater&&!S.flags.nokid&&S.age<=46},t:function(){return '几年过去了。你们又聊起了孩子的事。'},o:function(){S.flags.kidLater=0;return KIDOPTS(true)}},
@@ -330,25 +327,22 @@ var EV=[
    {l:'你多带孩子',c:'工作要放慢一些',f:function(){S.career-=10;S.kids.forEach(function(k){k.close+=15});return '你错过了一次升职，但没有错过孩子第一次走路。'}},
    {l:'请爸妈来帮忙',f:function(){S.parents.close+=8;S.heart-=4;return '家里多了两个人，也多了很多意见。'}},
    {l:'请人照看',c:'每年 '+money(-60000)+'（共三年）',f:function(){S.money-=180000*(S.cn?1:yearCost()/30000);return '你每天下班回家，孩子已经睡了。'}}]}},
- {st:4,if:function(){return S.path==='free'},t:function(){return '钱够花了。可是早上醒来，你常常不知道今天要做什么。朋友们都在上班。'},o:[
-   {l:'找一件想做的事',f:function(){S.heart+=10;S.flags.windfall=0;S.career=20}},
-   {l:'就这样慢慢过',f:function(){S.heart-=15;S.friends-=15}}]},
  {st:4,t:function(){return '体检通知来了。自费的几个项目一共 ¥1,200，这个月本来就有点紧。'},o:[
    {l:'去查',c:money(-1200),f:function(){S.money-=1200;S.checked=S.age}},
    {l:'这次先不去了',f:function(){}}]},
- {st:4,if:function(){return S.parents.alive},t:function(){return '电话里，妈妈说爸爸住院了，让你别担心。'},o:[
+ {st:4,if:function(){return S.parents.alive},t:function(){return '电话里，妈妈说爸爸的腰不太好，让你别担心。'},o:[
    {l:'请假回去陪几天',c:'工作会受点影响',f:function(){S.parents.close+=15;S.career-=6;S.money-=10000}},
-   {l:'打钱请护工',c:money(-30000),f:function(){S.money-=30000;S.parents.close+=2}}]},
+   {l:'买一个按摩椅寄回去',c:money(-8000),f:function(){S.money-=8000;S.parents.close+=4}}]},
  {st:4,if:function(){return S.job==='doctor'},t:function(){return '这个月你连续值了七个夜班。下班的路上，天刚亮。'},o:[
    {l:'调一个轻松点的科室',f:function(){S.career-=10;S.health+=6}},
    {l:'再坚持一下',f:function(){S.health-=8;S.career+=10;S.heart+=4}}]},
  {st:5,if:function(){return S.partner&&S.partner.close<55},t:function(){return 'TA 说：「我们好像很久没有好好说过话了。」'},o:[
    {l:'请个长假，一起出去走走',c:money(-20000)+'，工作要停一停',f:function(){S.partner.close+=25;S.money-=20000;S.career-=4}},
    {l:'等忙完这阵子',f:function(){S.partner.close-=15}}]},
- {st:5,if:function(){return S.health<70||sub('ill')()<.25},t:function(){return S.age-S.checked<=12?'上次体检时医生多问了几句。复查后发现了问题，好在发现得早。':'最近总觉得累。去医院一查，问题已经拖了一段时间。'},o:function(){var early=S.age-S.checked<=12;S.sick=true;return[
-   {l:'停工，好好治疗',c:money(early?-30000:-150000)+'，半年没有收入',f:function(){S.money-=early?30000:150000;S.health-=early?6:22;S.career-=10;S.sick=false}},
-   {l:'边治边上班',c:money(early?-20000:-100000),f:function(){S.money-=early?20000:100000;S.health-=early?12:30;S.sick=false}}]}},
- {st:5,if:function(){return !S.retired&&S.path!=='doctor'&&S.path!=='free'&&sub('lay')()<.3},t:function(){return '你工作了很多年的地方要搬到别的城市去。最后一天，大家合了一张影。'},o:[
+ {st:5,if:function(){return S.health<70||sub('ill')()<.25},t:function(){return '体检单上多了几个向上的箭头。医生说，要多注意休息。'},o:[
+   {l:'听医生的，慢下来',c:'工作要放一放',f:function(){S.health+=8;S.career-=6;S.alloc.b=Math.max(S.alloc.b,3);return '你开始每天早上去公园走一圈。'}},
+   {l:'先忙完这阵子',f:function(){S.health-=6;return '你把体检单夹进了抽屉。'}}]},
+ {st:5,if:function(){return !S.retired&&S.path!=='doctor'&&S.path!=='free'&&sub('lay')()<.3},t:function(){return '公司换了新的方向，你的岗位要调整。'},o:[
    {l:'学一门新手艺',c:'学费 '+money(-15000),f:function(){S.money-=15000;S.career=Math.max(20,S.career-15);S.heart+=4}},
    {l:'跟着搬过去',f:function(){S.moved=true;if(S.partner)S.partner.close-=12;S.friends-=10}},
    {l:'找一份差不多的工作',f:function(){S.career-=8}}]},
@@ -374,15 +368,6 @@ var EV=[
  {st:7,if:function(){return !S.partner&&closeAvg()<45},t:function(){return '过年的时候，屋里很安静。电视开着，你没在看。'},o:[
    {l:'去社区的书画班',f:function(){S.heart+=10;S.friends+=15}},
    {l:'给很久没联系的老朋友打个电话',f:function(){S.friends+=20}}]},
- {st:1,if:function(){return S.special==='orphan'},t:function(){return '有一对夫妻，来福利院看了你好几次。'},o:function(){var ad=sub('adopt')()<.5;return[{l:'后来……',f:function(){if(ad){S.parents={alive:true,close:60,age:30};S.flags.adopted=1;return '他们成了你的爸爸妈妈。你有了一个家。'}S.friends+=12;return '他们最后没有带走你。那天晚上，阿姨抱了你很久。'}}]}},
- {st:1,if:function(){return S.special==='left'},t:function(){return '爸妈打来电话，问你要不要去城里，跟他们一起读书。'},o:[
-   {l:'去城里',f:function(){S.urban=true;S.moved=true;S.parents.close+=20;S.friends-=10;return '新学校很大，你一开始听不太懂同学们说的话。'}},
-   {l:'留在爷爷奶奶身边',f:function(){S.friends+=8;S.parents.close-=5;return '奶奶给你煮了一碗面，什么也没说。'}}]},
- {st:1,if:function(){return S.special==='single'},t:function(){return '家长会上，别人家来了两个人，你家只来了一个。'},o:[
-   {l:'放学后，你牵住了那只手',f:function(){S.parents.close+=10;S.heart+=3;return '回家的路上，你们一起吃了一根冰棍。'}}]},
- {st:4,if:function(){return S.special==='orphan'},t:function(){return '你一直想知道，自己是在哪里出生的。'},o:[
-   {l:'去找找看',c:'要请几天假，花一些钱',f:function(){S.money-=yearCost()/8;var f=sub('root')()<.4;S.heart+=f?6:-2;return f?'你找到了当年的福利院。老院长还记得你，给你看了一张泛黄的照片。':'线索断在了一个已经拆掉的老街口。你在那里站了很久。'}},
-   {l:'不找了，现在的家就是家',f:function(){S.heart+=4;return '你把这件事放下了。'}}]},
  {st:3,if:function(){return S.job==='coder'},t:function(){return '项目上线前一周，你几乎住在了公司。'},o:[
    {l:'扛下来',c:'职位会升，身体和家人会被挤掉一些',f:function(){S.career+=15;S.health-=8;if(S.partner)S.partner.close-=8;return '上线那天凌晨，你在楼下便利店吃了一碗关东煮。'}},
    {l:'跟领导说，需要休息',f:function(){S.career-=5;S.heart+=5;return '那个周末，你睡了两天。'}}]},
@@ -397,9 +382,6 @@ var EV=[
  {st:4,if:function(){return S.job==='driver'},t:function(){return '你一年有两百天在路上。孩子长得，比你想象的快。'},o:[
    {l:'换一份离家近的活',f:function(){S.money-=yearCost()/4;S.kids.forEach(function(k){k.close+=12});return '你开始每天回家吃晚饭。'}},
    {l:'继续跑',f:function(){S.money+=yearCost()/3;S.kids.forEach(function(k){k.close-=6});return '服务区的饭，你吃遍了。'}}]},
- {st:4,if:function(){return S.job==='farmer'},t:function(){return '今年雨水不好，收成少了一半。'},o:[
-   {l:'去城里打几年工',f:function(){S.urban=true;S.moved=true;S.job='worker';S.parents.close-=8;return '你在城里的工地上，第一次看到那么高的楼。'}},
-   {l:'守着地，省着过',f:function(){S.money-=yearCost()/3;S.heart-=3;return '那年冬天，家里的炉子烧得很省。'}}]},
  {st:5,if:function(){return S.job==='worker'},t:function(){return '厂里换了新机器，很多活要重新学。'},o:[
    {l:'去学',f:function(){S.career+=10;return '你是车间里最后一个下班的，也是第一个学会的。'}},
    {l:'换一家厂',f:function(){S.career-=5;S.moved=true;return '新厂离家更远，但工资多了一点。'}}]},
@@ -425,9 +407,6 @@ var EV=[
  {st:4,if:function(){return S.kids.length>0&&!S.retired},t:function(){return '孩子半夜发烧了。明天一早，你有一个很重要的会。'},o:[
    {l:'请假在家陪孩子',f:function(){S.kids.forEach(function(k){k.close+=10});S.career-=5;return '孩子退烧后，抱着你睡了一整个下午。'}},
    {l:'交给家人，照常去开会',f:function(){S.career+=5;S.kids.forEach(function(k){k.close-=5});return '会开得很顺利。你一整天都心不在焉。'}}]},
- {st:4,t:function(){return '同学聚会上，有人说自己已经不用上班了。大家都在问他是怎么做到的。'},o:[
-   {l:'回家后有点睡不着',f:function(){S.heart-=5;S.career+=4;return '那一周，你加了三天班。'}},
-   {l:'各有各的活法',f:function(){S.heart+=3;return '你吃完饭，慢慢走回了家。'}}]},
  {st:4,t:function(){return '你一直想学一样东西。现在开始，会不会太晚了？'},o:[
    {l:'学钢琴',f:function(){S.heart+=8;S.money-=yearCost()/10;return '你是琴行里年纪最大的学生。'}},
    {l:'学游泳',f:function(){S.health+=8;return '第一次一口气游完五十米，你在水里笑出了声。'}},
@@ -439,9 +418,9 @@ var EV=[
  {st:5,if:function(){return S.kids.some(function(k){var a=S.age-k.born;return a>=14&&a<=20})},t:function(){return '孩子说，想去学一样你没听说过的专业。'},o:[
    {l:'支持 TA',f:function(){S.kids.forEach(function(k){k.close+=12});S.heart+=2;return 'TA 抱了你一下。你已经很多年没被这么抱过了。'}},
    {l:'劝 TA 选个稳妥的',f:function(){S.kids.forEach(function(k){k.close-=10});return 'TA 没有再说话，关上了房门。'}}]},
- {st:5,t:function(){return '一个老朋友生病住院了。你们已经好几年没见。'},o:[
-   {l:'去看看他',f:function(){S.friends+=8;S.heart+=3;return '他瘦了很多，但还是那样爱开玩笑。'}},
-   {l:'发个消息问候',f:function(){S.friends-=3;return '他回了一个笑脸。'}}]},
+ {st:5,t:function(){return '一个很久没见的老朋友，来你的城市出差。'},o:[
+   {l:'请他吃顿饭',f:function(){S.friends+=8;S.heart+=3;return '他胖了一点，还是那样爱开玩笑。'}},
+   {l:'这次太忙，下次吧',f:function(){S.friends-=3;return '他发来一个笑脸：下次一定。'}}]},
  {st:6,if:function(){return !!S.partner},t:function(){return '两个人都退休了，整天待在一起，反而不知道说什么。'},o:[
    {l:'一起报个旅行团',f:function(){S.partner.close+=12;S.money-=yearCost()/6;return '在一座山顶上，你们又像年轻时那样拍了合照。'}},
    {l:'各忙各的',f:function(){S.partner.close-=4;S.heart+=2;return 'TA 去跳广场舞，你去公园下棋。'}}]},
@@ -467,12 +446,14 @@ var EV=[
 
 var SRC={'录取':'数据：中国高等教育毛入学率约 61%（教育部，2025）','火车站':'数据：中国常住人口城镇化率约 68%（国家统计局，2025）','公交站':'数据：中国人平均初婚年龄约 28.7 岁（第七次全国人口普查）','退休':'数据：中国人均预期寿命约 79 岁（国家卫健委，2025）','体检':'数据：中国人均预期寿命约 79 岁（国家卫健委，2025）'};
 EV.forEach(function(e){var s=String(e.t);for(var k in SRC)if(s.indexOf(k)>=0){e.src=SRC[k];break}});
-var LMMAP={'录取':'school','分数':'school','补习班':'school','学生':'school','书画班':'school','火车站':'station','房东':'home','凌晨三点':'home','福利院':'home','搬去一起住':'home','小孙子':'home','老房子':'home','领导':'office','项目':'office','体检':'clinic','住院':'clinic','医院':'clinic','复查':'clinic','夜班':'clinic','膝盖':'clinic','搬到别的城市':'factory','厂里':'factory','新机器':'factory','公交站':'cafe','小馆子':'cafe','连锁店':'cafe','退休':'home'};
+var SRC={'录取':'数据：中国高等教育毛入学率约 61%（教育部，2025）','火车站':'数据：中国常住人口城镇化率约 68%（国家统计局，2025）','公交站':'数据：中国人平均初婚年龄约 28.7 岁（第七次全国人口普查）','退休':'数据：中国人均预期寿命约 79 岁（国家卫健委，2025）','体检':'数据：中国人均预期寿命约 79 岁（国家卫健委，2025）'};
+EV.forEach(function(e){var s=String(e.t);for(var k in SRC)if(s.indexOf(k)>=0){e.src=SRC[k];break}});
+var LMMAP={'录取':'school','分数':'school','补习班':'school','学生':'school','书画班':'school','火车站':'station','房东':'home','凌晨三点':'home','搬去一起住':'home','小孙子':'home','老房子':'home','领导':'office','项目':'office','体检':'clinic','医院':'clinic','复查':'clinic','夜班':'clinic','膝盖':'clinic','搬到别的城市':'factory','厂里':'factory','新机器':'factory','公交站':'cafe','小馆子':'cafe','连锁店':'cafe','退休':'home'};
 EV.forEach(function(e){var s=String(e.t);for(var k in LMMAP)if(s.indexOf(k)>=0){e.lm=LMMAP[k];break}});
 function KIDOPTS(again){return[
   {l:'要一个孩子',f:function(){var r=sub('kids'),tf=S.C.tfr,L=Math.exp(-tf),n=0,pp=1;do{n++;pp*=r()}while(pp>L);n=Math.max(1,Math.min(4,n-1));if(S.path==='family')n=Math.max(n,3);for(var ki=0;ki<n;ki++)S.kids.push({born:S.age+1+ki*2,close:70});if(n>1)note('后来，家里一共有了 '+n+' 个孩子。');return '一年后，家里多了一个很小的人。'}},
   {l:again?'还是再等等吧':'再等等',f:function(){if(!again)S.flags.kidLater=1;else S.flags.nokid=1;return again?'后来，这件事就慢慢不再提了。':'你们说好，过几年再说。'}},
-  {l:'我们决定不要孩子',f:function(){S.flags.nokid=1;S.heart+=2;return '你们把那间小屋，改成了书房。'}}]}
+  {l:'两个人的日子也很好',f:function(){S.flags.nokid=1;S.heart+=2;return '你们把那间小屋，改成了书房。'}}]}
 /* ---------- 流程 ---------- */
 function h(s){return String(s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 function show(html){view.innerHTML='<div class="fade">'+html+'</div>';window.scrollTo(0,0)}
@@ -500,18 +481,19 @@ function pickWish(){
   var r=mulberry(freshSeed()),pool=WISHES.slice(),pick=[];
   while(pick.length<3)pick.push(pool.splice(r()*pool.length|0,1)[0]);
   show('<div class="card"><h2>你想过哪一种人生？</h2><p class="tiny">从三张里选一张。</p>'+pick.map(function(w){return'<button class="btn" data-w="'+w.id+'">'+h(w.t)+'<small>'+h(w.d)+'</small></button>'}).join('')+
-   '<button class="btn door" id="cust">自己定制一个假如<small>出生在哪、家境、特别的起点、想做的工作、心愿</small></button><button class="btn" id="back">算了，回房间</button></div>');
+   '<button class="btn door" id="cust">自己定制一个假如<small>出生在哪、家境、想做的工作、心愿</small></button><button class="btn" id="back">算了，回房间</button></div>');
   on('cust',customUI);
   [].forEach.call(view.querySelectorAll('[data-w]'),function(b){b.addEventListener('click',function(){start(freshSeed(),WISHES.filter(function(w){return w.id===b.getAttribute('data-w')})[0])})});
   on('back',hub);
 }
 function start(seed,wish,custom){newLife(seed,wish,custom);S.pension=0;birth()}
 function intimacy(){var a=[];if(S.parents.alive)a.push(S.parents.close);if(S.partner)a.push(S.partner.close);S.kids.forEach(function(k){a.push(k.close)});a.push(S.friends*.8+10);return a.reduce(function(s,x){return s+x},0)/a.length}
+function word(v,w){return v>=75?w[0]:v>=55?w[1]:v>=35?w[2]:w[3]}
 function hud(){
-  var money=S.age<18?'—':(S.money<0?'欠 ':'')+(S.cn?'¥'+Math.abs(Math.round(S.money/1000)).toLocaleString('zh-CN')+'k':Math.abs(Math.round(S.money/(yearCost()/12)))+' 个月生活费');
-  var rows=[['身体',S.health,'#6E9A5A'],['亲密关系',intimacy(),'#C8604E'],['事业',S.age<18||!S.job&&S.age<23?null:S.career,'#5E8FAF'],['幸福感',S.heart,'#E89B5B']];
-  return '<div class="dims"><div class="dh"><b>此刻的你</b><span class="tiny">颜色和下面的精力一一对应</span></div><div class="dm money"><b>积蓄</b><span>'+money+'</span><em>'+(S.age<18?'还靠家里':S.money>0?'够活 '+monthsLeft()+' 个月':'在还债')+'</em></div>'+
-   rows.map(function(r){var v=r[1];return'<div class="dm"><b><i class="sw" style="background:'+r[2]+'"></i>'+r[0]+'</b><div class="bar"><i style="width:'+(v==null?0:Math.round(v))+'%;background:'+r[2]+'"></i></div><span>'+(v==null?'—':Math.round(v))+'</span></div>'}).join('')+'</div>';
+  var sav=S.age<18?'还靠家里':S.money<=0?'精打细算中':'够生活 '+monthsLeft()+' 个月';
+  var rows=[['身体',word(S.health,['很好','不错','有点累','要多照顾自己']),'#6E9A5A'],['亲密关系',word(intimacy(),['很亲近','还不错','有点疏远','很久没好好聊过']),'#C8604E'],['事业',S.age<18||!S.job&&S.age<23?'还在读书':word(S.career,['很有成就','稳稳向前','慢慢起步','在找方向']),'#5E8FAF'],['心情',word(S.heart,['很满足','挺开心','平平常常','有点低落']),'#E89B5B']];
+  return '<div class="dims"><div class="dh"><b>这一年的你</b><span class="tiny">颜色和下面的时间一一对应</span></div><div class="dm money"><b>积蓄</b><span>'+sav+'</span></div>'+
+   rows.map(function(r){return'<div class="dm wd"><b><i class="sw" style="background:'+r[2]+'"></i>'+r[0]+'</b><span>'+r[1]+'</span></div>'}).join('')+'</div>';
 }
 var timer=null,fast=false,SPEED={slow:2100,normal:1300,quick:500},speedK='normal';
 var CAREERS={
@@ -523,8 +505,8 @@ function careerMult(){var c=CAREERS[S.job];if(!c)return 1;return typeof c.inc===
 function birth(){
   clearTimeout(timer);S.stage=0;S.age=0;S.frames=[];S.paused=false;S.marks={};S.cd={};drawLife();
   var where=S.placeName;
-  var fam=['家里的钱常常不够用','家里过得紧巴巴的','家里不算富裕，也不太缺什么','家里过得挺宽裕','家里条件很好'][S.q-1];
-  var sp={orphan:'你出生后不久，就被送到了福利院。阿姨们给你起了名字。',left:'你一岁那年，爸妈去外地打工了。你跟着爷爷奶奶长大，每年过年才能见到他们。',single:'家里只有'+(sub('sg')()<.75?'妈妈':'爸爸')+'和你。'}[S.special]||'';
+  var fam=['家里过得很节俭','家里过日子精打细算','家里过得平平稳稳','家里过得挺宽裕','家里条件不错'][S.q-1];
+  var sp='';
   var share=Math.round(WORLD.births/S.C.births);
   show('<div class="card"><div class="age">0 岁 · 降生</div><h2>你出生在'+h(where)+'，是个'+(S.sex?'女孩':'男孩')+'。</h2><p>'+(S.special==='orphan'?'':fam+'。')+h(sp)+(S.wish?'这是你选的人生：<b>'+h(S.wish.t)+'</b>。':'')+'</p>'+
    '<p class="tiny">今天出生的婴儿里，约每 '+share+' 个就有 1 个出生在'+h(S.C.name)+'（联合国，2023）。'+(S.cn?'在中国，约 '+Math.round(DATA.urban*100)+'% 的人住在城镇（2025）。':'')+'</p>'+
@@ -535,7 +517,7 @@ function frame(txt){if(!S.frames)S.frames=[];if(S.frames.length>=14)S.frames.spl
 function flowUI(){
   show('<div class="card"><div class="clock"><span id="ag">'+S.age+'</span><small> 岁</small><span class="stn" id="stn">'+STAGES[S.stage].n+'</span></div>'+
     '<div class="yb"><i id="yb"></i></div><ul class="log" id="log"></ul><div id="ask"></div></div>'+
-    '<div id="hudw">'+hud()+'</div><div class="card panel" id="panel"><div class="ph"><b>你的一周</b><span class="tiny" id="pnote">18 岁以后由你来分配</span></div><div id="alloc"></div><div class="chips" id="chips"></div></div>'+
+    '<div id="hudw">'+hud()+'</div><div class="card panel" id="panel"><div class="ph"><b>你的一周时间</b><span class="tiny" id="pnote">18 岁以后由你来分配</span></div><div id="alloc"></div><div class="chips" id="chips"></div></div>'+
     '<div class="ctl"><div class="seg">'+['slow','normal','quick'].map(function(k){return'<button data-sp="'+k+'" class="'+(k===speedK?'on':'')+'">'+{slow:'慢',normal:'正常',quick:'快'}[k]+'</button>'}).join('')+'</div><span class="tiny">点画面跳到下一个路口</span></div>');
   [].forEach.call(view.querySelectorAll('[data-sp]'),function(b){b.addEventListener('click',function(){speedK=b.getAttribute('data-sp');[].forEach.call(view.querySelectorAll('[data-sp]'),function(x){x.className=x===b?'on':''})})});
   renderPanel();
@@ -581,7 +563,7 @@ function nextStage(){
     addLog('进入「'+STAGES[S.stage].n+'」。');schedule(delay());
   });
 }
-var NAMES={w:['工作','→ 事业、收入'],f:['家人','→ 亲密关系'],b:['身体','→ 身体'],s:['自己','→ 幸福感']};
+var NAMES={w:['工作','→ 事业'],f:['家人','→ 亲密关系'],b:['身体','→ 身体'],s:['自己','→ 心情']};
 function renderPanel(){
   var box=document.getElementById('alloc'),pn=document.getElementById('pnote');if(!box)return;
   var on18=S.age>=17;
@@ -589,7 +571,7 @@ function renderPanel(){
   if(!on18){box.innerHTML='<p class="tiny" style="margin:6px 0 0">现在，是大人们替你安排时间。</p>';renderChips();return}
   var a=S.alloc;if(a.w<S.minWork){a.w=S.minWork;var over=a.w+a.f+a.b+a.s-10;while(over>0){if(a.s>0)a.s--;else if(a.b>0)a.b--;else a.f--;over--}}
   var COL={w:'#5E8FAF',f:'#C8604E',b:'#6E9A5A',s:'#E89B5B'},bar='';['w','f','b','s'].forEach(function(k){for(var i=0;i<a[k];i++)bar+='<i style="background:'+COL[k]+'"></i>'});
-  box.innerHTML='<div class="ten">'+bar+'</div><p class="tenl">一共只有 <b>10</b> 格精力，永远是 10 格。多给一边，另一边就会少。</p>'+['w','f','b','s'].map(function(k){var dots='';for(var i=0;i<10;i++)dots+='<i class="'+(i<a[k]?(k==='w'&&i<S.minWork?'lock':'on'):'')+'" style="'+(i<a[k]&&!(k==='w'&&i<S.minWork)?'background:'+COL[k]:'')+'"></i>';
+  box.innerHTML='<div class="ten">'+bar+'</div><p class="tenl">一周的时间就这么多：一共 <b>10</b> 格，多给一边，另一边就会少。</p>'+['w','f','b','s'].map(function(k){var dots='';for(var i=0;i<10;i++)dots+='<i class="'+(i<a[k]?(k==='w'&&i<S.minWork?'lock':'on'):'')+'" style="'+(i<a[k]&&!(k==='w'&&i<S.minWork)?'background:'+COL[k]:'')+'"></i>';
     return'<div class="row"><div class="nm"><i class="sw" style="background:'+COL[k]+'"></i>'+NAMES[k][0]+'<small>'+NAMES[k][1]+'</small></div><div class="dots">'+dots+'</div><div class="step"><button data-k="'+k+'" data-d="-1" aria-label="少一格">−</button><button data-k="'+k+'" data-d="1" aria-label="多一格">+</button></div></div>'}).join('');
   [].forEach.call(box.querySelectorAll('[data-k]'),function(b){b.addEventListener('click',function(e){e.stopPropagation();shift(b.getAttribute('data-k'),+b.getAttribute('data-d'))})});
   renderChips();
@@ -616,13 +598,13 @@ function renderChips(){
 function ask(e){
   S.paused=true;fast=false;S.lm=e.lm||null;drawLife();renderChips();
   var text=e.t(),opts=typeof e.o==='function'?e.o():e.o,box=document.getElementById('ask');
-  box.innerHTML='<div class="askc"><p style="font-size:17px">'+h(text)+'</p>'+(e.src&&S.cn?'<p class="tiny src">'+h(e.src)+'</p>':'')+opts.map(function(o,j){return'<button class="btn" data-o="'+j+'">'+h(o.l)+(o.c?'<span class="cost">'+h(o.c)+'</span>':'')+'</button>'}).join('')+'</div>';
+  box.innerHTML='<div class="askc"><p style="font-size:17px">'+h(text)+'</p>'+(e.src?'<p class="tiny src">'+h(e.src)+'</p>':'')+(e.src&&S.cn?'<p class="tiny src">'+h(e.src)+'</p>':'')+opts.map(function(o,j){return'<button class="btn" data-o="'+j+'">'+h(o.l)+(o.c?'<span class="cost">'+h(o.c)+'</span>':'')+'</button>'}).join('')+'</div>';
   var hw=document.getElementById('hudw');if(hw)hw.innerHTML=hud();
   [].forEach.call(box.querySelectorAll('[data-o]'),function(b){b.addEventListener('click',function(){var o=opts[+b.getAttribute('data-o')];S.path_.push(+b.getAttribute('data-o'));var res=o.f();fix();drawLife();if(hw)hw.innerHTML=hud();
     addLog(o.l,true,'pick');box.innerHTML='<div class="askc res">'+h(typeof res==='string'?res:'你选择了：'+o.l)+'<span class="tiny">日子继续往前走……</span></div>';
     setTimeout(function(){box.innerHTML='';S.lm=null;S.paused=false;renderChips();schedule(delay()+300)},1800)})});
 }
-var FLAVOR=['那年冬天下了很大的雪。','你学会了做一道拿手菜。','老同学聚会，来了一半的人。','你养了一盆怎么也养不死的绿萝。','夏天的夜里，你在阳台上吹了很久的风。','你搬了一次家，扔掉了很多旧东西。','那一年过得很快，几乎想不起发生了什么。','你开始喜欢早起。','你在旧箱子里翻到一张小时候的照片。'];
+var FLAVOR=['那年冬天下了很大的雪。','你学会了做一道拿手菜。','老同学聚会，来了一半的人。','你养了一盆怎么也养得很好的绿萝。','夏天的夜里，你在阳台上吹了很久的风。','你搬了一次家，扔掉了很多旧东西。','那一年过得很快，几乎想不起发生了什么。','你开始喜欢早起。','你在旧箱子里翻到一张小时候的照片。'];
 var QUIET=['日子平平常常地过着。','又是平常的一年。','春天来了又走了。','这一年没什么大事。'];
 function allocLine(a){
   var A=S.alloc,P=[];
@@ -656,10 +638,8 @@ function yearStep(){
   var a=S.age,said=false;function say(t,k){addLog(t,k);said=true}
   assignJob(a);
   if(a===17)renderPanel();
-  if(a===1)say(S.special==='orphan'?'你在福利院学会了走路，阿姨们都来看。':'你会走路了，摔了很多跤。');
+  if(a===1)say('你会走路了，摔了很多跤。');
   if(a===3&&S.special!=='orphan'&&sub('kg')()<.93)say('你上幼儿园了，第一天哭了一上午。');
-  if(a===4&&S.special==='orphan')say('福利院的阿姨记得每个孩子的生日。你的生日，有一块小蛋糕。');
-  if(a===4&&S.special==='left')say('过年爸妈回来了，你躲在奶奶身后，不敢叫人。',true);
   if(a===5&&S.place.k&&S.special!=='orphan')say(S.place.k,true);
   if(a===6)say('你上小学了。书包比你还大。',true);
   if(a===12)say('你上初中了。');
@@ -667,9 +647,9 @@ function yearStep(){
   if(S.moved&&a>=20&&once('miss'))say('你开始想念家乡的'+S.food+'。');
   if(S.moved&&(a===35||a===50)&&!S.solo)say('过年回家，第一件事是去吃一口'+S.food+'。');
   if(S.money>100000*(S.cn?1:yearCost()/30000)&&a>=18&&once('m10'))say('你的积蓄，第一次够生活好几年了。');
-  if(S.money<0&&a>=18&&once('debt'))say('这个月开始，钱不够用了。',true);
+  if(S.money<0&&a>=18&&once('debt'))say('这一年手头有点紧，你学会了精打细算。',true);
   if(S.health<60&&a>=30&&once('h60'))say('爬楼梯开始喘了。');
-  if(S.health<40&&once('h40'))say('你开始每天按时吃药。',true);
+  if(S.health<40&&once('h40'))say('医生让你每天散散步，你照做了。',true);
   if(S.career>60&&once('c60'))say('你升职了。');
   if(S.career>88&&once('c88'))say('行里很多人都认识你了。');
   if(p0!=null&&S.partner&&S.partner.close<45&&p0>=45)say('你们最近常常吵架，又都不知道在吵什么。',true);
@@ -678,13 +658,13 @@ function yearStep(){
   if(S.friends<25&&a>=30&&once('fr'))say('你发现，能约出来吃饭的朋友越来越少了。');
   if(!said&&a>=4){var r=sub('fl',a)(),line=null;
     if(a>=18&&r<.45)line=allocLine(a);
-    else if(r<.75)line=S.special==='orphan'&&a<18?['你和福利院里的弟弟妹妹一起长大。','有志愿者来教你们画画。','你帮阿姨照顾更小的孩子。'][sub('or',a)()*3|0]:S.place.l[sub('fl3',a)()*S.place.l.length|0];
+    else if(r<.75)line=S.place.l[sub('fl3',a)()*S.place.l.length|0];
     else line=FLAVOR[sub('fl4',a)()*FLAVOR.length|0];
     if(line&&once('fl:'+line+':'+Math.floor(a/8)))say(line);
     else if(sub('q',a)()<.5)say(QUIET[sub('q2',a)()*QUIET.length|0]);}
 }
 /* ---------- 自己定制一个假如 ---------- */
-var CUSTOM_WISH=[{v:'',t:'随它去'},{v:'family',t:'儿孙满堂'},{v:'solo',t:'一个人自在'},{v:'travel',t:'走遍世界'},{v:'free',t:'三十岁就不用为钱发愁'},{v:'rich',t:'出生在宽裕的家庭'}];
+var CUSTOM_WISH=[{v:'',t:'随它去'},{v:'family',t:'儿孙满堂'},{v:'solo',t:'一个人自在'},{v:'travel',t:'走遍世界'},{v:'rich',t:'出生在宽裕的家庭'}];
 function customUI(){
   var sel={country:'',place:'',sex:'',q:'',special:'',job:'',wish:''};
   function opt(v,t,cur){return'<option value="'+v+'"'+(v===cur?' selected':'')+'>'+h(t)+'</option>'}
@@ -695,8 +675,7 @@ function customUI(){
      '<label class="lab">出生在<select id="cty">'+opt('','随机（按全球出生人数）',sel.country)+COUNTRIES.map(function(c){return opt(String(c.code),c.name,sel.country)}).join('')+'</select></label>'+
      (cn?'<label class="lab">中国的哪里<select id="cpl">'+opt('','随机',sel.place)+CN_CITY.map(function(p,i){return opt('c'+i,p.n,sel.place)}).join('')+CN_RURAL.map(function(p,i){return opt('r'+i,p.n,sel.place)}).join('')+'</select></label>':'')+
      '<div class="lab">性别</div>'+chips('sex',[{v:'',t:'随机'},{v:'1',t:'女孩'},{v:'0',t:'男孩'}])+
-     '<div class="lab">家境</div>'+chips('q',[{v:'',t:'随机'},{v:'1',t:'很困难'},{v:'2',t:'紧巴巴'},{v:'3',t:'普通'},{v:'4',t:'宽裕'},{v:'5',t:'条件很好'}])+
-     '<div class="lab">特别的起点</div>'+chips('special',[{v:'',t:'没有'},{v:'orphan',t:'在福利院长大'},{v:'left',t:'爸妈在外地打工'},{v:'single',t:'单亲家庭'}])+
+     '<div class="lab">家境</div>'+chips('q',[{v:'',t:'随机'},{v:'1',t:'很节俭'},{v:'2',t:'精打细算'},{v:'3',t:'普通'},{v:'4',t:'宽裕'},{v:'5',t:'条件不错'}])+
      '<div class="lab">想做的工作</div>'+chips('job',[{v:'',t:'随它去'}].concat(Object.keys(CAREERS).map(function(k){return{v:k,t:CAREERS[k].n}})))+
      '<div class="lab">心愿</div>'+chips('wish',CUSTOM_WISH)+
      '<button class="btn main" id="cgo">就这样开始</button><button class="btn" id="cback">算了，回房间</button></div>');
@@ -723,18 +702,18 @@ function closeKids(){return S.kids.length?S.kids.reduce(function(s,k){return s+k
 function fix(){S.health=clamp(S.health);S.heart=clamp(S.heart);S.career=clamp(S.career);S.friends=clamp(S.friends);S.parents.close=clamp(S.parents.close);if(S.partner)S.partner.close=clamp(S.partner.close);S.kids.forEach(function(k){k.close=clamp(k.close)})}
 function keywords(){
   var k=[];if(S.age<18)k.push('短暂');if(S.age>=85)k.push('长寿');if(S.moved)k.push('远行');if(S.flags.divorced)k.push('分开');if(S.partner&&S.partner.close>70)k.push('相伴');
-  if(S.kids.length>=2)k.push('热闹');if(S.edu==='college'||S.edu==='phd')k.push('读书');if(S.edu==='craft')k.push('手艺');if(S.peakMoney>1000000)k.push('富足');if(S.money<0)k.push('拮据');
+  if(S.kids.length>=2)k.push('热闹');if(S.edu==='college'||S.edu==='phd')k.push('读书');if(S.edu==='craft')k.push('手艺');if(S.peakMoney>1000000)k.push('安稳');if(S.money<0)k.push('拮据');
   if(S.heart>75)k.push('自在');if(S.career>80)k.push('事业');if(S.friends>70)k.push('朋友');if(!k.length)k.push('平常');return k.slice(0,3);
 }
 function quote(){var r=sub('text','quote');var key=S.age<18?'early':S.flags.divorced?'divorce':S.age>=88?'long':S.wish?'wish':S.career>80&&closeAvg()<45?'work':closeAvg()>70?'family':S.moved?'moved':S.flags.single||S.solo?'solo':'base';var a=QUOTES[key];return a[r()*a.length|0]}
 function gains(){
   var g1=[],l1=[];
   if(S.peakMoney>800000)g1.push('最多时有 ¥'+Math.round(S.peakMoney/10000)+' 万积蓄');if(S.career>75)g1.push('事业做得很好');if(S.heart>70)g1.push('大多数日子过得自在');if(S.partner&&S.partner.close>65)g1.push('身边一直有人陪');if(S.kids.length&&closeKids()>65)g1.push('和孩子很亲');if(S.age>=85)g1.push('活到了 '+S.age+' 岁');if(S.wish)g1.push('实现了「'+S.wish.t+'」');
-  if(S.flags.divorced)l1.push('和伴侣分开了');if(S.kids.length&&closeKids()<40)l1.push('孩子和你不太亲');if(S.retireTo&&S.retireTo<S.e)l1.push('退休后积蓄只够撑到 '+S.retireTo+' 岁');if(S.money<0)l1.push('最后还背着债');if(S.health<40&&S.age>50)l1.push('后半生身体不太好');if(S.friends<25)l1.push('朋友越来越少');if(S.heart<35)l1.push('心里常常空落落的');if(S.age<60)l1.push('走得太早');
+  if(S.flags.divorced)l1.push('和伴侣分开了');if(S.kids.length&&closeKids()<40)l1.push('孩子和你不太亲');if(S.retireTo&&S.retireTo<S.e)l1.push('退休后积蓄只够撑到 '+S.retireTo+' 岁');if(S.health<40&&S.age>50)l1.push('后半生身体不太好');if(S.friends<25)l1.push('朋友越来越少');if(S.heart<35)l1.push('心里常常空落落的');
   return{g:g1.length?g1:['平平常常地过完了一生'],l:l1.length?l1:['说不上缺了什么']};
 }
 function end(){
-  MUS.set('end');clearTimeout(timer);S.e=S.age;fix();drawLife();frame(S.age+' 岁，'+S.cause+'让旅程停在了这里。');
+  MUS.set('end');clearTimeout(timer);S.e=S.age;fix();drawLife();frame(S.age+' 岁，旅程走到了终点。');
   var snap=snapNow();
   var kw=keywords(),q=quote(),gl=gains();
   var title=S.wish?S.wish.t:S.placeName;
@@ -745,8 +724,8 @@ function end(){
   if(S.kids.length)stats.push(S.C.name+'平均每位女性一生生育约 '+S.C.tfr+' 个孩子（联合国，2023）。');
   lives.push({title:title,age:S.age,kw:kw,g:gl.g,l:gl.l,snap:snap,seed:S.seed,wish:S.wish,custom:!!S.custom,q:q,n:lives.length+1,place:S.placeName});persist();
   var mine=lives[lives.length-1];
-  show('<div class="card out"><div class="age">落幕</div><h2>'+S.age+' 岁那年'+(['春天','夏天','秋天','冬天'][sub('end')()*4|0])+'，'+h(S.cause)+'让这段旅程停在了这里。</h2>'+
-   '<canvas id="cardc" width="540" height="720"></canvas><div class="two" style="margin-top:8px"><button class="mini" id="rep">再看一遍回放</button><button class="mini" id="savec">保存档案卡</button></div><div class="two" style="margin-top:8px"><button class="mini" id="postc">用这张图发笔记</button><button class="mini" id="cmtc">'+(S.custom?'发到评论区':'把起点码发到评论区')+'</button></div><p class="tiny" id="sharemsg"></p>'+
+  show('<div class="card out"><div class="age">一生的记录</div><h2>'+S.age+' 岁那年'+(['春天','夏天','秋天','冬天'][sub('end')()*4|0])+'，'+'这段旅程慢慢走到了终点。</h2>'+
+   '<canvas id="cardc" width="540" height="720"></canvas><div class="two" style="margin-top:8px"><button class="mini" id="rep">再看一遍回忆</button><button class="mini" id="savec">保存这张记录</button></div><div class="two" style="margin-top:8px"><button class="mini" id="postc">用这张图发笔记</button><button class="mini" id="cmtc">'+(S.custom?'发到评论区':'把起点码发到评论区')+'</button></div><p class="tiny" id="sharemsg"></p>'+
    '<div class="two" style="margin-top:12px"><div><b class="plus">得到了</b><ul class="chg">'+gl.g.map(function(x){return'<li>'+h(x)+'</li>'}).join('')+'</ul></div><div><b class="minus">没能留住</b><ul class="chg">'+gl.l.map(function(x){return'<li>'+h(x)+'</li>'}).join('')+'</ul></div></div>'+
    '<ul class="chg tiny" style="margin-top:10px">'+stats.map(function(x){return'<li>'+h(x)+'</li>'}).join('')+'</ul>'+
    '<button class="btn" id="again">从同一个起点再走一次<small>出生和际遇不变，看看换一种选择会怎样</small></button>'+
@@ -769,7 +748,7 @@ function playReplay(c,frames,finish,onDone){
     var f=frames[i],p=(t-i*per)/per;
     var sc=c.width/270;x.setTransform(sc,0,0,sc,0,0);x.imageSmoothingEnabled=false;x.fillStyle='#2E3350';x.fillRect(0,0,270,360);
     x.globalAlpha=Math.min(1,p*3);x.drawImage(f.img,0,20,270,168);x.globalAlpha=1;
-    x.fillStyle='#F3C969';x.font='12px RJPixel,sans-serif';x.fillText('人生假如 · 一生回放',14,15);
+    x.fillStyle='#F3C969';x.font='12px RJPixel,sans-serif';x.fillText('人生假如 · 一生回忆',14,15);
     x.fillStyle='#F4ECD8';x.font='bold 46px Silkscreen,monospace';var aw=x.measureText(String(f.age)).width;x.fillText(String(f.age),14,250);
     x.font='12px RJPixel,sans-serif';x.fillText('岁',22+aw,250);
     x.font='12px RJPixel,sans-serif';x.globalAlpha=Math.min(1,p*2.5);wrap(x,f.t,14,282,242,18);x.globalAlpha=1;
