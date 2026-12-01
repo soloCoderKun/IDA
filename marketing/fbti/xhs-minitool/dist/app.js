@@ -249,10 +249,16 @@
       ? { lead: "我眼中的 " + state.nick, title: label("B", mineType)[0], type: mineType, roast: "和 TA 自评的吻合度 " + m + "% · " + mt.t[0] + "\nTA 的自评：" + label("B", ownType)[0] + "（" + ownType + "）", hook: "你眼中的 TA 又是什么样？", code: null }
       : { lead: "我是 " + state.nick + " 的", title: "「" + ag + "」", type: null, roast: "默契度 " + m + "% · " + mt.t[0] + "\n我给 TA 贴的称号：「" + D.titles[mineType][0] + "」", hook: "你们谁比我更懂 TA？", code: null };
     show("s-guessed");
+    if (m >= (B ? 85 : 88)) setTimeout(function () {
+      queueAch([{ kind: "soul", badge: "💞", title: "灵魂复印件", sub: (B ? "吻合度 " : "默契度 ") + m + "%",
+        body: "你对 " + state.nick + " 的了解，几乎和 TA 对自己的了解一样。这种朋友，一个人一辈子也遇不到几个。",
+        card: { lead: "成就解锁 · 我和 " + state.nick, title: "「灵魂复印件」", type: null, roast: (B ? "评价吻合度 " : "默契度 ") + m + "%\n我眼中的 TA，就是 TA 眼中的自己", hook: "你也来猜猜 TA？", code: null } }]);
+    }, 500);
   }
 
   // ---------- Collect testimonies / view a report ----------
   var current = null; // decoded profile being viewed
+  var lastReport = null; // facts of the report on screen (for achievements)
   function openCollect() {
     var mine = store.get().self || {}, own = ["H", "B"].filter(function (m) { return mine[m]; });
     own.sort(function (a, b) { return (mine[b].t || 0) - (mine[a].t || 0); });
@@ -287,6 +293,7 @@
       return "<li><b>" + esc(t.name) + " 的证词</b>：" + (B ? "认为你是「" + esc(label("B", ty)[0]) + "」" + ty : "认证你是「" + esc(D.titles[ty][0]) + "」") + "，" + agreeWord(p.mode) + " " + matchOf(p.mode, p.answers, t.answers) + "%</li>";
     }).join("");
     $("c-report").hidden = n < UNLOCK;
+    lastReport = { key: p.key, mode: p.mode, name: p.name, n: n, selfType: selfType };
     if (n < UNLOCK) { card = null; return; }
     var pcts = list.map(function (t) { return pctOf(p.mode, "guess", t.answers); });
     var avg = S.average(pcts), frType = S.typeOf(avg);
@@ -320,6 +327,7 @@
       $("c-combine").innerHTML = combineBlock(selfPct, avg, "✨ 生成综合评价", "把你的自评和朋友们的平均评价各按一半合在一起。研究发现，自评和他评结合起来，往往比任何一方单独看都更全面。");
     }
     var best = list.map(function (t, i) { return { name: t.name, m: matches[i] }; }).sort(function (a, b) { return b.m - a.m; })[0];
+    lastReport = { key: p.key, mode: p.mode, name: p.name, n: n, selfType: selfType, frType: frType, filter: filter, hidden: h, best: best, am: am };
     card = B
       ? { lead: "朋友眼中的 " + p.name, title: label("B", frType)[0], type: frType, roast: "自评：" + label("B", selfType)[0] + "（" + selfType + "）\n差异指数 " + filter + "% · " + ft.t[0] + "\n朋友平均吻合度 " + am + "%", hook: h ? "🏅 隐藏称号「" + h[0] + "」" : "基于 " + n + " 位朋友的评价", code: null }
       : { lead: "朋友认证 " + p.name + " 是", title: "「" + D.titles[frType][0] + "」", type: frType, roast: "我以为自己是「" + D.titles[selfType][0] + "」\n自我滤镜厚度 " + filter + "% · " + ft.t[0] + "\n默契王：" + best.name + " " + best.m + "%", hook: h ? "🏅 隐藏称号「" + h[0] + "」" : "基于 " + n + " 份朋友证词", code: null };
@@ -338,9 +346,11 @@
     var rp = st.reports[current.key] = st.reports[current.key] || { testimonies: [] };
     if (rp.testimonies.some(function (t) { return t.key === r.key; })) { err.textContent = "这份证词已经收过了。"; err.hidden = false; return; }
     var i = rp.testimonies.findIndex(function (t) { return t.name === r.name; }), msg;
-    if (i >= 0) { rp.testimonies[i] = { key: r.key, name: r.name, answers: r.answers }; msg = "已更新 " + r.name + " 的证词"; }
+    var added = i < 0;
+    if (!added) { rp.testimonies[i] = { key: r.key, name: r.name, answers: r.answers }; msg = "已更新 " + r.name + " 的证词"; }
     else { rp.testimonies.push({ key: r.key, name: r.name, answers: r.answers }); msg = "收到 " + r.name + " 的证词（第 " + rp.testimonies.length + " 份）"; }
-    store.set(st); err.hidden = true; $("t-in").value = ""; renderCollect(); toast(msg);
+    store.set(st); err.hidden = true; $("t-in").value = ""; renderCollect();
+    if (!(added && ownerAchievements(r.name))) toast(msg);
   });
 
   // ---------- Send a code to the comment editor (clipboard is disabled in the container) ----------
@@ -459,8 +469,58 @@
       if (r !== "ok") $("modal-hint").textContent = r === "unsupported" ? "当前环境不能直接发笔记，可以截图后去发布。" : "没能打开发布页，可以截图后去发布。";
     });
   });
-  $("close").addEventListener("click", function () { $("modal").hidden = true; });
+  $("close").addEventListener("click", function () { $("modal").hidden = true; if (achQueue.length) nextAch(); });
   $("modal").addEventListener("click", function (e) { if (e.target.id === "modal") $("modal").hidden = true; });
+
+  // ---------- Achievements (reward animations, each shown once per profile) ----------
+  var achQueue = [], achCard = null;
+  function ownerAchievements(friendName) {
+    var R = lastReport; if (!R) return false;
+    var st = store.get(); st.ach = st.ach || {}; var done = st.ach[R.key] = st.ach[R.key] || {}, list = [];
+    var nm = function (ty) { return label(R.mode, ty)[0]; };
+    if (R.n >= 1 && !done.first) { done.first = 1; list.push({ kind: "first", badge: "🕵️", title: "第一位证人", sub: friendName + " 交来了第一份证词",
+      body: "案子正式立案！再收 " + Math.max(0, UNLOCK - R.n) + " 份，就能揭晓朋友眼中的「" + R.name + "」。", stamp: "已立案",
+      card: { lead: "成就解锁 · " + R.name, title: "「第一位证人」", type: null, roast: friendName + " 交来了第一份证词\n真相还差 " + Math.max(0, UNLOCK - R.n) + " 份", hook: "下一个证人是你吗？", code: null } }); }
+    if (R.n >= UNLOCK && R.frType && !done.unlock) {
+      done.unlock = 1;
+      var diff = 0; for (var i = 0; i < 4; i++) if (R.selfType[i] !== R.frType[i]) diff++;
+      list.push({ kind: "unlock", badge: "🔓", title: "真相解锁", sub: diff ? "你和朋友眼中的你，差了 " + diff + " 个字母！" : "完全一致！你在朋友眼里就是你以为的样子",
+        flip: { a: [nm(R.selfType), R.selfType], b: [nm(R.frType), R.frType], diff: diff },
+        body: diff ? "大多数人都以为自己被看得很清楚。其实你在朋友眼里，有一部分是你自己没注意到的样子。" : "表里如一，罕见！你的自我滤镜几乎是透明的。",
+        card: { lead: "成就解锁 · " + R.name, title: "「真相解锁」", type: R.frType, roast: "我以为自己是：" + nm(R.selfType) + "（" + R.selfType + "）\n朋友眼中的我：" + nm(R.frType) + "（" + R.frType + "）" + (diff ? "\n差了 " + diff + " 个字母" : "\n完全一致"), hook: "你在朋友眼里是什么样？", code: null } });
+      if (R.filter >= 55) list.push({ kind: "contrast", badge: "🎭", title: "反差之王", sub: (R.mode === "B" ? "差异指数 " : "自我滤镜厚度 ") + R.filter + "%",
+        body: "你以为的你和朋友眼中的你，几乎是两个人。去问问朋友：TA 们到底看到了什么？",
+        card: { lead: "成就解锁 · " + R.name, title: "「反差之王」", type: null, roast: (R.mode === "B" ? "差异指数 " : "自我滤镜厚度 ") + R.filter + "%\n我以为的我 ≠ 朋友眼中的我", hook: "你的反差有多大？", code: null } });
+    }
+    if (R.hidden && !done.hidden) { done.hidden = 1; list.push({ kind: "hidden", badge: "🏅", title: R.hidden[0], sub: "隐藏称号解锁", body: R.hidden[1],
+      card: { lead: "隐藏称号解锁 · " + R.name, title: "「" + R.hidden[0] + "」", type: null, roast: R.hidden[1], hook: "基于 " + R.n + " 份朋友证词", code: null } }); }
+    if (!list.length) return false;
+    store.set(st); queueAch(list); return true;
+  }
+  function queueAch(list) { achQueue = achQueue.concat(list); if ($("ach").hidden) nextAch(); }
+  function confetti(box) {
+    var colors = ["#F2603E", "#E0548A", "#9A4FD0", "#5B4BDB", "#FFC145"], html = "";
+    for (var i = 0; i < 36; i++) html += '<i style="left:' + Math.round(Math.random() * 100) + "%;background:" + colors[i % 5] + ";animation-delay:" + (Math.random() * .5).toFixed(2) + "s;animation-duration:" + (1.6 + Math.random() * 1.2).toFixed(2) + "s;transform:rotate(" + Math.round(Math.random() * 360) + 'deg)"></i>';
+    box.innerHTML = html;
+  }
+  function nextAch() {
+    var a = achQueue.shift(), el = $("ach");
+    if (!a) { el.hidden = true; return; }
+    achCard = a.card;
+    el.className = "ach k-" + a.kind; el.hidden = false;
+    $("ach-badge").textContent = a.badge; $("ach-title").textContent = a.title; $("ach-sub").textContent = a.sub; $("ach-body").textContent = a.body;
+    $("ach-stamp").hidden = !a.stamp; $("ach-stamp").textContent = a.stamp || "";
+    $("ach-flip").hidden = !a.flip;
+    if (a.flip) {
+      $("ach-a").innerHTML = "<small>我以为的我</small><b>" + esc(a.flip.a[0]) + "</b><span>" + a.flip.a[1] + "</span>";
+      $("ach-b").innerHTML = "<small>朋友眼中的我</small><b>" + esc(a.flip.b[0]) + "</b><span>" + a.flip.b[1].split("").map(function (c, i) { return a.flip.a[1][i] !== c ? "<em>" + c + "</em>" : c; }).join("") + "</span>";
+    }
+    confetti($("ach-confetti"));
+    void el.offsetWidth; el.classList.add("go");
+    $("ach-next").textContent = achQueue.length ? "下一个成就 ›" : "太好了";
+  }
+  $("ach-next").addEventListener("click", nextAch);
+  $("ach-card").addEventListener("click", function () { if (achCard) { card = achCard; $("ach").hidden = true; makeCard(); } });
 
   // ---------- Opening animation (mirror vs friends) ----------
   var introTimers = [];

@@ -155,3 +155,31 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;heigh
 .intro.s5 .finale{opacity:1;transform:none;pointer-events:auto}
 .intro.s5 .skip{display:none}
 @media (prefers-reduced-motion:reduce){.intro *{transition:none!important}}
+
+/* ---------- Achievements ---------- */
+.ach{position:fixed;top:0;right:0;bottom:0;left:0;z-index:15;background:rgba(20,18,30,.72);display:flex;align-items:center;justify-content:center;padding:18px;overflow:hidden}
+.ach-box{position:relative;z-index:2;background:#fff;border-radius:28px;padding:22px 20px 10px;max-width:400px;width:100%;text-align:center;transform:scale(.6);opacity:0}
+.ach.go .ach-box{animation:pop .55s cubic-bezier(.3,1.5,.5,1) forwards}
+@keyframes pop{to{transform:none;opacity:1}}
+.ach-kicker{font-size:13px;font-weight:800;color:var(--fr);margin-bottom:4px}
+.ach-badge{font-size:72px;line-height:1.1;margin:4px 0}
+.ach.go .ach-badge{animation:bounce .9s .35s both}
+@keyframes bounce{0%{transform:scale(0) rotate(-30deg)}60%{transform:scale(1.25) rotate(8deg)}100%{transform:none}}
+.ach-title{font-size:28px;margin:6px 0 2px}
+.ach-sub{font-weight:800;color:var(--self);font-size:16px;margin-bottom:8px}
+.ach-body{font-size:14.5px;line-height:1.65;color:#45405A;margin-bottom:14px}
+.ach-stamp{display:inline-block;border:4px solid #E0452B;color:#E0452B;font-weight:900;font-size:22px;padding:4px 14px;border-radius:10px;transform:rotate(-10deg) scale(2.2);opacity:0}
+.ach.go .ach-stamp{animation:stamp .4s .7s cubic-bezier(.5,0,.7,1) forwards}
+@keyframes stamp{to{transform:rotate(-10deg) scale(1);opacity:1}}
+.ach-flip{display:flex;margin:6px 0 4px;-webkit-perspective:800px;perspective:800px}
+.fc{flex:1;border-radius:18px;padding:12px 8px;margin:0 4px;-webkit-backface-visibility:hidden;backface-visibility:hidden;transform:rotateY(90deg)}
+.fc.a{background:#FFE6DE;color:#B23A1E}.fc.b{background:var(--fr-soft);color:#3B2DB0}
+.ach.go .fc.a{animation:flip .5s .5s forwards}.ach.go .fc.b{animation:flip .5s 1.1s forwards}
+@keyframes flip{to{transform:none}}
+.fc small{display:block;font-size:12px;font-weight:700}.fc b{display:block;font-size:16px;margin:4px 0 2px;line-height:1.35}
+.fc span{font-weight:900;letter-spacing:.12em;font-size:18px}.fc em{font-style:normal;color:#fff;background:var(--self);border-radius:5px;padding:0 3px;margin:0 1px}
+.confetti{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none;z-index:3}
+.confetti i{position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;opacity:0}
+.ach.go .confetti i{animation-name:fall;animation-timing-function:ease-in;animation-fill-mode:forwards}
+@keyframes fall{0%{opacity:1;top:-20px}100%{opacity:.9;top:105%;margin-left:40px}}
+@media (prefers-reduced-motion:reduce){.ach *{animation-duration:.01s!important;animation-delay:0s!important}}

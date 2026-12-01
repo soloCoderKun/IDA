@@ -38,6 +38,16 @@ async function phone(init, keepIntro) {
   if (!keepIntro) await skipIntro(p);
   return p;
 }
+const achSeen = [];
+// Close achievement pop-ups (recording their titles) so the flow can continue.
+async function closeAch(p) {
+  for (let k = 0; k < 6 && await p.locator("#ach").isVisible(); k++) {
+    await p.waitForTimeout(250);
+    achSeen.push((await p.locator("#ach-title").innerText()).trim());
+    await p.click("#ach-next"); await p.waitForTimeout(150);
+  }
+}
+async function addT(p, t) { await p.fill("#t-in", t); await p.click("#t-go"); await p.waitForTimeout(200); await closeAch(p); }
 async function skipIntro(p) {
   const shown = await p.locator("#intro").isVisible();
   if (shown) { await p.click("#intro-skip"); await p.waitForSelector("#intro", { state: "hidden" }); }
@@ -69,7 +79,7 @@ async function friend(code, name, play, shots) {
   await f.fill("#code-nick", name); await f.click("#code-go");
   const badge = await f.locator("#q-badge").innerText();
   await play(f, shots ? shots + "-q" : null);
-  await f.waitForSelector("#s-guessed.on");
+  await f.waitForSelector("#s-guessed.on"); await f.waitForTimeout(700); await closeAch(f);
   if (shots) {
     const combo = f.locator("#g-combine [data-combo]");
     if (await combo.isVisible()) await combo.click();
@@ -83,7 +93,7 @@ async function friend(code, name, play, shots) {
 async function collect(p, code, tcodes, shotName) {
   await p.click('[data-go="collect"]');
   if (code) await p.fill("#p-in", code);
-  for (const t of tcodes) { await p.fill("#t-in", t); await p.click("#t-go"); }
+  for (const t of tcodes) await addT(p, t);
   const combo = p.locator("#c-combine [data-combo]");
   if (await combo.isVisible()) await combo.click();
   if (shotName) await shot(p, shotName);
@@ -122,7 +132,7 @@ await owner.click("[data-home]"); await owner.click('[data-go="collect"]');
 check((await owner.inputValue("#p-in")).trim() === hCode, "collect prefilled with own code");
 await owner.fill("#t-in", hf[0].t.slice(0, -2)); await owner.click("#t-go");
 const truncated = await owner.locator("#t-err").innerText();
-for (const x of hf) { await owner.fill("#t-in", x.t); await owner.click("#t-go"); }
+for (const x of hf) await addT(owner, x.t);
 await owner.fill("#t-in", hf[0].t); await owner.click("#t-go");
 const dup = await owner.locator("#t-err").innerText();
 const hList = (await owner.locator("#c-list").innerText()).replace(/\n+/g, " | ");
@@ -156,7 +166,7 @@ await owner.fill("#t-in", hf[0].t); await owner.click("#t-go");
 const mixErr = await owner.locator("#t-err").innerText();
 await owner.fill("#t-in", bCode); await owner.click("#t-go");
 const kindErr = await owner.locator("#t-err").innerText();
-for (const x of bf) { await owner.fill("#t-in", x.t); await owner.click("#t-go"); }
+for (const x of bf) await addT(owner, x.t);
 await owner.locator("#c-combine [data-combo]").click();
 await shot(owner, "13b-report");
 const bList = (await owner.locator("#c-list").innerText()).replace(/\n+/g, " | ");
@@ -230,6 +240,9 @@ console.log("  list:", bList);
 console.log("  report:", bReport);
 console.log("third phone rebuilds same 标准版 report:", viewerSame, "| testimony on another profile →", crossErr, "| comment fallback selects:", fallbackSel.slice(0, 12) + "…");
 console.log("container stub calls:", [...new Set(names)].join(", "), "| persisted after reload:", persisted);
+console.log("achievements shown:", achSeen.join(" / "));
+check(achSeen.includes("第一位证人") && achSeen.includes("真相解锁"), "owner achievements (first witness, truth unlocked)");
+check(achSeen.includes("灵魂复印件"), "friend achievement (soulmate) for a high match");
 console.log("question texts checked:", stems, "(every question in 互动版 self / friend-with-code / friend-without-code, 标准版 self / friend)");
 console.log("network requests:", net.length ? net : "none", "| errors:", errors.length ? errors : "none", "| failed checks:", fails.length ? fails : "none");
 await browser.close();
