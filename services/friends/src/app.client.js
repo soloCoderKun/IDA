@@ -379,7 +379,28 @@
     footer(ctx, R.homeScan, noQr, D.homeQr);
     D.host = host;
   }
-  var lastBlob = null;
+  // Saving: <a download> with a data: URL does nothing on iOS Safari and in WeChat, so
+  //  - WeChat / other in-app browsers: no downloads at all → tell people to long-press the image (data: URL img works there);
+  //  - phones with the Web Share API for files: open the share sheet (it has "Save Image");
+  //  - everything else: download a Blob URL.
+  var UA = navigator.userAgent || "";
+  var inApp = /MicroMessenger|WeChat|QQ\/|Weibo|Line\/|FBAN|FBAV|Instagram|XiaoHongShu|xhsdiscover/i.test(UA);
+  var mobile = /iPhone|iPad|iPod|Android/i.test(UA) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(UA));
+  var lastBlob = null, lastName = "fbti.png", lastDataUrl = "";
+  function dataUrlToBlob(u) {
+    var parts = u.split(","), bin = atob(parts[1]), arr = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: "image/png" });
+  }
+  function currentBlob() { return lastBlob || (lastDataUrl ? (lastBlob = dataUrlToBlob(lastDataUrl)) : null); }
+  function fileOf(b) { try { return new File([b], lastName, { type: "image/png" }); } catch (e) { return null; } }
+  function download(b) {
+    var url = URL.createObjectURL(b), a = document.createElement("a");
+    a.href = url; a.download = lastName; a.rel = "noopener"; a.style.display = "none";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+    toast(D.savedHint || "✓");
+  }
   function makeCard(kind, noQr) {
     if (kind === "result" && !D.result) return;
     ev(kind === "result" ? "share_card_b" : kind === "a" ? "share_card_a" : "card_invite");
@@ -390,24 +411,44 @@
     if (D.result) texts.push(D.result.title, D.result.selfLabel, D.result.friendsLabel, D.result.selfName, D.result.friendName, D.result.filterLabel, D.result.filterTier, D.result.king, D.result.hidden, D.result.based, D.result.homeScan);
     loadFonts(texts).then(function () {
       if (kind === "result") drawResult(ctx, noQr); else if (kind === "a") drawA(ctx, noQr); else drawInvite(ctx, noQr);
-      var url = canvas.toDataURL("image/png");
-      $("#cardImg").src = url;
-      var a = $("#cardSave"); a.href = url; a.download = "fbti-" + kind + ".png";
-      $("#cardModal").classList.add("on");
+      lastDataUrl = canvas.toDataURL("image/png");
       lastBlob = null;
-      if (canvas.toBlob) canvas.toBlob(function (b) { lastBlob = b; });
+      lastName = "fbti-" + kind + (noQr ? "-noqr" : "") + ".png";
+      $("#cardImg").src = lastDataUrl;
+      $("#cardTipWx").hidden = !inApp;
+      $("#cardTip").hidden = inApp;
+      $("#cardSave").hidden = inApp;
+      $("#cardModal").classList.add("on");
+      if (canvas.toBlob) canvas.toBlob(function (b) { if (b) lastBlob = b; });
+    });
+  }
+  var saveBtn = $("#cardSave");
+  if (saveBtn) {
+    saveBtn.addEventListener("click", function () {
+      ev("card_save");
+      var b = currentBlob();
+      if (!b) return;
+      if (inApp) { toast(D.longPress); return; }
+      var f = fileOf(b);
+      if (mobile && f && navigator.canShare && navigator.canShare({ files: [f] })) {
+        navigator.share({ files: [f] }).catch(function (e) { if (e && e.name !== "AbortError") download(b); });
+        return;
+      }
+      download(b);
     });
   }
   var shareBtn = $("#cardShare");
   if (shareBtn) {
     shareBtn.addEventListener("click", function () {
       ev("card_share");
-      if (lastBlob && navigator.canShare) {
-        var file = new File([lastBlob], "fbti.png", { type: "image/png" });
-        if (navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: D.shareTitle, text: D.shareUrl }).catch(function () {}); return; }
+      var b = currentBlob(), f = b && fileOf(b);
+      if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+        navigator.share({ files: [f], title: D.shareTitle, text: D.shareUrl }).catch(function () {});
+        return;
       }
+      if (inApp) { toast(D.longPress); return; }
       if (navigator.share) navigator.share({ title: D.shareTitle, text: D.shareText, url: D.shareUrl }).catch(function () {});
-      else $("#cardSave").click();
+      else if (b) download(b);
     });
   }
 })();

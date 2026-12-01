@@ -5,6 +5,7 @@ export const CSS = `
 --sans-ja:"Inter","Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
 --sans-en:"Inter","Noto Sans JP","Noto Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans-en);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
 html:lang(zh-Hans) body{font-family:var(--sans-zh)}
@@ -269,6 +270,7 @@ details.more summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--m
 .reveal div{background:#FAF8F5;border-radius:16px;padding:10px}
 .reveal small{display:block;font-size:12px;color:var(--muted)}
 .reveal b{display:block;font-size:17px;line-height:1.35;margin-top:4px}
+.wxtip{font-weight:800;font-size:15px;color:var(--fr);background:var(--fr-soft);border-radius:12px;padding:10px;margin:4px 0 0}
 /* Docs */
 .doc h1{font-size:28px;margin-top:10px}
 .doc h2{font-size:18px;margin-top:28px}

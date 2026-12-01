@@ -268,13 +268,14 @@ ${profile.email ? `<form method="post" action="/me/${esc(ctx.token)}/email"><inp
   const sticky = `<div class="stickybar jsonly-flex"><button type="button" class="btn grad" data-copy="${esc(inviteText)}" data-toast="${esc(t.copiedInvite)}" data-ev="copy_text">📨 ${t.copyInvite}</button></div>`;
   const order = unlocked ? [banner, result, invite, keyBox, verdict] : [banner, verdict, invite, result, keyBox];
   const body = `<div class="wrap owner">${order.join("")}${email}${del}</div>${sticky}
-<div class="modal" id="cardModal" role="dialog" aria-modal="true"><div class="inner"><img alt="" id="cardImg"><p class="tiny muted">${t.cardHint}</p><div class="row"><a class="btn small ghost" id="cardSave" download="fbti.png">${t.saveImage}</a><button type="button" class="btn small grad" id="cardShare">${t.shareImage}</button></div><button type="button" class="linkbtn" data-close>${t.close}</button></div></div>`;
+<div class="modal" id="cardModal" role="dialog" aria-modal="true"><div class="inner"><img alt="" id="cardImg"><p class="tiny muted" id="cardTip">${t.cardHint}</p><p class="wxtip" id="cardTipWx" hidden>👆 ${t.cardHintWx}</p><div class="row" id="cardRow"><button type="button" class="btn small ghost" id="cardSave">${t.saveImage}</button><button type="button" class="btn small grad" id="cardShare">${t.shareImage}</button></div><button type="button" class="linkbtn" data-close>${t.close}</button></div></div>`;
 
   const b = BRAND[l];
   const king = board[0];
   const data = {
     lang: l, brand: b.name, report: b.report, host: new URL(inviteBase).host,
     inviteUrl: link("card"), shareUrl: link("share"), qr, nickname: name,
+    savedHint: t.savedHint, longPress: t.cardHintWx,
     shareTitle: t.shareTitle, shareText: fill(textsSet.wechat, { url: "", type: profile.type, title: myTitle }).trim(), copied: t.copied, noQr: t.cardNoQr,
     fileNo: `${t.fileNo} ${profile.id}`, homeQr: ctx.homeQr, homeHost: new URL(inviteBase).host,
     a: { selfIs: fill(t.ownerSelfIs, { n: name }), title: myTitle, roast: myRoast, type: profile.type, hook: t.cardAHook, scan: t.cardAScan },
