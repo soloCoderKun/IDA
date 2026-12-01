@@ -8,7 +8,7 @@
 //   /app.js /style.css /fonts.css /fonts/* /og/{lang}.jpg /favicon.svg /robots.txt /sitemap.xml /healthz
 import { LANGS, DEFAULT_LANG, UNLOCK_MIN, HIDDEN_MIN, MAX_RATINGS, COOKIE, CHANNELS } from "./config.js";
 import { UI } from "./i18n.js";
-import { score, typeOf, parseAnswers, compare, gameScore, parseChoices, matchRate, hiddenTitle } from "./quiz.js";
+import { score, typeOf, parseAnswers, compare, gameScore, parseChoices, matchRate, hiddenTitle, SELF_QUESTIONS } from "./quiz.js";
 import { hit, prune, sha256hex, today } from "./ratelimit.js";
 import { qrMatrix } from "./qr.js";
 import { cleanNickname } from "./util.js";
@@ -117,7 +117,7 @@ async function createProfile(request, env, ctx, lang, mode) {
   if (String(form.get("website") || "")) return redirect(`/${lang}`); // honeypot
   const nickname = cleanNickname(form.get("nickname"));
   const game = mode === "game";
-  const parsed = game ? parseChoices((k) => form.get(k)) : parseAnswers((k) => form.get(k), (k) => form.getAll(k));
+  const parsed = game ? parseChoices((k) => form.get(k)) : parseAnswers((k) => form.get(k), (k) => form.getAll(k), SELF_QUESTIONS);
   const retry = (code) => html(env, renderStart(c, { mode, error: code, nickname: String(form.get("nickname") || "").slice(0, 20) }), { status: 400 });
   if (!nickname) return retry("nickname");
   if (!parsed.ok) return retry(parsed.error);

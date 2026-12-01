@@ -1,7 +1,7 @@
 // HTML rendering. Every value that can come from a user (nickname, public name) goes through esc().
 import { BRAND, LANGS, UNLOCK_MIN, HIDDEN_MIN, OPERATOR, CONTACT_EMAIL } from "./config.js";
 import { UI, fill } from "./i18n.js";
-import { QUESTIONS, SCALE, ADJECTIVES, PICK } from "./quiz.js";
+import { SELF_QUESTIONS, OTHER_QUESTIONS, SCALE, ADJECTIVES, PICK } from "./quiz.js";
 import { SCENES, titleOf, filterTier, matchTier, agentTitle, QUOTES } from "./content.js";
 import { RESEARCH, PRIVACY, TERMS, LEGAL_UPDATED } from "./legal.js";
 import { qrSvg } from "./qr.js";
@@ -96,12 +96,15 @@ export function renderHome(ctx, { ownerToken }) {
 // ---------- Quiz building blocks (work without JS: all steps visible, one long form) ----------
 function classicSteps(lang, mode, name) {
   const t = UI[lang];
-  const total = QUESTIONS.length;
-  const qs = QUESTIONS.map((qq, i) => {
+  const list = mode === "self" ? SELF_QUESTIONS : OTHER_QUESTIONS;
+  const total = list.length;
+  const sc = SCALE[lang];
+  const qs = list.map((qq, i) => {
     const text = fill(qq[mode === "self" ? "self" : "other"][lang], { n: esc(name) });
-    const opts = SCALE[lang].map((label, k) => `<label class="choice"><input type="radio" name="q${qq.id}" value="${k + 1}" required><span class="dot"></span><span>${label}</span></label>`).join("");
-    return `<fieldset class="step" data-q="${i + 1}"><legend class="qcount">${fill(t.qOf, { i: i + 1, total })}</legend><p class="qtext">${text}</p><div class="choices">${opts}</div>
-<div class="navrow jsonly"><button type="button" class="linkbtn" data-back>${t.back}</button></div></fieldset>`;
+    return `<fieldset class="step" data-q="${i + 1}"><legend class="qcount">${fill(t.qOf, { i: i + 1, total })}</legend><p class="qtext" id="qt${qq.id}">${text}</p>
+<div class="slide"><output class="readout" for="r${qq.id}">${sc[2]}</output><input type="range" id="r${qq.id}" name="q${qq.id}" min="0" max="100" step="1" value="50" aria-labelledby="qt${qq.id}" data-labels="${esc(JSON.stringify(sc))}"><div class="ends"><span>${sc[0]}</span><span>${sc[4]}</span></div></div>
+${i === 0 ? `<p class="tiny muted center jsonly-block">${t.slideHint}</p>` : ""}
+<div class="navrow jsonly"><button type="button" class="linkbtn" data-back>${t.back}</button><button type="button" class="btn small ghost" data-next>${t.next}</button></div></fieldset>`;
   }).join("");
   const adjTitle = mode === "self" ? t.adjTitle : fill(t.adjTitleOther, { n: esc(name) });
   const chips = ADJECTIVES.map((a) => `<label class="chip"><input type="checkbox" name="adj" value="${a.id}">${a[lang]}</label>`).join("");
@@ -192,8 +195,9 @@ export function renderMe(ctx, { profile, cmp, board, avgMatch, hidden, inviteBas
     return `<button type="button" class="copytext" data-copy="${esc(text)}" data-ev="copy_text"><b>${t.platforms[k]}</b>${esc(text)}</button>`;
   }).join("");
   const progress = Array.from({ length: UNLOCK_MIN }, (_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("");
-  const keyBox = `<section class="card keybox ${isNew ? "" : "quiet"}"><h2>${isNew ? "🔑 " : ""}${t.saveTitle}</h2><p class="small">${t.saveBody}</p>
-<div class="urlrow"><input type="text" readonly value="${esc(ownerUrl)}" aria-label="${esc(t.saveTitle)}"><button type="button" class="btn small" data-copy="${esc(ownerUrl)}" data-ev="copy_owner">${t.copyLink}</button></div><p class="tiny muted" style="margin:0">${t.bookmarkHint}</p></section>`;
+  const keyBox = `<section class="card keybox" id="save"><h2>🔑 ${t.saveTitle}</h2><p class="small">${t.saveBody}</p>
+<p class="field small" style="margin:10px 0 0;font-weight:700">${t.privateLabel}</p>
+<div class="urlrow"><input type="text" readonly value="${esc(ownerUrl)}" aria-label="${esc(t.privateLabel)}"><button type="button" class="btn small ghost" data-copy="${esc(ownerUrl)}" data-ev="copy_owner">${t.copyLink}</button></div><p class="tiny muted" style="margin:0">${t.bookmarkHint}</p></section>`;
 
   const verdict = `<section class="card file"><p class="kicker">${esc(BRAND[l].report)} · ${t.fileNo} ${esc(profile.id)}</p>
 <p class="small muted" style="margin:6px 0 2px">${esc(name)} · ${t.selfVerdict}</p>
@@ -201,11 +205,14 @@ export function renderMe(ctx, { profile, cmp, board, avgMatch, hidden, inviteBas
 <p class="tiny" style="margin:-8px 0 14px"><a class="muted" href="mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("FBTI title feedback: " + profile.type)}">${t.titleFeedback}</a></p>
 ${game ? `<button type="button" class="btn grad block" data-card="a">${t.makeCardA}</button>` : ""}</section>`;
 
-  const invite = `<section class="card" id="invite"><h2>${t.inviteTitle}</h2><p class="small">${t.inviteBody}</p>
-<div class="urlrow"><input type="text" readonly value="${esc(link("link"))}" aria-label="${esc(t.inviteTitle)}"><button type="button" class="btn small" data-copy="${esc(link("link"))}" data-ev="copy_link">${t.copyLink}</button></div>
-<div class="share-grid"><button type="button" class="btn grad small" data-share>${t.share}</button><button type="button" class="btn ghost small" data-card="${game ? "a" : "invite"}">${game ? t.makeCardA : t.makeInviteCard}</button></div>
+  const invite = `<section class="card invite" id="invite"><h2>📨 ${t.inviteTitle}</h2><p class="small">${t.inviteBody}</p>
+<button type="button" class="btn grad block" data-share>${t.share}</button>
+<p class="field small" style="margin:14px 0 0;font-weight:700">${t.inviteLinkLabel}</p>
+<div class="urlrow"><input type="text" readonly value="${esc(link("link"))}" aria-label="${esc(t.inviteLinkLabel)}"><button type="button" class="btn small" data-copy="${esc(link("link"))}" data-ev="copy_link">${t.copyLink}</button></div>
+<button type="button" class="btn ghost small block" style="margin-top:8px" data-card="${game ? "a" : "invite"}">${game ? t.makeCardA : t.makeInviteCard}</button>
 <div class="qrbox">${qrSvg(qr, { label: t.inviteTitle })}<p class="small muted" style="margin:0">${t.qrHint}</p></div>
-<h3 style="font-size:15px;margin:20px 0 4px">${t.copyTextTitle}</h3><div class="texts">${texts}</div>${n === 0 ? `<p class="tiny muted" style="margin:12px 0 0">${t.nobodyTip}</p>` : ""}</section>`;
+<h3 style="font-size:15px;margin:20px 0 4px">${t.copyTextTitle}</h3><div class="texts">${texts}</div>${n === 0 ? `<p class="tiny muted" style="margin:12px 0 0">${t.nobodyTip}</p>` : ""}
+<p class="small returntip">↩︎ ${t.returnTip}</p></section>`;
 
   let result;
   if (unlocked) {
@@ -234,7 +241,8 @@ ${game ? "" : `<section class="card"><h2>${t.adjTopTitle}</h2><div class="adjs">
   } else {
     result = `<section class="card"><h3 style="font-size:17px;margin:0">${fill(t.progressTitle, { count: n })}</h3><div class="progress" aria-hidden="true">${progress}</div>
 <div class="types">${typeBox("s", t.youThink, profile.type, l)}<div class="type lock"><small>${t.friendsSee}</small><strong>？？？</strong><b>????</b><em>🔒 ${n} / ${UNLOCK_MIN}</em></div></div>
-<p class="small${n >= 1 ? "" : " muted"}" style="margin:12px 0 0">${n >= 1 ? t.teaser : fill(t.progressLocked, { left: UNLOCK_MIN - n, min: UNLOCK_MIN })}</p></section>`;
+<p class="small${n >= 1 ? "" : " muted"}" style="margin:12px 0 0">${n >= 1 ? t.teaser : fill(t.progressLocked, { left: UNLOCK_MIN - n, min: UNLOCK_MIN })}</p>
+<p class="tiny muted" style="margin:8px 0 0">${t.returnTip}</p></section>`;
   }
 
   const email = `<section class="card"><h2 style="font-size:16px">${t.emailTitle}</h2><p class="small muted">${t.emailBody}</p>
@@ -244,7 +252,8 @@ ${profile.email ? `<form method="post" action="/me/${esc(ctx.token)}/email"><inp
   const del = `<section class="card"><details class="danger"><summary>${t.deleteTitle}</summary><p class="small" style="margin-top:10px">${t.deleteBody}</p>
 <form method="post" action="/me/${esc(ctx.token)}/delete" data-confirm="${esc(t.deleteConfirm)}"><button class="btn small danger" type="submit">${t.deleteBtn}</button></form></details></section>`;
 
-  const body = `<div class="wrap">${isNew ? keyBox : ""}${unlocked ? "" : verdict}${result}${unlocked ? verdict : ""}${invite}${isNew ? "" : keyBox}${email}${del}</div>
+  const banner = isNew ? `<div class="newbanner" role="status">${t.newBanner}</div>` : "";
+  const body = `<div class="wrap">${banner}${unlocked ? result : verdict}${unlocked ? "" : result}${invite}${keyBox}${unlocked ? verdict : ""}${email}${del}</div>
 <div class="modal" id="cardModal" role="dialog" aria-modal="true"><div class="inner"><img alt="" id="cardImg"><p class="tiny muted">${t.cardHint}</p><div class="row"><a class="btn small ghost" id="cardSave" download="fbti.png">${t.saveImage}</a><button type="button" class="btn small grad" id="cardShare">${t.shareImage}</button></div><button type="button" class="linkbtn" data-close>${t.close}</button></div></div>`;
 
   const b = BRAND[l];

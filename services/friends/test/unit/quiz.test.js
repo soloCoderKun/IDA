@@ -1,10 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { QUESTIONS, DIMS, ADJECTIVES, TYPE_NAMES, score, typeOf, parseAnswers, compare } from "../../src/quiz.js";
+import { QUESTIONS, SELF_QUESTIONS, DIMS, ADJECTIVES, TYPE_NAMES, score, typeOf, parseAnswers, compare } from "../../src/quiz.js";
 
-const all = (fn) => Object.fromEntries(QUESTIONS.map((q) => [q.id, fn(q)]));
+const all = (fn, list = QUESTIONS) => Object.fromEntries(list.map((q) => [q.id, fn(q)]));
 
-test("16 questions, 4 per dimension, balanced keys, three languages", () => {
+test("classic: 32 self items (8 per axis), 16 friend items (4 per axis), balanced keys, three languages", () => {
+  assert.equal(SELF_QUESTIONS.length, 32);
+  assert.equal(new Set(SELF_QUESTIONS.map((q) => q.id)).size, 32);
+  for (const d of DIMS) {
+    const qs = SELF_QUESTIONS.filter((q) => q.dim === d.id);
+    assert.equal(qs.length, 8);
+    assert.equal(qs.filter((q) => q.key > 0).length, 4);
+    for (const q of qs) for (const l of ["zh", "ja", "en"]) assert.ok(q.self[l]);
+  }
   assert.equal(QUESTIONS.length, 16);
   for (const d of DIMS) {
     const qs = QUESTIONS.filter((q) => q.dim === d.id);
@@ -20,20 +28,24 @@ test("16 questions, 4 per dimension, balanced keys, three languages", () => {
 });
 
 test("scoring: extremes and neutral", () => {
-  const maxA = score(all((q) => (q.key > 0 ? 5 : 1)));
+  const maxA = score(all((q) => (q.key > 0 ? 100 : 0)));
   assert.deepEqual(maxA, { EI: 100, SN: 100, TF: 100, JP: 100 });
   assert.equal(typeOf(maxA), "ESTJ");
-  const maxB = score(all((q) => (q.key > 0 ? 1 : 5)));
+  const maxB = score(all((q) => (q.key > 0 ? 0 : 100), SELF_QUESTIONS));
   assert.equal(typeOf(maxB), "INFP");
-  assert.deepEqual(score(all(() => 3)), { EI: 50, SN: 50, TF: 50, JP: 50 });
+  assert.deepEqual(score(all(() => 50, SELF_QUESTIONS)), { EI: 50, SN: 50, TF: 50, JP: 50 });
+  assert.equal(score({ 1: 80, 2: 30 }).EI, 75); // (80 + (100-30)) / 2
 });
 
 test("parseAnswers validates", () => {
-  const form = new Map(QUESTIONS.map((q) => [`q${q.id}`, "4"]));
+  const form = new Map(SELF_QUESTIONS.map((q) => [`q${q.id}`, "73"]));
   const adj = ["warm", "calm", "curious"];
   const ok = parseAnswers((k) => form.get(k), () => adj);
   assert.equal(ok.ok, true);
-  assert.equal(parseAnswers((k) => (k === "q3" ? "9" : form.get(k)), () => adj).error, "incomplete");
+  assert.equal(parseAnswers((k) => (k === "q3" ? "101" : form.get(k)), () => adj).error, "incomplete");
+  assert.equal(parseAnswers((k) => (k === "q3" ? "" : form.get(k)), () => adj).error, "incomplete");
+  assert.equal(parseAnswers((k) => form.get(k), () => adj, SELF_QUESTIONS).ok, true);
+  assert.equal(parseAnswers((k) => (k === "q30" ? null : form.get(k)), () => adj, SELF_QUESTIONS).error, "incomplete");
   assert.equal(parseAnswers((k) => form.get(k), () => ["warm", "calm"]).error, "adjectives");
   assert.equal(parseAnswers((k) => form.get(k), () => ["warm", "calm", "bogus"]).error, "adjectives");
   assert.equal(parseAnswers((k) => form.get(k), () => ["warm", "warm", "calm", "curious"]).ok, true);

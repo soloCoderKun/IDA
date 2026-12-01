@@ -214,6 +214,24 @@ details.danger summary{cursor:pointer;color:var(--muted);font-size:14px}
 .agent{font-size:22px;font-weight:800;margin:0}
 .agent .typecode{font-size:13px;margin:0 0 0 6px;vertical-align:2px}
 .cta{background:linear-gradient(140deg,#FFF1EC,#EFEBFF)}
+/* Slider answers (classic) */
+.slide{background:#fff;border:1.5px solid var(--line);border-radius:22px;padding:18px 18px 12px;margin:6px 0 4px}
+.readout{display:block;text-align:center;font-weight:800;font-size:20px;min-height:1.5em;margin-bottom:6px;color:var(--ink);transition:color .15s}
+.readout.dis{color:var(--self)}
+.readout.agr{color:var(--fr)}
+.slide input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:46px;background:transparent;margin:0;cursor:pointer;touch-action:pan-y;--v:50%}
+.slide input[type=range]:focus{outline:none}
+.slide input[type=range]::-webkit-slider-runnable-track{height:14px;border-radius:14px;background:linear-gradient(90deg,#FFD9CE,#EFE9E0 50%,#DCD7FF)}
+.slide input[type=range]::-moz-range-track{height:14px;border-radius:14px;background:linear-gradient(90deg,#FFD9CE,#EFE9E0 50%,#DCD7FF)}
+.slide input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;margin-top:-12px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 4px 12px rgba(30,27,46,.25)}
+.slide input[type=range]::-moz-range-thumb{width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid var(--ink);box-shadow:0 4px 12px rgba(30,27,46,.25)}
+.slide input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--fr);outline-offset:2px}
+.slide .ends{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);font-weight:600;margin-top:2px}
+.jsonly-block{display:none}
+.quiz.js .jsonly-block{display:block}
+.newbanner{background:var(--ink);color:#fff;border-radius:18px;padding:14px 16px;font-size:14.5px;font-weight:600;line-height:1.55;margin:4px 0 16px}
+.invite{border:2px solid var(--ink)}
+.returntip{background:#F3F0FF;border-radius:14px;padding:10px 12px;margin:14px 0 0;font-weight:600;color:#3B2DB0}
 /* Docs */
 .doc h1{font-size:28px;margin-top:10px}
 .doc h2{font-size:18px;margin-top:28px}

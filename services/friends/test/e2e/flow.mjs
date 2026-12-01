@@ -16,11 +16,12 @@ async function newPage(opts = {}) {
   page.on("console", (m) => m.type() === "error" && !/ERR_TUNNEL|cloudflareinsights/.test(m.text() + (m.location()?.url || "")) && errors.push(m.text()));
   return page;
 }
-async function answerAll(page, pattern) {
-  for (let i = 0; i < 16; i++) {
-    const step = page.locator(".step.on");
-    await step.locator(".choice").nth(pattern[i % pattern.length] - 1).click();
-    await page.waitForTimeout(260);
+async function answerAll(page, pattern, n) {
+  for (let i = 0; i < n; i++) {
+    const r = page.locator(".step.on input[type=range]");
+    if (i === 1 && SHOTS && process.env.SHOT_SLIDER) await page.screenshot({ path: `${SHOTS}/slider-${LANG}.png` });
+    await r.fill(String(pattern[i % pattern.length]));
+    await page.waitForTimeout(520);
   }
   const chips = page.locator(".step.on .chip");
   for (const k of [0, 9, 15]) await chips.nth(k).click();
@@ -31,7 +32,7 @@ if (SHOTS) await me.screenshot({ path: `${SHOTS}/home-${LANG}-m.png`, fullPage: 
 await me.click(`a[href="/${LANG}/classic"]`);
 await me.fill("#nick", process.env.NICK || "小林");
 await me.click("[data-next]");
-await answerAll(me, [2, 2, 4, 4, 4, 4, 2, 2, 2, 2, 4, 4, 4, 4, 2, 2]);
+await answerAll(me, [20, 30, 80, 70, 85, 60, 25, 10], 32);
 await me.click("[data-submit]");
 await me.waitForURL(/\/me\//);
 const ownerUrl = me.url();
@@ -45,7 +46,7 @@ for (let f = 0; f < 3; f++) {
   await p.locator(".step.on .chip").nth(f).click();
   await p.click("[data-next]");
   if (SHOTS && f === 0) await p.screenshot({ path: `${SHOTS}/rate-q-${LANG}.png` });
-  await answerAll(p, f === 2 ? [4, 3, 3, 2, 2, 3, 3, 4, 4, 2, 3, 2, 2, 4, 3, 4] : [5, 2, 2, 1, 1, 4, 4, 5, 5, 2, 2, 1, 1, 4, 4, 5]);
+  await answerAll(p, f === 2 ? [70, 45, 40, 30, 30, 55, 60, 70] : [95, 30, 25, 5, 5, 70, 75, 95], 16);
   await p.click("[data-submit]");
   await p.waitForURL(/thanks/);
   if (SHOTS && f === 2) await p.screenshot({ path: `${SHOTS}/thanks-${LANG}.png`, fullPage: true });

@@ -59,12 +59,35 @@ const Q = [
   { id: 16, dim: "JP", key: -1,
     self: { zh: "我喜欢给自己留有余地，不急着做最终决定。", ja: "選択肢は残しておきたいので、最終決定は急がない。", en: "I like to keep my options open and don't rush to a final decision." },
     other: { zh: "TA 喜欢给自己留有余地，不急着做最终决定。", ja: "{n}さんは選択肢を残しておきたがり、最終決定を急がない。", en: "{n} likes to keep their options open and doesn't rush to a final decision." } },
+
+  // Self-only items (classic self test has 32 items; friends answer the 16 above).
+  { id: 17, dim: "EI", key: 1, self: { zh: "认识新朋友让我兴奋，而不是让我觉得累。", ja: "新しい人と知り合うのは、疲れるよりワクワクする。", en: "Meeting new people energizes me rather than tiring me out." } },
+  { id: 18, dim: "EI", key: -1, self: { zh: "社交了一整天之后，我需要独处一阵子才能缓过来。", ja: "一日じゅう人と過ごしたあとは、ひとりの時間がないと回復できない。", en: "After a full day of socializing, I need time alone to recover." } },
+  { id: 19, dim: "EI", key: 1, self: { zh: "周末要是一直待在家，我会觉得有点闷。", ja: "週末ずっと家にいると、ちょっと退屈になる。", en: "If I stay home all weekend, I start to feel restless." } },
+  { id: 20, dim: "EI", key: -1, self: { zh: "比起一大群人热闹，我更喜欢和一两个好朋友深聊。", ja: "大人数でわいわいするより、仲のいい1〜2人とじっくり話したい。", en: "I'd rather have a deep talk with one or two close friends than hang out in a big group." } },
+  { id: 21, dim: "SN", key: 1, self: { zh: "我更关注眼前实际发生的事，而不是将来可能会怎样。", ja: "将来どうなるかより、いま実際に起きていることに目が向く。", en: "I focus more on what's actually happening now than on what might happen someday." } },
+  { id: 22, dim: "SN", key: -1, self: { zh: "我常常能注意到事物之间隐藏的联系和规律。", ja: "物事のあいだに隠れたつながりやパターンに、よく気づく。", en: "I often notice hidden connections and patterns between things." } },
+  { id: 23, dim: "SN", key: 1, self: { zh: "看说明书或教程时，我喜欢一步一步照着做。", ja: "説明書やチュートリアルは、一つずつ順番どおりに進めたい。", en: "With instructions or tutorials, I like to follow them step by step." } },
+  { id: 24, dim: "SN", key: -1, self: { zh: "新奇、抽象的想法很容易吸引我，哪怕暂时用不上。", ja: "すぐに役立たなくても、新しくて抽象的なアイデアに惹かれる。", en: "Novel, abstract ideas grab me, even when they have no immediate use." } },
+  { id: 25, dim: "TF", key: 1, self: { zh: "我觉得把事情说清楚，比照顾对方的情绪更重要。", ja: "相手の気持ちに配慮するより、物事をはっきり伝えるほうが大事だと思う。", en: "I think being clear matters more than protecting someone's feelings." } },
+  { id: 26, dim: "TF", key: -1, self: { zh: "做决定之前，我会先想想这个决定会让谁难过。", ja: "何かを決める前に、それで誰が悲しむかをまず考える。", en: "Before deciding, I think about who might be hurt by the decision." } },
+  { id: 27, dim: "TF", key: 1, self: { zh: "评价一个方案时，我先看它合不合理、有没有漏洞。", ja: "案を評価するときは、まず筋が通っているか、穴がないかを見る。", en: "When judging a plan, I first check whether it's logical and airtight." } },
+  { id: 28, dim: "TF", key: -1, self: { zh: "别人的夸奖或批评，会在我心里停留很久。", ja: "人からの褒め言葉や批判が、長いあいだ心に残る。", en: "Praise or criticism from others stays with me for a long time." } },
+  { id: 29, dim: "JP", key: 1, self: { zh: "我喜欢把待办事项列出来，做完一项划掉一项。", ja: "やることはリストにして、終わったものから消していきたい。", en: "I like to list my to-dos and cross them off one by one." } },
+  { id: 30, dim: "JP", key: -1, self: { zh: "我更享受「走一步看一步」带来的惊喜。", ja: "「その場の流れで」決めるときのワクワク感が好き。", en: "I enjoy the surprises that come from taking things as they come." } },
+  { id: 31, dim: "JP", key: 1, self: { zh: "事情没定下来的时候，我会有点不安，想尽快拍板。", ja: "物事が決まっていないと落ち着かず、早く決めてしまいたい。", en: "When things are undecided, I feel uneasy and want to settle them quickly." } },
+  { id: 32, dim: "JP", key: -1, self: { zh: "我经常同时开好几件事，然后看心情推进。", ja: "いくつものことを同時に始めて、気分で進めることが多い。", en: "I often start several things at once and push them forward as the mood takes me." } },
 ];
 
 // Presentation order interleaves the dimensions.
-const ORDER = [1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15, 4, 8, 12, 16];
-export const QUESTIONS = ORDER.map((id) => Q.find((q) => q.id === id));
+const OTHER_ORDER = [1, 5, 9, 13, 2, 6, 10, 14, 3, 7, 11, 15, 4, 8, 12, 16];
+const SELF_ORDER = [1, 5, 9, 13, 17, 21, 25, 29, 2, 6, 10, 14, 18, 22, 26, 30, 3, 7, 11, 15, 19, 23, 27, 31, 4, 8, 12, 16, 20, 24, 28, 32];
+const byId = (id) => Q.find((q) => q.id === id);
+export const SELF_QUESTIONS = SELF_ORDER.map(byId); // classic self test: 32 items
+export const OTHER_QUESTIONS = OTHER_ORDER.map(byId); // friends: the 16 items that have a third-person version
+export const QUESTIONS = OTHER_QUESTIONS;
 
+// Answers are a slider value 0–100 (0 = strongly disagree, 100 = strongly agree). Labels for the live readout:
 export const SCALE = {
   zh: ["很不同意", "不太同意", "说不准", "比较同意", "很同意"],
   ja: ["そう思わない", "あまりそう思わない", "どちらともいえない", "ややそう思う", "そう思う"],
@@ -121,16 +144,12 @@ export const TYPE_NAMES = {
   ENTJ: { zh: "果断领航员", ja: "決断のリーダー", en: "The Bold Navigator" },
 };
 
-/** answers: { [questionId]: 1..5 } → { EI: 0..100, ... } (percent toward the first pole). */
+/** answers: { [questionId]: 0..100 } → { EI: 0..100, ... } (percent toward the first pole). Uses whichever items were answered. */
 export function score(answers) {
   const out = {};
   for (const d of DIMS) {
-    let sum = 0;
-    for (const q of Q.filter((q) => q.dim === d.id)) {
-      const r = answers[q.id];
-      sum += q.key > 0 ? r : 6 - r;
-    }
-    out[d.id] = Math.round(((sum - 4) / 16) * 100);
+    const vals = Q.filter((q) => q.dim === d.id && answers[q.id] != null).map((q) => (q.key > 0 ? answers[q.id] : 100 - answers[q.id]));
+    out[d.id] = vals.length ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length) : 50;
   }
   return out;
 }
@@ -148,11 +167,12 @@ export function average(list) {
 }
 
 /** Validate a submitted form. Returns { ok, answers, adjectives } or { ok:false, error }. */
-export function parseAnswers(get, getAll) {
+export function parseAnswers(get, getAll, questions = OTHER_QUESTIONS) {
   const answers = {};
-  for (const q of Q) {
-    const v = Number.parseInt(get(`q${q.id}`), 10);
-    if (!(v >= 1 && v <= 5)) return { ok: false, error: "incomplete" };
+  for (const q of questions) {
+    const raw = get(`q${q.id}`);
+    const v = raw == null || raw === "" ? NaN : Number(raw);
+    if (!(Number.isInteger(v) && v >= 0 && v <= 100)) return { ok: false, error: "incomplete" };
     answers[q.id] = v;
   }
   const adjectives = [...new Set(getAll("adj").map(String))].filter((a) => ADJ_IDS.includes(a));

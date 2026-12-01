@@ -117,6 +117,23 @@
         } else setTimeout(function () { if (steps[cur].contains(el)) show(cur + 1); }, 220);
       }
       if (el.name === "adj") updateAdj();
+      // Slider answer: releasing the thumb moves on to the next question.
+      if (el.type === "range") {
+        var st = steps[cur];
+        blip(400 + Number(el.value) * 4);
+        setTimeout(function () { if (steps[cur] === st && st.contains(el)) show(cur + 1); }, 380);
+      }
+    });
+    // Live readout while dragging.
+    function paintRange(r) {
+      var labels = JSON.parse(r.dataset.labels || "[]"), v = Number(r.value);
+      var idx = v <= 15 ? 0 : v <= 35 ? 1 : v < 65 ? 2 : v < 85 ? 3 : 4;
+      var out = r.parentNode.querySelector(".readout");
+      if (out && labels.length) { out.textContent = labels[idx]; out.className = "readout" + (idx < 2 ? " dis" : idx > 2 ? " agr" : ""); }
+    }
+    $$("input[type=range]", form).forEach(function (r) {
+      paintRange(r);
+      r.addEventListener("input", function () { paintRange(r); });
     });
     var count = $("[data-adjcount]", form);
     var countTpl = count ? count.textContent.replace(/\d+(?=\s*\/)/, "{k}") : "";
@@ -132,12 +149,12 @@
     form.addEventListener("submit", function (e) {
       if (!introOk()) { e.preventDefault(); show(0); return; }
       for (var i = 1; i < total - 1; i++) {
-        if (!steps[i].querySelector("input:checked")) { e.preventDefault(); show(i); return; }
+        if (!steps[i].querySelector("input:checked, input[type=range]")) { e.preventDefault(); show(i); return; }
       }
       if (submit) { submit.disabled = true; }
     });
     if (err) {
-      for (var i = 1; i < total - 1; i++) if (!steps[i].querySelector("input:checked")) { show(i, false); break; }
+      for (var i = 1; i < total - 1; i++) if (!steps[i].querySelector("input:checked, input[type=range]")) { show(i, false); break; }
     }
   }
 
