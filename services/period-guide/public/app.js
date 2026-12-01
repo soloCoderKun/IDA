@@ -106,6 +106,20 @@
   function cardOf(k) { for (var i = 0; i < D.CARDS.length; i++) if (D.CARDS[i].k === k) return D.CARDS[i]; return null; }
   function levelOf(id) { for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i].id === id) return LEVELS[i]; return null; }
   function nextLevel() { for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i].card && !state.done[LEVELS[i].id]) return LEVELS[i]; return null; }
+  // 顺序解锁：第 1 关默认开放；之后每关要先通过上一关；番外和装备卡在 8 关全部通关后开放。已通关的随时可以回看。
+  function allDone() { return !nextLevel(); }
+  function isOpen(id) {
+    if (id === "cost" || id === "_card") return allDone();
+    var main = LEVELS.filter(function (l) { return l.card; });
+    for (var i = 0; i < main.length; i++) if (main[i].id === id) return i === 0 || !!state.done[id] || !!state.done[main[i - 1].id];
+    return false;
+  }
+  function prevTitle(id) {
+    if (id === "cost" || id === "_card") return "8 关全部通关后解锁";
+    var main = LEVELS.filter(function (l) { return l.card; });
+    for (var i = 1; i < main.length; i++) if (main[i].id === id) return "先完成上一关「" + main[i - 1].title + "」";
+    return "";
+  }
 
   // ---------- 导航 ----------
   var current = "home";
@@ -118,6 +132,8 @@
   function go(view, arg, noPush) {
     if (view === "back") { if (window.history.state && window.history.state.v !== "home") window.history.back(); else go("home"); return; }
     if (!sheet.hidden) closeSheet();
+    if (view === "home") homeLabel();
+    if ((view === "level" && !isOpen(arg)) || (view === "card" && !isOpen("_card"))) { toast("🔒 " + esc(prevTitle(view === "card" ? "_card" : arg)) + "哦"); vib("medium"); if (current !== "map") go("map"); return; }
     if (view === "map") renderMap();
     else if (view === "level") runLevel(levelOf(arg));
     else if (view === "bag") renderBag(arg);
@@ -151,11 +167,12 @@
     var nodes = LEVELS.concat([{ id: "_card", n: 0, title: "我的装备卡", icon: "⭐", final: true }]);
     nodes.forEach(function (L, i) {
       var stop = h("div", { class: "stop" });
-      var done = !!state.done[L.id];
-      var cls = "node" + (done ? " done" : "") + (nl && L.id === nl.id ? " next" : "") + (L.id === "cost" ? " bonus" : "") + (L.final ? " final" : "");
-      var btn = h("button", { class: cls, type: "button", style: "left:" + POS[i] + "%;margin-left:-60px", "aria-label": (L.n ? "第 " + L.n + " 关 " : "") + L.title + (done ? "，已通关" : "") });
-      btn.innerHTML = '<span class="disc">' + L.icon + (L.n ? '<span class="num">' + L.n + "</span>" : "") + (done ? '<span class="stamp-mini">通关</span>' : "") + '</span><span class="name">' + esc(L.title) + "</span>";
-      btn.addEventListener("click", function () { vib("light"); if (L.final) go("card"); else go("level", L.id); });
+      var done = !!state.done[L.id], open = isOpen(L.id);
+      var cls = "node" + (done ? " done" : "") + (open ? "" : " locked") + (nl && L.id === nl.id ? " next" : "") + (L.id === "cost" ? " bonus" : "") + (L.final ? " final" : "");
+      var btn = h("button", { class: cls, type: "button", style: "left:" + POS[i] + "%;margin-left:-60px", "aria-label": (L.n ? "第 " + L.n + " 关 " : "") + L.title + (done ? "，已通关，可以回看" : open ? "" : "，待解锁：" + prevTitle(L.id)) });
+      btn.innerHTML = '<span class="disc">' + (open ? L.icon : "🔒") + (L.n ? '<span class="num">' + L.n + "</span>" : "") + (done ? '<span class="stamp-mini">通关</span>' : "") + '</span><span class="name">' + esc(L.title) + "</span>" +
+        (open ? "" : '<span class="lock-tip">' + (L.id === "cost" || L.final ? "8 关通关后解锁" : "先完成上一关") + "</span>");
+      btn.addEventListener("click", function () { if (L.final) go("card"); else go("level", L.id); if (open) vib("light"); });
       stop.appendChild(btn);
       if (i < nodes.length - 1) stop.appendChild(h("span", { class: "dots3", style: "left:" + ((POS[i] + POS[i + 1]) / 2) + "%", "aria-hidden": "true" }));
       road.appendChild(stop);
@@ -172,7 +189,8 @@
     var body = h("div", { class: "page" });
     var hint = h("p", { class: "hint" });
     var nextBtn = h("button", { class: "btn big", type: "button" }, "下一步");
-    var footer = h("div", { class: "footer" }, hint, nextBtn);
+    var mapBtn = h("button", { class: "btn ghost mapbtn", type: "button", "data-go": "map", "aria-label": "回到关卡地图" }, "🗺 地图");
+    var footer = h("div", { class: "footer" }, hint, h("div", { class: "fbar" }, mapBtn, nextBtn));
     root.appendChild(steps); root.appendChild(body); root.appendChild(footer);
     nextBtn.addEventListener("click", function () { if (nextBtn.disabled) return; vib("light"); idx++; if (idx >= L.pages.length) finish(); else render(); });
     var ctx = {
@@ -596,7 +614,7 @@
         } else grid.appendChild(k);
       });
       content.appendChild(grid);
-      content.appendChild(h("div", { class: "row2" }, h("button", { class: "btn", type: "button", "data-go": "card" }, "⭐ 生成装备卡"), h("button", { class: "btn ghost", type: "button", "data-go": "map" }, "去闯关")));
+      content.appendChild(h("div", { class: "row2" }, isOpen("_card") ? h("button", { class: "btn", type: "button", "data-go": "card" }, "⭐ 生成装备卡") : h("button", { class: "btn", type: "button", disabled: true }, "🔒 8 关通关后解锁装备卡"), h("button", { class: "btn ghost", type: "button", "data-go": "map" }, "去闯关")));
     }
     function gear() {
       t2.className = "on"; t1.className = ""; content.innerHTML = "";
@@ -735,6 +753,32 @@
     });
   }
 
+  function homeLabel() {
+    var n = LEVELS.filter(function (l) { return l.card && state.done[l.id]; }).length;
+    $("#home-go").textContent = n === 0 ? "开始闯关" : n === 8 ? "回到地图" : "继续闯关（" + n + "/8）";
+  }
+
+  // ---------- 顶部避让：状态栏、刘海、容器胶囊 ----------
+  // 顶栏放在「安全区顶部」与「胶囊 / 顶部按钮底部」中较大者的下方；取不到实测值时用 CSS 里的保守默认值。
+  function applyWindowInfo(info) {
+    if (!info || !info.safeArea) return false;
+    var mb = info.menuButtons || {};
+    var vis = function (r) { return r && r.width > 0 && r.height > 0; };
+    var rects = vis(mb.capsule) ? [mb.capsule] : [mb.back, mb.me, mb.share].filter(vis);
+    var top = rects.reduce(function (t, r) { return Math.max(t, r.bottom); }, info.safeArea.top || 0);
+    document.documentElement.style.setProperty("--bar-top", Math.ceil(top + 6) + "px");
+    return true;
+  }
+  if (P && P.inContainer()) {
+    applyWindowInfo(P.windowInfoSync());
+    var refreshInsets = function () { P.windowInfo().then(applyWindowInfo); };
+    refreshInsets();
+    window.addEventListener("resize", refreshInsets);
+  } else {
+    // 普通浏览器（体验 demo）：没有容器胶囊，只避开刘海
+    document.documentElement.style.setProperty("--bar-top", "env(safe-area-inset-top, 0px)");
+  }
+
   // ---------- 启动 ----------
   $("#home-guide").innerHTML = guideSvg("happy");
   $("#reset").addEventListener("click", function () {
@@ -754,6 +798,7 @@
       }
       if (!storageOk) $("#home-note").textContent = "健康科普，不替代医生建议 · 当前环境无法保存进度，关掉后会从头开始";
       else if (r.data === null) $("#home-note").textContent = "健康科普，不替代医生建议 · 进度读取失败，这次的进度会重新保存";
+      homeLabel();
       if (current === "map") renderMap();
     });
   }

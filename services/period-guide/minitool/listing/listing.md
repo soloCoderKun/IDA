@@ -1,6 +1,6 @@
 # 小工具上架信息：经期小百科
 
-上传包：`../period-guide-minitool-v1.0.0.zip`（`index.html` 在 zip 根目录，387 KB，完全离线）
+上传包：`../period-guide-minitool-v1.0.1.zip`（`index.html` 在 zip 根目录，387 KB，完全离线）
 
 ## 名称
 

@@ -42,7 +42,7 @@
 - 完全离线；只有一个 index.html，经典脚本，没有内联脚本和行内事件；ES2017 语法（用 acorn 检查）；没有用到 Chrome 61 之后的 API；CSS 按 Chrome 61 基线写（不用 flex gap、inset、clamp、aspect-ratio）。
 - 存储只用容器 Storage（9.46+）。版本未知或调用失败时只存在内存，首页会提示，不回退到浏览器存储。存相册用 saveImageToPhotosAlbum（9.42+，先 writeTempFile），发笔记用 postNote，振动用 vibrateShort（9.50+）。
 - 打包脚本 `scripts/build-minitool.mjs` 会检查：文件类型、模板、禁用 API、外部引用、ES2017、CSS 基线、包体大小、敏感词。ZIP 387 KB。
-- 官方 `audit_artifact.py` 只做体积检查。我读过它的源码，但会话权限不允许我运行下载来的脚本，所以同样的体积门槛（10 MiB / 2 MiB / 单个文本文件 2 MiB / 文本合计 5 MiB）已经写进了打包脚本。请在本机再跑一次：`python3 audit_artifact.py minitool/period-guide-minitool-v1.0.0.zip`。
+- 官方 `audit_artifact.py` 只做体积检查。我读过它的源码，但会话权限不允许我运行下载来的脚本，所以同样的体积门槛（10 MiB / 2 MiB / 单个文本文件 2 MiB / 文本合计 5 MiB）已经写进了打包脚本。请在本机再跑一次：`python3 audit_artifact.py minitool/period-guide-minitool-v1.0.1.zip`。
 
 ## 6. 调研来源（检索日期 2026-12-01；沙盒拦截了官方网站，只读到了搜索摘录，上线前请人工核对）
 - 小红书社区公约 2.0（2026-01 上线，含「守护未成年人身心健康」）：新浪科技报道。正式规则以 App 内「创作者中心 → 安全中心 → 规则百科」为准。

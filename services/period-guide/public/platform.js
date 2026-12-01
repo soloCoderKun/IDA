@@ -76,6 +76,20 @@
         });
       });
     },
+    /** 启动参数里的窗口信息快照（可用于首帧布局；按钮可能尚未完成布局），没有则 null */
+    windowInfoSync: function () {
+      var xhs = root.xhs, lo = xhs && xhs.launchOptions, env = lo && lo.miniToolEnv;
+      return (env && env.windowInfo) || null;
+    },
+    /** getWindowInfo（9.49+）：容器尺寸、安全区、顶部按钮 / 胶囊位置 → Promise<info | null> */
+    windowInfo: function () {
+      return tool(9490, ["getWindowInfo"]).then(function (mt) {
+        if (!mt) return null;
+        return call(mt, "getWindowInfo").then(function (r) { return r || null; }, function () { return null; });
+      });
+    },
+    /** 是否运行在小工具容器里（有 window.xhs.miniTool） */
+    inContainer: function () { return !!(root.xhs && root.xhs.miniTool); },
     /** 轻触感反馈：type = light / medium / heavy；不支持时什么都不做 */
     vibrate: function (type) {
       return tool(9500, ["vibrateShort"]).then(function (mt) {

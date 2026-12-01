@@ -3,7 +3,7 @@
 面向 13–18 岁女生的经期用品科普闯关小工具：卫生巾、护垫、卫生棉条、月经杯、月经裤怎么选、怎么用、多久换，加上基础的月经生理知识和就医信号。
 **交付物是小红书小工具 ZIP**（完全离线）。不上网站，不和 Attention Alpha 主页关联。
 
-- 上传包：`minitool/period-guide-minitool-v1.0.0.zip`；上架用的图和文案：`minitool/listing/`（`listing.md`、图标、3:4 封面）
+- 上传包：`minitool/period-guide-minitool-v1.0.1.zip`；上架用的图和文案：`minitool/listing/`（`listing.md`、图标、3:4 封面）
 - 体验 demo：https://preview-period.attention-alpha.com（Worker `period-guide-preview`，noindex；没有正式域名）
 - 合规与呈现说明：[COMPLIANCE.md](COMPLIANCE.md)；讲解员三选一：`design/characters.png`（源文件 `design/characters.html`）
 
@@ -35,9 +35,9 @@ src/worker.js          只给预览 demo 用：把 public/ 打包进 Worker（sc
 npm install && pip install fonttools brotli
 npm run fonts                       # 改了任何文案后必须重跑
 npm test                            # 含敏感词扫描
-node scripts/build-minitool.mjs     # → minitool/period-guide-minitool-v1.0.0.zip
+node scripts/build-minitool.mjs     # → minitool/period-guide-minitool-v1.0.1.zip
 OUT=/tmp/shots node test/e2e.mjs
-python3 <minitool-zip-builder>/scripts/audit_artifact.py minitool/period-guide-minitool-v1.0.0.zip   # 官方体积审计
+python3 <minitool-zip-builder>/scripts/audit_artifact.py minitool/period-guide-minitool-v1.0.1.zip   # 官方体积审计
 # 体验 demo（可选）
 export CLOUDFLARE_ACCOUNT_ID=49269bb120d4265b6c98d2de76246d55 CLOUDFLARE_API_TOKEN=proxy-injected NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=/root/.ccr/ca-bundle.crt
 npm run deploy:preview

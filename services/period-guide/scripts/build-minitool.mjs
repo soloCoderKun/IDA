@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { scan } from "../test/words.mjs";
 
-const VERSION = "1.0.0";
+const VERSION = "1.0.1";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const pub = join(root, "public"), out = join(root, "minitool"), dist = join(out, "dist");
 rmSync(dist, { recursive: true, force: true });
