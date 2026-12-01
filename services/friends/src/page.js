@@ -242,7 +242,7 @@ ${hidden ? `<div class="hidden-badge"><span>🏅 ${t.hiddenTitle}</span><b>${esc
 <button type="button" class="btn grad block" style="margin-top:14px" data-card="result">${t.makeResultCard}</button>
 <button type="button" class="linkbtn" data-card="result" data-noqr>${t.makeXhsCard}</button>
 <p class="quote">“${esc(quote)}”</p></section>
-${game ? `<section class="card"><h2>${t.boardTitle}</h2>${board.length ? `<ol class="board">${board.map((r) => `<li><span>${esc(r.name)}</span><b>${r.match}%</b></li>`).join("")}</ol>` : `<p class="small muted">${t.boardEmpty}</p>`}</section>` : ""}
+${avgMatch != null || board.length ? `<section class="card"><h2>${t.boardTitle}</h2>${board.length ? `<ol class="board">${board.map((r) => `<li><span>${esc(r.name)}</span><b>${r.match}%</b></li>`).join("")}</ol>` : `<p class="small muted">${t.boardEmpty}</p>`}</section>` : ""}
 <section class="card"><h2>${t.dimsTitle}</h2><div class="legend"><span><i style="background:var(--self)"></i>${t.legendSelf}</span><span><i style="background:var(--fr)"></i>${t.legendFriends}</span></div>${dimBars(l, cmp)}</section>
 ${game ? "" : `<section class="card"><h2>${t.adjTopTitle}</h2><div class="adjs">${cmp.topAdjectives.map((a) => `<span class="adj">${adjLabel(l, a.id)}<small>×${a.count}</small></span>`).join("")}</div></section>
 <section class="card"><h2>${t.johariTitle}</h2><div class="johari">
@@ -342,7 +342,7 @@ export function renderThanks(ctx, { profile, mine }) {
   const n = profile.rating_count;
   const name = esc(profile.nickname);
   let body;
-  if (profile.mode === "game" && mine) {
+  if (mine) {
     const mt = matchTier(mine.match)[l];
     const [tag, roast] = titleOf(l, mine.type);
     const ownTitle = titleOf(l, profile.type)[0];
@@ -354,7 +354,7 @@ export function renderThanks(ctx, { profile, mine }) {
 <div class="meter alt"><span class="mlabel">${fill(t.matchLabel, { n: name })}</span><span class="mnum">${mine.match}<small>%</small></span><span class="mtier">${esc(mt[0])}</span><p class="small">${esc(mt[1])}</p></div>
 <p class="small muted" style="margin:14px 0 2px">${t.agentLabel}</p><p class="agent">${esc(agentTitle(l, mine.match))}</p>
 <button type="button" class="btn block" style="margin-top:14px" data-copy="${esc(fill(t.tellOwnerText, { x: mine.match }))}" data-toast="${esc(fill(t.copiedTell, { n: profile.nickname }))}" data-ev="tell_owner">💬 ${fill(t.tellOwner, { n: name })}</button>
-<div class="reveal"><div><small>${fill(t.ownerSelfIs, { n: name })}</small><b>${esc(q(ownTitle, l))}</b></div><div><small>${fill(t.youTagged, { n: name })}</small><b>${esc(q(tag, l))}</b></div></div><p class="small">${esc(roast)}</p>
+<div class="reveal"><div><small>${fill(t.ownerSelfIs, { n: name })}</small><b>${esc(q(ownTitle, l))}</b><span class="typecode">${profile.type}</span></div><div><small>${fill(t.youTagged, { n: name })}</small><b>${esc(q(tag, l))}</b><span class="typecode">${mine.type}</span></div></div><p class="small">${esc(roast)}</p>
 <p class="tiny muted" style="margin-top:12px">${n >= UNLOCK_MIN ? fill(t.thanksBodyUnlocked, { n: name }) : fill(t.thanksBody, { n: name, min: UNLOCK_MIN, count: n })}</p></section>
 ${cta(l)}
 <section class="card"><h2 style="font-size:17px">${fill(t.boardJoinTitle, { n: name })}</h2><p class="small muted">${fill(t.boardJoinBody, { n: name })}</p>${join}<p class="tiny muted" style="margin:10px 0 0">${fill(t.doneAnon, { n: name })}</p></section></div>`;

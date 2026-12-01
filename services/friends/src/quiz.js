@@ -256,6 +256,12 @@ export function parseChoices(get) {
   return { ok: true, choices };
 }
 
+/** Classic mode: how close a friend's view is to the owner's self-rating, 0–100 (mean gap × 1.5 off 100). */
+export function classicMatch(selfPct, friendPct) {
+  const gap = DIMS.reduce((s, d) => s + Math.abs(selfPct[d.id] - friendPct[d.id]), 0) / DIMS.length;
+  return Math.max(0, Math.min(100, Math.round(100 - gap * 1.5)));
+}
+
 /** Share of scenes where the friend guessed the owner's choice, 0–100. */
 export const matchRate = (own, guess) => Math.round((own.filter((c, i) => c === guess[i]).length / own.length) * 100);
 

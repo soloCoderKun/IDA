@@ -8,7 +8,7 @@
 //   /app.js /style.css /fonts.css /fonts/* /og/{lang}.jpg /favicon.svg /robots.txt /sitemap.xml /healthz
 import { LANGS, DEFAULT_LANG, UNLOCK_MIN, HIDDEN_MIN, MAX_RATINGS, COOKIE, CHANNELS } from "./config.js";
 import { UI } from "./i18n.js";
-import { score, typeOf, parseAnswers, compare, gameScore, parseChoices, matchRate, hiddenTitle, SELF_QUESTIONS } from "./quiz.js";
+import { score, typeOf, parseAnswers, compare, gameScore, parseChoices, matchRate, classicMatch, hiddenTitle, SELF_QUESTIONS } from "./quiz.js";
 import { hit, prune, sha256hex, today } from "./ratelimit.js";
 import { qrMatrix } from "./qr.js";
 import { cleanNickname } from "./util.js";
@@ -211,9 +211,9 @@ async function ratePage(request, env, ctx, id, sub) {
   const myHash = raterCookie && /^[0-9A-Za-z]{24}$/.test(raterCookie) ? await sha256hex(`${salt(env)}|${raterCookie}|${id}`, 16) : null;
   if (sub === "thanks") {
     let mine = null;
-    if (myHash && row.mode === "game") {
+    if (myHash) {
       const r = await env.DB.prepare("SELECT pct, match, public_name FROM ratings WHERE profile_id = ? AND rater_hash = ?").bind(id, myHash).first();
-      if (r) mine = { match: r.match, type: typeOf(JSON.parse(r.pct)), publicName: r.public_name };
+      if (r) mine = { match: r.match ?? classicMatch(JSON.parse(row.pct), JSON.parse(r.pct)), type: typeOf(JSON.parse(r.pct)), publicName: r.public_name };
     }
     return html(env, renderThanks(makeCtx(env, request, lang), { profile, mine }));
   }
@@ -258,7 +258,7 @@ async function ratePage(request, env, ctx, id, sub) {
     const rid = raterId && /^[0-9A-Za-z]{24}$/.test(raterId) ? raterId : randomId(24);
     const raterHash = await sha256hex(`${salt(env)}|${rid}|${id}`, 16);
     const pct = game ? gameScore(parsed.choices) : score(parsed.answers);
-    const match = game ? matchRate(JSON.parse(row.choices), parsed.choices) : null;
+    const match = game ? matchRate(JSON.parse(row.choices), parsed.choices) : classicMatch(JSON.parse(row.pct), pct);
     const res = await env.DB.prepare("INSERT INTO ratings (profile_id, relation, pct, adjectives, rater_hash, choices, match) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT (profile_id, rater_hash) DO NOTHING")
       .bind(id, relation, JSON.stringify(pct), game ? "" : parsed.adjectives.join(","), raterHash, game ? JSON.stringify(parsed.choices) : null, match).run();
     const cookies = [setCookie(COOKIE.rater, rid), setCookie(COOKIE.rated, [id, ...ratedList(request).filter((x) => x !== id)].slice(0, 40).join(".")), setCookie(COOKIE.ref, id, 30 * 86400)];

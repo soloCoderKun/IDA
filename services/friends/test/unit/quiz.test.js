@@ -68,7 +68,7 @@ test("compare: flip headline, johari, aggregates only", () => {
 });
 
 import { SCENES, TITLES, FILTER_TIERS, MATCH_TIERS, filterTier, matchTier } from "../../src/content.js";
-import { gameScore, parseChoices, matchRate, filterIndex, hiddenTitle } from "../../src/quiz.js";
+import { gameScore, parseChoices, matchRate, filterIndex, hiddenTitle, classicMatch } from "../../src/quiz.js";
 
 test("game content: 8 scenes, 2 per axis, 4 options in 3 languages, 16 titles", () => {
   assert.equal(SCENES.length, 8);
@@ -125,4 +125,11 @@ test("owner-facing aggregates are rounded to 5%", () => {
   const c = compare(self, [{ pct: { EI: 61, SN: 12, TF: 47, JP: 93 }, adjectives: [] }, { pct: { EI: 72, SN: 29, TF: 58, JP: 81 }, adjectives: [] }]);
   for (const d of c.dims) assert.equal(d.friends % 5, 0);
   assert.equal(c.filter % 5, 0);
+});
+
+test("classic match: identical views → 100, opposite → 0", () => {
+  const a = { EI: 80, SN: 30, TF: 60, JP: 90 };
+  assert.equal(classicMatch(a, a), 100);
+  assert.equal(classicMatch({ EI: 100, SN: 100, TF: 100, JP: 100 }, { EI: 0, SN: 0, TF: 0, JP: 0 }), 0);
+  assert.equal(classicMatch(a, { EI: 60, SN: 50, TF: 40, JP: 70 }), 70); // mean gap 20
 });
