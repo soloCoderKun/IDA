@@ -232,6 +232,21 @@ details.danger summary{cursor:pointer;color:var(--muted);font-size:14px}
 .newbanner{background:var(--ink);color:#fff;border-radius:18px;padding:14px 16px;font-size:14.5px;font-weight:600;line-height:1.55;margin:4px 0 16px}
 .invite{border:2px solid var(--ink)}
 .returntip{background:#F3F0FF;border-radius:14px;padding:10px 12px;margin:14px 0 0;font-weight:600;color:#3B2DB0}
+/* Next button on scene cards: only once the card has an answer (e.g. after going back) */
+.sstep .nextbtn{display:none}
+.quiz.js .sstep:has(input:checked) .nextbtn{display:inline-flex}
+.navrow .btn.small{flex:0 0 auto;margin-left:auto;min-width:120px}
+/* Invite link: big and obvious */
+.linkbox{display:grid;gap:8px;margin:8px 0 10px}
+.linkbox input{font-size:16px;font-weight:600;min-height:54px;background:#FAF8F5;font-family:"Inter",sans-serif;text-align:center}
+.linkbox .btn{width:100%}
+.jsonly-flex{display:none}
+.stickybar{position:fixed;left:0;right:0;bottom:0;z-index:15;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(251,247,242,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line)}
+.stickybar .btn{min-height:48px;font-size:16px}
+.stickybar .btn.grad{flex:1}
+html.js .jsonly-flex{display:flex}
+html.js body:has(.stickybar) footer.foot{padding-bottom:110px}
+@media (min-width:880px){.stickybar{left:50%;right:auto;transform:translateX(-50%);width:560px;border:1px solid var(--line);border-radius:999px;bottom:16px;padding:8px}}
 /* Docs */
 .doc h1{font-size:28px;margin-top:10px}
 .doc h2{font-size:18px;margin-top:28px}

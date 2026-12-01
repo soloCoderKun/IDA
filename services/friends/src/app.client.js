@@ -4,6 +4,7 @@
   "use strict";
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  document.documentElement.classList.add("js");
   var dataEl = $("#fr-data");
   var D = dataEl ? JSON.parse(dataEl.textContent) : {};
 
@@ -102,6 +103,16 @@
         show(cur + 1);
       }
       else history.length > 1 ? history.back() : show(cur - 1);
+    });
+    // Tapping the option that is already selected (after going back) also moves on.
+    var wasChecked = false;
+    form.addEventListener("pointerdown", function (e) {
+      var lab = e.target.closest("label.choice");
+      wasChecked = !!(lab && lab.querySelector("input:checked"));
+    });
+    form.addEventListener("click", function (e) {
+      var lab = e.target.closest("label.choice");
+      if (lab && wasChecked && steps[cur].contains(lab)) { wasChecked = false; show(cur + 1); }
     });
     form.addEventListener("keydown", function (e) {
       if (e.key === "Enter" && e.target.name === "nickname") { e.preventDefault(); if (introOk()) show(1); }

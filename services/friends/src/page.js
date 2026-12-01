@@ -104,7 +104,7 @@ function classicSteps(lang, mode, name) {
     return `<fieldset class="step" data-q="${i + 1}"><legend class="qcount">${fill(t.qOf, { i: i + 1, total })}</legend><p class="qtext" id="qt${qq.id}">${text}</p>
 <div class="slide"><output class="readout" for="r${qq.id}">${sc[2]}</output><input type="range" id="r${qq.id}" name="q${qq.id}" min="0" max="100" step="1" value="50" aria-labelledby="qt${qq.id}" data-labels="${esc(JSON.stringify(sc))}"><div class="ends"><span>${sc[0]}</span><span>${sc[4]}</span></div></div>
 ${i === 0 ? `<p class="tiny muted center jsonly-block">${t.slideHint}</p>` : ""}
-<div class="navrow jsonly"><button type="button" class="linkbtn" data-back>${t.back}</button><button type="button" class="btn small ghost" data-next>${t.next}</button></div></fieldset>`;
+<div class="navrow jsonly"><button type="button" class="linkbtn" data-back>${t.back}</button><button type="button" class="btn small" data-next>${t.next} →</button></div></fieldset>`;
   }).join("");
   const adjTitle = mode === "self" ? t.adjTitle : fill(t.adjTitleOther, { n: esc(name) });
   const chips = ADJECTIVES.map((a) => `<label class="chip"><input type="checkbox" name="adj" value="${a.id}">${a[lang]}</label>`).join("");
@@ -119,7 +119,7 @@ function sceneSteps(lang, mode, name) {
   const cards = SCENES.map((s, i) => {
     const opts = s.options.map((o, k) => `<label class="choice opt"><input type="radio" name="c${i}" value="${k}" required><span class="ol">${"ABCD"[k]}</span><span>${o[lang]}</span></label>`).join("");
     return `<fieldset class="step sstep" data-q="${i + 1}"><legend class="qcount">${fill(t.sceneOf, { i: i + 1, total })}</legend><div class="scene">${prompt}<p class="stext">${s.text[lang]}</p></div><div class="choices">${opts}</div>
-<div class="navrow jsonly"><button type="button" class="linkbtn" data-back>${t.back}</button></div></fieldset>`;
+<div class="navrow jsonly"><button type="button" class="linkbtn" data-back>${t.back}</button><button type="button" class="btn small nextbtn" data-next>${t.next} →</button></div></fieldset>`;
   }).join("");
   const done = `<fieldset class="step center" data-final><legend class="qcount">${total} / ${total} ✓</legend><div style="font-size:52px;margin:10px 0">🕵️</div>
 <div class="navrow"><button type="button" class="linkbtn jsonly" data-back>${t.back}</button><button class="btn grad" type="submit" data-submit>${mode === "self" ? t.gameSubmit : t.gameRateSubmit}</button></div></fieldset>`;
@@ -206,10 +206,9 @@ export function renderMe(ctx, { profile, cmp, board, avgMatch, hidden, inviteBas
 ${game ? `<button type="button" class="btn grad block" data-card="a">${t.makeCardA}</button>` : ""}</section>`;
 
   const invite = `<section class="card invite" id="invite"><h2>📨 ${t.inviteTitle}</h2><p class="small">${t.inviteBody}</p>
-<button type="button" class="btn grad block" data-share>${t.share}</button>
-<p class="field small" style="margin:14px 0 0;font-weight:700">${t.inviteLinkLabel}</p>
-<div class="urlrow"><input type="text" readonly value="${esc(link("link"))}" aria-label="${esc(t.inviteLinkLabel)}"><button type="button" class="btn small" data-copy="${esc(link("link"))}" data-ev="copy_link">${t.copyLink}</button></div>
-<button type="button" class="btn ghost small block" style="margin-top:8px" data-card="${game ? "a" : "invite"}">${game ? t.makeCardA : t.makeInviteCard}</button>
+<p class="field small" style="margin:6px 0 0;font-weight:700">${t.inviteLinkLabel}</p>
+<div class="linkbox"><input type="text" readonly value="${esc(link("link"))}" aria-label="${esc(t.inviteLinkLabel)}"><button type="button" class="btn grad" data-copy="${esc(link("link"))}" data-ev="copy_link">${t.copyLink}</button></div>
+<div class="share-grid"><button type="button" class="btn ghost small" data-share>${t.share}</button><button type="button" class="btn ghost small" data-card="${game ? "a" : "invite"}">${game ? t.makeCardA : t.makeInviteCard}</button></div>
 <div class="qrbox">${qrSvg(qr, { label: t.inviteTitle })}<p class="small muted" style="margin:0">${t.qrHint}</p></div>
 <h3 style="font-size:15px;margin:20px 0 4px">${t.copyTextTitle}</h3><div class="texts">${texts}</div>${n === 0 ? `<p class="tiny muted" style="margin:12px 0 0">${t.nobodyTip}</p>` : ""}
 <p class="small returntip">↩︎ ${t.returnTip}</p></section>`;
@@ -253,7 +252,9 @@ ${profile.email ? `<form method="post" action="/me/${esc(ctx.token)}/email"><inp
 <form method="post" action="/me/${esc(ctx.token)}/delete" data-confirm="${esc(t.deleteConfirm)}"><button class="btn small danger" type="submit">${t.deleteBtn}</button></form></details></section>`;
 
   const banner = isNew ? `<div class="newbanner" role="status">${t.newBanner}</div>` : "";
-  const body = `<div class="wrap">${banner}${unlocked ? result : verdict}${unlocked ? "" : result}${invite}${keyBox}${unlocked ? verdict : ""}${email}${del}</div>
+  const sticky = `<div class="stickybar jsonly-flex"><button type="button" class="btn grad" data-share>📨 ${t.stickyShare}</button><button type="button" class="btn ghost" data-copy="${esc(link("link"))}" data-ev="copy_link">${t.copyLink}</button></div>`;
+  const order = unlocked ? [banner, result, invite, keyBox, verdict] : [banner, verdict, invite, result, keyBox];
+  const body = `<div class="wrap owner">${order.join("")}${email}${del}</div>${sticky}
 <div class="modal" id="cardModal" role="dialog" aria-modal="true"><div class="inner"><img alt="" id="cardImg"><p class="tiny muted">${t.cardHint}</p><div class="row"><a class="btn small ghost" id="cardSave" download="fbti.png">${t.saveImage}</a><button type="button" class="btn small grad" id="cardShare">${t.shareImage}</button></div><button type="button" class="linkbtn" data-close>${t.close}</button></div></div>`;
 
   const b = BRAND[l];
