@@ -1,7 +1,9 @@
-// Play the built mini tool offline in phone-sized browsers (separate "phones" = separate contexts):
-// owner rates themself → profile code; two friends enter the code, guess → testimony codes;
-// owner collects them → report; plus share cards and the no-code "guess a friend" mode.
-// Any network request (anything not file:// or data:) fails the test. Usage: node test.mjs [shotsDir]
+// Play the built mini tool offline in phone-sized browsers (separate "phones" = separate contexts), both versions:
+//  互动版: owner rates themself → FBTI-H code; two friends answer → ZC-H codes; owner collects → report.
+//  标准版: owner answers 32 sliders → FBTI-B code; two friends answer 16 → ZC-B codes; owner collects → report.
+//  Plus: mode-mix rejection, a third phone rebuilding a report from codes, the no-code friend mode, and one phone
+//  with a stub of the container API (window.xhs.miniTool) to check Storage / comment / album / note calls.
+// Any network request (anything not file:// or data:) or page error fails the test. Usage: node test.mjs [shotsDir]
 import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -13,90 +15,187 @@ const here = dirname(fileURLToPath(import.meta.url));
 const SHOTS = process.argv[2] || "";
 const URL = pathToFileURL(join(here, "dist/index.html")).href;
 const browser = await chromium.launch();
-const net = [], errors = [];
-async function phone() {
+const net = [], errors = [], fails = [];
+const check = (ok, what) => { if (!ok) fails.push(what); };
+async function phone(init) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, offline: true });
+  if (init) await ctx.addInitScript(init);
   const p = await ctx.newPage();
   p.on("request", (r) => { if (!/^(file|data):/.test(r.url())) net.push(r.url()); });
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-  await p.goto(URL); await p.evaluate(() => document.fonts.ready);
+  p.on("dialog", (d) => d.accept());
+  await p.goto(URL); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(100);
   return p;
 }
 const shot = async (p, n) => { if (!SHOTS) return; await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, `mt-${n}.png`), fullPage: true }); };
 const saveCard = async (p, n) => {
   await p.waitForSelector("#modal:not([hidden])"); await p.waitForTimeout(300);
-  if (SHOTS) writeFileSync(join(SHOTS, `mt-${n}.png`), Buffer.from((await p.locator("#card-img").getAttribute("src")).split(",")[1], "base64"));
+  if (SHOTS && n) writeFileSync(join(SHOTS, `mt-${n}.png`), Buffer.from((await p.locator("#card-img").getAttribute("src")).split(",")[1], "base64"));
   await p.click("#close");
 };
-async function play(p, picks, shotName) {
+async function playH(p, picks, shotName) {
   for (let i = 0; i < 8; i++) { if (shotName && i === 1) await shot(p, shotName); await p.locator(".opt").nth(picks[i]).click(); await p.waitForTimeout(330); }
 }
+async function playB(p, vals, shotName) {
+  for (let i = 0; i < vals.length; i++) {
+    await p.evaluate((v) => { const r = document.getElementById("range"); r.value = v; r.dispatchEvent(new Event("input")); }, vals[i]);
+    if (shotName && i === 2) await shot(p, shotName);
+    await p.click("#next"); await p.waitForTimeout(320);
+  }
+}
+const paste = (code) => " " + code.toLowerCase().replace(/-/g, " - ").replace(/(.{12})/, "$1\n") + "\n"; // messy copy from a comment
+async function friend(code, name, play, shots) {
+  const f = await phone();
+  await f.click('[data-go="code"]'); await f.fill("#code-in", paste(code)); await f.click("#code-go");
+  const masked = (await f.locator("#masked").innerText()).replace(/\n/g, " ");
+  if (shots) { await shot(f, shots + "-code"); await f.click("#code-go"); check(await f.locator("#s-code.on").count() === 1, "friend nickname should be required"); }
+  await f.fill("#code-nick", name); await f.click("#code-go");
+  const badge = await f.locator("#q-badge").innerText();
+  await play(f, shots ? shots + "-q" : null);
+  await f.waitForSelector("#s-guessed.on");
+  if (shots) {
+    const combo = f.locator("#g-combine [data-combo]");
+    if (await combo.isVisible()) await combo.click();
+    await shot(f, shots + "-guessed"); await f.click("#make-agent"); await saveCard(f, shots + "-card");
+  }
+  const match = (await f.locator("#g-match").innerText()).replace(/\s/g, "");
+  const t = (await f.locator("#g-code").innerText()).trim();
+  await f.context().close();
+  return { masked, badge, match, t };
+}
+async function collect(p, code, tcodes, shotName) {
+  await p.click('[data-go="collect"]');
+  if (code) await p.fill("#p-in", code);
+  for (const t of tcodes) { await p.fill("#t-in", t); await p.click("#t-go"); }
+  const combo = p.locator("#c-combine [data-combo]");
+  if (await combo.isVisible()) await combo.click();
+  if (shotName) await shot(p, shotName);
+}
 
-// Owner
+// ===== 互动版 =====
 const owner = await phone();
 await shot(owner, "1-home");
 await owner.click('[data-go="self"]'); await owner.fill("#nick", "小林"); await owner.click("#name-go");
-const own = [1, 0, 2, 0, 3, 1, 0, 2];
-await play(owner, own, "2-card");
+await playH(owner, [1, 0, 2, 0, 3, 1, 0, 2], "2-card");
 await owner.waitForSelector("#s-result.on"); await shot(owner, "3-result");
-const code = (await owner.locator("#r-code").innerText()).trim();
+const hCode = (await owner.locator("#r-code").innerText()).trim();
+check(hCode.startsWith("FBTI-H-"), "互动版 code prefix");
 await owner.click("#make-card"); await saveCard(owner, "4-card");
-
-// Two friends on their own phones
-const tcodes = [], matches = [];
-let nickRequired = "";
-for (const [k, picks, fname] of [[0, [1, 0, 2, 1, 3, 1, 0, 2], "阿杰"], [1, [0, 2, 1, 0, 3, 3, 0, 1], "Momo 🐱"]]) {
-  const f = await phone();
-  // paste with spaces / line breaks / lowercase, like a messy copy from a comment
-  await f.click('[data-go="code"]'); await f.fill("#code-in", " " + code.toLowerCase().replace(/-/g, " - ").replace(/(.{12})/, "$1\n") + "\n"); await f.click("#code-go");
-  const masked = await f.locator("#masked").innerText();
-  if (k === 0) { await shot(f, "5-code"); await f.click("#code-go"); nickRequired = await f.locator("#s-code.on").count() ? "stays on code screen" : "NOT REQUIRED"; }
-  await f.fill("#code-nick", fname); await f.click("#code-go");
-  await play(f, picks);
-  await f.waitForSelector("#s-guessed.on");
-  if (k === 0) { await shot(f, "6-guessed"); await f.click("#make-agent"); await saveCard(f, "7-agent"); }
-  matches.push((await f.locator("#g-match").innerText()).replace(/\s/g, ""));
-  tcodes.push((await f.locator("#g-code").innerText()).trim());
-  if (k === 0) console.log("friend sees:", masked);
-  await f.context().close();
-}
-
-// Owner collects
+const hf = [await friend(hCode, "阿杰", (f, s) => playH(f, [1, 0, 2, 1, 3, 1, 0, 2], s), "5h"), await friend(hCode, "Momo 🐱", (f) => playH(f, [0, 2, 1, 0, 3, 3, 0, 1]))];
+check(hf.every((x) => x.t.startsWith("ZC-H-")), "互动版 testimony prefix");
+check(/互动版档案/.test(hf[0].masked) && /互动版档案/.test(hf[0].badge), "互动版 badge on friend pages");
 await owner.click("[data-home]"); await owner.click('[data-go="collect"]');
-const prefilled = (await owner.inputValue("#p-in")).trim() === code;
-await owner.fill("#t-in", tcodes[0].slice(0, -2)); await owner.click("#t-go");
-const bad = await owner.locator("#t-err").innerText();
-await shot(owner, "8a-collect-empty");
-for (const t of tcodes) { await owner.fill("#t-in", t); await owner.click("#t-go"); }
-await owner.fill("#t-in", tcodes[0]); await owner.click("#t-go");
+check((await owner.inputValue("#p-in")).trim() === hCode, "collect prefilled with own code");
+await owner.fill("#t-in", hf[0].t.slice(0, -2)); await owner.click("#t-go");
+const truncated = await owner.locator("#t-err").innerText();
+for (const x of hf) { await owner.fill("#t-in", x.t); await owner.click("#t-go"); }
+await owner.fill("#t-in", hf[0].t); await owner.click("#t-go");
 const dup = await owner.locator("#t-err").innerText();
-const list = (await owner.locator("#c-list").innerText()).replace(/\n+/g, " | ");
-await shot(owner, "8-report");
-await owner.click("#make-report"); await saveCard(owner, "9-report-card");
-const report = (await owner.locator("#c-report").innerText()).replace(/\s+/g, " ").slice(0, 120);
-// A third "phone" pastes the owner's profile code + both testimonies → same report (viewing someone else's report)
+const hList = (await owner.locator("#c-list").innerText()).replace(/\n+/g, " | ");
+await shot(owner, "6h-report"); await owner.click("#make-report"); await saveCard(owner, "7h-report-card");
+const hReport = (await owner.locator("#c-report").innerText()).replace(/\s+/g, " ").slice(0, 100);
+
+// ===== 标准版 =====
+await owner.click("#s-collect [data-back]"); await owner.click('[data-mode="B"]');
+check((await owner.locator("#go-self").innerText()).includes("标准版"), "mode switch label");
+check(await owner.locator("#go-friend").isHidden(), "no-code friend mode hidden for 标准版");
+await shot(owner, "8b-home");
+await owner.click('[data-go="self"]'); await owner.fill("#nick", "小林"); await owner.click("#name-go");
+const ownB = [100, 75, 25, 100, 50, 0, 75, 100, 0, 25, 75, 0, 25, 100, 50, 0, 75, 50, 25, 100, 100, 0, 75, 75, 25, 50, 100, 0, 0, 75, 25, 100];
+await playB(owner, ownB, "9b-q");
+await owner.waitForSelector("#s-result.on"); await shot(owner, "10b-result");
+const bCode = (await owner.locator("#r-code").innerText()).trim();
+check(bCode.startsWith("FBTI-B-"), "标准版 code prefix");
+await owner.click("#make-card"); await saveCard(owner, "11b-card");
+const bf = [
+  await friend(bCode, "阿杰", (f, s) => playB(f, [75, 25, 75, 100, 25, 75, 25, 0, 100, 50, 75, 0, 25, 50, 75, 25], s), "12b"),
+  await friend(bCode, "Momo 🐱", (f) => playB(f, [25, 50, 25, 50, 75, 25, 75, 50, 0, 75, 25, 100, 75, 25, 50, 75])),
+];
+check(bf.every((x) => x.t.startsWith("ZC-B-")), "标准版 testimony prefix");
+check(/标准版档案/.test(bf[0].masked) && /标准版档案/.test(bf[0].badge), "标准版 badge on friend pages");
+// Owner: both own codes offered; a 互动版 testimony is refused on the 标准版 profile
+await owner.click("[data-home]"); await owner.click('[data-go="collect"]');
+const mineBtns = await owner.locator("#p-mine [data-own]").count();
+check(mineBtns === 2, "both own codes offered on collect");
+check((await owner.inputValue("#p-in")).trim() === bCode, "collect prefilled with the most recent own code");
+await owner.fill("#t-in", hf[0].t); await owner.click("#t-go");
+const mixErr = await owner.locator("#t-err").innerText();
+await owner.fill("#t-in", bCode); await owner.click("#t-go");
+const kindErr = await owner.locator("#t-err").innerText();
+for (const x of bf) { await owner.fill("#t-in", x.t); await owner.click("#t-go"); }
+await owner.locator("#c-combine [data-combo]").click();
+await shot(owner, "13b-report");
+const bList = (await owner.locator("#c-list").innerText()).replace(/\n+/g, " | ");
+const bReport = (await owner.locator("#c-report").innerText()).replace(/\s+/g, " ").slice(0, 160);
+await owner.click("#make-report"); await saveCard(owner, "14b-report-card");
+await owner.fill("#p-in", bf[0].t); // a testimony code pasted into the profile box
+const pKind = await owner.locator("#p-err").innerText();
+
+// ===== Third phone rebuilds the 标准版 report from codes; testimony on another profile is refused =====
 const viewer = await phone();
-await viewer.click('[data-go="collect"]'); await viewer.fill("#p-in", code);
-for (const t of tcodes) { await viewer.fill("#t-in", t.replace(/-/g, " ")); await viewer.click("#t-go"); }
-const viewerSame = (await viewer.locator("#c-report").innerText()).replace(/\s+/g, " ").slice(0, 120) === report;
-// Testimony against a different profile code (same nickname) is rejected
-await viewer.click("#s-collect [data-back]"); await viewer.click('[data-go="self"]'); await viewer.fill("#nick", "小林"); await viewer.click("#name-go");
-await play(viewer, [3, 3, 3, 3, 3, 3, 3, 3]); await viewer.waitForSelector("#s-result.on");
+check(await viewer.locator("#store-note").isVisible(), "storage note visible without container Storage");
+await collect(viewer, bCode, bf.map((x) => x.t.replace(/-/g, " ")));
+const viewerSame = (await viewer.locator("#c-report").innerText()).replace(/\s+/g, " ").slice(0, 160) === bReport;
+await viewer.click("#s-collect [data-back]"); await viewer.click('[data-mode="B"]'); await viewer.click('[data-go="self"]'); await viewer.fill("#nick", "小林"); await viewer.click("#name-go");
+await playB(viewer, Array(32).fill(50)); await viewer.waitForSelector("#s-result.on");
+await viewer.click('[data-comment="profile"]'); await viewer.waitForTimeout(200);
+const fallbackSel = await viewer.evaluate(() => String(window.getSelection()).trim());
 await viewer.click("[data-home]"); await viewer.click('[data-go="collect"]');
-await viewer.fill("#t-in", tcodes[0]); await viewer.click("#t-go");
+await viewer.fill("#t-in", bf[0].t); await viewer.click("#t-go");
 const crossErr = await viewer.locator("#t-err").innerText();
 
-// No-code friend mode
-await owner.click("#s-collect [data-back]"); await owner.click('[data-go="friend"]'); await owner.fill("#nick", "阿杰"); await owner.click("#name-go");
-await play(owner, [0, 1, 2, 3, 0, 1, 2, 3]); await owner.waitForSelector("#s-result.on");
+// ===== No-code friend mode (互动版) =====
+await owner.click("#s-collect [data-back]"); await owner.click('[data-mode="H"]'); await owner.click('[data-go="friend"]'); await owner.fill("#nick", "阿杰"); await owner.click("#name-go");
+await playH(owner, [0, 1, 2, 3, 0, 1, 2, 3]); await owner.waitForSelector("#s-result.on");
 
-console.log("profile code:", code, "| testimonies:", tcodes.join(", "), "| matches:", matches.join(", "));
-console.log("friend nickname required:", nickRequired, "| collect prefilled with own code:", prefilled);
-console.log("truncated code →", bad, "| duplicate →", dup, "| other profile →", crossErr);
-console.log("list:", list);
-console.log("third phone rebuilds same report:", viewerSame);
-console.log("report:", report);
-console.log("network requests:", net.length ? net : "none", "| errors:", errors.length ? errors : "none");
+// ===== Container API stub: Storage persists across reloads; comment / album / note calls =====
+const stub = () => {
+  const calls = (window.__calls = JSON.parse(sessionStorage.getItem("calls") || "[]"));
+  const rec = (name, arg) => { calls.push([name, arg]); sessionStorage.setItem("calls", JSON.stringify(calls)); };
+  window.xhs = { launchOptions: { miniToolEnv: { buildVersion: 9550001 } }, miniTool: {
+    getStorage: async ({ key }) => ({ errMsg: "getStorage:ok", data: sessionStorage.getItem("xhs:" + key) }),
+    setStorage: async ({ key, data }) => { rec("setStorage", key); sessionStorage.setItem("xhs:" + key, data); return { errMsg: "setStorage:ok" }; },
+    writeTempFile: async ({ data }) => { rec("writeTempFile", data.slice(0, 22)); return { errMsg: "writeTempFile:ok", filePath: "xhsfile://tmp/1.png" }; },
+    saveImageToPhotosAlbum: async (a) => { rec("saveImageToPhotosAlbum", a); return { errMsg: "saveImageToPhotosAlbum:ok" }; },
+    postNote: async (a) => { rec("postNote", { title: a.title, content: a.content, url: a.mediaInfo.image_resources[0].url }); return { errMsg: "postNote:ok" }; },
+    interactionOpenApi: async (a) => { rec("interactionOpenApi", a); return { routed: true }; },
+  } };
+};
+const xp = await phone(stub);
+check(await xp.locator("#store-note").isHidden(), "storage note hidden when container Storage is available");
+await xp.click('[data-go="self"]'); await xp.fill("#nick", "小林"); await xp.click("#name-go");
+await playH(xp, [1, 0, 2, 0, 3, 1, 0, 2]); await xp.waitForSelector("#s-result.on");
+const xCode = (await xp.locator("#r-code").innerText()).trim();
+await xp.click('[data-comment="profile"]'); await xp.waitForTimeout(800);
+await xp.click("#make-card"); await xp.waitForSelector("#modal:not([hidden])"); await xp.click("#save-img"); await xp.waitForTimeout(300);
+const saveHint = await xp.locator("#modal-hint").innerText();
+await xp.click("#post-note"); await xp.waitForTimeout(300); await xp.click("#close");
+await xp.reload(); await xp.waitForTimeout(400);
+const persisted = (await xp.locator("#last").innerText()).includes("小林");
+const calls = await xp.evaluate(() => window.__calls);
+const names = calls.map((c) => c[0]);
+const comment = calls.find((c) => c[0] === "interactionOpenApi");
+check(names.includes("setStorage"), "Storage used"); check(persisted, "Storage persists across reloads");
+check(comment && comment[1].payload.action === "post_comment" && comment[1].payload.content.includes(xCode) && comment[1].payload.media_bean[0].cover_image_url === "xhsfile://tmp/1.png", "comment carries the code and the card image");
+check(names.includes("saveImageToPhotosAlbum") && /已保存/.test(saveHint), "save to album");
+check(names.includes("postNote"), "post note");
+check(viewerSame, "third phone report"); check(/标准版/.test(mixErr), "mode mix message"); check(/证词码对不上/.test(crossErr), "cross-profile message");
+check(/档案暗号/.test(kindErr) && /证词码/.test(pKind), "wrong-box messages"); check(fallbackSel.startsWith("FBTI-B-"), "comment fallback selects the code");
+
+console.log("互动版:", hCode, "| testimonies:", hf.map((x) => x.t).join(", "), "| matches:", hf.map((x) => x.match).join(", "));
+console.log("  friend sees:", hf[0].masked, "| quiz badge:", hf[0].badge);
+console.log("  truncated →", truncated, "| duplicate →", dup);
+console.log("  list:", hList);
+console.log("  report:", hReport);
+console.log("标准版:", bCode, "| testimonies:", bf.map((x) => x.t).join(", "), "| 吻合度:", bf.map((x) => x.match).join(", "));
+console.log("  friend sees:", bf[0].masked, "| quiz badge:", bf[0].badge);
+console.log("  own-code buttons on collect:", mineBtns, "| 互动版 testimony on 标准版 profile →", mixErr);
+console.log("  profile code in testimony box →", kindErr, "| testimony code in profile box →", pKind);
+console.log("  list:", bList);
+console.log("  report:", bReport);
+console.log("third phone rebuilds same 标准版 report:", viewerSame, "| testimony on another profile →", crossErr, "| comment fallback selects:", fallbackSel.slice(0, 12) + "…");
+console.log("container stub calls:", [...new Set(names)].join(", "), "| persisted after reload:", persisted);
+console.log("network requests:", net.length ? net : "none", "| errors:", errors.length ? errors : "none", "| failed checks:", fails.length ? fails : "none");
 await browser.close();
-process.exitCode = net.length || errors.length || !prefilled || !viewerSame || nickRequired !== "stays on code screen" || !crossErr ? 1 : 0;
+process.exitCode = net.length || errors.length || fails.length ? 1 : 0;
