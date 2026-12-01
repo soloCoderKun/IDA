@@ -80,8 +80,8 @@ export function renderHome(ctx, { ownerToken }) {
       ${ownerToken ? `<p style="margin-top:14px"><a class="btn ghost small" href="/me/${esc(ownerToken)}">${t.continueMine}</a></p>` : ""}
     </div>
     <div class="demo" aria-hidden="true">
-      <div class="t s"><span>${t.demoSelf}</span><b>${t.demoSelfTitle}</b></div>
-      <div class="t f"><span>${t.demoFriends}</span><b>${t.demoFriendsTitle}</b></div>
+      <div class="t s"><span>${t.demoSelf}</span><b>${t.demoSelfTitle}</b><i>ENFP</i></div>
+      <div class="t f"><span>${t.demoFriends}</span><b>${t.demoFriendsTitle}</b><i>ISFP</i></div>
       <div class="line">${t.demoFilter}</div>
     </div>
   </section>
@@ -164,7 +164,7 @@ function dimBars(lang, cmp) {
     const posS = 100 - d.self;
     const posF = 100 - d.friends;
     const line = d.size < 8 ? fill(t.agree, { a: t.dimEnds[d.a], b: t.dimEnds[d.b] }) : fill(t.more, { pole: t.poles[d.toward], size: d.size });
-    return `<div class="dim"><div class="ends"><span>${t.dimEnds[d.a]}</span><span>${t.dimEnds[d.b]}</span></div>
+    return `<div class="dim"><div class="ends"><span>${d.a} ${t.dimEnds[d.a]}</span><span>${t.dimEnds[d.b]} ${d.b}</span></div>
 <div class="track" role="img" aria-label="${esc(`${t.legendSelf} ${d.self}% ${d.a} · ${t.legendFriends} ${d.friends}% ${d.a}`)}"><span class="mark s" style="left:${posS}%"></span><span class="mark f" style="left:${posF}%"></span></div><p>${esc(line)}</p></div>`;
   }).join("");
 }
@@ -277,7 +277,7 @@ ${profile.email ? `<form method="post" action="/me/${esc(ctx.token)}/email"><inp
     inviteUrl: link("card"), shareUrl: link("share"), qr, nickname: name,
     shareTitle: t.shareTitle, shareText: fill(textsSet.wechat, { url: "", type: profile.type, title: myTitle }).trim(), copied: t.copied, noQr: t.cardNoQr,
     fileNo: `${t.fileNo} ${profile.id}`, homeQr: ctx.homeQr, homeHost: new URL(inviteBase).host,
-    a: { selfIs: fill(t.ownerSelfIs, { n: name }), title: myTitle, roast: myRoast, hook: t.cardAHook, scan: t.cardAScan },
+    a: { selfIs: fill(t.ownerSelfIs, { n: name }), title: myTitle, roast: myRoast, type: profile.type, hook: t.cardAHook, scan: t.cardAScan },
     invite: { title: t.cardInviteTitle, scan: t.cardInviteScan, meta: fill(t.progressTitle, { count: n }) },
     result: unlocked ? {
       title: fill(t.cardResultTitle, { n: name }),

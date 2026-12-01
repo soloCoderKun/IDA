@@ -302,7 +302,15 @@
     var t = D.lang === "en" ? "“" + A.title + "”" : "「" + A.title + "」";
     var s = fit(ctx, t, 800, 120, 64, 940, 2);
     var used = textLines(ctx, t, W / 2, 320 + s * 1.25, 940, Math.round(s * 1.2));
-    var y = 320 + s * 1.25 + used + 30;
+    var y = 320 + s * 1.25 + used - s * 0.2;
+    var tw = 110, gap = 16, x0 = (W - (tw * 4 + gap * 3)) / 2, cols = [C.self, "#E0548A", "#9A4FD0", C.fr];
+    for (var i = 0; i < 4; i++) {
+      ctx.fillStyle = cols[i]; rr(ctx, x0 + i * (tw + gap), y + 10, tw, tw, 24); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = font(800, 66); ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(A.type[i], x0 + i * (tw + gap) + tw / 2, y + 10 + tw / 2 + 4);
+    }
+    ctx.textBaseline = "alphabetic";
+    y += tw + 60;
     // The roast line in a soft card.
     ctx.font = font(400, 40);
     var lines = balanced(ctx, A.roast, 820);
@@ -312,7 +320,7 @@
     lines.forEach(function (l, i) { ctx.fillText(l, W / 2, y + 42 + i * 58); });
     // Hook that drives the friend loop.
     ctx.fillStyle = C.fr; ctx.font = font(800, 52);
-    textLines(ctx, A.hook, W / 2, Math.max(y + bh + 110, 920), 900, 68);
+    textLines(ctx, A.hook, W / 2, Math.max(y + bh + 100, 980), 900, 68);
     footer(ctx, A.scan, noQr);
   }
   function drawInvite(ctx, noQr) {
@@ -341,7 +349,7 @@
     ctx.textAlign = "center"; ctx.fillText(R.title, W / 2, 255);
     // The contrast is the hero: what I thought vs what friends certified.
     var y = 300, pw = 450, ph = 300;
-    [[60, R.selfLabel, R.selfName, C.self, C.selfSoft, -0.03], [W - 60 - pw, R.friendsLabel, R.friendName, C.fr, C.frSoft, 0.03]].forEach(function (p) {
+    [[60, R.selfLabel, R.selfName, C.self, C.selfSoft, -0.03, R.selfType], [W - 60 - pw, R.friendsLabel, R.friendName, C.fr, C.frSoft, 0.03, R.friendType]].forEach(function (p) {
       ctx.save(); ctx.translate(p[0] + pw / 2, y + ph / 2); ctx.rotate(p[5]);
       ctx.fillStyle = p[4]; rr(ctx, -pw / 2, -ph / 2, pw, ph, 40); ctx.fill();
       ctx.fillStyle = p[3]; ctx.textAlign = "center";
@@ -350,7 +358,8 @@
       if (wrap(ctx, p[2], pw - 60).length > 1) s = fit(ctx, p[2], 800, 56, 34, pw - 60, 2);
       var lines = balanced(ctx, p[2], pw - 60);
       var lh = Math.round(s * 1.2), top = -lines.length * lh / 2 + s * 0.85 + 30;
-      lines.forEach(function (l, i) { ctx.fillText(l, 0, top + i * lh); });
+      lines.forEach(function (l, i) { ctx.fillText(l, 0, top + i * lh - 14); });
+      ctx.font = font(800, 32); ctx.globalAlpha = 0.7; ctx.fillText(p[6].split("").join(" "), 0, ph / 2 - 34); ctx.globalAlpha = 1;
       ctx.restore();
     });
     ctx.fillStyle = C.ink; ctx.beginPath(); ctx.arc(W / 2, y + ph / 2, 44, 0, 7); ctx.fill();

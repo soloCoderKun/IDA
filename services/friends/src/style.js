@@ -269,7 +269,6 @@ details.more summary{cursor:pointer;font-weight:700;font-size:14px;color:var(--m
 .reveal div{background:#FAF8F5;border-radius:16px;padding:10px}
 .reveal small{display:block;font-size:12px;color:var(--muted)}
 .reveal b{display:block;font-size:17px;line-height:1.35;margin-top:4px}
-.type b{font-size:12.5px!important;opacity:.55!important}
 /* Docs */
 .doc h1{font-size:28px;margin-top:10px}
 .doc h2{font-size:18px;margin-top:28px}
