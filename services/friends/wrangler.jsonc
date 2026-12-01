@@ -1,0 +1,26 @@
+{
+  // Friend-rated personality test (朋友版人格测试). Cloudflare Worker + D1, no LLM calls. See README.md.
+  "name": "friends",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+  "observability": { "enabled": true },
+  // Fonts and OG images are bundled into the Worker; the browser script is imported as text.
+  "rules": [
+    { "type": "Data", "globs": ["**/*.woff2", "**/*.jpg"], "fallthrough": false },
+    { "type": "Text", "globs": ["**/*.client.js"], "fallthrough": false }
+  ],
+  // CANONICAL_ORIGIN (optional): pins canonical/hreflang/share links to one domain. Empty = request origin.
+  "vars": { "ENVIRONMENT": "production", "CANONICAL_ORIGIN": "" },
+  // Production is created only after the user approves. database_id is filled in then.
+  "d1_databases": [{ "binding": "DB", "database_name": "friends", "database_id": "TO_BE_CREATED", "migrations_dir": "migrations" }],
+  "routes": [{ "pattern": "friends.attention-alpha.com", "custom_domain": true }],
+  // Preview: npm run deploy:preview → https://preview-friends.attention-alpha.com
+  "env": {
+    "preview": {
+      "name": "friends-preview",
+      "vars": { "ENVIRONMENT": "preview", "CANONICAL_ORIGIN": "" },
+      "d1_databases": [{ "binding": "DB", "database_name": "friends-preview", "database_id": "3d74adee-ae7d-49c6-871b-c62807bd288d", "migrations_dir": "migrations" }],
+      "routes": [{ "pattern": "preview-friends.attention-alpha.com", "custom_domain": true }]
+    }
+  }
+}
