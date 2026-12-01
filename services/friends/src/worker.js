@@ -1,0 +1,344 @@
+// Friend-rated personality test. Cloudflare Worker + D1. No LLM calls.
+// Routes:
+//   /                       → redirect to /zh | /ja | /en (cookie, then Accept-Language)
+//   /{lang}                 home            /{lang}/start   self quiz (GET form, POST create)
+//   /me/{ownerKey}          private owner page (+ POST /email, /delete)
+//   /f/{id}                 friend rates (GET form, POST submit), /f/{id}/thanks
+//   /{lang}/research|privacy|terms, /stats (needs STATS_KEY), /api/ev (usage beacons)
+//   /app.js /style.css /fonts.css /fonts/* /og/{lang}.jpg /favicon.svg /robots.txt /sitemap.xml /healthz
+import { LANGS, DEFAULT_LANG, MIN_RATINGS, MAX_RATINGS, COOKIE } from "./config.js";
+import { UI } from "./i18n.js";
+import { score, typeOf, parseAnswers, compare } from "./quiz.js";
+import { hit, prune, sha256hex, today } from "./ratelimit.js";
+import { qrMatrix } from "./qr.js";
+import { cleanNickname } from "./util.js";
+import { FONT_FILES, FONT_CSS, FONT_VERSION } from "./fonts/index.js";
+import { OG_FILES } from "./og/index.js";
+import { CSS } from "./style.js";
+import APP_JS from "./app.client.js";
+import { renderHome, renderStart, renderMe, renderRate, renderThanks, renderDoc, renderMessage, renderStats, FAVICON } from "./page.js";
+
+const hash = (s) => { let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+const ASSET_V = hash(CSS + APP_JS);
+
+const CSP = "default-src 'self'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://cloudflareinsights.com; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'";
+
+function headers(env, type, extra = {}) {
+  return {
+    "content-type": type,
+    "x-content-type-options": "nosniff",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "x-frame-options": "DENY",
+    "content-security-policy": CSP,
+    "permissions-policy": "camera=(), microphone=(), geolocation=()",
+    ...(env.ENVIRONMENT === "preview" ? { "x-robots-tag": "noindex, nofollow" } : {}),
+    ...extra,
+  };
+}
+function html(env, body, { status = 200, cookies = [], extra = {} } = {}) {
+  const h = new Headers(headers(env, "text/html; charset=utf-8", { "cache-control": "no-store", ...extra }));
+  for (const c of cookies) h.append("set-cookie", c);
+  return new Response(body, { status, headers: h });
+}
+function redirect(to, cookies = [], status = 303) {
+  const h = new Headers({ location: to, "cache-control": "no-store" });
+  for (const c of cookies) h.append("set-cookie", c);
+  return new Response(null, { status, headers: h });
+}
+const asset = (env, body, type, immutable = true) => new Response(body, { headers: headers(env, type, { "cache-control": immutable ? "public, max-age=31536000, immutable" : "public, max-age=3600" }) });
+
+const cookieOf = (request, name) => {
+  const m = new RegExp(`(?:^|;\\s*)${name}=([^;]*)`).exec(request.headers.get("cookie") || "");
+  return m ? decodeURIComponent(m[1]) : null;
+};
+const setCookie = (name, value, maxAge = 31536000, httpOnly = true) => `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; SameSite=Lax; Secure${httpOnly ? "; HttpOnly" : ""}`;
+
+function negotiate(request) {
+  const c = cookieOf(request, COOKIE.lang);
+  if (LANGS.includes(c)) return c;
+  const al = (request.headers.get("accept-language") || "").toLowerCase();
+  for (const part of al.split(",")) {
+    const tag = part.split(";")[0].trim();
+    if (tag.startsWith("zh")) return "zh";
+    if (tag.startsWith("ja")) return "ja";
+    if (tag.startsWith("en")) return "en";
+  }
+  return DEFAULT_LANG;
+}
+
+const B62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+function randomId(len) {
+  const bytes = crypto.getRandomValues(new Uint8Array(len * 2));
+  let s = "";
+  for (const b of bytes) { if (b < 248) s += B62[b % 62]; if (s.length === len) break; }
+  return s.length === len ? s : randomId(len);
+}
+const ID_RE = /^[0-9A-Za-z]{8}$/;
+const KEY_RE = /^[0-9A-Za-z]{32}$/;
+
+
+const METRICS = new Set(["share_click", "copy_link", "copy_text", "copy_owner", "card_invite", "card_result", "card_share"]);
+function count(env, ctx, metric) {
+  if (!env.DB) return;
+  ctx.waitUntil(env.DB.prepare("INSERT INTO daily (day, metric, n) VALUES (?, ?, 1) ON CONFLICT (day, metric) DO UPDATE SET n = n + 1").bind(today(), metric).run().catch(() => {}));
+}
+
+const ipOf = (request) => request.headers.get("cf-connecting-ip") || "unknown";
+const salt = (env) => env.RL_SALT || "dev-salt";
+function sameOrigin(request) {
+  const o = request.headers.get("origin");
+  if (!o) return true; // older browsers / no-JS posts without Origin; protected by SameSite cookies + rate limits
+  try { return new URL(o).host === new URL(request.url).host; } catch { return false; }
+}
+
+async function loadProfileById(env, id) {
+  if (!env.DB || !ID_RE.test(id)) return null;
+  return env.DB.prepare("SELECT * FROM profiles WHERE id = ?").bind(id).first();
+}
+async function loadProfileByKey(env, key) {
+  if (!env.DB || !KEY_RE.test(key)) return null;
+  return env.DB.prepare("SELECT * FROM profiles WHERE owner_hash = ?").bind(await sha256hex(key)).first();
+}
+const parseProfile = (p) => ({ ...p, pct: JSON.parse(p.pct), adjectives: p.adjectives.split(",") });
+
+function makeCtx(env, request, lang, extra = {}) {
+  const url = new URL(request.url);
+  return { lang, env, origin: url.origin, canonicalOrigin: env.CANONICAL_ORIGIN || "", assetV: ASSET_V, fontV: FONT_VERSION, path: url.pathname, ...extra };
+}
+const publicOrigin = (env, request) => env.CANONICAL_ORIGIN || new URL(request.url).origin;
+
+// ---------- Handlers ----------
+
+async function createProfile(request, env, ctx, lang) {
+  if (!sameOrigin(request)) return new Response("Forbidden", { status: 403 });
+  let form;
+  try { form = await request.formData(); } catch { form = new FormData(); }
+  const c = makeCtx(env, request, lang);
+  if (String(form.get("website") || "")) return redirect(`/${lang}`); // honeypot
+  const nickname = cleanNickname(form.get("nickname"));
+  const parsed = parseAnswers((k) => form.get(k), (k) => form.getAll(k));
+  const retry = (code) => html(env, renderStart(c, { error: code, nickname: String(form.get("nickname") || "").slice(0, 20) }), { status: 400 });
+  if (!nickname) return retry("nickname");
+  if (!parsed.ok) return retry(parsed.error);
+  if (!env.DB) return retry("generic");
+  const rl = await hit(env.DB, { salt: salt(env), scope: "self", ip: ipOf(request) });
+  if (!rl.ok) return html(env, renderMessage(c, { title: UI[lang].err.rate, home: false }), { status: 429 });
+
+  const pct = score(parsed.answers);
+  const type = typeOf(pct);
+  const key = randomId(32);
+  const id = randomId(8);
+  const refCookie = cookieOf(request, COOKIE.ref);
+  const ref = refCookie && ID_RE.test(refCookie) ? refCookie : form.get("via") === "rate" ? "rate" : null;
+  await env.DB.prepare("INSERT INTO profiles (id, owner_hash, nickname, lang, pct, type, adjectives, ref) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(id, await sha256hex(key), nickname, lang, JSON.stringify(pct), type, parsed.adjectives.join(","), ref).run();
+  count(env, ctx, "self_done");
+  if (ref) count(env, ctx, "converted");
+  if (Math.random() < 0.02) ctx.waitUntil(prune(env.DB).catch(() => {}));
+  return redirect(`/me/${key}?new=1`, [setCookie(COOKIE.owner, key), setCookie(COOKIE.ref, "", 0), setCookie(COOKIE.lang, lang, 31536000, false)]);
+}
+
+async function ownerPage(request, env, ctx, key, sub) {
+  const url = new URL(request.url);
+  const row = await loadProfileByKey(env, key);
+  const qLang = url.searchParams.get("lang");
+  const lang = LANGS.includes(qLang) ? qLang : LANGS.includes(cookieOf(request, COOKIE.lang)) ? cookieOf(request, COOKIE.lang) : row?.lang || negotiate(request);
+  const c = makeCtx(env, request, lang, { token: key });
+  const noRef = { "referrer-policy": "no-referrer" };
+  if (!row) return html(env, renderMessage(c, { title: UI[lang].err.gone }), { status: 404, extra: noRef });
+
+  if (request.method === "POST") {
+    if (!sameOrigin(request)) return new Response("Forbidden", { status: 403 });
+    let form;
+    try { form = await request.formData(); } catch { form = new FormData(); }
+    if (sub === "delete") {
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM ratings WHERE profile_id = ?").bind(row.id),
+        env.DB.prepare("DELETE FROM profiles WHERE id = ?").bind(row.id),
+      ]);
+      return html(env, renderMessage(c, { title: UI[lang].deleted }), { cookies: [setCookie(COOKIE.owner, "", 0)], extra: noRef });
+    }
+    if (sub === "email") {
+      const rl = await hit(env.DB, { salt: salt(env), scope: "email", ip: ipOf(request) });
+      if (!rl.ok) return html(env, renderMessage(c, { title: UI[lang].err.rate, home: false }), { status: 429, extra: noRef });
+      const email = String(form.get("email") || "").trim().slice(0, 200);
+      const valid = /^[^\s@<>()[\],;:"]{1,64}@[^\s@<>()[\],;:"]+\.[a-z]{2,}$/i.test(email);
+      if (email && !valid) return redirect(`/me/${key}`);
+      await env.DB.prepare("UPDATE profiles SET email = ? WHERE id = ?").bind(email || null, row.id).run();
+      return redirect(`/me/${key}${email ? "?saved=1" : ""}`);
+    }
+    return new Response("Not found", { status: 404 });
+  }
+
+  const profile = parseProfile(row);
+  let cmp = null;
+  if (profile.rating_count >= MIN_RATINGS) {
+    const { results } = await env.DB.prepare("SELECT pct, adjectives FROM ratings WHERE profile_id = ?").bind(row.id).all();
+    cmp = compare(profile, results.map((r) => ({ pct: JSON.parse(r.pct), adjectives: r.adjectives.split(",") })));
+  }
+  ctx.waitUntil(env.DB.prepare("UPDATE profiles SET last_seen = datetime('now') WHERE id = ?").bind(row.id).run().catch(() => {}));
+  const origin = publicOrigin(env, request);
+  const inviteUrl = `${origin}/f/${row.id}`;
+  const body = renderMe(c, { profile, cmp, inviteUrl, ownerUrl: `${origin}/me/${key}`, qr: qrMatrix(inviteUrl), isNew: url.searchParams.has("new"), emailSaved: url.searchParams.has("saved") });
+  const cookies = [setCookie(COOKIE.owner, key)];
+  if (LANGS.includes(qLang)) cookies.push(setCookie(COOKIE.lang, qLang, 31536000, false));
+  return html(env, body, { cookies, extra: noRef });
+}
+
+async function isOwner(request, row) {
+  const k = cookieOf(request, COOKIE.owner);
+  return !!(k && KEY_RE.test(k) && (await sha256hex(k)) === row.owner_hash) ? k : null;
+}
+const ratedList = (request) => (cookieOf(request, COOKIE.rated) || "").split(".").filter((x) => ID_RE.test(x));
+
+async function ratePage(request, env, ctx, id, sub) {
+  const url = new URL(request.url);
+  const row = await loadProfileById(env, id);
+  const qLang = url.searchParams.get("lang");
+  let lang = LANGS.includes(qLang) ? qLang : row?.lang || negotiate(request);
+  if (!row) return html(env, renderMessage(makeCtx(env, request, lang), { title: UI[lang].err.gone }), { status: 404 });
+  const profile = { ...row };
+
+  if (sub === "thanks") return html(env, renderThanks(makeCtx(env, request, lang), { profile }));
+
+  if (request.method === "POST") {
+    if (!sameOrigin(request)) return new Response("Forbidden", { status: 403 });
+    let form;
+    try { form = await request.formData(); } catch { form = new FormData(); }
+    if (LANGS.includes(form.get("lang"))) lang = form.get("lang");
+    const c = makeCtx(env, request, lang);
+    if (String(form.get("website") || "")) return redirect(`/f/${id}/thanks?lang=${lang}`); // honeypot
+    const ownerKey = await isOwner(request, row);
+    if (ownerKey) return html(env, renderRate({ ...c, ownerToken: ownerKey }, { profile, state: "own" }));
+    if (ratedList(request).includes(id)) return html(env, renderRate(c, { profile, state: "already" }));
+    const relation = String(form.get("relation") || "");
+    const parsed = parseAnswers((k) => form.get(k), (k) => form.getAll(k));
+    if (!Object.keys(UI.zh.relations).includes(relation)) return html(env, renderRate(c, { profile, state: "form", error: "incomplete" }), { status: 400 });
+    if (!parsed.ok) return html(env, renderRate(c, { profile, state: "form", error: parsed.error }), { status: 400 });
+    if (row.rating_count >= MAX_RATINGS) return html(env, renderMessage(c, { title: UI[lang].err.full }), { status: 409 });
+    const ip = ipOf(request);
+    const rl1 = await hit(env.DB, { salt: salt(env), scope: "rate", ip });
+    const rl2 = await hit(env.DB, { salt: salt(env), scope: `rp:${id}`, ip, limit: 3 });
+    if (!rl1.ok || !rl2.ok) return html(env, renderMessage(c, { title: UI[lang].err.rate, home: false }), { status: 429 });
+
+    const raterId = cookieOf(request, COOKIE.rater);
+    const rid = raterId && /^[0-9A-Za-z]{24}$/.test(raterId) ? raterId : randomId(24);
+    const raterHash = await sha256hex(`${salt(env)}|${rid}|${id}`, 16);
+    const pct = score(parsed.answers);
+    const res = await env.DB.prepare("INSERT INTO ratings (profile_id, relation, pct, adjectives, rater_hash) VALUES (?, ?, ?, ?, ?) ON CONFLICT (profile_id, rater_hash) DO NOTHING")
+      .bind(id, relation, JSON.stringify(pct), parsed.adjectives.join(","), raterHash).run();
+    const cookies = [setCookie(COOKIE.rater, rid), setCookie(COOKIE.rated, [id, ...ratedList(request).filter((x) => x !== id)].slice(0, 40).join(".")), setCookie(COOKIE.ref, id, 30 * 86400)];
+    if (res.meta?.changes) {
+      const up = await env.DB.prepare("UPDATE profiles SET rating_count = rating_count + 1 WHERE id = ? RETURNING rating_count").bind(id).first();
+      count(env, ctx, "rating_done");
+      if (up?.rating_count === MIN_RATINGS) count(env, ctx, "unlock");
+    }
+    return redirect(`/f/${id}/thanks?lang=${lang}`, cookies);
+  }
+
+  const c = makeCtx(env, request, lang);
+  const ownerKey = await isOwner(request, row);
+  if (ownerKey) return html(env, renderRate({ ...c, ownerToken: ownerKey }, { profile, state: "own" }));
+  if (ratedList(request).includes(id)) return html(env, renderRate(c, { profile, state: "already" }));
+  count(env, ctx, "invite_open");
+  ctx.waitUntil(env.DB.prepare("UPDATE profiles SET opens = opens + 1 WHERE id = ?").bind(id).run().catch(() => {}));
+  const cookies = cookieOf(request, COOKIE.rater) ? [] : [setCookie(COOKIE.rater, randomId(24))];
+  return html(env, renderRate(c, { profile, state: "form" }), { cookies });
+}
+
+async function stats(request, env) {
+  const url = new URL(request.url);
+  const key = url.searchParams.get("key") || "";
+  if (!env.STATS_KEY || !env.DB) return new Response("Not found", { status: 404 });
+  const a = await sha256hex(key), b = await sha256hex(env.STATS_KEY);
+  if (a !== b) return new Response("Not found", { status: 404 });
+  const { results: rows } = await env.DB.prepare("SELECT day, metric, n FROM daily WHERE day >= date('now', '-60 days') ORDER BY day DESC").all();
+  const t = await env.DB.prepare(`SELECT
+      (SELECT COUNT(*) FROM profiles) AS profiles,
+      (SELECT COUNT(*) FROM ratings) AS ratings,
+      (SELECT COUNT(*) FROM profiles WHERE rating_count >= ${MIN_RATINGS}) AS unlocked,
+      (SELECT COUNT(*) FROM profiles WHERE email IS NOT NULL) AS emails,
+      (SELECT COUNT(*) FROM profiles WHERE ref IS NOT NULL) AS converted`).first();
+  return html(env, renderStats(makeCtx(env, request, "en"), { rows, totals: t }), { extra: { "referrer-policy": "no-referrer" } });
+}
+
+function siteFiles(env, request, path) {
+  const origin = publicOrigin(env, request);
+  if (path === "/robots.txt") {
+    const body = env.ENVIRONMENT === "preview" ? "User-agent: *\nDisallow: /\n" : `User-agent: *\nDisallow: /me/\nDisallow: /f/\nDisallow: /stats\nAllow: /\n\nSitemap: ${origin}/sitemap.xml\n`;
+    return new Response(body, { headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "public, max-age=3600" } });
+  }
+  if (path === "/sitemap.xml") {
+    const pages = ["", "/start", "/research", "/privacy", "/terms"];
+    const urls = pages.flatMap((p) => LANGS.map((l) => `<url><loc>${origin}/${l}${p}</loc></url>`)).join("");
+    return new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`, { headers: { "content-type": "application/xml", "cache-control": "public, max-age=3600" } });
+  }
+  return null;
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const path = url.pathname.replace(/\/+$/, "") || "/";
+    const method = request.method;
+    try {
+      // Static assets
+      if (path === "/healthz") return new Response("ok");
+      if (path === "/app.js") return asset(env, APP_JS, "text/javascript; charset=utf-8");
+      if (path === "/style.css") return asset(env, CSS, "text/css; charset=utf-8");
+      if (path === "/fonts.css") return asset(env, FONT_CSS, "text/css; charset=utf-8");
+      if (path === "/favicon.svg" || path === "/favicon.ico") return asset(env, FAVICON, "image/svg+xml", false);
+      if (path.startsWith("/fonts/")) {
+        const f = FONT_FILES[path.slice(7)];
+        return f ? asset(env, f, "font/woff2") : new Response("Not found", { status: 404 });
+      }
+      const og = /^\/og\/(zh|ja|en)\.jpg$/.exec(path);
+      if (og && OG_FILES[og[1]]) return asset(env, OG_FILES[og[1]], "image/jpeg", false);
+      const sf = siteFiles(env, request, path);
+      if (sf) return sf;
+
+      if (path === "/api/ev" && method === "POST") {
+        let e = "";
+        try { e = String((await request.formData()).get("e") || ""); } catch {}
+        if (METRICS.has(e) && sameOrigin(request)) {
+          const rl = await hit(env.DB, { salt: salt(env), scope: "ev", ip: ipOf(request) });
+          if (rl.ok) count(env, ctx, e);
+        }
+        return new Response(null, { status: 204 });
+      }
+      if (path === "/stats") return stats(request, env);
+      if (path === "/") return redirect(`/${negotiate(request)}`, [], 302);
+
+      let m;
+      if ((m = /^\/me\/([^/]+)(?:\/(email|delete))?$/.exec(path))) return ownerPage(request, env, ctx, m[1], m[2]);
+      if ((m = /^\/f\/([^/]+)(?:\/(thanks))?$/.exec(path))) return ratePage(request, env, ctx, m[1], m[2]);
+
+      if ((m = /^\/(zh|ja|en)(?:\/(start|research|privacy|terms))?$/.exec(path))) {
+        const lang = m[1];
+        const page = m[2];
+        const c = makeCtx(env, request, lang);
+        const langCookie = setCookie(COOKIE.lang, lang, 31536000, false);
+        if (page === "start" && method === "POST") return createProfile(request, env, ctx, lang);
+        if (method !== "GET" && method !== "HEAD") return new Response("Method not allowed", { status: 405 });
+        if (!page) {
+          count(env, ctx, "home_view");
+          const k = cookieOf(request, COOKIE.owner);
+          return html(env, renderHome(c, { ownerToken: k && KEY_RE.test(k) ? k : null }), { cookies: [langCookie] });
+        }
+        if (page === "start") {
+          const via = url.searchParams.get("via") === "rate" ? "rate" : "";
+          count(env, ctx, "start_view");
+          if (via) count(env, ctx, "rater_cta");
+          return html(env, renderStart(c, { via }), { cookies: [langCookie] });
+        }
+        return html(env, renderDoc(c, page), { cookies: [langCookie] });
+      }
+      const lang = negotiate(request);
+      return html(env, renderMessage(makeCtx(env, request, lang), { title: UI[lang].err.notFound }), { status: 404 });
+    } catch (e) {
+      console.error(e?.stack || e);
+      const lang = negotiate(request);
+      return html(env, renderMessage(makeCtx(env, request, lang), { title: UI[lang].err.generic }), { status: 500 });
+    }
+  },
+};

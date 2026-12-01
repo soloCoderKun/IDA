@@ -1,0 +1,28 @@
+{
+  "name": "friends",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Friend-rated personality test — rate yourself, let friends rate you anonymously, compare (Cloudflare Worker + D1, no LLM calls)",
+  "scripts": {
+    "dev": "wrangler dev --env preview",
+    "test": "node --test test/unit/*.test.js",
+    "e2e": "node test/e2e/run.mjs",
+    "db:local": "wrangler d1 migrations apply friends-preview --local --env preview",
+    "deploy:preview": "wrangler d1 migrations apply friends-preview --remote --env preview && wrangler deploy --env preview",
+    "deploy:production": "wrangler d1 migrations apply friends --remote && wrangler deploy",
+    "stats:preview": "node scripts/stats.mjs --env preview",
+    "stats": "node scripts/stats.mjs",
+    "fonts": "node scripts/build-fonts.mjs"
+  },
+  "engines": { "node": ">=22" },
+  "dependencies": {
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/noto-sans-jp": "^5.3.1",
+    "@fontsource/noto-sans-sc": "^5.3.1",
+    "wrangler": "^4.169.1"
+  }
+}
