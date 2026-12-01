@@ -8,6 +8,14 @@
 >
 > 开发前的第一步：在环境网络设置里放行 population.un.org、api.worldbank.org、ghoapi.azureedge.net、www.stats.gov.cn、childmortality.org、ilostat.ilo.org、databrowser.uis.unesco.org，下载原始文件，用脚本生成离线 JSON，同时复核本表所有「摘录」数值。
 
+## 0. 已取得的原始数据（2026-12-01）
+
+联合国人口司官方 R 包 **wpp2024**（v1.1-3，2024-11-26，作者 United Nations Population Division，许可 **CC BY 3.0 IGO**）的数据文件可以从 GitHub 镜像下载（raw.githubusercontent.com/PPgp/wpp2024/main/data/）：`e01dt`（分性别预期寿命）、`misc1dt`（出生数、死亡数等）、`tfr1dt`（总和生育率）、`sexRatio1dt`（出生性别比）、`mx1dt`（逐岁、分性别死亡率）。这些文件覆盖 1950–2023 年估计值（`mx1dt` 另含预测年份）。
+
+- 原型子集：`data/wpp2024_subset.json`（19 个国家 + 世界，2023 年，约 20 KB），由 `data/build_wpp_subset.py` 生成。G1–G5 因此从「链接待开」变为**已取得原始数据**（子集）。
+- 世界 2023 年：出生约 1.32 亿；预期寿命男 70.5 / 女 75.9 岁；总和生育率 2.25。中国 2023 年：出生约 890 万；预期寿命男 75.2 / 女 80.9 岁；总和生育率 1.0（WPP 口径，与国内口径不同，见 §4）。
+- 使用时须注明：「数据来源：联合国经济和社会事务部人口司《世界人口展望 2024》」。
+
 ## 1. 全球层面（按国家和地区）
 
 | # | 数据项 | 用途 | 机构 / 数据集 | 链接 | 年份 | 口径 | 已知数值 | 状态 |
