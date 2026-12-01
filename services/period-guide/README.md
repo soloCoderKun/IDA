@@ -31,7 +31,9 @@ public/index.html   页面与静态知识内容（不开 JS 也能读）
 public/app.js       小游戏、进度、装备卡 canvas
 public/style.css    样式（含 prefers-reduced-motion、390 宽适配）
 public/fonts/       Noto Sans SC 400/700 子集（npm run fonts 生成，提交到仓库）
-src/worker.js       只加安全响应头 + 预览站 noindex + robots.txt
+src/worker.js       返回打包进来的 public/ 文件 + 安全响应头 + 预览站 noindex + robots.txt
+scripts/bundle.mjs  构建时把 public/ 编进 src/assets.gen.js（wrangler build 自动执行，生成文件不进仓库）。
+                    没用 Workers Static Assets：沙盒代理会替换静态文件上传的临时令牌（401）。在正常环境下可以换回 assets。
 test/               单元测试（字体覆盖、引用对应、无外部资源）+ e2e（Playwright 通关两种尺寸）
 ```
 将来移植成离线 H5：直接打包 `public/`（全部相对路径，无网络请求）。

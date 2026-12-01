@@ -1,12 +1,13 @@
 {
-  // 经期小百科：纯静态科普小游戏。Workers Static Assets + 一个只加响应头的小 Worker（无 D1、无 KV、无密钥）。
+  // 经期小百科：纯静态科普小游戏。public/ 在构建时打包进 Worker（scripts/bundle.mjs），Worker 只加响应头（无 D1、无 KV、无密钥）。
+  // 不用 Workers Static Assets：沙盒代理会替换静态文件上传接口的临时令牌，导致 401。
   // 顶层 = 正式站（上线由总控在用户同意后执行）；预览：npm run deploy:preview → https://preview-period.attention-alpha.com（noindex）
   "name": "period-guide",
   "main": "src/worker.js",
   "compatibility_date": "2025-09-01",
   "workers_dev": false,
   "preview_urls": false,
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": true, "not_found_handling": "404-page" },
+  "build": { "command": "node scripts/bundle.mjs" },
   "vars": { "ENVIRONMENT": "production" },
   "routes": [{ "pattern": "period.attention-alpha.com", "custom_domain": true }],
   "env": {
