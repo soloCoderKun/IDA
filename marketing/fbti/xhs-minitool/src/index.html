@@ -14,9 +14,11 @@
     <div class="brand"><i></i>FBTI <small>朋友调查局</small></div>
     <p class="kicker">FBTI 2026 年度调查报告</p>
     <h1>这次，<br>换朋友来查你。</h1>
-    <p class="sub">8 张生活场景卡，30 秒拿到你的年度称号。还能反过来，猜猜你的朋友是什么人设。</p>
+    <p class="sub">8 张生活场景卡，30 秒拿到你的年度称号和「档案暗号」。把暗号给朋友，让 TA 来猜你。</p>
     <button class="btn grad block" data-go="self">测我自己（8 题）</button>
-    <button class="btn ghost block" data-go="friend">猜猜我的朋友</button>
+    <button class="btn ghost block" data-go="code">我有暗号，来猜 TA</button>
+    <button class="btn ghost block" data-go="collect" id="go-collect" hidden>收证词（我发过暗号）</button>
+    <button class="linkbtn" data-go="friend">没有暗号？直接猜猜我的朋友</button>
     <div class="last" id="last" hidden></div>
     <p class="note">FBTI 是娱乐测试，不具有心理学诊断意义，仅供娱乐。<br>本工具不联网，结果只保存在你的手机上。</p>
   </section>
@@ -30,6 +32,18 @@
     <button class="btn grad block" id="name-go">开始</button>
   </section>
 
+  <!-- Enter a profile code -->
+  <section class="screen" id="s-code">
+    <button class="back" data-back>‹ 返回</button>
+    <h2>输入朋友的档案暗号</h2>
+    <p class="sub small">暗号长这样：FBTI-7K3QX2。朋友可能发在私信或评论区里。</p>
+    <input id="code-in" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="FBTI-XXXXXX">
+    <p class="err" id="code-err" hidden>暗号不对，检查一下有没有输错？</p>
+    <div class="masked" id="masked" hidden></div>
+    <input id="code-nick" type="text" maxlength="12" autocomplete="off" placeholder="TA 的昵称（可不填）" hidden>
+    <button class="btn grad block" id="code-go">验证暗号</button>
+  </section>
+
   <!-- Scene cards -->
   <section class="screen" id="s-quiz">
     <div class="qhead"><button class="back" data-prev>‹ 上一题</button><span id="qcount">1 / 8</span></div>
@@ -38,31 +52,77 @@
     <div class="opts" id="opts"></div>
   </section>
 
-  <!-- Result -->
+  <!-- Result (self / friend without code) -->
   <section class="screen" id="s-result">
-    <p class="kicker" id="r-kicker">FBTI 2026 年度调查报告</p>
+    <p class="kicker">FBTI 2026 年度调查报告</p>
     <p class="small muted" id="r-lead"></p>
     <h1 class="title" id="r-title"></h1>
     <div class="tiles" id="r-tiles"></div>
     <p class="roast" id="r-roast"></p>
+    <div class="codebox" id="r-codebox" hidden>
+      <p class="small"><b>你的档案暗号</b></p>
+      <p class="code" id="r-code"></p>
+      <button class="btn mini" data-copy="r-code">复制暗号</button>
+      <p class="small">把暗号发给朋友，或者贴在评论区，让 TA 来猜你。收到朋友回传的「证词码」后，回首页点「收证词」。</p>
+    </div>
     <div class="dims" id="r-dims"></div>
     <button class="btn grad block" id="make-card">生成称号卡</button>
     <div class="tip" id="r-tip"></div>
-    <button class="btn ghost block" data-home>再测一次</button>
-    <p class="note">想让朋友在线匿名来猜你、自动算默契度和「自我滤镜厚度」？<br><b>搜「FBTI」</b></p>
+    <button class="btn ghost block" data-home>回首页</button>
+    <p class="note">想自动收集证词、在线匿名互猜？<b>搜「FBTI」</b></p>
+  </section>
+
+  <!-- Friend guessed with a code -->
+  <section class="screen" id="s-guessed">
+    <p class="kicker">证词已生成 🕵️</p>
+    <div class="meter"><span class="mlabel" id="g-label">你和 TA 的默契度</span><span class="mnum" id="g-match"></span><span class="mtier" id="g-tier"></span><p class="small" id="g-tiertext"></p></div>
+    <p class="small muted" style="margin-top:14px">你的探员称号</p><p class="agent" id="g-agent"></p>
+    <div class="reveal"><div><small id="g-ownl">TA 自认是</small><b id="g-own"></b></div><div><small>你眼中的 TA</small><b id="g-mine"></b></div></div>
+    <div class="codebox">
+      <p class="small"><b>你的证词码</b></p>
+      <p class="code" id="g-code"></p>
+      <button class="btn mini" data-copy="g-code">复制证词码</button>
+      <p class="small">把证词码发回给 TA（私信或评论区），TA 在小工具里点「收证词」输入，凑够 2 份就能解锁「朋友认证称号」。</p>
+    </div>
+    <button class="btn grad block" id="make-agent">生成探员卡</button>
+    <button class="btn ghost block" data-go="self">轮到你了：测测我自己</button>
+    <button class="linkbtn" data-home>回首页</button>
+  </section>
+
+  <!-- Collect testimonies -->
+  <section class="screen" id="s-collect">
+    <button class="back" data-back>‹ 返回</button>
+    <h2>收证词</h2>
+    <p class="small muted">我的档案暗号：<b id="c-code"></b></p>
+    <input id="t-in" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" placeholder="朋友发来的证词码 ZC-XXXXXX">
+    <p class="err" id="t-err" hidden></p>
+    <button class="btn grad block" id="t-go">收下这份证词</button>
+    <p class="small" id="c-count"></p>
+    <div id="c-report" hidden>
+      <p class="kicker">调查报告</p>
+      <div class="types"><div class="type s"><small>我以为自己是</small><strong id="c-self"></strong><b id="c-selft"></b></div><div class="type f"><small>朋友认证</small><strong id="c-fr"></strong><b id="c-frt"></b></div></div>
+      <div class="meter"><span class="mlabel">自我滤镜厚度</span><span class="mnum" id="c-filter"></span><span class="mtier" id="c-ftier"></span><p class="small" id="c-ftext"></p></div>
+      <div class="meter alt"><span class="mlabel">朋友平均默契度</span><span class="mnum" id="c-match"></span><span class="mtier" id="c-mtier"></span></div>
+      <div class="hidden-badge" id="c-hidden" hidden><span>🏅 隐藏称号解锁</span><b id="c-hname"></b><p class="small" id="c-htext"></p></div>
+      <p class="small muted" id="c-hnext"></p>
+      <button class="btn grad block" id="make-report">生成调查报告卡</button>
+    </div>
+    <p class="note">想自动收集证词、不用复制粘贴？<b>搜「FBTI」</b></p>
   </section>
 </main>
 
 <div class="modal" id="modal" hidden>
   <div class="inner">
-    <img id="card-img" alt="FBTI 称号卡">
+    <img id="card-img" alt="FBTI 卡片">
     <p class="small"><b>长按图片保存</b>，发笔记记得带上 #FBTI</p>
     <button class="btn ghost block" id="close">关闭</button>
   </div>
 </div>
+<div class="toast" id="toast" hidden></div>
 
 <script src="data.js"></script>
 <script src="score.js"></script>
+<script src="codes.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

@@ -1,5 +1,7 @@
-// Play the built mini tool offline in a phone-sized browser: self mode, share card, friend mode, saved results.
-// Any network request (anything not file://) fails the test. Usage: node marketing/fbti/xhs-minitool/test.mjs [shotsDir]
+// Play the built mini tool offline in phone-sized browsers (separate "phones" = separate contexts):
+// owner rates themself → profile code; two friends enter the code, guess → testimony codes;
+// owner collects them → report; plus share cards and the no-code "guess a friend" mode.
+// Any network request (anything not file:// or data:) fails the test. Usage: node test.mjs [shotsDir]
 import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -9,34 +11,73 @@ let chromium;
 try { ({ chromium } = require("playwright")); } catch { ({ chromium } = require("/opt/node22/lib/node_modules/playwright")); }
 const here = dirname(fileURLToPath(import.meta.url));
 const SHOTS = process.argv[2] || "";
+const URL = pathToFileURL(join(here, "dist/index.html")).href;
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, offline: true });
-const p = await ctx.newPage();
 const net = [], errors = [];
-p.on("request", (r) => { if (!r.url().startsWith("file:") && !r.url().startsWith("data:")) net.push(r.url()); });
-p.on("pageerror", (e) => errors.push(e.message));
-p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-const shot = async (n) => SHOTS && (await p.waitForTimeout(350), await p.screenshot({ path: join(SHOTS, `mt-${n}.png`), fullPage: true }));
-await p.goto(pathToFileURL(join(here, "dist/index.html")).href);
-await p.evaluate(() => document.fonts.ready);
-await shot("1-home");
-// self
-await p.click('[data-go="self"]'); await p.fill("#nick", "小林"); await p.click("#name-go");
-for (let i = 0; i < 8; i++) { if (i === 1) await shot("2-card"); await p.locator(".opt").nth([1, 0, 2, 0, 3, 1, 0, 2][i]).click(); await p.waitForTimeout(330); }
-await p.waitForSelector("#s-result.on"); await shot("3-result");
-const title = await p.locator("#r-title").innerText();
-await p.click("#make-card"); await p.waitForSelector("#modal:not([hidden])"); await p.waitForTimeout(300);
-const src = await p.locator("#card-img").getAttribute("src");
-if (SHOTS) writeFileSync(join(SHOTS, "mt-4-card.png"), Buffer.from(src.split(",")[1], "base64"));
-await p.click("#close"); await p.click("[data-home]");
-// friend
-await p.click('[data-go="friend"]'); await p.fill("#nick", "阿杰"); await p.click("#name-go");
-const prompt = await p.locator("#prompt").innerText();
-for (let i = 0; i < 8; i++) { await p.locator(".opt").nth(i % 4).click(); await p.waitForTimeout(330); }
-await p.waitForSelector("#s-result.on"); await shot("5-friend-result");
-await p.click("[data-home]"); await shot("6-home-saved");
-const last = await p.locator("#last").innerText();
-console.log("self title:", title, "| friend prompt:", prompt, "| saved:", last.replace(/\n/g, " / "));
+async function phone() {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, offline: true });
+  const p = await ctx.newPage();
+  p.on("request", (r) => { if (!/^(file|data):/.test(r.url())) net.push(r.url()); });
+  p.on("pageerror", (e) => errors.push(e.message));
+  p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await p.goto(URL); await p.evaluate(() => document.fonts.ready);
+  return p;
+}
+const shot = async (p, n) => { if (!SHOTS) return; await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, `mt-${n}.png`), fullPage: true }); };
+const saveCard = async (p, n) => {
+  await p.waitForSelector("#modal:not([hidden])"); await p.waitForTimeout(300);
+  if (SHOTS) writeFileSync(join(SHOTS, `mt-${n}.png`), Buffer.from((await p.locator("#card-img").getAttribute("src")).split(",")[1], "base64"));
+  await p.click("#close");
+};
+async function play(p, picks, shotName) {
+  for (let i = 0; i < 8; i++) { if (shotName && i === 1) await shot(p, shotName); await p.locator(".opt").nth(picks[i]).click(); await p.waitForTimeout(330); }
+}
+
+// Owner
+const owner = await phone();
+await shot(owner, "1-home");
+await owner.click('[data-go="self"]'); await owner.fill("#nick", "小林"); await owner.click("#name-go");
+const own = [1, 0, 2, 0, 3, 1, 0, 2];
+await play(owner, own, "2-card");
+await owner.waitForSelector("#s-result.on"); await shot(owner, "3-result");
+const code = (await owner.locator("#r-code").innerText()).trim();
+await owner.click("#make-card"); await saveCard(owner, "4-card");
+
+// Two friends on their own phones
+const tcodes = [], matches = [];
+for (const [k, picks] of [[0, [1, 0, 2, 1, 3, 1, 0, 2]], [1, [0, 2, 1, 0, 3, 3, 0, 1]]]) {
+  const f = await phone();
+  await f.click('[data-go="code"]'); await f.fill("#code-in", code.toLowerCase()); await f.click("#code-go");
+  const masked = await f.locator("#masked").innerText();
+  if (k === 0) await shot(f, "5-code");
+  await f.fill("#code-nick", "小林"); await f.click("#code-go");
+  await play(f, picks);
+  await f.waitForSelector("#s-guessed.on");
+  if (k === 0) { await shot(f, "6-guessed"); await f.click("#make-agent"); await saveCard(f, "7-agent"); }
+  matches.push((await f.locator("#g-match").innerText()).replace(/\s/g, ""));
+  tcodes.push((await f.locator("#g-code").innerText()).trim());
+  if (k === 0) console.log("friend sees:", masked);
+  await f.context().close();
+}
+
+// Owner collects
+await owner.click("[data-home]"); await owner.click("#go-collect");
+await owner.fill("#t-in", "ZC-AAAAAA"); await owner.click("#t-go");
+const bad = await owner.locator("#t-err").innerText();
+for (const t of tcodes) { await owner.fill("#t-in", t); await owner.click("#t-go"); }
+await owner.fill("#t-in", tcodes[0]); await owner.click("#t-go");
+const dup = await owner.locator("#t-err").innerText();
+await shot(owner, "8-report");
+await owner.click("#make-report"); await saveCard(owner, "9-report-card");
+const report = (await owner.locator("#c-report").innerText()).replace(/\s+/g, " ").slice(0, 120);
+
+// No-code friend mode
+await owner.click("#s-collect [data-back]"); await owner.click('[data-go="friend"]'); await owner.fill("#nick", "阿杰"); await owner.click("#name-go");
+await play(owner, [0, 1, 2, 3, 0, 1, 2, 3]); await owner.waitForSelector("#s-result.on");
+
+console.log("profile code:", code, "| testimonies:", tcodes.join(", "), "| matches:", matches.join(", "));
+console.log("bad code →", bad, "| duplicate →", dup);
+console.log("report:", report);
 console.log("network requests:", net.length ? net : "none", "| errors:", errors.length ? errors : "none");
 await browser.close();
 process.exitCode = net.length || errors.length ? 1 : 0;

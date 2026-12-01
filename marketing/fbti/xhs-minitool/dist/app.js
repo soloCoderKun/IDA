@@ -1,10 +1,12 @@
 // FBTI offline mini tool (Xiaohongshu 小工具). No network: no fetch / XHR, everything is in the package.
-// Modes: "self" (rate yourself) and "friend" (guess what a friend would pick → the title you'd give them).
+// Modes: "self" (rate yourself → profile code), "guess" (a friend enters your code and guesses → testimony code),
+// "friend" (guess a friend without a code), and "collect" (you enter testimony codes → report, all local).
 (function () {
   "use strict";
-  var D = window.FBTI_DATA, S = window.FBTI_SCORE;
+  var D = window.FBTI_DATA, S = window.FBTI_SCORE, K = window.FBTI_CODES;
   var $ = function (id) { return document.getElementById(id); };
-  var state = { mode: "self", nick: "", i: 0, choices: [] };
+  var UNLOCK = 2, HIDDEN_MIN = 3;
+  var state = { mode: "self", nick: "", i: 0, choices: [], target: null };
   var store = { get: function () { try { return JSON.parse(localStorage.getItem("fbti_mt") || "{}"); } catch (e) { return {}; } },
     set: function (v) { try { localStorage.setItem("fbti_mt", JSON.stringify(v)); } catch (e) {} } };
 
@@ -12,29 +14,50 @@
     Array.prototype.forEach.call(document.querySelectorAll(".screen"), function (s) { s.classList.toggle("on", s.id === id); });
     window.scrollTo(0, 0);
   }
-  function fill(s, v) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return k in v ? v[k] : m; }); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function tier(list, n) { for (var i = 0; i < list.length; i++) if (n <= list[i].max) return list[i]; return list[list.length - 1]; }
+  function agent(n) { for (var i = 0; i < D.agentTitles.length; i++) if (n >= D.agentTitles[i].min) return D.agentTitles[i].t; return ""; }
+  function mask(s) { return Array.from(s).map(function (ch, i, a) { return i === 0 || i === a.length - 1 ? ch : "▢"; }).join(""); }
+  function toast(msg) { var t = $("toast"); t.textContent = msg; t.hidden = false; clearTimeout(t._h); t._h = setTimeout(function () { t.hidden = true; }, 1800); }
+  function copyText(text) {
+    var ok = false;
+    try {
+      var ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); document.body.removeChild(ta);
+    } catch (e) {}
+    if (!ok && navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast("已复制 " + text); }, function () { toast("长按暗号即可复制"); });
+    else toast(ok ? "已复制 " + text : "长按暗号即可复制");
+  }
 
   // ---------- Home ----------
-  function renderLast() {
-    var st = store.get(), box = $("last"), html = "";
-    if (st.self) html += "<b>上次的自述</b>" + esc(st.self.nick) + " 自认是「" + esc(D.titles[st.self.type][0]) + "」<br>";
-    if (st.friends && st.friends.length) html += "<b>你猜过的朋友</b>" + st.friends.map(function (f) { return esc(f.nick) + "：「" + esc(D.titles[f.type][0]) + "」"; }).join("<br>");
-    box.innerHTML = html; box.hidden = !html;
+  function renderHome() {
+    var st = store.get(), html = "";
+    if (st.self) html += "<b>我的档案</b>" + esc(st.self.nick) + " 自认是「" + esc(D.titles[st.self.type][0]) + "」" + (st.self.code ? "<br>暗号 " + esc(st.self.code) + " · 已收证词 " + (st.self.testimonies || []).length + " 份" : "") + "<br>";
+    if (st.friends && st.friends.length) html += "<b>我猜过的朋友</b>" + st.friends.map(function (f) { return esc(f.nick) + "：「" + esc(D.titles[f.type][0]) + "」"; }).join("<br>");
+    $("last").innerHTML = html; $("last").hidden = !html;
+    $("go-collect").hidden = !(st.self && st.self.code);
+    show("s-home");
   }
-  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   document.addEventListener("click", function (e) {
+    var cp = e.target.closest("[data-copy]");
+    if (cp) { copyText($(cp.getAttribute("data-copy")).textContent); return; }
     var t = e.target.closest("[data-go],[data-back],[data-home],[data-prev]");
     if (!t) return;
-    if (t.hasAttribute("data-go")) {
-      state.mode = t.getAttribute("data-go");
-      $("name-title").textContent = state.mode === "self" ? "先报上你的代号" : "你要猜谁？";
-      $("name-hint").textContent = state.mode === "self" ? "会写在你的称号卡上。" : "输入朋友的昵称，接下来猜猜 TA 会怎么选。";
-      $("nick").value = state.mode === "self" ? ((store.get().self || {}).nick || "") : "";
-      show("s-name"); setTimeout(function () { $("nick").focus(); }, 50);
-    } else if (t.hasAttribute("data-back") || t.hasAttribute("data-home")) { renderLast(); show("s-home"); }
-    else if (t.hasAttribute("data-prev")) { if (state.i > 0) { state.i--; renderCard(); } else show("s-name"); }
+    if (t.hasAttribute("data-go")) go(t.getAttribute("data-go"));
+    else if (t.hasAttribute("data-back") || t.hasAttribute("data-home")) renderHome();
+    else if (t.hasAttribute("data-prev")) { if (state.i > 0) { state.i--; renderCard(); } else if (state.mode === "guess") show("s-code"); else show("s-name"); }
   });
+
+  function go(where) {
+    if (where === "code") { $("code-in").value = ""; $("code-err").hidden = true; $("masked").hidden = true; $("code-nick").hidden = true; $("code-go").textContent = "验证暗号"; state.target = null; show("s-code"); return; }
+    if (where === "collect") { renderCollect(); show("s-collect"); return; }
+    state.mode = where;
+    $("name-title").textContent = where === "self" ? "先报上你的代号" : "你要猜谁？";
+    $("name-hint").textContent = where === "self" ? "会写在你的称号卡上。" : "输入朋友的昵称，接下来猜猜 TA 会怎么选。";
+    $("nick").value = where === "self" ? ((store.get().self || {}).nick || "") : "";
+    show("s-name"); setTimeout(function () { $("nick").focus(); }, 50);
+  }
 
   // ---------- Nickname ----------
   function begin() {
@@ -46,13 +69,30 @@
   $("name-go").addEventListener("click", begin);
   $("nick").addEventListener("keydown", function (e) { if (e.key === "Enter") begin(); });
 
+  // ---------- Profile code → guess ----------
+  $("code-go").addEventListener("click", function () {
+    if (state.target) {
+      state.mode = "guess"; state.nick = $("code-nick").value.replace(/\s+/g, " ").trim().slice(0, 12) || "TA";
+      state.i = 0; state.choices = []; renderCard(); show("s-quiz"); return;
+    }
+    var p = K.readProfile($("code-in").value);
+    if (!p) { $("code-err").hidden = false; return; }
+    var own = (store.get().self || {}).code;
+    if (own && own === p.code) { $("code-err").textContent = "这是你自己的暗号，发给朋友吧～"; $("code-err").hidden = false; return; }
+    $("code-err").hidden = true;
+    state.target = p;
+    var type = S.typeOf(S.gameScore(D.scenes, p.choices));
+    $("masked").textContent = "暗号主人自认是「" + mask(D.titles[type][0]) + "」——猜完揭晓";
+    $("masked").hidden = false; $("code-nick").hidden = false; $("code-go").textContent = "开始猜（8 题）";
+  });
+
   // ---------- Scene cards ----------
   function renderCard() {
-    var s = D.scenes[state.i], total = D.scenes.length;
+    var s = D.scenes[state.i], total = D.scenes.length, other = state.mode === "friend" || state.mode === "guess";
     $("qcount").textContent = (state.i + 1) + " / " + total;
     $("qbar").style.width = Math.round((state.i / total) * 100) + "%";
-    $("prompt").textContent = state.mode === "friend" ? fill("你觉得 {n} 会怎么选？", { n: state.nick }) : "";
-    $("prompt").hidden = state.mode !== "friend";
+    $("prompt").textContent = other ? "你觉得 " + state.nick + " 会怎么选？" : "";
+    $("prompt").hidden = !other;
     $("stext").textContent = s.text;
     var sc = $("scene"); sc.classList.remove("out", "in"); void sc.offsetWidth; sc.classList.add("in");
     $("opts").innerHTML = s.options.map(function (o, k) {
@@ -62,40 +102,92 @@
   $("opts").addEventListener("click", function (e) {
     var b = e.target.closest(".opt");
     if (!b) return;
-    var k = Number(b.getAttribute("data-k"));
-    state.choices[state.i] = k;
+    state.choices[state.i] = Number(b.getAttribute("data-k"));
     Array.prototype.forEach.call($("opts").children, function (x) { x.classList.toggle("sel", x === b); });
     $("scene").classList.add("out");
-    setTimeout(function () {
-      if (state.i < D.scenes.length - 1) { state.i++; renderCard(); } else finish();
-    }, 260);
+    setTimeout(function () { if (state.i < D.scenes.length - 1) { state.i++; renderCard(); } else finish(); }, 260);
   });
 
-  // ---------- Result ----------
+  // ---------- Results ----------
   var COLORS = ["#F2603E", "#E0548A", "#9A4FD0", "#5B4BDB"];
-  var result = null;
+  var card = null; // what the "make card" buttons draw
   function finish() {
-    var pct = S.gameScore(D.scenes, state.choices), type = S.typeOf(pct), t = D.titles[type];
-    result = { mode: state.mode, nick: state.nick, type: type, pct: pct };
-    var st = store.get();
-    if (state.mode === "self") st.self = { nick: state.nick, type: type };
-    else st.friends = [{ nick: state.nick, type: type }].concat((st.friends || []).filter(function (f) { return f.nick !== state.nick; })).slice(0, 5);
+    var pct = S.gameScore(D.scenes, state.choices), type = S.typeOf(pct), t = D.titles[type], st = store.get();
+    if (state.mode === "guess") return finishGuess(pct, type);
+    var code = null;
+    if (state.mode === "self") {
+      var prev = st.self || {};
+      var same = prev.choices && prev.choices.join("") === state.choices.join("");
+      code = same && prev.code ? prev.code : K.makeProfile(state.choices);
+      st.self = { nick: state.nick, type: type, pct: pct, choices: state.choices.slice(), code: code, testimonies: same ? (prev.testimonies || []) : [] };
+    } else st.friends = [{ nick: state.nick, type: type }].concat((st.friends || []).filter(function (f) { return f.nick !== state.nick; })).slice(0, 5);
     store.set(st);
     $("r-lead").textContent = state.mode === "self" ? state.nick + " · 调查局初步认定，你是" : "在你眼里，" + state.nick + " 是";
     $("r-title").textContent = "「" + t[0] + "」";
     $("r-tiles").innerHTML = type.split("").map(function (c, i) { return '<span style="background:' + COLORS[i] + '">' + c + "</span>"; }).join("");
     $("r-roast").textContent = t[1];
+    $("r-codebox").hidden = !code; $("r-code").textContent = code || "";
     $("r-dims").innerHTML = S.DIMS.map(function (d) {
       return '<div class="dim"><div class="ends"><span>' + d.a + " " + D.dimEnds[d.a] + "</span><span>" + D.dimEnds[d.b] + " " + d.b +
         '</span></div><div class="track"><span class="mark" style="left:' + (100 - pct[d.id]) + '%"></span></div></div>';
     }).join("");
     $("r-tip").textContent = state.mode === "self"
-      ? "想知道朋友眼中的你？让朋友也打开这个小工具，点「猜猜我的朋友」并输入「" + state.nick + "」，再对比你们俩的截图。"
+      ? "评论区玩法：把暗号贴在笔记评论区，互相猜对方，看谁最懂谁。"
       : "把截图发给 " + state.nick + "，让 TA 也测一下自己，看看「你眼中的 TA」和「TA 自认的」一不一样。";
+    card = { lead: state.mode === "self" ? state.nick + " 自认是" : "在我眼里，" + state.nick + " 是", title: t[0], type: type, roast: t[1],
+      hook: state.mode === "self" ? "你同意吗？用暗号来猜猜我" : state.nick + "，你同意吗？", code: code };
     show("s-result");
   }
 
-  // ---------- Share card (canvas, 1080×1440, no QR / no link) ----------
+  function finishGuess(pct, type) {
+    var tg = state.target, ownType = S.typeOf(S.gameScore(D.scenes, tg.choices));
+    var m = S.matchRate(tg.choices, state.choices), mt = tier(D.matchTiers, m), ag = agent(m);
+    var tcode = K.makeTestimony(tg.code, state.choices);
+    $("g-label").textContent = "你和 " + state.nick + " 的默契度";
+    $("g-match").innerHTML = m + "<small>%</small>"; $("g-tier").textContent = mt.t[0]; $("g-tiertext").textContent = mt.t[1];
+    $("g-agent").textContent = ag;
+    $("g-ownl").textContent = state.nick + " 自认是";
+    $("g-own").textContent = "「" + D.titles[ownType][0] + "」"; $("g-mine").textContent = "「" + D.titles[type][0] + "」";
+    $("g-code").textContent = tcode;
+    card = { lead: "我是 " + (state.nick === "TA" ? tg.code + " 主人" : state.nick) + " 的", title: ag, type: null,
+      roast: "默契度 " + m + "% · " + mt.t[0] + "\n我给 TA 贴的称号：「" + D.titles[type][0] + "」", hook: "你们谁比我更懂 TA？", code: null };
+    show("s-guessed");
+  }
+
+  // ---------- Collect testimonies ----------
+  function renderCollect() {
+    var st = store.get(), me = st.self;
+    if (!me || !me.code) { renderHome(); return; }
+    $("c-code").textContent = me.code; $("t-in").value = ""; $("t-err").hidden = true;
+    var list = me.testimonies || [], n = list.length;
+    $("c-count").textContent = "已收到 " + n + " 份证词" + (n < UNLOCK ? "，再收 " + (UNLOCK - n) + " 份就能揭晓「朋友认证称号」和滤镜指数。" : "。");
+    $("c-report").hidden = n < UNLOCK;
+    if (n < UNLOCK) return;
+    var pcts = list.map(function (t) { return S.gameScore(D.scenes, t.guesses); });
+    var avg = S.average(pcts), frType = S.typeOf(avg);
+    var filter = S.round5(S.filterIndex(me.pct, avg)), ft = tier(D.filterTiers, filter);
+    var matches = list.map(function (t) { return S.matchRate(me.choices, t.guesses); });
+    var am = Math.round(matches.reduce(function (a, b) { return a + b; }, 0) / matches.length), mt = tier(D.matchTiers, am);
+    $("c-self").textContent = D.titles[me.type][0]; $("c-selft").textContent = me.type;
+    $("c-fr").textContent = D.titles[frType][0]; $("c-frt").textContent = frType;
+    $("c-filter").innerHTML = filter + "<small>%</small>"; $("c-ftier").textContent = ft.t[0]; $("c-ftext").textContent = ft.t[1];
+    $("c-match").innerHTML = am + "<small>%</small>"; $("c-mtier").textContent = mt.t[0];
+    var hid = S.hiddenId(n, HIDDEN_MIN, filter, pcts.map(S.typeOf)), h = hid && D.hidden[hid];
+    $("c-hidden").hidden = !h; if (h) { $("c-hname").textContent = "「" + h[0] + "」"; $("c-htext").textContent = h[1]; }
+    $("c-hnext").textContent = n < HIDDEN_MIN ? "再收 " + (HIDDEN_MIN - n) + " 份证词，有机会解锁隐藏称号。" : "";
+    card = { lead: "朋友认证 " + me.nick + " 是", title: D.titles[frType][0], type: frType,
+      roast: "我以为自己是「" + D.titles[me.type][0] + "」\n自我滤镜厚度 " + filter + "% · " + ft.t[0], hook: h ? "🏅 隐藏称号「" + h[0] + "」" : "基于 " + n + " 份朋友证词", code: me.code };
+  }
+  $("t-go").addEventListener("click", function () {
+    var st = store.get(), me = st.self, r = K.readTestimony(me.code, $("t-in").value), err = $("t-err");
+    if (!r) { err.textContent = "证词码不对，检查一下有没有输错？"; err.hidden = false; return; }
+    if (r.error === "other") { err.textContent = "这份证词不是给你这个暗号的（可能是别人的，或者你重新测过）。"; err.hidden = false; return; }
+    me.testimonies = me.testimonies || [];
+    if (me.testimonies.some(function (t) { return t.code === r.code; })) { err.textContent = "这份证词已经收过了。"; err.hidden = false; return; }
+    me.testimonies.push(r); store.set(st); renderCollect(); toast("收到第 " + me.testimonies.length + " 份证词");
+  });
+
+  // ---------- Share cards (canvas, 1080×1440, no QR / no link) ----------
   var W = 1080, H = 1440;
   function font(w, s) { return w + " " + s + 'px "Inter", "Noto Sans SC", "PingFang SC", sans-serif'; }
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
@@ -120,47 +212,48 @@
   }
   function lines(c, text, x, y, maxW, lh) { c.textAlign = "center"; var ls = balanced(c, text, maxW); ls.forEach(function (l, i) { c.fillText(l, x, y + i * lh); }); return ls.length * lh; }
   function fit(c, text, w, max, min, maxW, maxLines) { for (var s = max; s > min; s -= 4) { c.font = font(w, s); if (wrap(c, text, maxW).length <= maxLines) return s; } c.font = font(w, min); return min; }
-  function draw(c) {
-    var t = D.titles[result.type];
+  function draw(c, k) {
     c.fillStyle = "#FBF7F2"; c.fillRect(0, 0, W, H);
     var g1 = c.createRadialGradient(140, 160, 10, 140, 160, 620); g1.addColorStop(0, "rgba(242,96,62,.30)"); g1.addColorStop(1, "rgba(242,96,62,0)"); c.fillStyle = g1; c.fillRect(0, 0, W, H);
     var g2 = c.createRadialGradient(980, 1240, 10, 980, 1240, 700); g2.addColorStop(0, "rgba(91,75,219,.28)"); g2.addColorStop(1, "rgba(91,75,219,0)"); c.fillStyle = g2; c.fillRect(0, 0, W, H);
-    // header
     c.fillStyle = "#F2603E"; c.beginPath(); c.arc(88, 98, 18, 0, 7); c.fill();
     c.globalAlpha = .85; c.fillStyle = "#5B4BDB"; c.beginPath(); c.arc(106, 98, 18, 0, 7); c.fill(); c.globalAlpha = 1;
     c.fillStyle = "#1E1B2E"; c.font = font(800, 34); c.textAlign = "left"; c.textBaseline = "middle"; c.fillText("FBTI 2026 年度调查报告", 140, 98); c.textBaseline = "alphabetic";
     c.save(); c.translate(930, 100); c.rotate(.12); c.strokeStyle = "#F2603E"; c.lineWidth = 4; rr(c, -82, -28, 164, 56, 10); c.stroke();
     c.fillStyle = "#F2603E"; c.font = font(800, 24); c.textAlign = "center"; c.textBaseline = "middle"; c.fillText("仅供娱乐", 0, 2); c.restore(); c.textBaseline = "alphabetic";
-    // lead + title
-    c.fillStyle = "#6B6578"; c.font = font(700, 42); c.textAlign = "center";
-    c.fillText(result.mode === "self" ? result.nick + " 自认是" : "在我眼里，" + result.nick + " 是", W / 2, 320);
+    c.fillStyle = "#6B6578"; c.font = font(700, 42); c.textAlign = "center"; c.fillText(k.lead, W / 2, 320);
     c.fillStyle = "#1E1B2E";
-    var tt = "「" + t[0] + "」", s = fit(c, tt, 900, 120, 64, 940, 2);
+    var tt = "「" + k.title + "」", s = fit(c, tt, 900, 120, 60, 940, 2);
     var used = lines(c, tt, W / 2, 320 + s * 1.25, 940, Math.round(s * 1.2)), y = 320 + s * 1.25 + used - s * .2;
-    var tw = 110, gap = 16, x0 = (W - (tw * 4 + gap * 3)) / 2;
-    for (var i = 0; i < 4; i++) {
-      c.fillStyle = COLORS[i]; rr(c, x0 + i * (tw + gap), y + 10, tw, tw, 24); c.fill();
-      c.fillStyle = "#fff"; c.font = font(800, 66); c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(result.type[i], x0 + i * (tw + gap) + tw / 2, y + 14 + tw / 2);
-    }
-    c.textBaseline = "alphabetic"; y += tw + 60;
-    c.font = font(400, 40); var ls = balanced(c, t[1], 820), bh = ls.length * 58 + 70;
+    if (k.type) {
+      var tw = 110, gap = 16, x0 = (W - (tw * 4 + gap * 3)) / 2;
+      for (var i = 0; i < 4; i++) {
+        c.fillStyle = COLORS[i]; rr(c, x0 + i * (tw + gap), y + 10, tw, tw, 24); c.fill();
+        c.fillStyle = "#fff"; c.font = font(800, 66); c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(k.type[i], x0 + i * (tw + gap) + tw / 2, y + 14 + tw / 2);
+      }
+      c.textBaseline = "alphabetic"; y += tw + 60;
+    } else y += 40;
+    c.font = font(400, 40);
+    var ls = []; k.roast.split("\n").forEach(function (p) { ls = ls.concat(balanced(c, p, 820)); });
+    var bh = ls.length * 58 + 70;
     c.fillStyle = "rgba(255,255,255,.85)"; rr(c, 100, y - 20, W - 200, bh, 32); c.fill();
     c.fillStyle = "#1E1B2E"; c.textAlign = "center"; ls.forEach(function (l, i) { c.fillText(l, W / 2, y + 42 + i * 58); });
-    c.fillStyle = "#5B4BDB"; c.font = font(800, 50);
-    lines(c, result.mode === "self" ? "你同意吗？来猜猜我是哪种人" : result.nick + "，你同意吗？", W / 2, Math.max(y + bh + 100, 980), 900, 66);
-    // footer (no QR, no link)
+    c.fillStyle = "#5B4BDB"; c.font = font(800, 50); lines(c, k.hook, W / 2, Math.max(y + bh + 100, 980), 900, 66);
     var fy = 1170; c.fillStyle = "#fff"; rr(c, 60, fy, W - 120, 200, 36); c.fill();
-    c.fillStyle = "#1E1B2E"; c.font = font(800, 46); c.textAlign = "center"; c.fillText("搜一搜「FBTI」", W / 2, fy + 92);
-    c.fillStyle = "#6B6578"; c.font = font(400, 30); c.fillText("FBTI 朋友调查局 · 娱乐测试，不具有心理学诊断意义", W / 2, fy + 146);
+    c.fillStyle = "#1E1B2E"; c.textAlign = "center";
+    if (k.code) { c.font = font(700, 32); c.fillText("我的档案暗号", W / 2, fy + 62); c.font = font(800, 64); c.fillText(k.code, W / 2, fy + 132); c.fillStyle = "#6B6578"; c.font = font(400, 26); c.fillText("在小红书搜「FBTI」，用暗号来猜我", W / 2, fy + 178); }
+    else { c.font = font(800, 46); c.fillText("搜一搜「FBTI」", W / 2, fy + 92); c.fillStyle = "#6B6578"; c.font = font(400, 30); c.fillText("FBTI 朋友调查局 · 娱乐测试，不具有心理学诊断意义", W / 2, fy + 146); }
   }
-  $("make-card").addEventListener("click", function () {
+  function makeCard() {
+    if (!card) return;
     var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-    var ctx = cv.getContext("2d");
-    var p = document.fonts && document.fonts.load ? Promise.all([document.fonts.load(font(800, 60), "FBTI「」" + D.titles[result.type][0]), document.fonts.load(font(400, 40), D.titles[result.type][1])]).catch(function () {}) : Promise.resolve();
-    p.then(function () { draw(ctx); $("card-img").src = cv.toDataURL("image/png"); $("modal").hidden = false; });
-  });
+    var ctx = cv.getContext("2d"), txt = [card.lead, card.title, card.roast, card.hook, card.code || ""].join("");
+    var p = document.fonts && document.fonts.load ? Promise.all([document.fonts.load(font(800, 60), txt), document.fonts.load(font(400, 40), txt), document.fonts.load(font(700, 40), txt)]).catch(function () {}) : Promise.resolve();
+    p.then(function () { draw(ctx, card); $("card-img").src = cv.toDataURL("image/png"); $("modal").hidden = false; });
+  }
+  ["make-card", "make-agent", "make-report"].forEach(function (id) { $(id).addEventListener("click", makeCard); });
   $("close").addEventListener("click", function () { $("modal").hidden = true; });
   $("modal").addEventListener("click", function (e) { if (e.target.id === "modal") $("modal").hidden = true; });
 
-  renderLast();
+  renderHome();
 })();

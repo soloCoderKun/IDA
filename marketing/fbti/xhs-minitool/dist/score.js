@@ -24,3 +24,24 @@
   function typeOf(pct) { return DIMS.map(function (d) { return pct[d.id] >= 50 ? d.a : d.b; }).join(""); }
   root.FBTI_SCORE = { DIMS: DIMS, gameScore: gameScore, typeOf: typeOf };
 })(typeof window !== "undefined" ? window : globalThis);
+// Extras (same as services/friends/src/quiz.js): match rate, self-filter index, hidden titles.
+(function (root) {
+  "use strict";
+  var S = root.FBTI_SCORE;
+  S.matchRate = function (own, guess) { var n = 0; for (var i = 0; i < own.length; i++) if (own[i] === guess[i]) n++; return Math.round((n / own.length) * 100); };
+  S.average = function (list) { var out = {}; S.DIMS.forEach(function (d) { out[d.id] = list.reduce(function (s, p) { return s + p[d.id]; }, 0) / list.length; }); return out; };
+  S.round5 = function (x) { return Math.round(x / 5) * 5; };
+  S.filterIndex = function (selfPct, friendsPct) {
+    var sq = S.DIMS.reduce(function (s, d) { return s + Math.pow(selfPct[d.id] - friendsPct[d.id], 2); }, 0) / S.DIMS.length;
+    return Math.min(100, Math.round(Math.sqrt(sq) * 1.3));
+  };
+  S.hiddenId = function (n, min, filter, raterTypes, now) {
+    if (n < min) return null;
+    if (raterTypes.length >= min && raterTypes.every(function (t) { return t === raterTypes[0]; })) return "unanimous";
+    if (filter <= 5) return "transparent";
+    if (filter >= 85) return "maxfilter";
+    var md = (now || new Date()).toISOString().slice(5, 10);
+    if (md >= "12-24" && md <= "12-31") return "yearend";
+    return null;
+  };
+})(typeof window !== "undefined" ? window : globalThis);
