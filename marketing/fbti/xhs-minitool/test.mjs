@@ -26,7 +26,7 @@ async function checkQuestion(p, where) {
   check(q.stem.length > 0, `${where} ${q.count}: empty question text`);
   if (!q.slider) check(q.opts.length === 4 && q.opts.every(Boolean), `${where} ${q.count}: options missing`);
 }
-async function phone(init) {
+async function phone(init, keepIntro) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, offline: true });
   if (init) await ctx.addInitScript(init);
   const p = await ctx.newPage();
@@ -34,8 +34,14 @@ async function phone(init) {
   p.on("pageerror", (e) => errors.push(e.message));
   p.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   p.on("dialog", (d) => d.accept());
-  await p.goto(URL); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(100);
+  await p.goto(URL); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(150);
+  if (!keepIntro) await skipIntro(p);
   return p;
+}
+async function skipIntro(p) {
+  const shown = await p.locator("#intro").isVisible();
+  if (shown) { await p.click("#intro-skip"); await p.waitForSelector("#intro", { state: "hidden" }); }
+  return shown;
 }
 const shot = async (p, n) => { if (!SHOTS) return; await p.waitForTimeout(350); await p.screenshot({ path: join(SHOTS, `mt-${n}.png`), fullPage: true }); };
 const saveCard = async (p, n) => {
@@ -81,6 +87,23 @@ async function collect(p, code, tcodes, shotName) {
   const combo = p.locator("#c-combine [data-combo]");
   if (await combo.isVisible()) await combo.click();
   if (shotName) await shot(p, shotName);
+}
+
+// ===== Opening animation: plays on first open, every step has its text, skip / start close it, replay from home =====
+{
+  const p = await phone(null, true);
+  check(await p.locator("#intro").isVisible(), "intro plays on first open");
+  const seen = [];
+  for (const [ms, sel, name] of [[700, ".l1", "0a-intro-1"], [2100, ".l2", "0b-intro-2"], [3900, ".l3", "0c-intro-3"], [5600, ".l4", "0d-intro-4"], [7500, ".finale", "0e-intro-5"]]) {
+    await p.waitForTimeout(ms - (seen.length ? seen[seen.length - 1] : 0)); seen.push(ms);
+    const op = await p.locator(`#intro ${sel}`).evaluate((e) => Number(getComputedStyle(e).opacity));
+    check(op > 0.9, `intro step ${sel} visible`);
+    if (SHOTS) await p.screenshot({ path: join(SHOTS, `mt-${name}.png`) });
+  }
+  await p.click("#intro-go"); await p.waitForSelector("#intro", { state: "hidden" });
+  await p.click("#why"); check(await p.locator("#intro").isVisible(), "intro replays from home");
+  await p.click("#intro-skip"); await p.waitForSelector("#intro", { state: "hidden" });
+  await p.context().close();
 }
 
 // ===== 互动版 =====
@@ -182,6 +205,7 @@ await xp.click("#make-card"); await xp.waitForSelector("#modal:not([hidden])"); 
 const saveHint = await xp.locator("#modal-hint").innerText();
 await xp.click("#post-note"); await xp.waitForTimeout(300); await xp.click("#close");
 await xp.reload(); await xp.waitForTimeout(400);
+check(await xp.locator("#intro").isHidden(), "intro not replayed after it was seen (container Storage)");
 const persisted = (await xp.locator("#last").innerText()).includes("小林");
 const calls = await xp.evaluate(() => window.__calls);
 const names = calls.map((c) => c[0]);

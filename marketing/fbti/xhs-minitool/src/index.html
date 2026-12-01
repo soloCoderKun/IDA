@@ -23,6 +23,7 @@
     <button class="btn ghost block" data-go="code">我有暗号，来猜 TA</button>
     <button class="btn ghost block" data-go="collect">收证词 · 看报告</button>
     <button class="linkbtn" data-go="friend" id="go-friend">没有暗号？直接猜猜我的朋友</button>
+    <button class="linkbtn" id="why">▶ 为什么要让朋友来查你？</button>
     <div class="last" id="last" hidden></div>
     <p class="note">FBTI 是娱乐测试，不具有心理学诊断意义，仅供娱乐。<br>本工具不联网，结果只保存在你的手机上。<span id="store-note" hidden><br>当前环境不能保存记录：关掉后重新粘贴暗号和证词码即可恢复报告。</span></p>
   </section>
@@ -147,6 +148,40 @@
   </div>
 </div>
 <div class="toast" id="toast" hidden></div>
+
+<!-- Opening animation: mirror vs friends (plays on first open; tap 跳过 any time) -->
+<div class="intro" id="intro" hidden>
+  <button class="skip" id="intro-skip">跳过</button>
+  <div class="stage">
+    <div class="mirror">
+      <svg viewBox="0 0 200 260" aria-hidden="true">
+        <defs><linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E9E4F7"/></linearGradient></defs>
+        <ellipse cx="100" cy="130" rx="92" ry="122" fill="url(#glass)" stroke="#C9C1F0" stroke-width="8"/>
+        <path d="M44 80 Q60 40 96 30" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".9"/>
+        <circle cx="100" cy="112" r="30" fill="#1E1B2E"/>
+        <path d="M52 214 Q100 150 148 214 Z" fill="#1E1B2E"/>
+      </svg>
+      <div class="filter"></div>
+      <span class="spark k1">✦</span><span class="spark k2">✦</span><span class="spark k3">✦</span>
+      <span class="crown">👑</span>
+    </div>
+    <div class="friend f1"><i>🙂</i><b>计划狂</b></div>
+    <div class="friend f2"><i>😏</i><b>嘴硬心软</b></div>
+    <div class="friend f3"><i>🤓</i><b>群聊潜水员</b></div>
+  </div>
+  <div class="lines">
+    <p class="ln l1">你每天照镜子</p>
+    <p class="ln l2">但镜子只照得出<br>你想看的样子</p>
+    <p class="ln l3">可你的朋友，<br>看到的是另一个你</p>
+    <div class="ln l4"><p>心理学研究发现：<br>在很多事上，<br><b>朋友比你自己看得更准</b>。</p><small>Connelly &amp; Ones, 2010 · 汇总 4 万多人的元分析</small></div>
+  </div>
+  <div class="finale">
+    <div class="brand big"><i></i><span>FBTI <small>朋友调查局</small></span></div>
+    <p class="slogan">这次，换朋友来查你。</p>
+    <button class="btn grad block" id="intro-go">开始调查</button>
+    <p class="small muted center">当然，有些事只有你自己最清楚——<br>比如心里的焦虑。（Vazire, 2010）</p>
+  </div>
+</div>
 
 <script src="./data.js"></script>
 <script src="./score.js"></script>

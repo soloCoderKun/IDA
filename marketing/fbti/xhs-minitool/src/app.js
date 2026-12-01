@@ -462,11 +462,31 @@
   $("close").addEventListener("click", function () { $("modal").hidden = true; });
   $("modal").addEventListener("click", function (e) { if (e.target.id === "modal") $("modal").hidden = true; });
 
+  // ---------- Opening animation (mirror vs friends) ----------
+  var introTimers = [];
+  function playIntro() {
+    var el = $("intro"), steps = ["s1", "s2", "s3", "s4", "s5"], at = [0, 1500, 3000, 4700, 6600];
+    introTimers.forEach(clearTimeout); introTimers = [];
+    el.className = "intro"; el.hidden = false;
+    steps.forEach(function (c, i) { introTimers.push(setTimeout(function () { el.className = "intro " + c; }, at[i] + 60)); });
+  }
+  function closeIntro() {
+    var el = $("intro");
+    introTimers.forEach(clearTimeout); introTimers = [];
+    el.classList.add("out");
+    setTimeout(function () { el.hidden = true; el.className = "intro"; }, 450);
+    var st = store.get(); if (!st.introSeen) { st.introSeen = 1; store.set(st); }
+  }
+  $("intro-skip").addEventListener("click", closeIntro);
+  $("intro-go").addEventListener("click", closeIntro);
+  $("why").addEventListener("click", playIntro);
+
   // ---------- Start ----------
   setPick("H");
   P.load().then(function (r) {
     mem = r.data || {}; canSave = r.ok;
     $("store-note").hidden = r.ok;
     if (document.querySelector("#s-home.on")) renderHome();
+    if (!mem.introSeen) playIntro();
   });
 })();
