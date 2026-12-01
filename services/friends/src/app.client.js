@@ -188,6 +188,9 @@
     if (cardBtn) makeCard(cardBtn.dataset.card, cardBtn.hasAttribute("data-noqr"));
     if (e.target.closest("[data-close]") || e.target.id === "cardModal") $("#cardModal").classList.remove("on");
   });
+  $$("details[data-ev-open]").forEach(function (d) {
+    d.addEventListener("toggle", function () { if (d.open) ev(d.dataset.evOpen); });
+  });
   $$("form[data-confirm]").forEach(function (f) {
     f.addEventListener("submit", function (e) { if (!confirm(f.dataset.confirm)) e.preventDefault(); });
   });

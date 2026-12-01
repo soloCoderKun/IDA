@@ -282,3 +282,10 @@ export function hiddenTitle({ n, min, filter, raterTypes, now = new Date() }) {
   if (md >= "12-24" && md <= "12-31") return pick("yearend");
   return null;
 }
+
+/** Combined view: self-rating and others' rating weighted equally. */
+export function combine(selfPct, otherPct) {
+  const pct = {};
+  for (const d of DIMS) pct[d.id] = Math.round((selfPct[d.id] + otherPct[d.id]) / 2);
+  return { pct, type: typeOf(pct) };
+}
