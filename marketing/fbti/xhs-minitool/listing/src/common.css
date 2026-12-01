@@ -1,0 +1,7 @@
+@import url("../../../../../services/friends/node_modules/@fontsource/inter/800.css");
+@import url("../../../../../services/friends/node_modules/@fontsource/inter/900.css");
+@import url("../../../../../services/friends/node_modules/@fontsource/noto-sans-sc/500.css");
+@import url("../../../../../services/friends/node_modules/@fontsource/noto-sans-sc/700.css");
+@import url("../../../../../services/friends/node_modules/@fontsource/noto-sans-sc/900.css");
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Inter","Noto Sans SC",sans-serif;color:#1E1B2E;-webkit-font-smoothing:antialiased}
