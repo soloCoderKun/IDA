@@ -200,6 +200,7 @@ details.danger summary{cursor:pointer;color:var(--muted);font-size:14px}
 .mnum{display:inline-block;font-family:"Inter",sans-serif;font-weight:800;font-size:56px;line-height:1;margin:6px 10px 4px 0;letter-spacing:-.02em}
 .mnum small{font-size:24px;margin-left:2px}
 .mtier{display:inline-block;font-weight:800;font-size:19px;vertical-align:10px}
+.mtier.big{display:block;font-size:30px;margin:6px 0 2px;vertical-align:0}
 .meter p{margin:6px 0 0}
 .hidden-badge{margin-top:14px;border-radius:20px;padding:14px 16px;background:linear-gradient(120deg,#FFF4D6,#FFE8F0);text-align:left}
 .hidden-badge span{font-size:13px;font-weight:700;color:#8A5A00}

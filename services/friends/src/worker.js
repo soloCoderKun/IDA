@@ -178,10 +178,9 @@ async function ownerPage(request, env, ctx, key, sub) {
     const { results } = await env.DB.prepare("SELECT pct, adjectives, match, public_name FROM ratings WHERE profile_id = ?").bind(row.id).all();
     cmp = compare(profile, results.map((r) => ({ pct: JSON.parse(r.pct), adjectives: r.adjectives ? r.adjectives.split(",") : [] })));
     const matches = results.map((r) => r.match).filter((m) => m != null);
-    // Hide the average when exactly one friend is anonymous and the rest are on the board:
-    // it would reveal that one friend's individual match.
-    const anon = results.filter((r) => r.match != null && !r.public_name).length;
-    if (matches.length && anon !== 1) avgMatch = Math.round(matches.reduce((a, b) => a + b, 0) / matches.length);
+    // The owner only ever sees the tier of the average match, never the number: board joins happen after
+    // submitting, so a number seen before/after a join could reveal a friend's individual match.
+    if (matches.length) avgMatch = Math.round(matches.reduce((a, b) => a + b, 0) / matches.length);
     board = results.filter((r) => r.public_name && r.match != null).map((r) => ({ name: r.public_name, match: r.match })).sort((a, b) => b.match - a.match).slice(0, 10);
     hidden = hiddenTitle({ n: results.length, min: HIDDEN_MIN, filter: cmp.filter, raterTypes: cmp.raterTypes });
   }

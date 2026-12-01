@@ -159,6 +159,8 @@ export function typeOf(pct) {
   return DIMS.map((d) => (pct[d.id] >= 50 ? d.a : d.b)).join("");
 }
 
+export const round5 = (x) => Math.round(x / 5) * 5;
+
 /** Average a list of percent maps (one decimal kept for the type decision, rounded for display). */
 export function average(list) {
   const out = {};
@@ -189,7 +191,7 @@ export function compare(self, ratings) {
   const friendType = typeOf(friendsPct);
   const dims = DIMS.map((d) => {
     const s = self.pct[d.id];
-    const f = Math.round(friendsPct[d.id]);
+    const f = round5(friendsPct[d.id]); // rounded so one new answer can't be back-calculated exactly
     const diff = f - s; // + = friends see more of pole a
     return { id: d.id, a: d.a, b: d.b, self: s, friends: f, diff, toward: diff >= 0 ? d.a : d.b, size: Math.abs(diff) };
   });
@@ -207,7 +209,7 @@ export function compare(self, ratings) {
   const mine = self.adjectives || [];
   return {
     n: ratings.length,
-    filter: filterIndex(self.pct, friendsPct),
+    filter: round5(filterIndex(self.pct, friendsPct)),
     raterTypes: ratings.map((r) => typeOf(r.pct)),
     friendType,
     friendsPct,

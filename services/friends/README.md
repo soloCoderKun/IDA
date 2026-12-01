@@ -45,6 +45,14 @@ migrations/         D1: profiles, ratings, usage (rate limit), daily (stats); 00
 - Owner can delete everything from their page; pages unused for 12 months are pruned. Email is stored only (no sending yet).
 - Security headers + CSP (`script-src 'self'` + Cloudflare Web Analytics only). `/me/*` is `Referrer-Policy: no-referrer`.
 
+## Known limitations (accepted)
+- Aggregates still move when a new answer arrives. To make exact back-calculation impossible, friends' dimension averages
+  and the filter index are rounded to 5 %, and the owner sees only the tier of the average match (never the number).
+- An owner can answer their own link from another browser / private window (per-IP limit is 3 per page per day; shared
+  dorm/office Wi-Fi makes stricter IP limits unfair). We never fabricate answers ourselves.
+- `MAX_RATINGS` is checked without a lock; concurrent submits can exceed it by 1–2.
+- Opening the private link sets the owner cookie, so someone who receives a leaked private link is treated as the owner.
+
 ## Stats
 `npm run stats:preview` / `npm run stats` (wrangler + D1, no secret needed): profiles, invite opens, ratings, unlocks,
 rater→initiator conversion and K ≈ ratings per profile × conversion, plus daily counters (home_view, start_view, self_done,

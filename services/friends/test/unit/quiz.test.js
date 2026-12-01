@@ -105,3 +105,10 @@ test("game scoring, match, filter tiers", () => {
   assert.equal(hiddenTitle({ n: 3, min: 3, filter: 3, raterTypes: ["INFP", "ENFP", "INFP"] }).id, "transparent");
   assert.equal(hiddenTitle({ n: 3, min: 3, filter: 40, raterTypes: ["INFP", "ENFP", "INFP"], now: new Date("2026-12-25") }).id, "yearend");
 });
+
+test("owner-facing aggregates are rounded to 5%", () => {
+  const self = { pct: { EI: 33, SN: 41, TF: 58, JP: 77 }, type: "INFJ", adjectives: [] };
+  const c = compare(self, [{ pct: { EI: 61, SN: 12, TF: 47, JP: 93 }, adjectives: [] }, { pct: { EI: 72, SN: 29, TF: 58, JP: 81 }, adjectives: [] }]);
+  for (const d of c.dims) assert.equal(d.friends % 5, 0);
+  assert.equal(c.filter % 5, 0);
+});
