@@ -211,5 +211,56 @@ L.append("【推测】按本模型的成本假设，ジモティー便的价格�
          "这与它约一年后终止的事实相符；终止原因未经查证（见 A 组）。它的合作承运商可能以“顺路 / 空闲时段”方式接单，"
          "实际成本可能低于本模型。")
 
+# ===========================================================================
+# v0.2b：时间换密度（固定线路日，覆盖 12–24km²，用户等待 1–2 周）
+# ===========================================================================
+h("16. 时间换密度：每周 / 每两周一个线路日，覆盖 12–24km²（大件，两人作业，时间窗为上午/下午 4.5h）")
+L.append("需求输入：A 组自上而下估算（research/ida-market-a 的 01_market_research.md §8，**模型估算，非观测**），"
+         "湾岸 6km² 的大件二手需求：中值 1.3 单/日（全年日均，日历日）、3 月 2.6、高值 11.5。"
+         "线路日订单 N = 需求 ×（面积/6）× 周期天数；每月线路日 = 30/周期。所有订单在当天以 4.5h 窗完成（多车并行）。")
+L.append("每单获客分摊 = 每人获客 × 2 ÷ 2.5。“可承担固定成本”= 每月扣获客后的贡献合计，即固定成本压到这个数以下才不亏。")
+
+
+def route_day(d6, area, cycle, fee, cac_user, bp=PL):
+    N = d6 * area / 6 * cycle
+    q = replace(bp, area_km2=float(area), orders_per_day=max(N, 1.0), tw_hours=4.5, fee_batch=float(fee),
+                cac_per_user=float(cac_user))
+    u = M.unit_economics("batch", q)
+    days = 30 / cycle
+    per_day = u["contribution_after_cac"] * N
+    return N, u, days, per_day * days, per_day
+
+
+rows = []
+for dl, d6 in (("中值 1.3", 1.3), ("3 月 2.6", 2.6), ("高值 11.5", 11.5)):
+    for area in (12, 24):
+        for cycle in (7, 14):
+            N, u, days, month, per_day = route_day(d6, area, cycle, 6000, 150)
+            _, u2, _, month2, _ = route_day(d6, area, cycle, 8600, 150)
+            _, u3, _, month3, _ = route_day(d6, area, cycle, 6000, 2000)
+            rows.append([dl, area, f"{cycle} 天", f"{N:.0f}", f"{u['vehicles']}", f"{N / u['vehicles']:.1f}",
+                         n0(cost_ex(u)), n0(u["contribution"]), n0(month), n0(month2), n0(month3)])
+table(["需求/日/6km²", "面积 km²", "周期", "线路日订单 N", "当天车辆", "单车单数", "每单总成本",
+       "每单贡献 @6,000", "可承担固定成本/月 @6,000 低获客", "@8,600 低获客", "@6,000 基准获客"], rows)
+L.append("“单车单数”≈ 停靠数 / 2；大件两人作业时，每车一天约 6–8 单（12–16 站）。按简报的 20–40 站/日，一车 10–20 单只对小件成立。")
+
+h("17. 覆盖固定成本需要多少个线路日（大件，运费 6,000 / 8,600，低获客 150 円/人）")
+L.append("每个线路日的扣获客贡献 = 每单扣获客贡献 × N。所需线路日/月 = 固定成本 ÷ 每个线路日的贡献；"
+         "一个社区群（12–24km²）每月只能提供 30/周期 个线路日，不足部分要靠复制到更多社区群（每群另需获客和运营）。")
+rows = []
+for fee in (6000, 8600):
+    for d6 in (1.3, 2.6, 11.5):
+        for area, cycle in ((12, 7), (24, 14)):
+            N, u, days, month, per_day = route_day(d6, area, cycle, fee, 150)
+            need = lambda F: "—" if per_day <= 0 else f"{F / per_day:.1f}"
+            clusters = lambda F: "—" if month <= 0 else f"{F / month:.1f}"
+            rows.append([f"{fee:,}", d6, f"{area}km²/{cycle}天", f"{N:.0f}", n0(per_day), need(950000), need(300000),
+                         need(100000), clusters(950000), clusters(300000), clusters(100000)])
+table(["运费", "需求", "区域/周期", "N", "每线路日贡献", "线路日数 @95万", "@30万", "@10万",
+       "社区群数 @95万", "@30万", "@10万"], rows)
+L.append("固定成本档位（假设）：95 万＝运营负责人 + 兼职客服 + 软件等（v0.1 基准）；30 万＝创始人兼运营（不计创始人工资）+ 外包承运"
+         " + 兼职客服 10 万 + 软件/保险 5 万 + 其他；10 万＝只有软件、保险、通信，创始人无薪、客服自己做。")
+L.append("注意：等待 1–2 周会降低转化率（未建模）；一个社区群固定周期，买家集中在线路日前下单，送达时间窗仍需要用户在家。")
+
 open(os.path.join(OUT, "key_tables.md"), "w").write("\n".join(L) + "\n")
 print("\n".join(L))
