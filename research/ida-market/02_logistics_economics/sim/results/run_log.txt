@@ -1,0 +1,258 @@
+batch n=20 tw=  2h seed=0 p2p     served=20 veh= 8 ord/veh=2.5 km/ord=6.07 empty=65% wait=58% drive=17% ¥/ord=5525
+batch n=20 tw=  2h seed=0 greedy  served=20 veh= 3 ord/veh=6.7 km/ord=3.70 empty=16% wait=18% drive=24% ¥/ord=2766
+batch n=20 tw=  2h seed=0 ortools served=20 veh= 3 ord/veh=6.7 km/ord=2.87 empty=20% wait=20% drive=20% ¥/ord=2749
+batch n=20 tw=  2h seed=1 p2p     served=20 veh=10 ord/veh=2.0 km/ord=7.39 empty=61% wait=47% drive=24% ¥/ord=6089
+batch n=20 tw=  2h seed=1 greedy  served=20 veh= 3 ord/veh=6.7 km/ord=4.17 empty=18% wait=1% drive=32% ¥/ord=2480
+batch n=20 tw=  2h seed=1 ortools served=20 veh= 3 ord/veh=6.7 km/ord=3.50 empty=20% wait=0% drive=29% ¥/ord=2458
+batch n=20 tw=  2h seed=2 p2p     served=20 veh= 9 ord/veh=2.2 km/ord=6.45 empty=57% wait=53% drive=20% ¥/ord=5855
+batch n=20 tw=  2h seed=2 greedy  served=20 veh= 3 ord/veh=6.7 km/ord=3.62 empty=16% wait=16% drive=25% ¥/ord=2697
+batch n=20 tw=  2h seed=2 ortools served=20 veh= 3 ord/veh=6.7 km/ord=3.34 empty=17% wait=17% drive=23% ¥/ord=2602
+batch n=20 tw=  4h seed=0 p2p     served=20 veh= 3 ord/veh=6.7 km/ord=4.66 empty=61% wait=0% drive=36% ¥/ord=2606
+batch n=20 tw=  4h seed=0 greedy  served=20 veh= 2 ord/veh=10.0 km/ord=2.45 empty=14% wait=0% drive=23% ¥/ord=1891
+batch n=20 tw=  4h seed=0 ortools served=20 veh= 2 ord/veh=10.0 km/ord=1.93 empty=15% wait=0% drive=19% ¥/ord=1811
+batch n=20 tw=  4h seed=1 p2p     served=20 veh= 7 ord/veh=2.9 km/ord=6.50 empty=65% wait=0% drive=43% ¥/ord=4396
+batch n=20 tw=  4h seed=1 greedy  served=20 veh= 2 ord/veh=10.0 km/ord=2.64 empty=10% wait=0% drive=23% ¥/ord=1963
+batch n=20 tw=  4h seed=1 ortools served=20 veh= 2 ord/veh=10.0 km/ord=1.92 empty=15% wait=0% drive=18% ¥/ord=1855
+batch n=20 tw=  4h seed=2 p2p     served=20 veh= 3 ord/veh=6.7 km/ord=5.11 empty=49% wait=0% drive=38% ¥/ord=2507
+batch n=20 tw=  4h seed=2 greedy  served=20 veh= 3 ord/veh=6.7 km/ord=3.08 empty=22% wait=0% drive=27% ¥/ord=2286
+batch n=20 tw=  4h seed=2 ortools served=20 veh= 3 ord/veh=6.7 km/ord=2.57 empty=24% wait=0% drive=24% ¥/ord=2297
+batch n=20 tw=  9h seed=0 p2p     served=20 veh= 2 ord/veh=10.0 km/ord=4.37 empty=55% wait=0% drive=34% ¥/ord=2217
+batch n=20 tw=  9h seed=0 greedy  served=20 veh= 2 ord/veh=10.0 km/ord=1.81 empty=21% wait=0% drive=17% ¥/ord=1832
+batch n=20 tw=  9h seed=0 ortools served=20 veh= 2 ord/veh=10.0 km/ord=1.62 empty=21% wait=0% drive=16% ¥/ord=1802
+batch n=20 tw=  9h seed=1 p2p     served=20 veh= 3 ord/veh=6.7 km/ord=5.71 empty=56% wait=0% drive=39% ¥/ord=2780
+batch n=20 tw=  9h seed=1 greedy  served=20 veh= 2 ord/veh=10.0 km/ord=2.09 empty=17% wait=0% drive=19% ¥/ord=1883
+batch n=20 tw=  9h seed=1 ortools served=20 veh= 2 ord/veh=10.0 km/ord=1.81 empty=24% wait=0% drive=17% ¥/ord=1842
+batch n=20 tw=  9h seed=2 p2p     served=20 veh= 2 ord/veh=10.0 km/ord=5.22 empty=54% wait=0% drive=38% ¥/ord=2348
+batch n=20 tw=  9h seed=2 greedy  served=20 veh= 2 ord/veh=10.0 km/ord=2.26 empty=15% wait=0% drive=21% ¥/ord=1902
+batch n=20 tw=  9h seed=2 ortools served=20 veh= 2 ord/veh=10.0 km/ord=1.78 empty=17% wait=0% drive=17% ¥/ord=1871
+  [ortools] 贪心初始解未被接受，从头求解
+batch n=40 tw=  2h seed=0 p2p     served=40 veh=10 ord/veh=4.0 km/ord=6.10 empty=59% wait=39% drive=25% ¥/ord=3839
+batch n=40 tw=  2h seed=0 greedy  served=40 veh= 5 ord/veh=8.0 km/ord=3.59 empty=19% wait=6% drive=28% ¥/ord=2324
+batch n=40 tw=  2h seed=0 ortools served=40 veh= 4 ord/veh=10.0 km/ord=2.92 empty=16% wait=7% drive=24% ¥/ord=2083
+  [ortools] 贪心初始解未被接受，从头求解
+batch n=40 tw=  2h seed=1 p2p     served=40 veh=12 ord/veh=3.3 km/ord=6.49 empty=58% wait=44% drive=24% ¥/ord=4285
+batch n=40 tw=  2h seed=1 greedy  served=40 veh= 5 ord/veh=8.0 km/ord=3.86 empty=20% wait=3% drive=30% ¥/ord=2380
+batch n=40 tw=  2h seed=1 ortools served=40 veh= 4 ord/veh=10.0 km/ord=3.02 empty=11% wait=2% drive=25% ¥/ord=2037
+  [ortools] 贪心初始解未被接受，从头求解
+batch n=40 tw=  2h seed=2 p2p     served=40 veh=12 ord/veh=3.3 km/ord=6.36 empty=56% wait=38% drive=26% ¥/ord=4189
+batch n=40 tw=  2h seed=2 greedy  served=40 veh= 5 ord/veh=8.0 km/ord=3.67 empty=12% wait=0% drive=30% ¥/ord=2237
+batch n=40 tw=  2h seed=2 ortools served=40 veh= 4 ord/veh=10.0 km/ord=3.12 empty=16% wait=0% drive=27% ¥/ord=2033
+batch n=40 tw=  4h seed=0 p2p     served=40 veh= 9 ord/veh=4.4 km/ord=5.99 empty=59% wait=0% drive=42% ¥/ord=3266
+batch n=40 tw=  4h seed=0 greedy  served=40 veh= 4 ord/veh=10.0 km/ord=2.56 empty=12% wait=0% drive=23% ¥/ord=1930
+batch n=40 tw=  4h seed=0 ortools served=40 veh= 4 ord/veh=10.0 km/ord=2.05 empty=18% wait=0% drive=20% ¥/ord=1960
+  [ortools] 贪心初始解未被接受，从头求解
+batch n=40 tw=  4h seed=1 p2p     served=40 veh= 6 ord/veh=6.7 km/ord=4.77 empty=50% wait=0% drive=36% ¥/ord=2519
+batch n=40 tw=  4h seed=1 greedy  served=40 veh= 4 ord/veh=10.0 km/ord=2.40 empty=16% wait=0% drive=22% ¥/ord=1930
+batch n=40 tw=  4h seed=1 ortools served=40 veh= 4 ord/veh=10.0 km/ord=1.85 empty=19% wait=0% drive=18% ¥/ord=1819
+batch n=40 tw=  4h seed=2 p2p     served=40 veh=12 ord/veh=3.3 km/ord=6.06 empty=51% wait=0% drive=41% ¥/ord=3927
+batch n=40 tw=  4h seed=2 greedy  served=40 veh= 5 ord/veh=8.0 km/ord=2.80 empty=14% wait=0% drive=25% ¥/ord=2113
+batch n=40 tw=  4h seed=2 ortools served=40 veh= 4 ord/veh=10.0 km/ord=2.11 empty=10% wait=0% drive=20% ¥/ord=1866
+batch n=40 tw=  9h seed=0 p2p     served=40 veh= 5 ord/veh=8.0 km/ord=5.97 empty=56% wait=0% drive=41% ¥/ord=2600
+batch n=40 tw=  9h seed=0 greedy  served=40 veh= 3 ord/veh=13.3 km/ord=1.91 empty=9% wait=0% drive=18% ¥/ord=1812
+batch n=40 tw=  9h seed=0 ortools served=40 veh= 3 ord/veh=13.3 km/ord=1.40 empty=13% wait=0% drive=14% ¥/ord=1735
+batch n=40 tw=  9h seed=1 p2p     served=40 veh= 4 ord/veh=10.0 km/ord=5.45 empty=54% wait=0% drive=39% ¥/ord=2345
+batch n=40 tw=  9h seed=1 greedy  served=40 veh= 3 ord/veh=13.3 km/ord=1.74 empty=8% wait=0% drive=17% ¥/ord=1785
+batch n=40 tw=  9h seed=1 ortools served=40 veh= 3 ord/veh=13.3 km/ord=1.30 empty=9% wait=0% drive=13% ¥/ord=1719
+batch n=40 tw=  9h seed=2 p2p     served=40 veh= 4 ord/veh=10.0 km/ord=5.68 empty=53% wait=0% drive=40% ¥/ord=2392
+batch n=40 tw=  9h seed=2 greedy  served=40 veh= 3 ord/veh=13.3 km/ord=1.86 empty=10% wait=0% drive=18% ¥/ord=1816
+batch n=40 tw=  9h seed=2 ortools served=40 veh= 3 ord/veh=13.3 km/ord=1.44 empty=14% wait=0% drive=15% ¥/ord=1753
+batch n=60 tw=  2h seed=0 p2p     served=53 veh=12 ord/veh=4.4 km/ord=4.85 empty=54% wait=35% drive=24% ¥/ord=3410
+batch n=60 tw=  2h seed=0 greedy  served=60 veh= 7 ord/veh=8.6 km/ord=3.68 empty=24% wait=0% drive=30% ¥/ord=2116
+batch n=60 tw=  2h seed=0 ortools served=60 veh= 7 ord/veh=8.6 km/ord=2.83 empty=14% wait=0% drive=25% ¥/ord=2118
+  [ortools] 贪心初始解未被接受，从头求解
+batch n=60 tw=  2h seed=1 p2p     served=50 veh=12 ord/veh=4.2 km/ord=5.22 empty=53% wait=30% drive=26% ¥/ord=3693
+batch n=60 tw=  2h seed=1 greedy  served=60 veh= 8 ord/veh=7.5 km/ord=3.45 empty=20% wait=0% drive=28% ¥/ord=2311
+batch n=60 tw=  2h seed=1 ortools served=60 veh= 6 ord/veh=10.0 km/ord=2.61 empty=13% wait=1% drive=23% ¥/ord=1972
+batch n=60 tw=  2h seed=2 p2p     served=52 veh=12 ord/veh=4.3 km/ord=5.30 empty=54% wait=30% drive=27% ¥/ord=3496
+batch n=60 tw=  2h seed=2 greedy  served=60 veh= 7 ord/veh=8.6 km/ord=3.39 empty=24% wait=1% drive=28% ¥/ord=2160
+batch n=60 tw=  2h seed=2 ortools served=60 veh= 6 ord/veh=10.0 km/ord=2.95 empty=15% wait=0% drive=26% ¥/ord=2017
+batch n=60 tw=  4h seed=0 p2p     served=55 veh=12 ord/veh=4.6 km/ord=4.97 empty=54% wait=0% drive=37% ¥/ord=3150
+batch n=60 tw=  4h seed=0 greedy  served=60 veh= 6 ord/veh=10.0 km/ord=2.43 empty=13% wait=0% drive=22% ¥/ord=1943
+batch n=60 tw=  4h seed=0 ortools served=60 veh= 6 ord/veh=10.0 km/ord=1.75 empty=17% wait=0% drive=17% ¥/ord=1824
+  [ortools] 贪心初始解未被接受，从头求解
+batch n=60 tw=  4h seed=1 p2p     served=55 veh=12 ord/veh=4.6 km/ord=5.29 empty=50% wait=0% drive=38% ¥/ord=3285
+batch n=60 tw=  4h seed=1 greedy  served=60 veh= 6 ord/veh=10.0 km/ord=2.84 empty=13% wait=0% drive=24% ¥/ord=2094
+batch n=60 tw=  4h seed=1 ortools served=60 veh= 5 ord/veh=12.0 km/ord=1.95 empty=14% wait=0% drive=18% ¥/ord=1867
+batch n=60 tw=  4h seed=2 p2p     served=55 veh=12 ord/veh=4.6 km/ord=4.88 empty=60% wait=0% drive=36% ¥/ord=3125
+batch n=60 tw=  4h seed=2 greedy  served=60 veh= 6 ord/veh=10.0 km/ord=2.21 empty=20% wait=0% drive=20% ¥/ord=1894
+batch n=60 tw=  4h seed=2 ortools served=60 veh= 6 ord/veh=10.0 km/ord=1.74 empty=22% wait=0% drive=17% ¥/ord=1823
+  [ortools] 贪心初始解未被接受，从头求解
+batch n=60 tw=  9h seed=0 p2p     served=60 veh= 6 ord/veh=10.0 km/ord=5.57 empty=53% wait=0% drive=40% ¥/ord=2358
+batch n=60 tw=  9h seed=0 greedy  served=60 veh= 5 ord/veh=12.0 km/ord=1.96 empty=15% wait=0% drive=19% ¥/ord=1854
+batch n=60 tw=  9h seed=0 ortools served=60 veh= 5 ord/veh=12.0 km/ord=1.37 empty=16% wait=0% drive=14% ¥/ord=1724
+batch n=60 tw=  9h seed=1 p2p     served=60 veh= 6 ord/veh=10.0 km/ord=5.28 empty=55% wait=0% drive=38% ¥/ord=2326
+batch n=60 tw=  9h seed=1 greedy  served=60 veh= 5 ord/veh=12.0 km/ord=1.95 empty=13% wait=0% drive=19% ¥/ord=1848
+batch n=60 tw=  9h seed=1 ortools served=60 veh= 5 ord/veh=12.0 km/ord=1.39 empty=15% wait=0% drive=14% ¥/ord=1841
+batch n=60 tw=  9h seed=2 p2p     served=60 veh= 6 ord/veh=10.0 km/ord=5.10 empty=52% wait=0% drive=38% ¥/ord=2304
+batch n=60 tw=  9h seed=2 greedy  served=60 veh= 5 ord/veh=12.0 km/ord=1.93 empty=13% wait=0% drive=19% ¥/ord=1844
+batch n=60 tw=  9h seed=2 ortools served=60 veh= 5 ord/veh=12.0 km/ord=1.46 empty=14% wait=0% drive=15% ¥/ord=1775
+fixed n=40 tw=4.5h seed=0 p2p     served=37 veh=12 ord/veh=3.1 km/ord=3.06 empty=57% wait=0% drive=26% ¥/ord=3980
+fixed n=40 tw=4.5h seed=0 greedy  served=40 veh= 4 ord/veh=10.0 km/ord=1.64 empty=15% wait=0% drive=16% ¥/ord=1986
+fixed n=40 tw=4.5h seed=0 ortools served=40 veh= 3 ord/veh=13.3 km/ord=1.21 empty=10% wait=0% drive=12% ¥/ord=1743
+  [ortools] 贪心初始解未被接受，从头求解
+fixed n=40 tw=4.5h seed=1 p2p     served=40 veh=10 ord/veh=4.0 km/ord=3.21 empty=53% wait=0% drive=27% ¥/ord=3337
+fixed n=40 tw=4.5h seed=1 greedy  served=40 veh= 4 ord/veh=10.0 km/ord=1.30 empty=21% wait=0% drive=13% ¥/ord=1862
+fixed n=40 tw=4.5h seed=1 ortools served=40 veh= 3 ord/veh=13.3 km/ord=1.27 empty=11% wait=0% drive=13% ¥/ord=1744
+fixed n=40 tw=4.5h seed=2 p2p     served=40 veh=10 ord/veh=4.0 km/ord=3.20 empty=53% wait=0% drive=27% ¥/ord=3413
+fixed n=40 tw=4.5h seed=2 greedy  served=40 veh= 4 ord/veh=10.0 km/ord=1.57 empty=15% wait=0% drive=15% ¥/ord=1866
+fixed n=40 tw=4.5h seed=2 ortools served=40 veh= 4 ord/veh=10.0 km/ord=1.37 empty=16% wait=0% drive=13% ¥/ord=1779
+  [ortools] 贪心初始解未被接受，从头求解
+fixed n=60 tw=4.5h seed=0 p2p     served=54 veh=12 ord/veh=4.5 km/ord=3.07 empty=55% wait=0% drive=27% ¥/ord=3219
+fixed n=60 tw=4.5h seed=0 greedy  served=60 veh= 5 ord/veh=12.0 km/ord=1.38 empty=14% wait=0% drive=14% ¥/ord=1769
+fixed n=60 tw=4.5h seed=0 ortools served=60 veh= 5 ord/veh=12.0 km/ord=1.13 empty=19% wait=0% drive=12% ¥/ord=1795
+fixed n=60 tw=4.5h seed=1 p2p     served=58 veh=12 ord/veh=4.8 km/ord=2.84 empty=50% wait=0% drive=25% ¥/ord=2899
+fixed n=60 tw=4.5h seed=1 greedy  served=60 veh= 6 ord/veh=10.0 km/ord=1.47 empty=14% wait=0% drive=15% ¥/ord=1842
+fixed n=60 tw=4.5h seed=1 ortools served=60 veh= 5 ord/veh=12.0 km/ord=1.26 empty=10% wait=0% drive=13% ¥/ord=1725
+fixed n=60 tw=4.5h seed=2 p2p     served=54 veh=12 ord/veh=4.5 km/ord=2.99 empty=54% wait=0% drive=26% ¥/ord=3042
+fixed n=60 tw=4.5h seed=2 greedy  served=60 veh= 6 ord/veh=10.0 km/ord=1.59 empty=14% wait=0% drive=16% ¥/ord=1864
+fixed n=60 tw=4.5h seed=2 ortools served=60 veh= 5 ord/veh=12.0 km/ord=1.19 empty=13% wait=0% drive=12% ¥/ord=1702
+large n=20 tw=  4h seed=0 p2p     served=20 veh= 4 ord/veh=5.0 km/ord=4.96 empty=51% wait=0% drive=26% ¥/ord=5251
+large n=20 tw=  4h seed=0 greedy  served=20 veh= 4 ord/veh=5.0 km/ord=3.22 empty=26% wait=0% drive=19% ¥/ord=4568
+large n=20 tw=  4h seed=0 ortools served=20 veh= 4 ord/veh=5.0 km/ord=2.57 empty=29% wait=0% drive=16% ¥/ord=4765
+large n=20 tw=  4h seed=1 p2p     served=20 veh= 3 ord/veh=6.7 km/ord=4.43 empty=60% wait=0% drive=25% ¥/ord=4689
+large n=20 tw=  4h seed=1 greedy  served=20 veh= 3 ord/veh=6.7 km/ord=3.28 empty=19% wait=0% drive=20% ¥/ord=4419
+large n=20 tw=  4h seed=1 ortools served=20 veh= 3 ord/veh=6.7 km/ord=2.46 empty=30% wait=0% drive=15% ¥/ord=4440
+large n=20 tw=  4h seed=2 p2p     served=20 veh= 4 ord/veh=5.0 km/ord=5.86 empty=51% wait=0% drive=29% ¥/ord=5236
+large n=20 tw=  4h seed=2 greedy  served=20 veh= 4 ord/veh=5.0 km/ord=3.59 empty=31% wait=0% drive=20% ¥/ord=5221
+large n=20 tw=  4h seed=2 ortools served=20 veh= 3 ord/veh=6.7 km/ord=2.86 empty=24% wait=0% drive=17% ¥/ord=4483
+large n=40 tw=  4h seed=0 p2p     served=40 veh=11 ord/veh=3.6 km/ord=5.45 empty=58% wait=0% drive=28% ¥/ord=6244
+large n=40 tw=  4h seed=0 greedy  served=40 veh= 7 ord/veh=5.7 km/ord=3.31 empty=24% wait=0% drive=19% ¥/ord=4643
+large n=40 tw=  4h seed=0 ortools served=40 veh= 6 ord/veh=6.7 km/ord=2.46 empty=23% wait=0% drive=15% ¥/ord=4376
+large n=40 tw=  4h seed=1 p2p     served=40 veh= 8 ord/veh=5.0 km/ord=5.41 empty=46% wait=0% drive=28% ¥/ord=5315
+large n=40 tw=  4h seed=1 greedy  served=40 veh= 7 ord/veh=5.7 km/ord=3.30 empty=27% wait=0% drive=19% ¥/ord=4544
+large n=40 tw=  4h seed=1 ortools served=40 veh= 6 ord/veh=6.7 km/ord=2.62 empty=21% wait=0% drive=16% ¥/ord=4330
+large n=40 tw=  4h seed=2 p2p     served=38 veh=12 ord/veh=3.2 km/ord=5.68 empty=57% wait=0% drive=30% ¥/ord=6914
+large n=40 tw=  4h seed=2 greedy  served=40 veh= 6 ord/veh=6.7 km/ord=3.19 empty=23% wait=0% drive=19% ¥/ord=4484
+large n=40 tw=  4h seed=2 ortools served=40 veh= 5 ord/veh=8.0 km/ord=2.42 empty=17% wait=0% drive=15% ¥/ord=4207
+large n=40 tw=  9h seed=0 p2p     served=40 veh= 6 ord/veh=6.7 km/ord=5.57 empty=53% wait=0% drive=29% ¥/ord=5084
+large n=40 tw=  9h seed=0 greedy  served=40 veh= 5 ord/veh=8.0 km/ord=2.48 empty=14% wait=0% drive=15% ¥/ord=4308
+large n=40 tw=  9h seed=0 ortools served=40 veh= 5 ord/veh=8.0 km/ord=1.93 empty=14% wait=0% drive=12% ¥/ord=4170
+  [ortools] 贪心初始解未被接受，从头求解
+large n=40 tw=  9h seed=1 p2p     served=40 veh= 6 ord/veh=6.7 km/ord=5.63 empty=56% wait=0% drive=29% ¥/ord=5084
+large n=40 tw=  9h seed=1 greedy  served=40 veh= 5 ord/veh=8.0 km/ord=2.39 empty=13% wait=0% drive=15% ¥/ord=4272
+large n=40 tw=  9h seed=1 ortools served=40 veh= 5 ord/veh=8.0 km/ord=1.95 empty=17% wait=0% drive=12% ¥/ord=4162
+large n=40 tw=  9h seed=2 p2p     served=40 veh= 6 ord/veh=6.7 km/ord=5.58 empty=55% wait=0% drive=29% ¥/ord=5006
+large n=40 tw=  9h seed=2 greedy  served=40 veh= 5 ord/veh=8.0 km/ord=2.63 empty=18% wait=0% drive=16% ¥/ord=4268
+large n=40 tw=  9h seed=2 ortools served=40 veh= 5 ord/veh=8.0 km/ord=1.88 empty=18% wait=0% drive=12% ¥/ord=4078
+event n=15 tw=  9h seed=0 p2p     served=15 veh= 2 ord/veh=7.5 km/ord=4.79 empty=56% wait=0% drive=44% ¥/ord=2323
+event n=15 tw=  9h seed=0 greedy  served=15 veh= 1 ord/veh=15.0 km/ord=1.44 empty=18% wait=0% drive=19% ¥/ord=1284
+event n=15 tw=  9h seed=0 ortools served=15 veh= 1 ord/veh=15.0 km/ord=1.07 empty=19% wait=0% drive=15% ¥/ord=1193
+event n=15 tw=  9h seed=1 p2p     served=15 veh= 2 ord/veh=7.5 km/ord=4.52 empty=56% wait=0% drive=44% ¥/ord=2342
+event n=15 tw=  9h seed=1 greedy  served=15 veh= 1 ord/veh=15.0 km/ord=1.15 empty=19% wait=0% drive=17% ¥/ord=1179
+event n=15 tw=  9h seed=1 ortools served=15 veh= 1 ord/veh=15.0 km/ord=1.15 empty=19% wait=0% drive=17% ¥/ord=1179
+event n=15 tw=  9h seed=2 p2p     served=15 veh= 2 ord/veh=7.5 km/ord=4.21 empty=57% wait=0% drive=42% ¥/ord=2335
+event n=15 tw=  9h seed=2 greedy  served=15 veh= 1 ord/veh=15.0 km/ord=1.19 empty=14% wait=0% drive=17% ¥/ord=1223
+event n=15 tw=  9h seed=2 ortools served=15 veh= 1 ord/veh=15.0 km/ord=1.13 empty=19% wait=0% drive=16% ¥/ord=1191
+event n=30 tw=  9h seed=0 p2p     served=30 veh= 3 ord/veh=10.0 km/ord=4.40 empty=55% wait=0% drive=43% ¥/ord=2036
+event n=30 tw=  9h seed=0 greedy  served=30 veh= 2 ord/veh=15.0 km/ord=1.31 empty=13% wait=0% drive=18% ¥/ord=1222
+event n=30 tw=  9h seed=0 ortools served=30 veh= 2 ord/veh=15.0 km/ord=1.12 empty=16% wait=0% drive=16% ¥/ord=1187
+event n=30 tw=  9h seed=1 p2p     served=30 veh= 3 ord/veh=10.0 km/ord=4.47 empty=54% wait=0% drive=42% ¥/ord=2044
+event n=30 tw=  9h seed=1 greedy  served=30 veh= 2 ord/veh=15.0 km/ord=1.64 empty=16% wait=0% drive=21% ¥/ord=1342
+event n=30 tw=  9h seed=1 ortools served=30 veh= 2 ord/veh=15.0 km/ord=0.92 empty=25% wait=0% drive=13% ¥/ord=1200
+event n=30 tw=  9h seed=2 p2p     served=30 veh= 3 ord/veh=10.0 km/ord=4.33 empty=55% wait=0% drive=41% ¥/ord=2027
+event n=30 tw=  9h seed=2 greedy  served=30 veh= 2 ord/veh=15.0 km/ord=1.42 empty=16% wait=0% drive=18% ¥/ord=1303
+event n=30 tw=  9h seed=2 ortools served=30 veh= 2 ord/veh=15.0 km/ord=1.06 empty=21% wait=0% drive=14% ¥/ord=1237
+event n=50 tw=  9h seed=0 p2p     served=50 veh= 4 ord/veh=12.5 km/ord=4.34 empty=54% wait=0% drive=41% ¥/ord=1863
+event n=50 tw=  9h seed=0 greedy  served=50 veh= 3 ord/veh=16.7 km/ord=1.44 empty=17% wait=0% drive=19% ¥/ord=1296
+event n=50 tw=  9h seed=0 ortools served=50 veh= 3 ord/veh=16.7 km/ord=0.88 empty=24% wait=0% drive=13% ¥/ord=1190
+event n=50 tw=  9h seed=1 p2p     served=50 veh= 4 ord/veh=12.5 km/ord=4.45 empty=53% wait=0% drive=42% ¥/ord=1880
+event n=50 tw=  9h seed=1 greedy  served=50 veh= 3 ord/veh=16.7 km/ord=1.62 empty=12% wait=0% drive=21% ¥/ord=1325
+event n=50 tw=  9h seed=1 ortools served=50 veh= 3 ord/veh=16.7 km/ord=0.92 empty=26% wait=0% drive=13% ¥/ord=1191
+  [ortools] 贪心初始解未被接受，从头求解
+event n=50 tw=  9h seed=2 p2p     served=50 veh= 4 ord/veh=12.5 km/ord=4.33 empty=53% wait=0% drive=41% ¥/ord=1870
+event n=50 tw=  9h seed=2 greedy  served=50 veh= 3 ord/veh=16.7 km/ord=1.29 empty=16% wait=0% drive=17% ¥/ord=1266
+event n=50 tw=  9h seed=2 ortools served=50 veh= 3 ord/veh=16.7 km/ord=1.04 empty=20% wait=0% drive=14% ¥/ord=1224
+event n=30 tw=  4h seed=0 p2p     served=30 veh= 3 ord/veh=10.0 km/ord=4.26 empty=54% wait=0% drive=43% ¥/ord=1794
+event n=30 tw=  4h seed=0 greedy  served=30 veh= 2 ord/veh=15.0 km/ord=1.38 empty=16% wait=0% drive=19% ¥/ord=1224
+event n=30 tw=  4h seed=0 ortools served=30 veh= 2 ord/veh=15.0 km/ord=1.19 empty=24% wait=0% drive=17% ¥/ord=1177
+event n=30 tw=  4h seed=1 p2p     served=30 veh= 3 ord/veh=10.0 km/ord=3.82 empty=55% wait=0% drive=38% ¥/ord=1794
+event n=30 tw=  4h seed=1 greedy  served=30 veh= 2 ord/veh=15.0 km/ord=1.44 empty=22% wait=0% drive=19% ¥/ord=1294
+event n=30 tw=  4h seed=1 ortools served=30 veh= 2 ord/veh=15.0 km/ord=1.21 empty=26% wait=0% drive=16% ¥/ord=1247
+event n=30 tw=  4h seed=2 p2p     served=30 veh= 3 ord/veh=10.0 km/ord=4.22 empty=53% wait=0% drive=41% ¥/ord=1977
+event n=30 tw=  4h seed=2 greedy  served=30 veh= 2 ord/veh=15.0 km/ord=1.61 empty=20% wait=0% drive=21% ¥/ord=1288
+event n=30 tw=  4h seed=2 ortools served=30 veh= 2 ord/veh=15.0 km/ord=1.30 empty=20% wait=0% drive=18% ¥/ord=1235
+event_large n=15 tw=  9h seed=0 p2p     served=15 veh= 2 ord/veh=7.5 km/ord=4.79 empty=53% wait=0% drive=32% ¥/ord=3988
+event_large n=15 tw=  9h seed=0 greedy  served=15 veh= 2 ord/veh=7.5 km/ord=2.41 empty=21% wait=0% drive=19% ¥/ord=3585
+event_large n=15 tw=  9h seed=0 ortools served=15 veh= 2 ord/veh=7.5 km/ord=1.78 empty=35% wait=0% drive=15% ¥/ord=3256
+event_large n=15 tw=  9h seed=1 p2p     served=15 veh= 2 ord/veh=7.5 km/ord=5.41 empty=55% wait=0% drive=35% ¥/ord=4153
+event_large n=15 tw=  9h seed=1 greedy  served=15 veh= 2 ord/veh=7.5 km/ord=2.40 empty=18% wait=0% drive=19% ¥/ord=3534
+event_large n=15 tw=  9h seed=1 ortools served=15 veh= 2 ord/veh=7.5 km/ord=1.50 empty=32% wait=0% drive=13% ¥/ord=3029
+event_large n=15 tw=  9h seed=2 p2p     served=15 veh= 2 ord/veh=7.5 km/ord=5.26 empty=55% wait=0% drive=32% ¥/ord=4317
+event_large n=15 tw=  9h seed=2 greedy  served=15 veh= 2 ord/veh=7.5 km/ord=2.37 empty=31% wait=0% drive=18% ¥/ord=3672
+event_large n=15 tw=  9h seed=2 ortools served=15 veh= 2 ord/veh=7.5 km/ord=1.74 empty=36% wait=0% drive=14% ¥/ord=3291
+event_large n=30 tw=  9h seed=0 p2p     served=30 veh= 4 ord/veh=7.5 km/ord=5.11 empty=55% wait=0% drive=32% ¥/ord=4226
+event_large n=30 tw=  9h seed=0 greedy  served=30 veh= 3 ord/veh=10.0 km/ord=1.96 empty=22% wait=0% drive=15% ¥/ord=3300
+event_large n=30 tw=  9h seed=0 ortools served=30 veh= 3 ord/veh=10.0 km/ord=1.47 empty=20% wait=0% drive=12% ¥/ord=3170
+event_large n=30 tw=  9h seed=1 p2p     served=30 veh= 4 ord/veh=7.5 km/ord=4.39 empty=56% wait=0% drive=29% ¥/ord=4247
+event_large n=30 tw=  9h seed=1 greedy  served=30 veh= 3 ord/veh=10.0 km/ord=1.84 empty=21% wait=0% drive=15% ¥/ord=3210
+event_large n=30 tw=  9h seed=1 ortools served=30 veh= 3 ord/veh=10.0 km/ord=1.23 empty=31% wait=0% drive=10% ¥/ord=3032
+event_large n=30 tw=  9h seed=2 p2p     served=30 veh= 4 ord/veh=7.5 km/ord=4.48 empty=55% wait=0% drive=30% ¥/ord=4284
+event_large n=30 tw=  9h seed=2 greedy  served=30 veh= 3 ord/veh=10.0 km/ord=1.89 empty=24% wait=0% drive=15% ¥/ord=3238
+event_large n=30 tw=  9h seed=2 ortools served=30 veh= 3 ord/veh=10.0 km/ord=1.20 empty=34% wait=0% drive=10% ¥/ord=3035
+# 路线模拟结果汇总
+
+**合成数据模拟，不代表真实运营。** 每格为 3 个随机种子的平均值。
+成本口径：司机含车 2,500 円/h（不足 4h 按 4h）、燃料 12 円/km、停车期望 177 円/停靠；不含支付、保险、客服、失败配送、获客与固定成本（见 model.py）。
+
+| 场景 | 日订单 | 时间窗 | 方法 | 完成单 | 车辆 | 单车日完成单 | 单车工时h | 每单km | 空驶率 | 等待占工时 | 驾驶占工时 | 每单车辆成本(円) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 批量（6町丁目） | 20 | 2h | p2p | 20.0 | 9.0 | 2.2 | 4.1 | 6.64 | 61% | 53% | 20% | 5,823 |
+| 批量（6町丁目） | 20 | 2h | greedy | 20.0 | 3.0 | 6.7 | 5.3 | 3.83 | 17% | 12% | 27% | 2,648 |
+| 批量（6町丁目） | 20 | 2h | ortools | 20.0 | 3.0 | 6.7 | 5.1 | 3.24 | 19% | 12% | 24% | 2,603 |
+| 批量（6町丁目） | 20 | 4h | p2p | 20.0 | 4.3 | 5.4 | 4.1 | 5.42 | 58% | 0% | 39% | 3,170 |
+| 批量（6町丁目） | 20 | 4h | greedy | 20.0 | 2.3 | 8.9 | 5.5 | 2.72 | 15% | 0% | 24% | 2,046 |
+| 批量（6町丁目） | 20 | 4h | ortools | 20.0 | 2.3 | 8.9 | 5.2 | 2.14 | 18% | 0% | 20% | 1,988 |
+| 批量（6町丁目） | 20 | 9h | p2p | 20.0 | 2.3 | 8.9 | 6.8 | 5.10 | 55% | 0% | 37% | 2,448 |
+| 批量（6町丁目） | 20 | 9h | greedy | 20.0 | 2.0 | 10.0 | 6.0 | 2.05 | 18% | 0% | 19% | 1,872 |
+| 批量（6町丁目） | 20 | 9h | ortools | 20.0 | 2.0 | 10.0 | 5.8 | 1.74 | 21% | 0% | 17% | 1,838 |
+| 批量（6町丁目） | 40 | 2h | p2p | 40.0 | 11.3 | 3.6 | 4.9 | 6.31 | 58% | 41% | 25% | 4,104 |
+| 批量（6町丁目） | 40 | 2h | greedy | 40.0 | 5.0 | 8.0 | 5.6 | 3.70 | 17% | 3% | 29% | 2,314 |
+| 批量（6町丁目） | 40 | 2h | ortools | 40.0 | 4.0 | 10.0 | 6.6 | 3.02 | 15% | 3% | 25% | 2,051 |
+| 批量（6町丁目） | 40 | 4h | p2p | 40.0 | 9.0 | 4.8 | 3.7 | 5.61 | 53% | 0% | 40% | 3,238 |
+| 批量（6町丁目） | 40 | 4h | greedy | 40.0 | 4.3 | 9.3 | 5.7 | 2.58 | 14% | 0% | 23% | 1,991 |
+| 批量（6町丁目） | 40 | 4h | ortools | 40.0 | 4.0 | 10.0 | 5.8 | 2.00 | 16% | 0% | 19% | 1,881 |
+| 批量（6町丁目） | 40 | 9h | p2p | 40.0 | 4.3 | 9.3 | 7.3 | 5.70 | 54% | 0% | 40% | 2,446 |
+| 批量（6町丁目） | 40 | 9h | greedy | 40.0 | 3.0 | 13.3 | 7.6 | 1.83 | 9% | 0% | 18% | 1,804 |
+| 批量（6町丁目） | 40 | 9h | ortools | 40.0 | 3.0 | 13.3 | 7.3 | 1.38 | 12% | 0% | 14% | 1,736 |
+| 批量（6町丁目） | 60 | 2h | p2p | 51.7 | 12.0 | 4.3 | 4.8 | 5.12 | 54% | 32% | 26% | 3,533 |
+| 批量（6町丁目） | 60 | 2h | greedy | 60.0 | 7.3 | 8.2 | 5.6 | 3.51 | 23% | 0% | 29% | 2,196 |
+| 批量（6町丁目） | 60 | 2h | ortools | 60.0 | 6.3 | 9.5 | 6.1 | 2.79 | 14% | 0% | 24% | 2,036 |
+| 批量（6町丁目） | 60 | 4h | p2p | 55.0 | 12.0 | 4.6 | 3.5 | 5.04 | 55% | 0% | 37% | 3,187 |
+| 批量（6町丁目） | 60 | 4h | greedy | 60.0 | 6.0 | 10.0 | 6.2 | 2.49 | 16% | 0% | 22% | 1,977 |
+| 批量（6町丁目） | 60 | 4h | ortools | 60.0 | 5.7 | 10.7 | 6.2 | 1.81 | 18% | 0% | 17% | 1,838 |
+| 批量（6町丁目） | 60 | 9h | p2p | 60.0 | 6.0 | 10.0 | 7.6 | 5.32 | 53% | 0% | 39% | 2,329 |
+| 批量（6町丁目） | 60 | 9h | greedy | 60.0 | 5.0 | 12.0 | 6.9 | 1.95 | 14% | 0% | 19% | 1,848 |
+| 批量（6町丁目） | 60 | 9h | ortools | 60.0 | 5.0 | 12.0 | 6.6 | 1.41 | 15% | 0% | 14% | 1,780 |
+| 固定线路（2町丁目） | 40 | 4.5h | p2p | 39.0 | 10.7 | 3.7 | 2.4 | 3.15 | 55% | 0% | 27% | 3,577 |
+| 固定线路（2町丁目） | 40 | 4.5h | greedy | 40.0 | 4.0 | 10.0 | 5.7 | 1.50 | 17% | 0% | 15% | 1,905 |
+| 固定线路（2町丁目） | 40 | 4.5h | ortools | 40.0 | 3.3 | 12.2 | 6.8 | 1.28 | 12% | 0% | 13% | 1,755 |
+| 固定线路（2町丁目） | 60 | 4.5h | p2p | 55.3 | 12.0 | 4.6 | 2.9 | 2.97 | 53% | 0% | 26% | 3,053 |
+| 固定线路（2町丁目） | 60 | 4.5h | greedy | 60.0 | 5.7 | 10.7 | 5.9 | 1.48 | 14% | 0% | 15% | 1,825 |
+| 固定线路（2町丁目） | 60 | 4.5h | ortools | 60.0 | 5.0 | 12.0 | 6.5 | 1.19 | 14% | 0% | 12% | 1,741 |
+| 大件·批量（两人） | 20 | 4h | p2p | 20.0 | 3.7 | 5.6 | 5.8 | 5.08 | 54% | 0% | 27% | 5,059 |
+| 大件·批量（两人） | 20 | 4h | greedy | 20.0 | 3.7 | 5.6 | 5.3 | 3.36 | 25% | 0% | 19% | 4,736 |
+| 大件·批量（两人） | 20 | 4h | ortools | 20.0 | 3.3 | 6.1 | 5.6 | 2.63 | 27% | 0% | 16% | 4,563 |
+| 大件·批量（两人） | 40 | 4h | p2p | 39.3 | 10.3 | 3.9 | 4.2 | 5.51 | 54% | 0% | 29% | 6,158 |
+| 大件·批量（两人） | 40 | 4h | greedy | 40.0 | 6.7 | 6.0 | 5.7 | 3.27 | 25% | 0% | 19% | 4,557 |
+| 大件·批量（两人） | 40 | 4h | ortools | 40.0 | 5.7 | 7.1 | 6.4 | 2.50 | 20% | 0% | 15% | 4,305 |
+| 大件·批量（两人） | 40 | 9h | p2p | 40.0 | 6.0 | 6.7 | 7.2 | 5.59 | 55% | 0% | 29% | 5,058 |
+| 大件·批量（两人） | 40 | 9h | greedy | 40.0 | 5.0 | 8.0 | 7.3 | 2.50 | 15% | 0% | 15% | 4,283 |
+| 大件·批量（两人） | 40 | 9h | ortools | 40.0 | 5.0 | 8.0 | 7.0 | 1.92 | 16% | 0% | 12% | 4,137 |
+| 集中流通日（1栋取货） | 15 | 9h | p2p | 15.0 | 2.0 | 7.5 | 4.3 | 4.51 | 56% | 0% | 43% | 2,333 |
+| 集中流通日（1栋取货） | 15 | 9h | greedy | 15.0 | 1.0 | 15.0 | 6.0 | 1.26 | 17% | 0% | 18% | 1,229 |
+| 集中流通日（1栋取货） | 15 | 9h | ortools | 15.0 | 1.0 | 15.0 | 5.8 | 1.12 | 19% | 0% | 16% | 1,188 |
+| 集中流通日（1栋取货） | 30 | 9h | p2p | 30.0 | 3.0 | 10.0 | 5.9 | 4.40 | 55% | 0% | 42% | 2,036 |
+| 集中流通日（1栋取货） | 30 | 9h | greedy | 30.0 | 2.0 | 15.0 | 6.3 | 1.46 | 15% | 0% | 19% | 1,289 |
+| 集中流通日（1栋取货） | 30 | 9h | ortools | 30.0 | 2.0 | 15.0 | 6.0 | 1.03 | 21% | 0% | 14% | 1,208 |
+| 集中流通日（1栋取货） | 50 | 9h | p2p | 50.0 | 4.0 | 12.5 | 7.3 | 4.37 | 53% | 0% | 41% | 1,871 |
+| 集中流通日（1栋取货） | 50 | 9h | greedy | 50.0 | 3.0 | 16.7 | 7.1 | 1.45 | 15% | 0% | 19% | 1,295 |
+| 集中流通日（1栋取货） | 50 | 9h | ortools | 50.0 | 3.0 | 16.7 | 6.6 | 0.95 | 23% | 0% | 13% | 1,202 |
+| 集中流通日（1栋取货） | 30 | 4h | p2p | 30.0 | 3.0 | 10.0 | 5.6 | 4.10 | 54% | 0% | 41% | 1,855 |
+| 集中流通日（1栋取货） | 30 | 4h | greedy | 30.0 | 2.0 | 15.0 | 6.2 | 1.48 | 19% | 0% | 20% | 1,269 |
+| 集中流通日（1栋取货） | 30 | 4h | ortools | 30.0 | 2.0 | 15.0 | 6.0 | 1.23 | 23% | 0% | 17% | 1,220 |
+| 集中流通日·大件（两人） | 15 | 9h | p2p | 15.0 | 2.0 | 7.5 | 6.5 | 5.16 | 54% | 0% | 33% | 4,153 |
+| 集中流通日·大件（两人） | 15 | 9h | greedy | 15.0 | 2.0 | 7.5 | 5.4 | 2.39 | 23% | 0% | 19% | 3,597 |
+| 集中流通日·大件（两人） | 15 | 9h | ortools | 15.0 | 2.0 | 7.5 | 5.1 | 1.67 | 34% | 0% | 14% | 3,192 |
+| 集中流通日·大件（两人） | 30 | 9h | p2p | 30.0 | 4.0 | 7.5 | 6.4 | 4.66 | 56% | 0% | 30% | 4,252 |
+| 集中流通日·大件（两人） | 30 | 9h | greedy | 30.0 | 3.0 | 10.0 | 7.0 | 1.90 | 22% | 0% | 15% | 3,249 |
+| 集中流通日·大件（两人） | 30 | 9h | ortools | 30.0 | 3.0 | 10.0 | 6.6 | 1.30 | 28% | 0% | 11% | 3,079 |

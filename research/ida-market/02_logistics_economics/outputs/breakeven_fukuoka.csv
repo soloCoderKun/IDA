@@ -1,0 +1,7 @@
+mode,label,d_contrib,d_after_cac,d_city,dens_contrib,dens_after_cac,dens_city
+p2p,点对点,3.0,,,0.5,,
+batch,批量多点取送,5.0,,,0.8333333333333334,,
+fixed,固定社区线路,,,,,,
+hub,社区交接点,18.0,,,3.0,,
+event,集中流通日·分散送达,6.0,,,1.0,,
+event_self,集中流通日·买家自提,11.0,,,1.8333333333333333,,
