@@ -1,5 +1,7 @@
 # 01_market / 四城市基础数据表
 
+> **v0.2 注（2026-12-03）**：部分数字已核原文，并修正了一处数值，详见 `../01_market_research.md` 文首的核对表。本文件中与核对表冲突的数字，以核对表为准。
+
 查询日期：2026-12-03。所有数据由研究 Agent A 经 WebSearch 收集。**本 session 网络只放行搜索引擎，stat.go.jp / e-stat / env.go.jp / 各市官网均无法直接打开，所以下表所有数字一律「仅见搜索摘录、未核原文」。** 标「二手源」的是非官方站点转述。标「计算」的比例是用摘录里的分子、分母自己算的，不是官方公布值。正式决策前必须回到原文核对。
 
 ## 一、东京都区部 / 东京都
@@ -11,7 +13,7 @@
 | 共同住宅比例 | 东京都 71.6%（全国最高）；区部单独值查不到 | 2023 住宅・土地統計調査 | https://www.stat.go.jp/data/jyutaku/2023/pdf/kihon_gaiyou.pdf | |
 | 借家比例 | 东京都：借家 48.9%，持ち家 44.7% | 2023 | https://www.toukei.metro.tokyo.lg.jp/jyutaku/2023/jt23tgaiyou.pdf | 区部：持ち家 41.0%（含不详），见下一个来源 |
 | 区部持ち家率 | 41.0%（含不详）/ 44.1%（除不详） | 2023 | https://daiwakantei.co.jp/wp/uploads/2025/09/01a50e7ab2d4f8134dd676e8728cb8eb.pdf | 二手源 |
-| 人口移动 | 都内区市町村间移动 1,323,660 人；与其他道府县间移动 843,623 人 | 2024 住基人口移動報告 | https://www.toukei.metro.tokyo.lg.jp/jidou/2024/ji-point.pdf | 区部的转入、转出人数查不到 |
+| 区部转入、转出、超过 | 转入 405,916；转出 347,112；超过 +58,804 | 2024 | https://www.stat.go.jp/data/idou/2024np/jissu/pdf/gaiyou.pdf 表15 | **已核原文** |
 | 区级转入超过 | 中央区 +8,505；大田区 +6,767；足立区 +6,051；新宿区 −2,985 | 2024 | https://locashiru.info/ranking/net-migration/ | 二手源 |
 | 粗大ゴミ（新宿区示例） | 椅子 400 円；双袖桌 3,200 円（2023-10 起） | 现行 | https://www.city.shinjuku.lg.jp/seikatsu/seikankyo03_001030.html | 23 区各区自定收费 |
 | 江东区人口 | 544,781 人 / 299,785 世帯（平均约 1.8 人/世帯，计算） | 2026-11-01 住基 | https://www.city.koto.lg.jp/060305/kuse/profile/shokai/documents/20261102145710.pdf | 豊洲、有明的町丁目数据未取得 |
@@ -27,7 +29,7 @@
 | 单独世帯比例 | 784,785 世帯，**53.6%** | 2020 | https://www.city.osaka.lg.jp/toshikeikaku/cmsfiles/contents/0000549/549394/R2kokusei-jinkou-gaiyou2.pdf | 同一资料还有一个 45.0%，口径不明 |
 | 借家比例 | 借家 53.9%；持ち家 40.1% | 2023 | https://www.city.osaka.lg.jp/toshikeikaku/cmsfiles/contents/0000645/645639/R5zyuutyou-gaiyou.pdf | |
 | 共同住宅比例 | 大阪市查不到；大阪府 57.4% | 2023 | https://www.pref.osaka.lg.jp/hodo/fumin/o040090/prs_51163.html | |
-| 转入超过 | +16,090（市区町村第 1）或 +37,907（两个二手源口径不同） | 2024 | locashiru；https://www.moving-take.com/doc/rank_sociaty.html | 二手源 |
+| 转入、转出、超过 | 转入 125,782；转出 109,692；超过 +16,090 | 2024 | https://www.stat.go.jp/data/idou/2024np/jissu/pdf/gaiyou.pdf 表15 | **已核原文** |
 | 粗大ゴミ | 一般椅子 200 円；带旋转功能的椅子 400 円；无抽屉桌 400 円；带抽屉桌 1,000 円 | 现行 | https://dousuteru.jp/osaka/osaka/sodai/ | 二手源 |
 
 ## 三、福冈市
@@ -39,7 +41,7 @@
 | 单独世帯比例 | **52.0%** | 2020 | 同上概要 | |
 | 共同住宅比例 | 住在共同住宅的世帯 **78.4%**（21 大都市中最高） | 2020 | 同上；https://fukuoka-leapup.jp/biz/202311.17666 | |
 | 持ち家率 | 36.3%（借家约 63.7%，推算） | 2020 | 同上 | |
-| 转入超过 | +8,507 或 +17,525（口径不同） | 2024 | 二手源 | |
+| 转入、转出、超过 | 转入 75,718（计算）；转出 67,211；超过 +8,507 | 2024 | 同上，表15 | **已核原文** |
 | 粗大ゴミ | 处理券 300 / 500 / 1,000 円；平桌 500 円；最短约一周收运 | 现行 | https://www.city.fukuoka.lg.jp/kankyo/kateigomi/life/katei-bunbetsu/sodaigomi.html | 品目价格来自二手源 |
 
 ## 四、札幌市
@@ -50,7 +52,7 @@
 | 人口密度 | 约 1,760 人/km²（计算）；DID（人口集中地区）7,994 人/km² | 2020 | 同上 | |
 | 单独世帯比例 | 422,160 / 969,161 = **43.6%**（计算） | 2020 | https://www.city.sapporo.jp/toukei/tokusyu/documents/r02kokutyoujinkougaiyou.pdf | |
 | 借家比例 | 借家 47.2%；持ち家 49.4% | 2023 | https://www.city.sapporo.jp/toukei/tokusyu/documents/r05jyutaku.pdf | |
-| 转入超过 | +10,830 或 +13,462 | 2024 | 二手源 | 住基总人口 −1,250（自然减） |
+| 转入、转出、超过 | 转入 60,202；转出 49,372；超过 +10,830 | 2024 | 同上，表15 | **已核原文**；住基总人口 −1,250（仅摘录） |
 | 大型ごみ | 双袖桌 1,300 円；其他桌 900 円；非接待用椅 200 円 | 现行 | https://www.city.sapporo.jp/seiso/gomi/oogatagomi_02.html | 椅子价格来自二手源 |
 | 冬季 | 2022-02 中央区 24 小时降雪 60cm，创纪录；2025-12 北海道大雪，ヤマト、佐川、邮政出现延误或暂停收件 | — | https://netshop.impress.co.jp/n/2025/12/16/15302 | |
 

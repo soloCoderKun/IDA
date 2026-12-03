@@ -4,7 +4,7 @@
 
 | 文件 | 负责 | 状态 |
 |---|---|---|
-| 01_market_research.md | A 市场与竞品 | v0.1 完成（原文未核，见文首说明） |
+| 01_market_research.md | A 市场与竞品 | v0.2 完成（★ 项大部分已核原文，见文首核对表） |
 | 02_logistics_economics/ | B 物流与经济模型（含模型与路线模拟代码） | 进行中 |
 | 03_legal_risk.md | C 日本合规与风险 | 进行中 |
 | 08_review.md | F 独立评审（A–C 完成后） | 未开始 |
