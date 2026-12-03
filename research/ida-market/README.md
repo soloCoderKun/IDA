@@ -5,10 +5,10 @@
 | 文件 | 负责 | 状态 |
 |---|---|---|
 | 01_market_research.md | A 市场与竞品 | v0.2 完成（★ 项大部分已核原文，见文首核对表） |
-| 02_logistics_economics/ | B 物流与经济模型（含模型与路线模拟代码） | 进行中 |
+| 02_logistics_economics/ | B 物流与经济模型（含模型与路线模拟代码） | v0.x 完成 |
 | 03_legal_risk.md | C 日本合规与风险 | v0.2 完成（关键依据已核原文，见第 9 节） |
-| 08_review.md | F 独立评审（A–C 完成后） | 未开始 |
-| 00_decision_memo.md | 总控汇总，Research Gate 结论 | 未开始 |
+| 08_review.md | F 独立评审 | v1.0 完成 |
+| 00_decision_memo.md | 总控汇总，Research Gate 结论 | v1.0 |
 | 04–07 | D/E（MVP、设计、工程、试点）——Research Gate 通过并经发起人确认后才开始 | 暂缓 |
 
 规则：事实 / 推测 / 模型假设分开标注；每条事实附原始来源 URL 与查询日期；不虚构访谈、合作意向、订单或营收；模拟结果不得冒充真实运营数据；研究不是法律意见。
