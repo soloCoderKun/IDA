@@ -41,6 +41,16 @@ ITEMS = [  # 名称, 概率, 体积 m3, 基础作业分钟
 ]
 
 
+# v0.2 大件（200–250 サイズ）：两人作业，基础作业更久【假设】
+ITEMS_LARGE = [
+    ("中型书桌", 0.30, 0.45, 14),
+    ("书架/柜", 0.25, 0.40, 14),
+    ("拆件床架", 0.25, 0.50, 16),
+    ("电视柜", 0.20, 0.35, 12),
+]
+EVENT_LOC = AREAS["豊洲"]  # 集中流通日的楼栋（合成）
+
+
 @dataclass
 class SimParams:
     speed_kmh: float = 18.0
@@ -68,9 +78,12 @@ def hav_km(a, b):
     return 2 * R * math.asin(math.sqrt(h))
 
 
-def gen_orders(n, tw_h, zones, sp: SimParams, rng: random.Random):
+def gen_orders(n, tw_h, zones, sp: SimParams, rng: random.Random, items=None, event_item_min=None):
     """生成 n 单；每单一个取货点和一个送货点（在 zones 指定的町丁目内）。
-    时间窗：宽度 tw_h 小时的整点时段；送货窗开始不早于取货窗开始。"""
+    时间窗：宽度 tw_h 小时的整点时段；送货窗开始不早于取货窗开始。
+    event_item_min 不为 None 时为“集中流通日”：所有取货点在同一栋楼（EVENT_LOC），
+    取货作业 = 每件 event_item_min 分钟（不另计找车位），取货时间窗为全天。"""
+    items = items or ITEMS
     def pt():
         c = AREAS[rng.choice(zones)]
         dlat = rng.gauss(0, sp.spread_m) / 111000
@@ -86,7 +99,7 @@ def gen_orders(n, tw_h, zones, sp: SimParams, rng: random.Random):
     orders = []
     for i in range(n):
         r, acc = rng.random(), 0
-        for name, pr, vol, base in ITEMS:
+        for name, pr, vol, base in items:
             acc += pr
             if r <= acc:
                 break
@@ -94,8 +107,12 @@ def gen_orders(n, tw_h, zones, sp: SimParams, rng: random.Random):
         ds = rng.randrange(ps, slots)
         tw_p = (sp.shift_start + int(ps * w * 60), sp.shift_start + int(min(day, (ps + 1) * w) * 60))
         tw_d = (sp.shift_start + int(ds * w * 60), sp.shift_start + int(min(day, (ds + 1) * w) * 60))
-        orders.append(dict(id=i, item=name, vol=vol, p=pt(), d=pt(), sp=svc(base), sd=svc(base),
-                           twp=tw_p, twd=tw_d))
+        if event_item_min is not None:
+            orders.append(dict(id=i, item=name, vol=vol, p=EVENT_LOC, d=pt(), sp=event_item_min, sd=svc(base),
+                               twp=(sp.shift_start, sp.shift_end), twd=tw_d))
+        else:
+            orders.append(dict(id=i, item=name, vol=vol, p=pt(), d=pt(), sp=svc(base), sd=svc(base),
+                               twp=tw_p, twd=tw_d))
     return orders
 
 
@@ -197,7 +214,11 @@ def summarize(routes, nodes, km, tmin, n_orders, sp: SimParams, method, extra):
         tot_work += e["work"]
         tot_wait += e["wait"]
         tot_paid += max(sp.vehicle_fixed_min, e["work"])
-        stops += len(r)
+        prev = 0
+        for nd in r:  # 同一地点连续作业只计一次停车
+            if prev == 0 or km[prev][nd] > 0.005:
+                stops += 1
+            prev = nd
     cost = tot_paid * sp.driver_yen_per_min + tot_km * sp.fuel_yen_per_km + stops * sp.parking_yen_per_stop
     return dict(method=method, orders=n_orders, served=served, vehicles=len(used),
                 orders_per_vehicle=served / len(used) if used else 0,
@@ -379,7 +400,12 @@ SCENARIOS = [
     ("batch", 40, 2), ("batch", 40, 4), ("batch", 40, 9),
     ("batch", 60, 2), ("batch", 60, 4), ("batch", 60, 9),
     ("fixed", 40, 4.5), ("fixed", 60, 4.5),
+    # v0.2
+    ("large", 20, 4), ("large", 40, 4), ("large", 40, 9),
+    ("event", 15, 9), ("event", 30, 9), ("event", 50, 9), ("event", 30, 4),
+    ("event_large", 15, 9), ("event_large", 30, 9),
 ]
+LARGE_KW = dict(driver_yen_per_min=(2500 + 1800) / 60, capacity_m3=3.0, park_min=5.0, tower_extra_min=8.0)
 ALL_ZONES = list(AREAS)
 FIXED_ZONES = ["豊洲", "東雲"]  # 固定线路：某个线路日只跑相邻两个町丁目，时间窗为上午/下午
 
@@ -404,11 +430,17 @@ def main():
                        fixed_zones=FIXED_ZONES, note="合成数据模拟，不代表真实运营"), f, ensure_ascii=False, indent=1)
 
     rows = []
+    from dataclasses import replace as _rep
+    sp0 = sp
     for kind, n, tw in SCENARIOS:
-        zones = ALL_ZONES if kind == "batch" else FIXED_ZONES
+        zones = FIXED_ZONES if kind == "fixed" else ALL_ZONES
+        sp = _rep(sp0, **LARGE_KW) if kind in ("large", "event_large") else sp0
+        items = ITEMS_LARGE if kind in ("large", "event_large") else ITEMS
+        ev = None if kind not in ("event", "event_large") else (12.0 if kind == "event_large" else 6.0)
         for seed in range(a.seeds):
-            rng = random.Random(1000 * n + int(tw * 10) + seed + (7 if kind == "fixed" else 0))
-            orders = gen_orders(n, tw, zones, sp, rng)
+            off = {"batch": 0, "fixed": 7, "large": 13, "event": 17, "event_large": 23}[kind]
+            rng = random.Random(1000 * n + int(tw * 10) + seed + off)
+            orders = gen_orders(n, tw, zones, sp, rng, items=items, event_item_min=ev)
             nodes = build_nodes(orders)
             km, tmin = matrices(nodes, sp)
             extra = dict(scenario=kind, tw_h=tw, seed=seed, area_km2=round(area_km2(zones, sp), 2))
@@ -439,7 +471,8 @@ def main():
              "不含支付、保险、客服、失败配送、获客与固定成本（见 model.py）。" % sp.parking_yen_per_stop, "",
              "| 场景 | 日订单 | 时间窗 | 方法 | 完成单 | 车辆 | 单车日完成单 | 单车工时h | 每单km | 空驶率 | 等待占工时 | 驾驶占工时 | 每单车辆成本(円) |",
              "|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
-    label = {"batch": "批量（6町丁目）", "fixed": "固定线路（2町丁目）"}
+    label = {"batch": "批量（6町丁目）", "fixed": "固定线路（2町丁目）", "large": "大件·批量（两人）",
+             "event": "集中流通日（1栋取货）", "event_large": "集中流通日·大件（两人）"}
     for (kind, n, tw, m), g in groups.items():
         f = lambda k: st.mean(x[k] for x in g)
         lines.append(f"| {label[kind]} | {n} | {tw}h | {m} | {f('served'):.1f} | {f('vehicles'):.1f} | "

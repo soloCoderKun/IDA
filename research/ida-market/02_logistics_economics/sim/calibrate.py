@@ -33,7 +33,7 @@ svc_mean = sum(pr * base for _, pr, _, base in ITEMS) + sp.tower_share * sp.towe
 
 groups = {}
 for r in rows:
-    if r["method"] in ("ortools", "p2p"):
+    if r["method"] in ("ortools", "p2p") and r["scenario"] in ("batch", "fixed"):
         groups.setdefault((r["scenario"], r["orders"], r["tw_h"], r["method"]), []).append(r)
 cases = []
 for (sc, n, tw, m), g in groups.items():
@@ -84,4 +84,57 @@ for c in sorted(cases, key=lambda c: (c["scenario"], c["method"], c["n"], c["tw"
     lines.append(f"| {c['scenario']} | {c['n']:.0f} | {c['tw']}h | {c['method']} | {c['sim_cost']:,.0f} | {pc:,.0f} | "
                  f"{c['sim_opv']:.1f} | {po:.1f} |")
 open(os.path.join(HERE, "results", "calibration.md"), "w").write("\n".join(lines) + "\n")
+print("\n".join(lines))
+
+
+# ---------------------------------------------------------------------------
+# v0.2：大件批量（校准 cap_c）与集中流通日（只做对照，不再拟合）
+# ---------------------------------------------------------------------------
+from simulate import ITEMS_LARGE, LARGE_KW  # noqa: E402
+
+svc_large = sum(pr * base for _, pr, _, base in ITEMS_LARGE) + sp.tower_share * LARGE_KW["tower_extra_min"]
+vol_large = sum(pr * vol for _, pr, vol, _ in ITEMS_LARGE)
+q2 = replace(q, **model.ITEM_PRESETS["large"])
+q2 = replace(q2, service_min=svc_large, park_min=LARGE_KW["park_min"], avg_item_m3=vol_large,
+             capacity_m3=LARGE_KW["capacity_m3"])
+qe = replace(q, event_setup_min=0.0, event_item_min=6.0)
+qe2 = replace(q2, event_setup_min=0.0, event_item_min=12.0)
+
+g2 = {}
+for r in rows:
+    if r["scenario"] in ("large", "event", "event_large") and r["method"] in ("ortools", "greedy"):
+        g2.setdefault((r["scenario"], r["orders"], r["tw_h"], r["method"]), []).append(r)
+
+
+def pred2(sc, n, tw, qq):
+    mode = "batch" if sc == "large" else "event"
+    tw = 9.0 if tw >= 8 else tw
+    dep = st.mean(hav_km(DEPOT, AREAS[z]) for z in AREAS) * sp.circuity
+    qq = replace(qq, area_km2=g2[next(k for k in g2 if k[0] == sc)][0]["area_km2"], orders_per_day=n,
+                 tw_hours=tw, depot_km=dep)
+    u = model.unit_economics(mode, qq)
+    return u["driver_vehicle"] + u["v_stop_cash"], u["orders_per_vehicle"]
+
+
+best = None
+for c in (0, 1, 2, 3, 4, 6, 8):
+    qq = replace(q2, cap_c=c)
+    e = st.mean(abs(pred2(sc, n, tw, qq)[0] / st.mean(x["cost_per_order"] for x in g) - 1)
+                for (sc, n, tw, m), g in g2.items() if sc == "large" and m == "ortools")
+    if best is None or e < best[0]:
+        best = (e, c)
+print(f"\n大件批量：cap_c={best[1]}，MAPE={best[0]:.1%}")
+q2 = replace(q2, cap_c=best[1])
+qe2 = replace(qe2, cap_c=best[1])
+lines = ["", "## v0.2：大件批量与集中流通日（模型 vs 模拟）", "",
+         f"大件批量校准 cap_c={best[1]}（平均绝对误差 {best[0]:.0%}）；集中流通日不另行拟合（模拟未计到场准备时间）。", "",
+         "| 场景 | 件数 | 时间窗 | 方法 | 模拟 每单成本 | 模型 每单成本 | 模拟 单车日完成 | 模型 单车日完成 |",
+         "|---|---|---|---|---|---|---|---|"]
+for (sc, n, tw, m), g in sorted(g2.items()):
+    qq = q2 if sc == "large" else (qe2 if sc == "event_large" else qe)
+    pc, po = pred2(sc, n, tw, qq)
+    lines.append(f"| {sc} | {n:.0f} | {tw}h | {m} | {st.mean(x['cost_per_order'] for x in g):,.0f} | {pc:,.0f} | "
+                 f"{st.mean(x['orders_per_vehicle'] for x in g):.1f} | {po:.1f} |")
+with open(os.path.join(HERE, "results", "calibration.md"), "a") as f:
+    f.write("\n".join(lines) + "\n")
 print("\n".join(lines))

@@ -15,6 +15,12 @@
          订单累积到线路日集中取送，跨片区订单经仓点中转（多等 1 个周期）
   hub    社区交接点：卖家把物品送到附近交接点，买家去交接点自取；
          车辆只在交接点之间做循环干线
+  event  集中流通日（v0.2）：一栋楼/一个街区一天集中取货 N 件（一次停车，逐户搬下），
+         再按买家分散送达（容量限制下多趟往返）
+  event_self 集中流通日·买家自提：同上，但买家到楼栋/交接点自提，不送货
+
+物品等级（v0.2）：--items small（默认，≤160 サイズ）或 --items large（200–250 サイズ中型桌柜、
+拆件床架：两人作业、停靠更久、体积更大、对照价 Mercari たのメル便 200 ¥5,000 / 250 ¥8,600）
 """
 from __future__ import annotations
 
@@ -24,8 +30,9 @@ import math
 import os
 from dataclasses import asdict, dataclass, field, replace
 
-MODES = ("p2p", "batch", "fixed", "hub")
-MODE_LABEL = {"p2p": "点对点", "batch": "批量多点取送", "fixed": "固定社区线路", "hub": "社区交接点"}
+MODES = ("p2p", "batch", "fixed", "hub", "event", "event_self")
+MODE_LABEL = {"p2p": "点对点", "batch": "批量多点取送", "fixed": "固定社区线路", "hub": "社区交接点",
+              "event": "集中流通日·分散送达", "event_self": "集中流通日·买家自提"}
 
 BHH = 0.7124  # Beardwood–Halton–Hammersley 常数：n 个随机点 TSP 长度 ≈ 0.7124·sqrt(n·A)
 
@@ -67,6 +74,17 @@ class Params:
     hub_item_min: float = 2.0        # 每件物品在交接点的装/卸耗时【假设】
     hub_fee_per_item_end: float = 200.0  # 合作店铺/场地的每件每端手续费【假设，无公开报价】
 
+    # ---------- 集中流通日（v0.2） ----------
+    event_setup_min: float = 20.0    # 到场、停车、和管理员/前台对接、布置临时集货点【假设】
+    event_item_min: float = 6.0      # 每件从住户门口搬到集货点并装车的耗时【假设；大件 12】
+    event_handover_min: float = 3.0  # 自提模式：每件现场交付核对【假设】
+    event_venue_yen: float = 0.0     # 场地费（物业合作时假设为 0）【假设】
+
+    # ---------- 作业人员（v0.2） ----------
+    crew_size: int = 1               # 每车作业人数（大件 = 2）
+    helper_hourly: float = 1800.0    # 助手时薪（含管理费）【假设：东京轻作业时薪约 1,300–1,500 + 间接费】
+    cap_c: float = 1.0               # 容量约束导致的绕行：km × (1 + cap_c·max(0, 1/k − 1/9))，k=每车可同时装载件数【用 sim 校准】
+
     # ---------- 车辆与司机 ----------
     shift_hours: float = 9.0         # 每车每日可用工时（含 1h 休息）
     break_hours: float = 1.0
@@ -84,6 +102,8 @@ class Params:
     fee_batch: float = 2500.0
     fee_fixed: float = 1800.0
     fee_hub: float = 900.0
+    fee_event: float = 1800.0
+    fee_event_self: float = 800.0
 
     # ---------- 可变成本 ----------
     payment_rate: float = 0.036      # 支付手续费（Stripe 国内卡 3.6%）
@@ -110,6 +130,16 @@ class Params:
         return getattr(self, f"fee_{mode}")
 
 
+# 物品等级（v0.2）。大件参数全部为假设，对照价见 assumptions.md
+ITEM_PRESETS = {
+    "small": {},
+    "large": dict(crew_size=2, service_min=18.0, park_min=5.0, avg_item_m3=0.45, capacity_m3=3.0,
+                  two_person_share=0.0, avg_item_price=8000.0, insurance_per_order=200.0, damage_rate=0.02,
+                  avg_claim_yen=10000.0, cs_contacts_per_order=0.8, fail_rate=0.04, event_item_min=12.0,
+                  fee_p2p=7000.0, fee_batch=5000.0, fee_fixed=4500.0, fee_hub=3000.0, fee_event=4000.0,
+                  fee_event_self=1500.0),
+}
+
 CITY_PRESETS = {
     "tokyo_bay": {},
     # 札幌冬季：车速、作业时间、停车难度变差（无定量公开数据，全部为假设）
@@ -131,6 +161,14 @@ def _speed(p: Params) -> float:
 
 def _stop_min(p: Params) -> float:
     return p.service_min * p.winter_service_factor + p.park_min
+
+
+def _crew_hourly(p: Params) -> float:
+    return p.driver_hourly + (p.crew_size - 1) * p.helper_hourly
+
+
+def _load_k(p: Params) -> int:
+    return max(1, math.floor(p.capacity_m3 * 0.9 / p.avg_item_m3))
 
 
 def _stop_cash(p: Params) -> float:
@@ -164,7 +202,9 @@ def vehicle_ops(mode: str, p: Params) -> dict:
             # 片区面积缩小为 A/cycle，订单累积 cycle 天 -> 每片区日停靠密度提高 cycle 倍
             stops, area, tw = 2 * D, A / p.fixed_cycle_days, p.fixed_tw_hours
         per_stop_km = BHH * math.sqrt(area / stops) * p.circuity * tw_factor(tw, p) * p.pd_factor
-        km = 2 * per_stop_km
+        cap_mult = 1 + p.cap_c * max(0.0, 1 / _load_k(p) - 1 / 9)
+        trip = p.p2p_trip_km if p.p2p_trip_km is not None else 0.5214 * math.sqrt(A) * p.circuity
+        km = min(2 * per_stop_km * cap_mult, trip * (1 + p.p2p_deadhead_ratio))
         wait = p.tw_wait_beta / tw if tw < 8 else 0.0
         minutes = km / v * 60 + 2 * _stop_min(p) + wait
         cash = 2 * _stop_cash(p)
@@ -177,6 +217,21 @@ def vehicle_ops(mode: str, p: Params) -> dict:
         km = loop_km / items_per_loop
         minutes = loop_min / items_per_loop + 2 * p.hub_item_min
         cash = p.hubs * _stop_cash(p) / items_per_loop + 2 * p.hub_fee_per_item_end
+        empty_share = None
+    elif mode == "event":
+        # 取货：一次到场 + 逐件搬下；送货：Daganzo 近似 —— 每单 km = 2r/k + 0.57·sqrt(A/N)
+        k = min(_load_k(p), D)
+        r = 0.383 * math.sqrt(A) * p.circuity            # 楼栋（服务区中心）到买家的平均距离
+        local = 0.57 * math.sqrt(A / D) * p.circuity * tw_factor(p.tw_hours, p)
+        km = 2 * r / k + local
+        wait = p.tw_wait_beta / p.tw_hours if p.tw_hours < 8 else 0.0
+        minutes = (p.event_setup_min + D * p.event_item_min) / D + km / v * 60 + _stop_min(p) + wait
+        cash = _stop_cash(p) + _stop_cash(p) / D
+        empty_share = None
+    elif mode == "event_self":
+        km = 0.0
+        minutes = (p.event_setup_min + D * p.event_item_min) / D + p.event_handover_min
+        cash = _stop_cash(p) / D + p.event_venue_yen / D
         empty_share = None
     else:
         raise ValueError(mode)
@@ -198,7 +253,7 @@ def unit_economics(mode: str, p: Params) -> dict:
     # 休息时间不计费；不足最低计费时长按最低时长计
     paid_hours = max(p.driver_min_hours, work_min / 60)
     km_day = ops["depot_km"] + orders_per_vehicle * ops["km_per_order"]
-    vehicle_day_cost = paid_hours * p.driver_hourly + km_day * p.fuel_yen_per_km + p.vehicle_yen_per_day
+    vehicle_day_cost = paid_hours * _crew_hourly(p) + km_day * p.fuel_yen_per_km + p.vehicle_yen_per_day
     driver_vehicle = vehicle_day_cost / orders_per_vehicle
 
     fee = p.fee(mode)
@@ -206,8 +261,8 @@ def unit_economics(mode: str, p: Params) -> dict:
     revenue = fee + commission
 
     # 一次停靠的“全成本”（用于失败/取消的重复成本）
-    min_cost = p.driver_hourly / 60
-    if mode == "hub":
+    min_cost = _crew_hourly(p) / 60
+    if mode in ("hub", "event_self"):
         stop_cost = p.hub_item_min * 2 * min_cost + 200  # 未取件：退回/暂存
     else:
         # 一次停靠 ≈ 半单的工时、里程和停车现金
@@ -220,7 +275,7 @@ def unit_economics(mode: str, p: Params) -> dict:
         cs=p.cs_contacts_per_order * p.cs_min_per_contact / 60 * p.cs_hourly,
         failed=p.fail_rate * stop_cost,
         late_cancel=p.late_cancel_rate / (1 - p.late_cancel_rate) * stop_cost,
-        helper=p.two_person_share * p.helper_yen_per_order if mode != "hub" else 0.0,
+        helper=p.two_person_share * p.helper_yen_per_order if mode not in ("hub", "event_self") else 0.0,
         cross_zone=(1 - 1 / p.fixed_cycle_days) * p.cross_zone_handling_yen if mode == "fixed" else 0.0,
     )
     variable = sum(var.values())
@@ -264,6 +319,7 @@ SCENARIOS = {
                fail_rate=0.06, late_cancel_rate=0.08, avg_item_price=5000.0, two_person_share=0.2,
                paid_parking_share=0.6, driver_hourly=3000.0),
     "基准": dict(),
+    "低获客(渠道)": dict(cac_per_user=150.0),  # 物业/搬家公司/楼栋合作带来的用户，0–300 円
     "乐观": dict(service_min=7.0, park_min=3.0, cac_per_user=1000.0, lifetime_orders_per_user=5.0,
                fail_rate=0.015, late_cancel_rate=0.02, avg_item_price=10000.0, two_person_share=0.05,
                paid_parking_share=0.2, driver_hourly=2200.0, cs_contacts_per_order=0.4),
@@ -326,7 +382,7 @@ def _parse_set(items):
         k, v = it.split("=", 1)
         if k not in Params.__dataclass_fields__:
             raise SystemExit(f"unknown param {k}")
-        kw[k] = None if v == "None" else (int(v) if k in ("hubs", "fixed_cycle_days") else float(v))
+        kw[k] = None if v == "None" else (int(v) if k in ("hubs", "fixed_cycle_days", "crew_size") else float(v))
     return kw
 
 
@@ -337,12 +393,13 @@ def _fmt(x):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--city", default="tokyo_bay", choices=list(CITY_PRESETS))
+    ap.add_argument("--items", default="small", choices=list(ITEM_PRESETS))
     ap.add_argument("--set", nargs="*")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "outputs"))
     a = ap.parse_args()
-    p = replace(Params(), **CITY_PRESETS[a.city], **_parse_set(a.set))
+    p = replace(Params(), **{**ITEM_PRESETS[a.items], **CITY_PRESETS[a.city], **_parse_set(a.set)})
     os.makedirs(a.out, exist_ok=True)
-    tag = a.city
+    tag = a.city if a.items == "small" else f"{a.city}_{a.items}"
 
     print(f"== 城市预设 {a.city}；服务区 {p.area_km2} km²，日订单 {p.orders_per_day:g} "
           f"（{p.orders_per_day / p.area_km2:.1f} 单/km²/日）==")
