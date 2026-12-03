@@ -27,14 +27,17 @@ def n0(x):
     return "—" if x is None else f"{x:,.0f}"
 
 
-L.append("# 关键表格（model.py 生成；参数假设下的模型结果，不是真实运营数据）")
+L.append("# 关键表格 v0.3（model.py 生成；参数假设下的模型结果，不是真实运营数据）")
+L.append("\n**v0.3 基准口径**：用户价格均为税込，收入按 /1.1 计；不收商品佣金（纯物流）；合规停车（100% 付费车位，"
+         "找车位+搬运到楼门口 小件 6 分 / 大件 8 分，无路边停车）。v0.1/v0.2 旧口径的表格保留在 `v02_key_tables_old_basis.md`。"
+         "路线参数由合成数据模拟拟合，**与模拟自洽，未经真实验证**。")
 L.append(f"\n基准：服务区 {P.area_km2} km²（东京湾岸量级），时间窗 {P.tw_hours}h，其余参数见 assumptions.md。")
 
 # 1. 每单瀑布
 h("1. 每单收支拆解（基准，日订单 40，各模式按各自定价）")
 q = replace(P, orders_per_day=40)
-items = [("配送费", "fee"), ("佣金（10%×成交价；小件 7,000，大件 8,000）", "commission"), ("= 收入", "revenue"),
-         ("司机+车辆+燃料", "driver_vehicle"), ("停车（付费+罚单期望）；交接点含手续费 400", "v_stop_cash"), ("支付手续费", "v_payment"),
+items = [("配送费（税込）", "fee"), ("商品佣金（基准 0）", "commission"), ("= 收入（税抜，/1.1）", "revenue"),
+         ("司机+车辆+燃料", "driver_vehicle"), ("停车（100% 付费）；交接点含手续费 400", "v_stop_cash"), ("支付手续费", "v_payment"),
          ("保险+赔付", "v_insurance"), ("客服", "v_cs"), ("上门失败", "v_failed"), ("排线后取消", "v_late_cancel"),
          ("两人搬运", "v_helper"), ("跨片区中转", "v_cross_zone"), ("= 每单贡献（不含获客）", "contribution"),
          ("获客分摊（2,000×2/2.5）", "cac_per_order"), ("= 扣获客后", "contribution_after_cac"),
@@ -261,6 +264,83 @@ table(["运费", "需求", "区域/周期", "N", "每线路日贡献", "线路�
 L.append("固定成本档位（假设）：95 万＝运营负责人 + 兼职客服 + 软件等（v0.1 基准）；30 万＝创始人兼运营（不计创始人工资）+ 外包承运"
          " + 兼职客服 10 万 + 软件/保险 5 万 + 其他；10 万＝只有软件、保险、通信，创始人无薪、客服自己做。")
 L.append("注意：等待 1–2 周会降低转化率（未建模）；一个社区群固定周期，买家集中在线路日前下单，送达时间窗仍需要用户在家。")
+
+# ===========================================================================
+# v0.3 追加（F 评审意见）
+# ===========================================================================
+OLD = M.OLD_BASIS
+h("18. 口径修正前后对照（v0.2 旧口径 → v0.3 基准）")
+L.append("旧口径：不扣消费税、10% 商品佣金（货款经平台）、40% 付费停车 + 0.5% 罚单概率、找车位 4 分（大件 5 分）。")
+rows = []
+for lab, bp, m, fee, park_old in (("小件·批量", P, "batch", 2500, 4.0), ("小件·批量", P, "batch", 3000, 4.0),
+                                  ("大件·批量", PL, "batch", 6000, 5.0), ("大件·批量", PL, "batch", 7000, 5.0),
+                                  ("大件·批量", PL, "batch", 8600, 5.0)):
+    out = [lab, f"{fee:,}"]
+    for basis in ("old", "new"):
+        q = replace(bp, **{f"fee_{m}": float(fee), "cac_per_user": 500.0, "tw_hours": 9.0})
+        if basis == "old":
+            q = replace(q, **{**OLD, "park_min": park_old})
+        u = M.unit_economics(m, replace(q, orders_per_day=40.0))
+        be = M.breakeven(m, q, "profit_month")
+        out += [n0(u["contribution"]), "—" if be is None else f"{be:.0f}"]
+    rows.append(out)
+table(["方案", "运费（税込）", "旧口径 @40 每单贡献", "旧口径 城市平衡日订单", "v0.3 @40 每单贡献", "v0.3 城市平衡日订单"], rows)
+L.append("条件：时间窗 9h、每单获客 400（每人 500）、固定成本 95 万円/月、6km²。")
+
+h("19. 低单量区间：每天 1–10 单（6km²，工作日）的每单成本与贡献（v0.3 基准）")
+L.append("“每日批量”= 每个工作日出车（全天窗）；“每周线路日”= 把 5 个工作日的订单压到 1 天（上午/下午窗 4.5h）；"
+         "“每周·24km²”= 同时覆盖 4 个相邻社区（单量 ×4）。每单成本不含获客。月贡献 = (每单贡献 − 每单获客 120) × 月单量，未付创始人工资。")
+for lab, bp, fee in (("小件，运费 3,000", replace(P, fee_batch=3000.0), 3000),
+                     ("大件，运费 7,000", replace(PL, fee_batch=7000.0, fee_p2p=7000.0), 7000),
+                     ("大件，运费 8,600", replace(PL, fee_batch=8600.0, fee_p2p=8600.0), 8600)):
+    L.append(f"\n**{lab}**\n")
+    rows = []
+    for d in (1, 2, 3, 5, 7, 10):
+        qd = replace(bp, orders_per_day=float(d), tw_hours=9.0, fee_p2p=float(fee))
+        ud, up = M.unit_economics("batch", qd), M.unit_economics("p2p", qd)
+        uw = M.unit_economics("batch", replace(bp, orders_per_day=5.0 * d, tw_hours=4.5))
+        u4 = M.unit_economics("batch", replace(bp, orders_per_day=20.0 * d, area_km2=24.0, tw_hours=4.5))
+        m4 = (u4["contribution"] - 120) * d * 4 * 22
+        rows.append([d, n0(cost_ex(ud)), n0(ud["contribution"]), n0(up["contribution"]), n0(cost_ex(uw)),
+                     n0(uw["contribution"]), f"{5 * d}", n0(u4["contribution"]), n0(m4)])
+    table(["日单量", "每日批量 每单成本", "每日批量 贡献", "点对点 贡献", "每周线路日 每单成本", "每周线路日 贡献",
+           "线路日单数", "每周·24km² 贡献", "每周·24km² 月贡献（扣获客）"], rows)
+
+h("20. 方向 ①「搬出前大件出清协调」：单边向搬出者收费（円/次，v0.3 口径）")
+L.append("收入 = 出清费 / 1.1。成本 = 创始人协调工时（60 分 + 20 分/件，按 2,500 円/h）+ 承运 + 停车 + 支付 3.6% + 保险/赔付 + 客服 + 失败空跑。"
+         "送达方式：charter = 每次单独包两人车（最低 2h，含在出清费内）；batched = 并入每周线路日（每天 10 件、12km²），按批量的每件车辆成本计；"
+         "buyer_pays = 送达费由买家另付给承运商（IDA 不承担）。“送达比例”= 由 IDA 安排送达的件数占比，其余为买家自提、二手店出張買取或卖家自行处理粗大ゴミ。")
+rows = []
+for fee in (8000, 10000, 12000):
+    for n in (2, 3, 4):
+        r0 = M.clearance_job(M.ClearanceParams(fee=fee, items=n, deliver_share=0.0))
+        rc = M.clearance_job(M.ClearanceParams(fee=fee, items=n, deliver_share=0.5, delivery_mode="charter"))
+        rb = M.clearance_job(M.ClearanceParams(fee=fee, items=n, deliver_share=0.5, delivery_mode="batched"))
+        rb1 = M.clearance_job(M.ClearanceParams(fee=fee, items=n, deliver_share=1.0, delivery_mode="batched"))
+        rows.append([f"{fee:,}", n, n0(r0["contribution"]), n0(r0["contribution"] - 150), n0(r0["contribution"] - 2000),
+                     n0(rc["contribution"]), n0(rb["contribution"]), n0(rb1["contribution"]), f"{r0['founder_hours']:.1f}"])
+table(["出清费（税込）", "件数", "全部自提/买家付送达：贡献", "扣获客 150", "扣获客 2,000",
+       "送达 50%·单独包车", "送达 50%·并入线路日", "送达 100%·并入线路日", "创始人工时 h/次"], rows)
+L.append("")
+L.append("送达费用含在出清费内时，使贡献 ≥ 0 所需的出清费（税込，円）：")
+rows = []
+for n in (2, 3, 4):
+    r = [n]
+    for ds, mode in ((0.5, "charter"), (0.5, "batched"), (1.0, "batched")):
+        base = M.clearance_job(M.ClearanceParams(fee=0.0, items=n, deliver_share=ds, delivery_mode=mode))
+        slope = 1 / 1.1 - 0.036
+        r.append(n0(-base["contribution"] / slope))
+    rows.append(r)
+table(["件数", "送达 50%·单独包车", "送达 50%·并入线路日", "送达 100%·并入线路日"], rows)
+L.append("")
+L.append("覆盖固定成本所需的月单量（全部自提或买家付送达，扣获客 150 円/次）：")
+rows = []
+for fee in (8000, 10000, 12000):
+    r0 = M.clearance_job(M.ClearanceParams(fee=fee, items=3, deliver_share=0.0))
+    per = r0["contribution"] - 150
+    rows.append([f"{fee:,}", n0(per), *(("—" if per <= 0 else f"{F / per:.0f}") for F in (100000, 300000, 950000))])
+table(["出清费", "每次贡献（3 件，扣获客）", "月单量 @10万", "@30万", "@95万"], rows)
+L.append("注：创始人工时已按 2,500 円/h 计入成本，所以“固定成本”里不再含创始人工资。3 月以外单量很少（A：3 月约占全年迁移的 20%）。")
 
 open(os.path.join(OUT, "key_tables.md"), "w").write("\n".join(L) + "\n")
 print("\n".join(L))

@@ -1,53 +1,53 @@
 == 城市预设 osaka；服务区 6.0 km²，日订单 30 （5.0 单/km²/日）==
-  label=点对点 | vehicles=5 | orders_per_vehicle=6.00 | max_orders_per_vehicle=6 | min_per_order=68 | km_per_order=3.10 | revenue=4,200 | driver_vehicle=3,013 | variable=1,269 | contribution=-82 | cac_per_order=1,600 | contribution_after_cac=-1,682 | profit_month=-2,060,375
-  label=批量多点取送 | vehicles=3 | orders_per_vehicle=10 | max_orders_per_vehicle=12 | min_per_order=34 | km_per_order=1.34 | revenue=3,200 | driver_vehicle=1,540 | variable=1,184 | contribution=476 | cac_per_order=1,600 | contribution_after_cac=-1,124 | profit_month=-1,691,581
-  label=固定社区线路 | vehicles=3 | orders_per_vehicle=10 | max_orders_per_vehicle=14 | min_per_order=31 | km_per_order=0.52 | revenue=2,500 | driver_vehicle=1,400 | variable=1,434 | contribution=-334 | cac_per_order=1,600 | contribution_after_cac=-1,934 | profit_month=-2,226,471
-  label=社区交接点 | vehicles=1 | orders_per_vehicle=30 | max_orders_per_vehicle=43 | min_per_order=10 | km_per_order=0.71 | revenue=1,600 | driver_vehicle=472 | variable=1,093 | contribution=35 | cac_per_order=1,600 | contribution_after_cac=-1,565 | profit_month=-1,982,837
-  label=集中流通日·分散送达 | vehicles=2 | orders_per_vehicle=15 | max_orders_per_vehicle=17 | min_per_order=26 | km_per_order=1.04 | revenue=2,500 | driver_vehicle=1,154 | variable=987 | contribution=358 | cac_per_order=1,600 | contribution_after_cac=-1,242 | profit_month=-1,769,398
-  label=集中流通日·买家自提 | vehicles=1 | orders_per_vehicle=30 | max_orders_per_vehicle=46 | min_per_order=9.67 | km_per_order=0.00 | revenue=1,500 | driver_vehicle=435 | variable=612 | contribution=453 | cac_per_order=1,600 | contribution_after_cac=-1,147 | profit_month=-1,707,159
+  label=点对点 | vehicles=5 | orders_per_vehicle=6.00 | max_orders_per_vehicle=6 | min_per_order=72 | km_per_order=3.10 | revenue=3,182 | driver_vehicle=3,173 | variable=1,303 | contribution=-1,294 | cac_per_order=1,600 | contribution_after_cac=-2,894 | profit_month=-2,860,024
+  label=批量多点取送 | vehicles=3 | orders_per_vehicle=10 | max_orders_per_vehicle=11 | min_per_order=38 | km_per_order=1.34 | revenue=2,273 | driver_vehicle=1,700 | variable=1,217 | contribution=-644 | cac_per_order=1,600 | contribution_after_cac=-2,244 | profit_month=-2,431,230
+  label=固定社区线路 | vehicles=3 | orders_per_vehicle=10 | max_orders_per_vehicle=12 | min_per_order=35 | km_per_order=0.52 | revenue=1,636 | driver_vehicle=1,560 | variable=1,467 | contribution=-1,391 | cac_per_order=1,600 | contribution_after_cac=-2,991 | profit_month=-2,924,121
+  label=社区交接点 | vehicles=1 | orders_per_vehicle=30 | max_orders_per_vehicle=43 | min_per_order=10 | km_per_order=0.71 | revenue=818 | driver_vehicle=472 | variable=908 | contribution=-562 | cac_per_order=1,600 | contribution_after_cac=-2,162 | profit_month=-2,377,067
+  label=集中流通日·分散送达 | vehicles=2 | orders_per_vehicle=15 | max_orders_per_vehicle=15 | min_per_order=28 | km_per_order=1.04 | revenue=1,636 | driver_vehicle=1,234 | variable=887 | contribution=-485 | cac_per_order=1,600 | contribution_after_cac=-2,085 | profit_month=-2,326,225
+  label=集中流通日·买家自提 | vehicles=1 | orders_per_vehicle=30 | max_orders_per_vehicle=46 | min_per_order=9.67 | km_per_order=0.00 | revenue=727 | driver_vehicle=435 | variable=365 | contribution=-72 | cac_per_order=1,600 | contribution_after_cac=-1,672 | profit_month=-2,053,809
 
 == 盈亏平衡日订单量（服务区内）==
   点对点: 每单贡献≥0 需 None 单/日；扣获客后≥0 需 None；城市月度（含固定成本）≥0 需 None
-  批量多点取送: 每单贡献≥0 需 5.0 单/日；扣获客后≥0 需 None；城市月度（含固定成本）≥0 需 None
+  批量多点取送: 每单贡献≥0 需 None 单/日；扣获客后≥0 需 None；城市月度（含固定成本）≥0 需 None
   固定社区线路: 每单贡献≥0 需 None 单/日；扣获客后≥0 需 None；城市月度（含固定成本）≥0 需 None
-  社区交接点: 每单贡献≥0 需 20.0 单/日；扣获客后≥0 需 None；城市月度（含固定成本）≥0 需 None
-  集中流通日·分散送达: 每单贡献≥0 需 7.0 单/日；扣获客后≥0 需 None；城市月度（含固定成本）≥0 需 None
-  集中流通日·买家自提: 每单贡献≥0 需 12.0 单/日；扣获客后≥0 需 None；城市月度（含固定成本）≥0 需 None
+  社区交接点: 每单贡献≥0 需 None 单/日；扣获客后≥0 需 None；城市月度（含固定成本）≥0 需 None
+  集中流通日·分散送达: 每单贡献≥0 需 None 单/日；扣获客后≥0 需 None；城市月度（含固定成本）≥0 需 None
+  集中流通日·买家自提: 每单贡献≥0 需 None 单/日；扣获客后≥0 需 None；城市月度（含固定成本）≥0 需 None
 
 == 情景（每单贡献 / 扣获客后 / 保本所需运费，元；盈亏平衡日订单）==
-  [悲观] 点对点: @40单 贡献 -1959，扣获客 -4959，所需运费 8644 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
-  [悲观] 批量多点取送: @40单 贡献 -869，扣获客 -3869，所需运费 6513 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
-  [悲观] 固定社区线路: @40单 贡献 -1660，扣获客 -4660，所需运费 6634 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
-  [悲观] 社区交接点: @40单 贡献 -248，扣获客 -3248，所需运费 4270 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
-  [悲观] 集中流通日·分散送达: @40单 贡献 -581，扣获客 -3581，所需运费 5514 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
-  [悲观] 集中流通日·买家自提: @40单 贡献 208，扣获客 -2792，所需运费 3697 | 平衡日单量 贡献 17.0 / 扣获客 None / 城市 None
-  [基准] 点对点: @40单 贡献 -94，扣获客 -1694，所需运费 5258 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
-  [基准] 批量多点取送: @40单 贡献 503，扣获客 -1097，所需运费 3638 | 平衡日单量 贡献 5.0 / 扣获客 None / 城市 None
-  [基准] 固定社区线路: @40单 贡献 -287，扣获客 -1887，所需运费 3758 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
-  [基准] 社区交接点: @40单 贡献 47，扣获客 -1553，所需运费 2511 | 平衡日单量 贡献 20.0 / 扣获客 None / 城市 None
-  [基准] 集中流通日·分散送达: @40单 贡献 370，扣获客 -1230，所需运费 3076 | 平衡日单量 贡献 7.0 / 扣获客 None / 城市 None
-  [基准] 集中流通日·买家自提: @40单 贡献 473，扣获客 -1127，所需运费 1969 | 平衡日单量 贡献 12.0 / 扣获客 None / 城市 None
-  [低获客(渠道)] 点对点: @40单 贡献 -94，扣获客 -214，所需运费 3723 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
-  [低获客(渠道)] 批量多点取送: @40单 贡献 503，扣获客 383，所需运费 2102 | 平衡日单量 贡献 5.0 / 扣获客 6.0 / 城市 94.0
-  [低获客(渠道)] 固定社区线路: @40单 贡献 -287，扣获客 -407，所需运费 2223 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
-  [低获客(渠道)] 社区交接点: @40单 贡献 47，扣获客 -73，所需运费 976 | 平衡日单量 贡献 20.0 / 扣获客 None / 城市 None
-  [低获客(渠道)] 集中流通日·分散送达: @40单 贡献 370，扣获客 250，所需运费 1541 | 平衡日单量 贡献 7.0 / 扣获客 9.0 / 城市 131.0
-  [低获客(渠道)] 集中流通日·买家自提: @40单 贡献 473，扣获客 353，所需运费 434 | 平衡日单量 贡献 12.0 / 扣获客 13.0 / 城市 118.0
-  [乐观] 点对点: @40单 贡献 954，扣获客 554，所需运费 2926 | 平衡日单量 贡献 3.0 / 扣获客 4.0 / 城市 79.0
-  [乐观] 批量多点取送: @40单 贡献 1401，扣获客 1001，所需运费 1462 | 平衡日单量 贡献 4.0 / 扣获客 5.0 / 城市 43.0
-  [乐观] 固定社区线路: @40单 贡献 562，扣获客 162，所需运费 1632 | 平衡日单量 贡献 6.0 / 扣获客 9.0 / 城市 192.0
-  [乐观] 社区交接点: @40单 贡献 363，扣获客 -37，所需运费 939 | 平衡日单量 贡献 12.0 / 扣获客 None / 城市 None
-  [乐观] 集中流通日·分散送达: @40单 贡献 1037，扣获客 637，所需运费 1139 | 平衡日单量 贡献 5.0 / 扣获客 7.0 / 城市 67.0
-  [乐观] 集中流通日·买家自提: @40单 贡献 764，扣获客 364，所需运费 422 | 平衡日单量 贡献 8.0 / 扣获客 13.0 / 城市 115.0
+  [悲观] 点对点: @40单 贡献 -2533，扣获客 -5533，所需运费 9837 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
+  [悲观] 批量多点取送: @40单 贡献 -1352，扣获客 -4352，所需运费 7484 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
+  [悲观] 固定社区线路: @40单 贡献 -2080，扣获客 -5080，所需运费 7618 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
+  [悲观] 社区交接点: @40单 贡献 -635，扣获客 -3635，所需运费 5064 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
+  [悲观] 集中流通日·分散送达: @40单 贡献 -1029，扣获客 -4029，所需运费 6415 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
+  [悲观] 集中流通日·买家自提: @40单 贡献 -184，扣获客 -3184，所需运费 4447 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
+  [基准] 点对点: @40单 贡献 -1306，扣获客 -2906，所需运费 6829 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
+  [基准] 批量多点取送: @40单 贡献 -617，扣获客 -2217，所需运费 5040 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
+  [基准] 固定社区线路: @40单 贡献 -1381，扣获客 -2981，所需运费 5214 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
+  [基准] 社区交接点: @40单 贡献 -550，扣获客 -2150，所需运费 3363 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
+  [基准] 集中流通日·分散送达: @40单 贡献 -473，扣获客 -2073，所需运费 4174 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
+  [基准] 集中流通日·买家自提: @40单 贡献 -51，扣获客 -1651，所需运费 2691 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
+  [低获客(渠道)] 点对点: @40单 贡献 -1306，扣获客 -1426，所需运费 5133 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
+  [低获客(渠道)] 批量多点取送: @40单 贡献 -617，扣获客 -737，所需运费 3344 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
+  [低获客(渠道)] 固定社区线路: @40单 贡献 -1381，扣获客 -1501，所需运费 3519 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
+  [低获客(渠道)] 社区交接点: @40单 贡献 -550，扣获客 -670，所需运费 1668 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
+  [低获客(渠道)] 集中流通日·分散送达: @40单 贡献 -473，扣获客 -593，所需运费 2479 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
+  [低获客(渠道)] 集中流通日·买家自提: @40单 贡献 -51，扣获客 -171，所需运费 996 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
+  [乐观] 点对点: @40单 贡献 118，扣获客 -282，所需运费 3823 | 平衡日单量 贡献 9.0 / 扣获客 None / 城市 None
+  [乐观] 批量多点取送: @40单 贡献 656，扣获客 256，所需运费 2207 | 平衡日单量 贡献 6.0 / 扣获客 9.0 / 城市 124.0
+  [乐观] 固定社区线路: @40单 贡献 -120，扣获客 -520，所需运费 2395 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
+  [乐观] 社区交接点: @40单 贡献 -329，扣获客 -729，所需运费 1735 | 平衡日单量 贡献 None / 扣获客 None / 城市 None
+  [乐观] 集中流通日·分散送达: @40单 贡献 297，扣获客 -103，所需运费 1917 | 平衡日单量 贡献 8.0 / 扣获客 1438.0 / 城市 None
+  [乐观] 集中流通日·买家自提: @40单 贡献 53，扣获客 -347，所需运费 1198 | 平衡日单量 贡献 21.0 / 扣获客 None / 城市 None
 
 == 敏感性（batch，每单贡献，元）==
-  每次停靠作业时间（含楼层/电梯）: 6→856  /  20→-401
-  司机含车时薪: 2000→737  /  3500→-239
-  平均成交价（佣金基数）: 3000→220  /  15000→988
-  两人搬运比例: 0.0→626  /  0.3→176
-  时间窗宽度（h）: 1.5→284  /  8→628
-  付费停车比例: 0.1→616  /  0.8→290
-  订单密度（单/日，6km²）: 15→345  /  60→560
-  服务区面积（越大=平均距离越长）: 3→535  /  15→359
-  排线后取消率: 0.01→504  /  0.12→395
-  上门失败率: 0.01→494  /  0.08→433
+  每次停靠作业时间（含楼层/电梯）: 6→-313  /  20→-1,570
+  司机含车时薪: 2000→-356  /  3500→-1,436
+  商品佣金（0=纯物流；10%×成交价 7,000）: 0.0→-644  /  0.1→-7.92
+  两人搬运比例: 0.0→-494  /  0.3→-944
+  付费停车比例: 0.1→-85  /  0.8→-520
+  时间窗宽度（h）: 1.5→-837  /  8→-493
+  订单密度（单/日，6km²）: 15→-776  /  60→-561
+  服务区面积（越大=平均距离越长）: 3→-585  /  15→-761
+  排线后取消率: 0.01→-610  /  0.12→-746
+  上门失败率: 0.01→-623  /  0.08→-698

@@ -47,14 +47,15 @@ class Params:
     depot_km: float = 5.0            # 车辆从车库/司机住处到服务区单程距离【假设】
     p2p_trip_km: float | None = None # 点对点平均载货里程；None=按服务区内随机两点推算
     p2p_deadhead_ratio: float = 0.8  # 点对点空驶里程 / 载货里程【sim 中约 0.6–1.9；假设 0.5–1.2】
-    p2p_wait_beta: float = 90.0      # 点对点时间窗等待：每单等待分钟 = beta / tw_hours【用 sim 校准】
+    p2p_wait_beta: float = 90.0      # 点对点时间窗等待：每单等待分钟 = beta / tw_hours【用 sim 拟合：与模拟自洽，未经真实验证】
 
     # ---------- 停靠与装卸 ----------
     service_min: float = 10.0        # 每次上门停靠的作业时间（找人、搬运、楼层/电梯、交接）【假设 6–20】
-    park_min: float = 4.0            # 每次停靠找车位+步行到楼门口【假设 2–8】
-    paid_parking_share: float = 0.4  # 需要付费停车（コインパーキング）的停靠比例【假设】
+    park_min: float = 6.0            # 每次停靠：找付费车位 + 从车位搬运/步行到楼门口【假设 4–10；v0.3 合规口径 4→6】
+    paid_parking_share: float = 1.0  # 付费停车（コインパーキング/楼栋搬入车位）比例。v0.3 基准 = 100%：
+                                     # 道交法 2 条 1 项 18 号，装卸超过 5 分钟或驾驶员离车即为“駐車”【事实，F 已核】
     paid_parking_yen: float = 330.0  # 每次付费停车费用（30 分钟内）【豊洲周辺 30 分 330–440 円，见 assumptions】
-    ticket_prob: float = 0.005       # 每次路边停靠被贴罚单概率【假设】
+    ticket_prob: float = 0.0         # 路边停靠被贴罚单概率（v0.3 合规口径下不路边停车 → 0；旧口径 0.5%）
     ticket_yen: float = 15000.0      # 放置违反金（普通车·駐車禁止場所）【茨城県警，见 assumptions】
     two_person_share: float = 0.10   # 需要两人搬运的订单比例【假设，初期品类应尽量压低】
     helper_yen_per_order: float = 1500.0  # 两人作业时助手的额外成本 / 单【假设】
@@ -62,9 +63,9 @@ class Params:
     # ---------- 时间窗与路线效率 ----------
     tw_hours: float = 3.0            # batch 模式给用户的时间窗宽度（小时）
     fixed_tw_hours: float = 4.0      # fixed 模式时间窗（上午/下午）
-    tw_alpha: float = 3.6            # 时间窗惩罚系数：路线长度 × (1 + tw_alpha / tw_hours)【用 sim 校准】
-    pd_factor: float = 1.0           # 取货先于送货约束的额外绕行（校准后并入 tw_alpha，取 1.0）【sim 校准】
-    tw_wait_beta: float = 6.0        # 时间窗导致的等待：每单等待分钟 = beta / tw_hours（宽窗≈0）【用 sim 校准】
+    tw_alpha: float = 3.6            # 时间窗惩罚系数：路线长度 × (1 + tw_alpha / tw_hours)【用 sim 拟合：与模拟自洽，未经真实验证】
+    pd_factor: float = 1.0           # 取货先于送货约束的额外绕行（拟合后并入 tw_alpha，取 1.0）【sim 拟合，未经真实验证】
+    tw_wait_beta: float = 6.0        # 时间窗导致的等待：每单等待分钟 = beta / tw_hours（宽窗≈0）【用 sim 拟合：与模拟自洽，未经真实验证】
     fixed_cycle_days: int = 5        # fixed 模式：片区数 = 每片区多少个工作日来一次
     cross_zone_handling_yen: float = 350.0  # fixed 跨片区订单经仓点中转的装卸+暂存成本【假设】
 
@@ -83,7 +84,7 @@ class Params:
     # ---------- 作业人员（v0.2） ----------
     crew_size: int = 1               # 每车作业人数（大件 = 2）
     helper_hourly: float = 1800.0    # 助手时薪（含管理费）【假设：东京轻作业时薪约 1,300–1,500 + 间接费】
-    cap_c: float = 1.0               # 容量约束导致的绕行：km × (1 + cap_c·max(0, 1/k − 1/9))，k=每车可同时装载件数【用 sim 校准】
+    cap_c: float = 1.0               # 容量约束导致的绕行：km × (1 + cap_c·max(0, 1/k − 1/9))，k=每车可同时装载件数【用 sim 拟合：与模拟自洽，未经真实验证】
 
     # ---------- 车辆与司机 ----------
     shift_hours: float = 9.0         # 每车每日可用工时（含 1h 休息）
@@ -96,8 +97,11 @@ class Params:
     avg_item_m3: float = 0.25        # 平均物品体积（办公椅 0.3–0.4、显示器 0.1、小家电 0.1–0.2）
 
     # ---------- 收入 ----------
-    avg_item_price: float = 7000.0   # 平均成交价（目标品类）【假设，待 A 部分核实】
-    commission_rate: float = 0.10    # 平台佣金（参照 Mercari 10%）
+    avg_item_price: float = 7000.0   # 平均成交价（目标品类）【假设】；仅在有佣金/经平台收款时起作用
+    commission_rate: float = 0.0     # 商品佣金。v0.3 基准 = 0（纯物流，不做 marketplace）；旧口径 10%（参照 Mercari）
+    item_paid_via_platform: bool = False  # 商品货款是否经平台收款（影响支付手续费）；纯物流 = False
+    tax_rate: float = 0.10           # 消费税。用户支付的价格均为税込，收入按 /1.1 计（v0.3 基准）；成本按税抜、进项全额抵扣计
+                                     # （若委托免税事业者，进项只能部分抵扣，实际更不利，未建模）
     fee_p2p: float = 3500.0          # 用户支付的配送费（各模式定价）【假设，对标见 assumptions】
     fee_batch: float = 2500.0
     fee_fixed: float = 1800.0
@@ -133,12 +137,17 @@ class Params:
 # 物品等级（v0.2）。大件参数全部为假设，对照价见 assumptions.md
 ITEM_PRESETS = {
     "small": {},
-    "large": dict(crew_size=2, service_min=18.0, park_min=5.0, avg_item_m3=0.45, capacity_m3=3.0,
+    "large": dict(crew_size=2, service_min=18.0, park_min=8.0, avg_item_m3=0.45, capacity_m3=3.0,
                   two_person_share=0.0, avg_item_price=8000.0, insurance_per_order=200.0, damage_rate=0.02,
                   avg_claim_yen=10000.0, cs_contacts_per_order=0.8, fail_rate=0.04, event_item_min=12.0,
                   fee_p2p=7000.0, fee_batch=5000.0, fee_fixed=4500.0, fee_hub=3000.0, fee_event=4000.0,
                   fee_event_self=1500.0),
 }
+
+# 旧口径（v0.1/v0.2）：不扣消费税、10% 商品佣金且货款经平台、40% 付费停车 + 0.5% 罚单概率。仅用于对照。
+OLD_BASIS = dict(tax_rate=0.0, commission_rate=0.10, item_paid_via_platform=True, paid_parking_share=0.4,
+                 ticket_prob=0.005, park_min=4.0)
+OLD_BASIS_LARGE_PARK = 5.0
 
 CITY_PRESETS = {
     "tokyo_bay": {},
@@ -258,7 +267,7 @@ def unit_economics(mode: str, p: Params) -> dict:
 
     fee = p.fee(mode)
     commission = p.commission_rate * p.avg_item_price
-    revenue = fee + commission
+    revenue = (fee + commission) / (1 + p.tax_rate)  # 税抜收入
 
     # 一次停靠的“全成本”（用于失败/取消的重复成本）
     min_cost = _crew_hourly(p) / 60
@@ -270,7 +279,7 @@ def unit_economics(mode: str, p: Params) -> dict:
 
     var = dict(
         stop_cash=ops["cash_per_order"],
-        payment=p.payment_rate * (p.avg_item_price + fee),
+        payment=p.payment_rate * ((p.avg_item_price if p.item_paid_via_platform else 0.0) + fee),
         insurance=p.insurance_per_order + p.damage_rate * p.avg_claim_yen,
         cs=p.cs_contacts_per_order * p.cs_min_per_contact / 60 * p.cs_hourly,
         failed=p.fail_rate * stop_cost,
@@ -327,9 +336,77 @@ SCENARIOS = {
 
 
 def required_fee(mode: str, p: Params, metric: str = "contribution_after_cac") -> float:
-    """使 metric = 0 所需的用户配送费（其余参数不变）。贡献对运费是线性的（扣支付手续费）。"""
+    """使 metric = 0 所需的用户配送费（税込，其余参数不变）。贡献对运费线性：每 1 円运费贡献 1/1.1 − 支付费率。"""
     u = city_month(mode, p)
-    return p.fee(mode) - u[metric] / (1 - p.payment_rate)
+    return p.fee(mode) - u[metric] / (1 / (1 + p.tax_rate) - p.payment_rate)
+
+
+# ---------------------------------------------------------------------------
+# v0.3：方向 ①「搬出前大件出清协调」——单边向搬出者按次收费
+# ---------------------------------------------------------------------------
+@dataclass
+class ClearanceParams:
+    fee: float = 10000.0             # 每次向搬出者收取（税込）【F 建议的验证价格档 8,000–12,000】
+    items: int = 3                   # 每次处理的大件件数（2–4）
+    deliver_share: float = 0.5       # 需要 IDA 安排送达的件数比例（其余：买家自提 / 二手店出張買取 / 卖家自行粗大ゴミ）
+    delivery_mode: str = "charter"   # charter：每次单独包两人车（含在出清费内）
+                                     # batched：并入每周线路日，按批量模式的每件车辆成本计（含在出清费内）
+                                     # buyer_pays：送达由买家另付给承运商（D1，用户直接与承运商签约），IDA 不承担
+    batched_orders_per_day: float = 10.0  # batched：线路日上的件数（含其他出清单）
+    batched_area_km2: float = 12.0
+    coord_base_min: float = 60.0     # 创始人协调：初次沟通、日程、现场确认（远程）【假设】
+    coord_item_min: float = 20.0     # 每件：拍照指导、代写刊登文案、和买家沟通、确认去向【假设】
+    founder_hourly: float = 2500.0   # 创始人工时计价（F 的成功标准）
+    carrier_min_hours: float = 2.0   # 委托承运（两人）最低计费时长【假设：参照赤帽 2h 基本】
+    trip_km: float = 3.0             # 卖家→各买家平均道路距离【假设，同城】
+    pickup_setup_min: float = 10.0   # 到卖家处的准备（和卖家确认、保护）
+    pickup_item_min: float = 12.0    # 每件从室内搬到车上（两人）
+    insurance_per_job: float = 300.0
+    damage_rate_per_item: float = 0.02
+    avg_claim_yen: float = 10000.0
+    cs_min_per_job: float = 15.0     # 客服（不含协调）
+    fail_rate: float = 0.05          # 买家临时取消/不在 → 一次空跑（按一次送达停靠的成本计）
+    cac_per_job: float = 2000.0      # 每单获客（单边，一般只用一次）；渠道获客 0–300
+
+
+def clearance_job(c: ClearanceParams, p: Params | None = None) -> dict:
+    """返回一次出清服务的收支（円/次）。承运按两人小时计费（含车），不足最低时长按最低时长。"""
+    p = p or replace(Params(), **ITEM_PRESETS["large"])
+    v = _speed(p)
+    n_del = c.items * c.deliver_share
+    crew_h = _crew_hourly(p)
+    park = p.park_min
+    if n_del > 0 and c.delivery_mode == "batched":
+        q = replace(p, orders_per_day=c.batched_orders_per_day, area_km2=c.batched_area_km2, tw_hours=9.0)
+        u = unit_economics("batch", q)
+        per_item = u["driver_vehicle"] + u["v_stop_cash"]
+        minutes, km = u["min_per_order"] * n_del, u["km_per_order"] * n_del
+        carrier, parking = per_item * n_del, 0.0
+    elif n_del > 0 and c.delivery_mode == "charter":
+        minutes = (2 * p.depot_km / v * 60                      # 出车、收车
+                   + park + c.pickup_setup_min + c.pickup_item_min * n_del   # 卖家处装车
+                   + n_del * (c.trip_km / v * 60 + park + p.service_min))    # 逐个送达
+        km = 2 * p.depot_km + n_del * c.trip_km
+        carrier = max(c.carrier_min_hours, minutes / 60) * crew_h + km * p.fuel_yen_per_km
+        parking = (1 + n_del) * p.paid_parking_share * p.paid_parking_yen
+    else:
+        minutes = km = carrier = parking = 0.0
+    insured_items = n_del if c.delivery_mode != "buyer_pays" else 0.0
+    founder = (c.coord_base_min + c.coord_item_min * c.items) / 60 * c.founder_hourly
+    revenue = c.fee / (1 + p.tax_rate)
+    var = dict(
+        carrier=carrier, parking=parking, founder=founder,
+        payment=p.payment_rate * c.fee,
+        insurance=c.insurance_per_job + c.damage_rate_per_item * insured_items * c.avg_claim_yen,
+        cs=c.cs_min_per_job / 60 * p.cs_hourly,
+        failed=c.fail_rate * (carrier / max(n_del, 1) if carrier else 0.0),
+    )
+    cost = sum(var.values())
+    contribution = revenue - cost
+    return dict(fee=c.fee, items=c.items, deliver_share=c.deliver_share, revenue=revenue, carrier_min=minutes,
+                cost=cost, contribution=contribution, contribution_ex_founder=contribution + founder,
+                after_cac=contribution - c.cac_per_job, founder_hours=founder / c.founder_hourly,
+                **{f"v_{k}": x for k, x in var.items()})
 
 
 # ---------------------------------------------------------------------------
@@ -343,7 +420,7 @@ SENS = [  # (参数, 低值, 高值, 说明)
     ("fail_rate", 0.01, 0.08, "上门失败率"),
     ("service_min", 6, 20, "每次停靠作业时间（含楼层/电梯）"),
     ("driver_hourly", 2000, 3500, "司机含车时薪"),
-    ("avg_item_price", 3000, 15000, "平均成交价（佣金基数）"),
+    ("commission_rate", 0.0, 0.10, "商品佣金（0=纯物流；10%×成交价 7,000）"),
     ("two_person_share", 0.0, 0.3, "两人搬运比例"),
     ("paid_parking_share", 0.1, 0.8, "付费停车比例"),
 ]
@@ -382,6 +459,9 @@ def _parse_set(items):
         k, v = it.split("=", 1)
         if k not in Params.__dataclass_fields__:
             raise SystemExit(f"unknown param {k}")
+        if k == "item_paid_via_platform":
+            kw[k] = v.lower() in ("1", "true", "yes")
+            continue
         kw[k] = None if v == "None" else (int(v) if k in ("hubs", "fixed_cycle_days", "crew_size") else float(v))
     return kw
 
@@ -394,10 +474,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--city", default="tokyo_bay", choices=list(CITY_PRESETS))
     ap.add_argument("--items", default="small", choices=list(ITEM_PRESETS))
+    ap.add_argument("--basis", default="v03", choices=["v03", "old"], help="old = v0.1/v0.2 口径（仅对照）")
     ap.add_argument("--set", nargs="*")
     ap.add_argument("--out", default=os.path.join(os.path.dirname(__file__), "outputs"))
     a = ap.parse_args()
-    p = replace(Params(), **{**ITEM_PRESETS[a.items], **CITY_PRESETS[a.city], **_parse_set(a.set)})
+    old = dict(OLD_BASIS, **({"park_min": OLD_BASIS_LARGE_PARK} if a.items == "large" else {})) if a.basis == "old" else {}
+    p = replace(Params(), **{**ITEM_PRESETS[a.items], **old, **CITY_PRESETS[a.city], **_parse_set(a.set)})
     os.makedirs(a.out, exist_ok=True)
     tag = a.city if a.items == "small" else f"{a.city}_{a.items}"
 
