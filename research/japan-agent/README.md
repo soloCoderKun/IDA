@@ -7,7 +7,7 @@
 | 01_japan_market.md | A 日本市场与竞争（含日本平台策略、竞争者核实） | 进行中 |
 | 02_distribution.md | B 全球平台与 Agent 分发（Discovery→Retention 全链路） | 进行中 |
 | 03_business_models.md | C 开源/闭源与商业模式、单位经济 | 进行中 |
-| 04_tools_feasibility.md | D 日本本地工具清单、技术可行性与合规 | 进行中 |
+| 04_tools_feasibility.md | D 日本本地工具清单、技术可行性与合规（另：04_tools.csv、04_poc/、04_data/） | 初稿完成 |
 | 08_review.md | F 独立评审 | 未开始 |
 | 00_executive_summary.md | 总控综合 | 未开始 |
 

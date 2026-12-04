@@ -1,0 +1,4 @@
+{"centers":{"010300":{"name":"関東甲信地方","enName":"Kanto Koshin","officeName":"気象庁","children":["130000","270000"]}},
+ "offices":{"130000":{"name":"東京都","enName":"Tokyo","officeName":"気象庁","parent":"010300","children":["130010"]},
+            "270000":{"name":"大阪府","enName":"Osaka","officeName":"大阪管区気象台","parent":"010600","children":["270000"]}},
+ "class10s":{"130010":{"name":"東京地方","enName":"Tokyo Region","parent":"130000","children":["130011"]}}}

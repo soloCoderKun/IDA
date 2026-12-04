@@ -1,0 +1,3 @@
+{"metadata":{"type":"application/json","resultset":{"count":2}},
+ "result":[{"id":"a0W000000000001","name":"S-0001","title":"IT導入補助金（サンプル）","target_area_search":"全国","subsidy_max_limit":4500000,"acceptance_start_datetime":"2026-11-01T00:00:00.000Z","acceptance_end_datetime":"2027-01-31T08:00:00.000Z","target_number_of_employees":"従業員数の制約なし"},
+           {"id":"a0W000000000002","name":"S-0002","title":"DX推進補助金（サンプル）","target_area_search":"東京都","subsidy_max_limit":1000000,"acceptance_start_datetime":"2026-10-01T00:00:00.000Z","acceptance_end_datetime":"2026-12-25T08:00:00.000Z","target_number_of_employees":"20名以下"}]}

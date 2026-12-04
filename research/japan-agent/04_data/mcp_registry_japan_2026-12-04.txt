@@ -1,0 +1,147 @@
+app.netlify.japan-data-mcp/japan-data-mcp | Japanese law, corporation & statistics data as MCP, normalized to English with source attr
+app.potto/potto-japan | Authoritative JLPT-graded Japanese dataset (kanji, vocab, grammar, history) via MCP and RE
+app.wishpool/japan-logistics-mcp | Japan shipping labels for AI agents: buy Yamato, Sagawa, Japan Post labels and track via S
+app.wishpool/japan-payments-mcp | Japan payments for AI agents — konbini コンビニ, card, PayPay via KOMOJU. Stateless, never hol
+com.agentzukan/japan-medical-facilities | 全国の医療機関224,540件・介護事業所189,943件・保育施設（東京・大阪パイロット）を検索できるMCPサーバー。地点と半径による商圏集計にも対応。
+com.bokenjapan/mcp | Read-only travel data for every municipality in Japan, from bokenjapan.com
+com.cyclixagents/japan-tax-rules | Japan tax rules by date: invoice tax, tax rates, withholding, stamp duty, deadlines, rule 
+com.gachi-tokusuru/japan-data-api | Deep, obscure Japanese station, accessibility & hazard data for AI agents. English-first.
+com.inkujapanese/inku | Inku: Learn Japanese with Flashcards. Search words, build decks, and review with Inku Pro.
+com.japandirecttrucks/shop | Live Japanese trucks, pickups, SUVs, and vans from Tokyo. Search stock and estimate freigh
+com.japaneseaitrainerjobs/site | Japanese AI Trainer Jobs: the site's own MCP server — compare, enquiry (enquiry = a human.
+com.japanground/public-sandbox | Osaka fieldwork: archive research, footfall counts, asset tagging, print proofs and film s
+com.japanlanded/landed-cost | Yen estimates of the total cost to buy Japanese goods via proxy services and ship them abr
+com.japanstartupresources/mcp | Curated Japan startup news and events this week. Read-only tools; subscriber OAuth require
+com.mcp-revenue-empire/japan-public-ledgers | Tamper-evident daily ledgers of 12 Japanese public-data domains, with cross-ledger entity 
+com.radikabunavi/japan-stock-edinet | Japanese stocks from EDINET/TDnet filings: fair-value range, 6-axis score, DCF, earnings, 
+com.senpinai/ask-japan | Japanese company, invoice and postcode data, plus real people who do tasks in Japan.
+com.senpinai/ask-japan-hub | Ask Japan plus third-party MCP services listed on the Ask Japan hub.
+com.vigilena/japan-companies | Look up Japanese companies from public records: profiles, registry changes, bulk checks, t
+com.yy-algo/japan-data | Japanese statistics: 1,889 towns, job-openings ratios, 62 industries and a town x industry
+dev.pages.hodoyoku/japan-data | Japan 特商法 disclosure check, ad-claim check (薬機法/景表法), JP text QA, visa work, quakes. x402.
+dev.torify/japanese-locale-mcp | 39 Japanese locale APIs — wareki, NTA invoice, 法人番号, postal, romanization, kanji-kana (Wor
+eu.ansvar/japan-law-mcp | Japan legislation via MCP — full-text search across statutes and provisions
+fm.hosaka/ono-sendai | Verified music facts for agents: artists, releases, tracks, gigs, similar artists, discove
+io.github.Enu27/japan-used-camera-market | Search, price stats, price history and change alerts for Japan's used camera shops via Api
+io.github.Enu27/japan-used-market | Search, price stats, history and alerts for Japan's used camera, watch, guitar and model-t
+io.github.HOTAgithub/hailab-japan-company-data | Search Japanese company credit, financials, subsidies, and procurement via AI agents.
+io.github.Izyuusya/japan-data-mcp | 日本の公的データ（統計・法人・不動産）にAIからアクセスするMCPサーバー。e-Stat統計API・法人番号Web-API・不動産情報ライブラリAPIの3API統合。全国約1,70
+io.github.JusticeUA/japan-company-check | Japan company checks by corporate number: status, closure cause, successor, LEI and sancti
+io.github.Keith-CY/japaneseskills-mcp | Japanese words with pitch accent and conjugation, kanji and grammar for JLPT learners.
+io.github.Mameta29/japan-data-mcp | 30 tools for Japanese data: address, furigana, transit, Diet, holidays, weather, corporate
+io.github.OsakaSaul/foxapis-data | Developer, science, gaming and social data, plus a federal contractor check. FoxAPIs key.
+io.github.OsakaSaul/foxplug | Your agent records what you ship; FoxPlug drafts launch posts and a changelog. Nothing pos
+io.github.OsakaSaul/mentionfox | Company and people checks: red flags, funding, leadership. Every claim cited. Free to try.
+io.github.Rira365/japan-business-day | Japan business days & holidays (official Cabinet Office data). Free tool + x402 USDC paid 
+io.github.Sirius-04-88/japan-office-tools | Japanese office calculators: wareki era dates, full/half-width text, holidays, business da
+io.github.Sitten-Tokyo/sippion | Local read-only repository context retrieval for AI coding agents.
+io.github.TheCompanyAtlas/japan-corporate-number | Japanese company search by English or Japanese name and 13-digit corporate number (houjin 
+io.github.TokyoFuturo/tokyo-futuro | Agentic GameFi on Robinhood Chain for AI agents: sign in, solve daily Trials, read the cha
+io.github.akihidem/japan-data-tools | Free Japanese public-data tools for AI agents: holidays, business days, wareki, tax, postc
+io.github.akihidem/japan-hands | Renamed to Migawari (io.github.akihidem/migawari). This entry is deprecated.
+io.github.atushi1841/japan-anime-figure-mcp | Apify: https://apify.com/fruitful_quintessence | Gumroad: https://atushi5.gumroad.com/l/ku
+io.github.atushi1841/japan-business-calendar-mcp | Japan business day & holiday calculator MCP. Official holidays + business-day arithmetic, 
+io.github.atushi1841/japan-car-market-mcp | Japan used car prices from goo-net.com via Apify + Gumroad
+io.github.atushi1841/japan-ec-apify-mcp | Japan EC Apify MCP.
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.com/l
+io.github.atushi1841/japan-ec-mcp | Japan EC MCP via Apify
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.co
+io.github.atushi1841/japan-food-delivery-mcp | Japan food delivery da
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.co
+io.github.atushi1841/japan-fuel-price-mcp | Japan fuel prices by p
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.co
+io.github.atushi1841/japan-geospatial-open-data-mcp | Japan geospatial MCP:
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.com
+io.github.atushi1841/japan-hobby-price-mcp | TCG+anime price data Apify apify.com/fruitful_quintessence Gumroad atushi5.gumroad.com/l/k
+io.github.atushi1841/japan-intel-mcp | Japan public intellige
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.co
+io.github.atushi1841/japan-jepx-mcp | Japan JEPX Electricity
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.co
+io.github.atushi1841/japan-market-data | Japan market data MCP:
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.co
+io.github.atushi1841/japan-market-mcp | Compare used-good pric
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.co
+io.github.atushi1841/japan-minimum-wage-mcp | Japan minimum wages for all 47 prefectures (MHLW data). Tools: lookup, history, trends.
+io.github.atushi1841/japan-motorcycle-market-mcp | Japan used motorcycle listings from goobike.com via Apify
+io.github.atushi1841/japan-offmall-market-mcp | Japan used goods from OffMall (Hard Off) via Apify + Gumroad
+io.github.atushi1841/japan-port-vessel-mcp | Port vessel traffic MCP Apify apify.com/fruitful_quintessence Gumroad atushi5.gumroad.com/
+io.github.atushi1841/japan-price-alert-mcp | Price change alert MCP. Apify: apify.com/fruitful_quintessence Gumroad: atushi5.gumroad.co
+io.github.atushi1841/japan-property-hazard-mcp | Japan property hazard
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.com
+io.github.atushi1841/japan-rent-market-mcp | Japan rental prices SUUMO/at_home/LIFULL cross-shop via Apify
+io.github.atushi1841/japan-stock-mcp | Japan TSE stock screen
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.co
+io.github.atushi1841/japan-watch-market-mcp | Japan luxury watch prices Jackroad/Kitamura cross-shop
+io.github.atushi1841/jartic-japan-traffic-mcp | JARTIC Japan traffic volume MCP | apify.com/fruitful_quintessence | atushi5.gumroad.com/l/
+io.github.atushi1841/rakuten-japan-mcp | Search Rakuten Ichiba products and rankings via official Rakuten APIs.
+io.github.atushi1841/tcg-price-japan | Japan TCG used prices: current/history/movers. Bulk data: https://atushi5.gumroad.com/l/ag
+io.github.cyanheads/bank-of-japan-mcp-server | Search Bank of Japan statistics and retrieve time series, Tankan surveys, and policy rates
+io.github.cyanheads/japan-legislation-mcp-server | Search Japanese national laws in e-Gov, read provisions as of a date, and trace amendments
+io.github.cyanheads/japan-parliament-mcp-server | Search Japan's National Diet (Kokkai) speeches and agendas since 1947, and read the minute
+io.github.dang13021993/tokyocharterbus | Discover Tokyo charter coaches, routes and reference fares. Quotations need user confirmat
+io.github.dqj1998/japan-company-info-mcp-bridge | Offline MCP for verified Japanese corporate data: EDINET XBRL financials, NTA IDs, gBizINF
+io.github.dror-jp/official-tokyo-mcp | Human-verified guide to official procedures in Tokyo for foreign residents. Not a governme
+io.github.easakura/japan-address-geocoding-mcp | Japanese address search and geocoding (official address registry): postal codes and coordi
+io.github.easakura/japan-company-leads-mcp | B2B leads for Japan: search 1M+ companies by size, capital, location, subsidy history (gBi
+io.github.easakura/japan-corporate-filings-mcp | Search Japanese corporate disclosures (FSA EDINET): securities reports and shareholding re
+io.github.easakura/japan-law-search-mcp | Full-text search of all current Japanese laws (official e-Gov data), down to exact article
+io.github.easakura/japan-official-statistics-mcp | Search official Japanese government statistics (e-Stat): population, economy, labor, and m
+io.github.easakura/japan-parliament-search-mcp | Search Japan's National Diet records (1947-present): statements, Q&A, and debates with cit
+io.github.easakura/japan-real-estate-mcp | Japan real estate transaction prices and official land values (MLIT data) by area, year, a
+io.github.easakura/japan-subsidy-search-mcp | Search Japanese government subsidies (official jGrants data): deadlines, amounts, eligibil
+io.github.easakura/japan-weather-alerts-mcp | Japan weather forecasts and disaster alerts from JMA: forecasts, warnings, and earthquake 
+io.github.fujimura-ui/japan-address-geocoding-mcp | Japanese address search and geocoding (official address registry): postal codes and coordi
+io.github.fujimura-ui/japan-company-leads-mcp | B2B leads for Japan: search 1M+ companies by size, capital, location, subsidy history (gBi
+io.github.fujimura-ui/japan-corporate-filings-mcp | Search Japanese corporate disclosures (FSA EDINET): securities reports and shareholding re
+io.github.fujimura-ui/japan-law-search-mcp | Full-text search of all current Japanese laws (official e-Gov data), down to exact article
+io.github.fujimura-ui/japan-official-statistics-mcp | Search official Japanese government statistics (e-Stat): population, economy, labor, and m
+io.github.fujimura-ui/japan-parliament-search-mcp | Search Japan's National Diet records (1947-present): statements, Q&A, and debates with cit
+io.github.fujimura-ui/japan-real-estate-mcp | Japan real estate transaction prices and official land values (MLIT data) by area, year, a
+io.github.fujimura-ui/japan-subsidy-search-mcp | Search Japanese government subsidies (official jGrants data): deadlines, amounts, eligibil
+io.github.fujimura-ui/japan-weather-alerts-mcp | Japan weather forecasts and disaster alerts from JMA: forecasts, warnings, and earthquake 
+io.github.furoito/japan-physical-capability | Manual-review external execution in Japan for AI agents: human tasks, logistics, and verif
+io.github.groove79/mcp-japan-bridge | Japan→Korea sourcing: Rakuten/Yahoo search, JPY→KRW landed cost, Smart Store draft. 일본구매대행
+io.github.haomingkoo/japan-seasons | Live Japan seasonal travel MCP: sakura, autumn leaves, flowers, festivals, fruit farms, we
+io.github.hiroshic9-png/japan-business-operations | Japan Operations OS for AI agents — 14 knowledge domains, 31 tools via REST+MCP.
+io.github.ihouse-corp/maru-japan-hands | Human services in Japan for AI agents: phone calls, reservations, shopping and on-site che
+io.github.japanfold/japanfold | Fold proteins, co-fold ligands with binding affinity, design binders and embed sequences.
+io.github.kadopi/japan-rulewatch-mcp | Japan tourism entry and ecommerce evidence MCP for business agents; free tools and x402 pa
+io.github.lexusdev7/japan-foundry | Japan POI tools for AI agents: 2.94M facilities, station catchments, chains, grants and si
+io.github.matanemaboroshi/japan-business-data | Normalize and romanize Japanese addresses, look up postal codes, count Japanese business d
+io.github.mk-career-planning/japan-agent-api | Japan JMA warnings, typhoons, volcano levels and municipality code history in English; x40
+io.github.mrslbt/japan-ux | Japanese UI + UX correctness for AI coding agents — typography, forms, keigo, JLReq checks
+io.github.pecopeko/jpx-tokyo-stock-tdnet-edinet-japan-mcp | Zero-key Tokyo Stock Exchange (JPX/TDnet) English filings, .T JPY quotes & Japan equities 
+io.github.pipeworx-io/estat-japan | e-Stat (Japan) MCP — government statistics
+io.github.pipeworx-io/japan-corporate-number | japan-corporate-number — Japan's National Tax Agency (国税庁) corporate number register (法人番号
+io.github.pipeworx-io/japan-fx-intervention | Japan foreign exchange intervention MCP. Keyless.
+io.github.pipeworx-io/japan-gdp | Japan quarterly GDP estimates MCP. Keyless, fetched live per call.
+io.github.pipeworx-io/japan-law | Japan Law MCP — Japanese national laws & ordinances via the e-Gov Law API.
+io.github.pipeworx-io/japan-places | Japan Places — stores, stations and other facilities near a point or a named Japanese stat
+io.github.pipeworx-io/japan-procurement | Japan Procurement MCP — Japanese government tender notices (bid announcements) from nation
+io.github.pipeworx-io/japan-tariff | Japan Tariff — Japan's customs tariff schedule (実行関税率表) by HS code.
+io.github.plus8bit/hosaka | Company facts for AI agents: which vendors a company uses, proven from DNS. Paid in USDC.
+io.github.sadri-dridi/japanese-ok | Japanese era year band
+io.github.sadri-dridi/tz-asia-tokyo | Current local time in Asia/Tokyo.
+io.github.sapphire-japan/machine-utility-foundry | Auto-paying x402 MCP wallet bridge, honeypot & wash-trade oracle, route failover & ICP gua
+io.github.sugukurukabe/japan-real-estate-intel-mcp | Japan real estate intelligence across 10 prefectures: area scores, hazard risk, trends, ca
+io.github.vivek081166/japan-utils-mcp | Japan utilities for AI agents: era, romaji, postal codes, holidays, kana, name splitting.
+io.github.warao-shikyo/joino-japan-events | Search 70,000+ local events, festivals and experiences across Japan. Daily updates, en/zh/
+jp.adson.japan-data/website-intelligence | Website company, contact, hiring and social links. 20 free daily lookups; prepaid keys for
+jp.co.grace2001/japan-shops | Makers and shops in Japan, read from each shop's own pages. Read-only search. No rankings.
+jp.co.sanko-japan/madoguchi | Japanese prototype maker: design models, CNC, vacuum casting, molds. Check fit and send in
+net.jpbiz/japan-business-trip | Draft Japan business trip itineraries by industry: trade shows, visits, budget, hotel/flig
+online.gothere/japan-travel | Japan route comparison, crowd forecasts, sights, events & nearby places in 5 languages.
+org.japanlaw/japanese-law | Japanese statutes and the Ministry of Justice's English, cited to the item, every line sou
+tokyo.chain.agent/address-contracts | Rent a real Japan mailing address for an AI agent via MCP + Solana USDC x402.
+uk.co.japaneseknotweedremovalcost/site | Japanese knotweed removal cost: the site's own MCP server — enquiry (enquiry = a human han
