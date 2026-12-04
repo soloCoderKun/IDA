@@ -340,3 +340,32 @@ GitHub 数据：GitHub Search API 直查，2026-12-04。Docker 数据：Docker H
 26. Zapier MCP 计费：https://docs.zapier.com/mcp/usage ；https://zapier.com/pricing/rates
 27. 许可证事件：HashiCorp BSL https://www.hashicorp.com/blog/hashicorp-adopts-business-source-license ；OpenTofu https://opentofu.org/manifesto ；Elastic AGPL https://www.elastic.co/blog/elasticsearch-is-open-source-again ；Redis AGPL https://redis.io/blog/agplv3/ ；Sentry FSL https://blog.sentry.io/introducing-the-functional-source-license-freedom-without-free-riding
 28. 成本参数：Stripe 日本 https://stripe.com/de-jp/pricing ；Claude API 价格 https://platform.claude.com/docs/en/about-claude/pricing ；汇率 https://fred.stlouisfed.org/series/EXJPUS ；Browser Use 价格（第三方追踪）https://www.usagepricing.com/blueprint/activity/browser-use-2026-11-16-browser-hour-price-tripled
+
+---
+
+## 12. 对四个问题的输入（以联合创始人视角，直说）
+
+**先给结论：从商业模式角度看，简报里的「Japan MCP Gateway / Tool Marketplace / Personal Agent」三个设想，按现有证据都不成立为独立生意。** Gateway 和 Marketplace 位于正在免费化、被官方占位的层（§3、§8）；Personal Agent 面对的是通用助手的直接替代，也缺少消费者付费证据（§6.1）。能成立的，是更窄、更「脏」、需要持续维护的东西。
+
+### ① 我们到底应该做什么？
+- **做「日本本地数据 / 执行能力的维护者」，不做「协议层或目录层」。** 只做 MCP 封装会被官方版替代：GitHub 原参考实现已废弃，Playwright 社区版先发三个月仍被官方大幅超过。可以留下来的是跨源整合、归一化、实体对齐（名寄せ）和新鲜度维护，这些是数据源所有方不会做的（§3.2、§8）。
+- **选「预结构化、低边际成本」的数据，不选「每次实时开浏览器」的执行。** 前者毛利约 87%，后者按开发者 API 价格是负毛利（§7.2）。实时执行只在按高价值任务计费时才成立。
+- **用一个有预算的垂直工作流做锚点**（例如企业信息核查、外籍人才或不动产相关流程中的日本数据环节；具体选哪个交给 01/04 的需求证据），把「面向开发者的日本数据层」作为同一套管线的第二个出口。不要同时做面向人的 App。
+- **面向网站的 Agent-ready SaaS 暂缓**：网站侧被 Agent 调用后能拿到什么收益，目前没有任何可归因的证据；检测类产品是一次性的，流失极高（§6.1、§9.2 触发条件）。
+
+### ② 用户或 Agent 为什么会用我们？
+- **开发者选工具看的是「拿来就能放进生产」**：结构化输出、失败不计费、稳定的错误语义、数据有多新可以验证。品牌和平台默认配置也有很大影响，所以在品牌上，我们打不过官方源，也打不过 Firecrawl、Apify 这样的通用工具（§3.1）。我们能赢的只有一点：**它们没有、或做得不好的日本特有数据整合**。
+- **Agent 不会自动发现并选择我们**：Registry 约 6.8 万个条目，多数停止更新（§3.1）。真正的「使用理由」是开发者把我们的 SDK 写进代码，或者企业在合同里接入我们。
+- 企业买方的使用理由是**日元请求书、发票制度、个人信息处理委托、SLA、日语支持**。全球工具不会为长尾供应商做这些（§5.1、§8）。
+
+### ③ 缺少推广资源时，如何获得规模化使用？
+- **开源 SDK / 薄封装（Apache-2.0）加默认指向托管免费层**：这是 Firecrawl、Apify、LangChain 共同的「开源获客、闭源变现」结构（§3.1）。对日本小众工具，要预期的是数百到数千 Stars，不是数万（§3.2 推断）。
+- **借现成渠道，不自建市场**：MCP 官方 Registry、Apify Store（2025-09 单月向开发者分成 56.3 万美元，说明有真实买方在逛）、各 Agent 框架的集成目录。每个渠道单独测量有效调用（§9.1）。
+- **把「全球开发者需要日本数据」当成扩张面**：日本国内开发者池太小，撑不起 ¥1,000 万级的自助订阅（§7.1：需要约 1,700 个付费客户）。
+- **诚实地说**：仅靠 PLG，低资源团队 12 个月覆盖成本难度很高（订阅需要约 335 个付费客户）。必须**同时做 2–4 份 B2B 试点**；这部分无法完全靠产品自然增长，需要创始人亲自做少量销售（§7.3）。
+
+### ④ 获得用户和调用量之后，能捕获什么商业价值？
+- **可以捕获的**：托管调用与订阅（前提是预结构化架构）、企业合同（SLA、私有连接器、数据驻留）、加工数据的商业许可、高价值任务的按次费用（§5.1、§6.2）。
+- **捕获不了或不应该捕获的**：协议、目录、托管代理本身（免费化）；用户查询数据的转售（不合法也不可信，§5.2）；在没有渠道合同和归因的情况下谈交易佣金（§6.2）。
+- **规模预期**：月入 ¥100 万对应约 125 万次有效调用，或约 167 个订阅客户，或 2 份企业合同，有希望做到。¥1,000 万目前**没有证据支持任何单一方向能达到**，要看实验数据（§7.1）。
+- **护城河只有四样，第一年就要积累**：持续维护的数据管线、上游授权合同、可靠性记录、嵌入客户工作流的集成。如果一年后我们只有代码和 Stars，没有这四样，就应该按 §9.2 的触发条件转向或停止。
