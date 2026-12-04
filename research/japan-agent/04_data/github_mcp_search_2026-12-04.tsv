@@ -1,0 +1,308 @@
+## mcp e-stat total=36
+LuxAlgo/edge-stats	★162	MIT	created 2026-08-25	pushed 2026-09-24	The open source trading statistics engine. Ask P(outcome | conditions) over your
+Izyuusya/japan-data-mcp	★14	MIT	created 2026-02-26	pushed 2026-03-05	日本の公的データ（統計・法人・不動産・インボイス）にAIからアクセスするMCPサーバー
+ajtgjmdjp/estat-mcp	★10	Apache-2.0	created 2026-02-14	pushed 2026-11-29	e-Stat API client and MCP server for Japanese government statistics (政府統計の総合窓口)
+drillan/e-stat-mcp	★3	-	created 2026-01-11	pushed 2026-01-11	
+ichiromurata/eStatMCP	★2	MIT	created 2025-05-01	pushed 2025-06-07	
+ajtgjmdjp/japanfinance-agent	★2	Apache-2.0	created 2026-02-14	pushed 2026-07-18	Compound MCP agent combining 6 Japan finance data sources — EDINET, TDNET, e-Sta
+yamariki-hub/japan-corporate-mcp	★1	MIT	created 2026-02-22	pushed 2026-02-22	MCP Server for Japanese corporate data - gBizINFO, EDINET, e-Stat
+SUGUKURU-CO-LTD/ssw-workforce-intel-mcp	★1	Apache-2.0	created 2026-06-28	pushed 2026-12-02	MCP server for Specified Skilled Worker (SSW) workforce intelligence in Japan, p
+## mcp estat total=167
+tae0y/real-estate-mcp	★381	MIT	created 2026-02-13	pushed 2026-07-18	🏠 Ask Claude about Korean apartment prices — powered by 국토교통부 open API
+brightdata/real-estate-ai-agent	★161	-	created 2025-07-30	pushed 2025-07-30	Intelligent Python system that extracts real estate property data as structured 
+agentic-ops/real-estate-mcp	★72	AGPL-3.0	created 2025-06-28	pushed 2026-08-26	A Model Context Protocol server for real estate workflows — search, valuation, m
+hoangsonww/EstateWise-Chapel-Hill-Chatbot	★42	MIT	created 2025-04-16	pushed 2026-11-02	🏠 An AI real estate app featuring secure auth, conversation management, & person
+zellerhaus/batchdata-mcp-real-estate	★33	MIT	created 2025-05-30	pushed 2025-07-21	Model Context Protocol (MCP) server for BatchData.io property and address APIs -
+ajtgjmdjp/awesome-japan-finance-data	★23	CC0-1.0	created 2026-02-14	pushed 2026-11-29	A curated list of open data sources, APIs, Python libraries, and MCP tools for J
+cygkichi/estat-mcp-server	★21	MIT	created 2025-04-17	pushed 2025-04-19	
+thinkingdev923/EstateWise-ChatBot	★20	MIT	created 2026-10-02	pushed 2026-10-05	🏠 An AI real estate app featuring secure auth, conversation management, & person
+## mcp houjin total=3
+SUGUKURU-CO-LTD/mcp-houjin-bangou	★1	MIT	created 2026-05-10	pushed 2026-12-04	Read-only MCP server and interactive app for Japanese corporate number and quali
+yamayued/houjin-bangou-api-mcp	★1	MIT	created 2026-03-11	pushed 2026-09-25	MCP server for the Japan National Tax Agency Corporate Number API
+TheCompanyAtlas/japan-corporate-number-mcp	★0	-	created 2026-11-10	pushed 2026-11-10	Japanese company search by English or Japanese name and 13-digit corporate numbe
+## mcp 法人番号 total=6
+Kokai-Data/japan-business-data	★2	Apache-2.0	created 2026-05-12	pushed 2026-10-18	AI-citable Japanese public business intelligence — 6-source Authority Chain (gBi
+tomiyan/mcp-gbiz-info	★0	MIT	created 2025-04-13	pushed 2026-11-13	gBizInfo 法人番号 MCPサーバー
+kimotostudio/jp-data-mcp	★0	MIT	created 2026-08-05	pushed 2026-11-05	Free local MCP server for Japanese public business data: corporate-number (法人番号)
+torify-dev/torify-examples	★0	MIT	created 2026-05-10	pushed 2026-05-29	Code examples (curl / TypeScript / Python / MCP) for Torify — 36 Japanese locale
+houmuAIer/legal-public-api-mcp	★0	MIT	created 2026-11-09	pushed 2026-11-09	e-Gov法令・国会会議録・法人番号の公的APIを1つにまとめ、Claudeが一次情報から条文・国会答弁法人情報を引けるようにするリモートMCPサーバ（Clou
+japanverify/jpverify-skills	★0	MIT	created 2026-11-07	pushed 2026-11-18	Agent skills + Claude Code plugin for JPVerify: verify Japanese companies (法人番号)
+## mcp gbizinfo total=10
+Kokai-Data/japan-business-data	★2	Apache-2.0	created 2026-05-12	pushed 2026-10-18	AI-citable Japanese public business intelligence — 6-source Authority Chain (gBi
+yamariki-hub/japan-corporate-mcp	★1	MIT	created 2026-02-22	pushed 2026-02-22	MCP Server for Japanese corporate data - gBizINFO, EDINET, e-Stat
+pipeworx-io/mcp-gbizinfo	★0	MIT	created 2026-09-14	pushed 2026-11-09	gBizINFO — Japanese corporate registry, from METI (経済産業省).
+koizumikento/gbizinfo-mcp	★0	MIT	created 2025-08-10	pushed 2026-12-04	MCP server for Japan’s gBizINFO corporate information REST API v2.
+ryu1maniwa/gbizinfo-openapi-to-mcp	★0	-	created 2025-07-23	pushed 2025-07-23	
+tomiyan/mcp-gbiz-info	★0	MIT	created 2025-04-13	pushed 2026-11-13	gBizInfo 法人番号 MCPサーバー
+easakura/japan-company-leads-mcp	★0	MIT	created 2026-07-08	pushed 2026-07-13	MCP server: B2B lead generation for Japan — search 1M+ companies incl. subsidy h
+inemurisandesu/japan-corporate-intel-mcp	★0	-	created 2026-11-21	pushed 2026-11-21	100% legal official open-data MCP Server, Apify Actor & n8n kit for Japanese com
+## mcp edinet total=32
+heubme2020/datasinking	★24	MIT	created 2026-08-26	pushed 2026-11-24	Full-text financial reports (US, China, Japan, Korea, Taiwan) as clean Markdown 
+ajtgjmdjp/awesome-japan-finance-data	★23	CC0-1.0	created 2026-02-14	pushed 2026-11-29	A curated list of open data sources, APIs, Python libraries, and MCP tools for J
+ajtgjmdjp/edinet-mcp	★20	Apache-2.0	created 2026-02-08	pushed 2026-11-30	EDINET XBRL parsing library and MCP server for Japanese financial data
+edinetdb/ai-berkshire-jp	★9	MIT	created 2026-07-11	pushed 2026-07-11	ai-berkshireの日本株版（fork ではなく独立実装）— EDINET DB MCP（有報一次データ）接地の Claude Code スキルパック /
+openpharma-org/asia-filings-mcp-server	★3	MIT	created 2025-12-12	pushed 2025-12-18	MCP server for Asian financial filings (Japan EDINET, Korea DART) - 7,700+ compa
+ajtgjmdjp/japanfinance-agent	★2	Apache-2.0	created 2026-02-14	pushed 2026-07-18	Compound MCP agent combining 6 Japan finance data sources — EDINET, TDNET, e-Sta
+Kokai-Data/japan-business-data	★2	Apache-2.0	created 2026-05-12	pushed 2026-10-18	AI-citable Japanese public business intelligence — 6-source Authority Chain (gBi
+yamariki-hub/japan-corporate-mcp	★1	MIT	created 2026-02-22	pushed 2026-02-22	MCP Server for Japanese corporate data - gBizINFO, EDINET, e-Stat
+## mcp reinfolib total=3
+koizumikento/reinfolib-mcp	★2	MIT	created 2025-08-24	pushed 2026-12-04	MCP server for Japan’s MLIT Real Estate Information Library API (35 public endpo
+fukunaman/reinfolib-mcp-server	★2	-	created 2025-07-08	pushed 2025-07-10	
+easakura/japan-real-estate-mcp	★0	-	created 2026-07-08	pushed 2026-07-13	MCP server: Japanese real estate transaction prices and official land price data
+## mcp 不動産情報ライブラリ total=2
+takurot/real-estate-mcp	★0	-	created 2025-11-05	pushed 2026-01-04	不動産情報ライブラリ用MCPサーバーツール
+BananaTonic/fudosan-mcp	★0	-	created 2025-05-16	pushed 2025-05-16	国土交通省が提供する不動産情報ライブラリとMCPを連携
+## mcp odpt total=5
+loosephoto/tokyo-transit-mcp	★2	MIT	created 2026-07-30	pushed 2026-12-01	Cross-searches trains, buses, ferries & bike shares in Tokyo. Delivers AI transi
+pipeworx-io/mcp-odpt	★0	MIT	created 2026-11-10	pushed 2026-11-10	ODPT — Japan rail timetables and live train/service status (Public Transportatio
+koizumikento/odpt-mcp	★0	MIT	created 2026-11-10	pushed 2026-12-02	Search Toei stations and routes using the ODPT public API
+tinjyuu/mcp-jr-delay-odpt	★0	MIT	created 2025-04-25	pushed 2025-04-25	
+hinaloe/cycle-sharing-mcp	★0	MIT	created 2026-10-24	pushed 2026-12-01	ドコモ・バイクシェアと HELLO CYCLING のポートと空き状況を ODPT の GBFS から調べる MCP サーバー
+## mcp jma weather japan total=4
+koizumikento/jma-data-mcp	★1	MIT	created 2025-12-06	pushed 2026-12-04	MCP server for JMA AMeDAS observations, weather history, and forecasts.
+pipeworx-io/mcp-jma	★0	MIT	created 2026-09-14	pushed 2026-11-09	JMA (Japan Meteorological Agency) MCP — keyless weather forecasts, warnings,
+b84330808/mcp-server-jma	★0	MIT	created 2026-10-27	pushed 2026-10-27	MCP server for Japan Meteorological Agency (気象庁) data: forecasts, warnings, eart
+atushi1841/japan-intel-mcp	★0	-	created 2026-10-11	pushed 2026-10-26	Japan public intelligence MCP - earthquakes, weather warnings, typhoons, postal 
+## mcp 気象庁 total=4
+masauehr/jma-mcp	★1	-	created 2026-04-14	pushed 2026-10-27	気象庁APIをMCPサーバーとして公開するPythonプロジェクト
+b84330808/mcp-server-jma	★0	MIT	created 2026-10-27	pushed 2026-10-27	MCP server for Japan Meteorological Agency (気象庁) data: forecasts, warnings, eart
+ama-tan/amakusa-mcp	★0	MIT	created 2026-12-04	pushed 2026-12-04	天草地域の公開データ（気象庁の予報・観測・警報）をAIから呼び出せるMCPサーバー
+sasonoda/mcp-lab-jma	★0	-	created 2026-08-06	pushed 2026-08-06	気象庁の JSON API をラップするステートレスなリモート MCP サーバー。天気予報・気象警報・アメダス実況・エリアコード検索の4ツールを正規化して提供（
+## mcp 郵便番号 total=0
+## mcp zipcode japan total=1
+h-kazuki-pixel/jp-postal-mcp-server	★0	MIT	created 2026-08-08	pushed 2026-08-08	Japanese postal code ⇄ address lookup MCP server with bundled official data — fu
+## mcp rakuten total=32
+mrslbt/rakuten-mcp	★6	MIT	created 2026-04-14	pushed 2026-10-04	MCP server for the Rakuten Web Service API. 28 read-only tools across Ichiba (e-
+serhiizghama/viber-mcp	★2	MIT	created 2026-05-23	pushed 2026-08-29	MCP server for Viber messenger (Rakuten Viber Bot API) — TypeScript
+hirochachacha/rakuten_travel_mcp	★1	-	created 2025-06-21	pushed 2025-06-21	MCP server that can interact with Rakuten Travel
+malken21/RakutenAPI-MCP	★1	MIT	created 2026-02-13	pushed 2026-07-08	楽天のAPIを介して楽天市場や楽天ブックスの情報を検索する MCP サーバー
+moneyan9/rakuten-rms-mcp	★1	MIT	created 2026-08-09	pushed 2026-08-10	MCP server for Rakuten RMS APIs (TypeScript)
+yukincom/rakuten-pantry-mcp	★1	MIT	created 2026-07-01	pushed 2026-07-04	mrslbt/rakuten-mcp の改造版（Ichiba のみ）。商品名から単価を算出＆送料フラグを検知し、webから送料を取得し実売単価ランキング作成。エ
+s-tutti/rakuten-mcp-search	★1	-	created 2026-03-12	pushed 2026-03-12	MCP server and browser search UI for Rakuten Ichiba. Scrapes product pages to ge
+achel-b8/rakuten-hotel-search-mcp	★1	MIT	created 2025-04-15	pushed 2025-04-16	
+## mcp 楽天 total=3
+malken21/RakutenAPI-MCP	★1	MIT	created 2026-02-13	pushed 2026-07-08	楽天のAPIを介して楽天市場や楽天ブックスの情報を検索する MCP サーバー
+yukincom/rakuten-pantry-mcp	★1	MIT	created 2026-07-01	pushed 2026-07-04	mrslbt/rakuten-mcp の改造版（Ichiba のみ）。商品名から単価を算出＆送料フラグを検知し、webから送料を取得し実売単価ランキング作成。エ
+baba-jun/vacant-hotel-server	★0	-	created 2025-06-04	pushed 2025-06-04	楽天APIを使った、空室があるホテルを検索してくれるMCPサーバー
+## mcp yahoo shopping japan total=2
+pipeworx-io/mcp-yahoo-shopping-jp	★0	MIT	created 2026-11-26	pushed 2026-11-26	Yahoo! Shopping Japan item search (fleet #4908): prices and stores for items sol
+PQHOP/japan-ecommerce-scrapers-mcp	★0	-	created 2026-11-29	pushed 2026-11-29	Browserless Python, Node.js & MCP Server starter kit for Mercari Japan, Yahoo! A
+## mcp hotpepper total=3
+miyamo2/hotpepper-gourmet-mcp-server	★2	MIT	created 2025-04-22	pushed 2026-07-03	ホットペッパーグルメ MCP Server
+AkitoMotomura/hotpepper_mcp	★1	-	created 2026-04-29	pushed 2026-05-08	
+tongduyquang/mcp-hotpepper	★0	-	created 2025-09-30	pushed 2025-10-16	
+## mcp ekispert total=4
+ValLaboratory/ekispert-api-mcp-server-docs	★11	NOASSERTION	created 2025-12-26	pushed 2026-09-03	「駅すぱあと API MCPサーバー」公式ドキュメント
+ValLaboratory/ekispert-api-mcp-server-samples	★1	-	created 2026-02-10	pushed 2026-02-16	「駅すぱあと API MCPサーバー」を利用した実装サンプル集
+hiyuki2578/ekispert-mcp	★0	MIT	created 2026-10-24	pushed 2026-10-24	
+ValLaboratory/ekispert-api-mcp-server-handson	★0	-	created 2026-02-10	pushed 2026-03-04	駅すぱあと API MCPサーバーのハンズオン用の公開リポジトリです。
+## mcp 駅すぱあと total=3
+ValLaboratory/ekispert-api-mcp-server-docs	★11	NOASSERTION	created 2025-12-26	pushed 2026-09-03	「駅すぱあと API MCPサーバー」公式ドキュメント
+ValLaboratory/ekispert-api-mcp-server-samples	★1	-	created 2026-02-10	pushed 2026-02-16	「駅すぱあと API MCPサーバー」を利用した実装サンプル集
+ValLaboratory/ekispert-api-mcp-server-handson	★0	-	created 2026-02-10	pushed 2026-03-04	駅すぱあと API MCPサーバーのハンズオン用の公開リポジトリです。
+## mcp navitime total=1
+GHagui/mcp-navitime-rust	★1	MIT	created 2026-03-23	pushed 2026-03-23	MCP server (Rust) for Japan transit route search, trains, Shinkansen, subways, b
+## mcp e-gov 法令 total=8
+groundcobra009/hourei-mcp-server	★49	-	created 2025-10-27	pushed 2025-10-28	e-Gov法令APIを使用して日本の法令情報を検索・取得するModel Context Protocolサーバー
+kannkyo/e-gov-law-mcp	★4	MIT	created 2026-08-10	pushed 2026-11-04	e-Gov法令API v2 をラップした MCP サーバー
+shuji-bonji/houki-egov-mcp	★2	MIT	created 2026-04-23	pushed 2026-10-11	日本の法令（憲法・法律・政令・省令・規則）を e-Gov 法令API v2 から、条・項・号の単位で、法令番号と URL を添えて返す MCP サーバー。Jap
+Kokai-Data/japan-business-data	★2	Apache-2.0	created 2026-05-12	pushed 2026-10-18	AI-citable Japanese public business intelligence — 6-source Authority Chain (gBi
+yabooung/jp-law-mcp	★0	Apache-2.0	created 2026-10-20	pushed 2026-12-02	日本の行政実務者向け 法令・国会会議録 MCP サーバー（条文の時点指定・新旧比較・法令引用の実在確認・引用の逆引き）
+Laki-private/hourei-mcp	★0	ISC	created 2026-05-20	pushed 2026-05-26	e-Gov 法令API v2 MCP server (7 tools: search/fulltext/get_article/related_laws/res
+toyfer/daytona-capability-playbook	★0	-	created 2026-08-12	pushed 2026-08-14	Scira + Daytona ヘッドレス環境の能力ルーティング詳細 playbook（e-Gov 法令・CLI・職域 Appendix）。カスタム指示から必要
+houmuAIer/legal-public-api-mcp	★0	MIT	created 2026-11-09	pushed 2026-11-09	e-Gov法令・国会会議録・法人番号の公的APIを1つにまとめ、Claudeが一次情報から条文・国会答弁法人情報を引けるようにするリモートMCPサーバ（Clou
+## mcp freee total=33
+freee/freee-mcp	★528	Apache-2.0	created 2025-01-29	pushed 2026-12-04	Model Context Protocol (MCP) server for freee API integration
+knishioka/freee-mcp	★3	MIT	created 2025-05-26	pushed 2026-11-10	MCP server for freee accounting API integration
+SUGUKURU-CO-LTD/jp-bids-mcp	★2	Apache-2.0	created 2026-05-01	pushed 2026-12-02	7 free, read-only AI tools + AI Bid Workspace UI for Japanese government procure
+michielinksee/bantou	★2	MIT	created 2026-05-11	pushed 2026-08-22	AI bookkeeping agent (番頭) — automated journal-entry classification, duplicate de
+morodomi/freee-mcp	★1	MIT	created 2026-02-05	pushed 2026-02-09	
+0xkohe/freee-hr-mcp	★1	-	created 2025-09-14	pushed 2025-09-14	
+RyutoYoda/freee-chat-mcp-server	★1	MIT	created 2025-10-27	pushed 2025-10-27	freee会計APIをClaude Desktopで使えるMCPサーバー。レシート画像アップロード対応、スマート経費登録機能
+fromk0326-boop/hk-freee-mcp-p8v2k3	★0	-	created 2026-06-05	pushed 2026-06-05	freee MCP slides
+## mcp moneyforward total=9
+kentaroajisaka/moneyforward-cloud-codex	★1	MIT	created 2026-05-08	pushed 2026-09-24	Codex plugin and skills for Money Forward Cloud Accounting MCP: journals, report
+utanutan/moneyforward-mcp-server	★0	MIT	created 2026-02-10	pushed 2026-02-10	MCP server for MoneyForward ME - Access your financial data through Model Contex
+jp-mcp/mcp-server-moneyforward	★0	MIT	created 2026-03-10	pushed 2026-03-13	🇯🇵 Open-source MCP Server for Money Forward Cloud (マネーフォワード). 16 tools for Accou
+knorq-ai/moneyforward-connector	★0	NOASSERTION	created 2026-09-11	pushed 2026-09-12	MCP server for MoneyForward Cloud Invoice, Expense and Accounting APIs
+iflow-mcp/moneyforward-i-admina-mcp-server	★0	Apache-2.0	created 2026-03-11	pushed 2026-03-11	
+info866/moneyforward-ai-oss	★0	MIT	created 2026-11-11	pushed 2026-11-15	Unofficial Money Forward accounting automation OSS: verifiable journals, tax rea
+ubermenschjo/mf-cloud-mcp-hermes	★0	NOASSERTION	created 2026-05-06	pushed 2026-05-06	Moneyforward Cloud会計 MCPサーバー + Hermes Agent OAuth 2.0 設定ガイド
+kentaroajisaka/mf-full-mcp	★0	MIT	created 2026-08-27	pushed 2026-11-26	非公式MCPサーバー for マネーフォワード クラウド会計 — 複数法人への同時接続と、証憑添付・仕訳削除に対応
+## mcp kintone total=27
+kintone/mcp-server	★60	Apache-2.0	created 2025-07-09	pushed 2026-12-04	kintone official MCP server
+r3-yamauchi/kintone-mcp-server	★10	AGPL-3.0	created 2025-01-26	pushed 2026-10-23	MCP server for kintone サンプル (Unofficial) https://www.r3it.com/blog/kintone-mcp-s
+macrat/mcp-server-kintone	★9	MIT	created 2024-12-18	pushed 2026-03-28	MCP server for kintone
+J-AIC/Kintone-mcp-python	★2	-	created 2025-06-10	pushed 2025-06-10	
+luvl/mcp-kintone-lite	★1	MIT	created 2025-06-27	pushed 2026-01-26	Simple and lightweight Kintone MCP server for connecting AI assistants to Kinton
+CDataSoftware/kintone-mcp-server-by-cdata	★1	MIT	created 2025-05-29	pushed 2026-11-30	Archived. Use CData Connect AI (cdata.com/ai) for managed MCP access to Kintone 
+wengbin21/mcp-server-kintone	★0	MIT	created 2026-02-25	pushed 2026-02-25	MCP Server for kintone — AI Agentからkintoneを操作
+Lewis99-Lu/kintone-repair-mcp	★0	-	created 2026-11-18	pushed 2026-11-18	MCP server for querying and analyzing kintone repair cases
+## mcp chatwork total=10
+chatwork/chatwork-mcp-server	★53	MIT	created 2025-03-18	pushed 2026-10-20	ChatworkをAIから操作するためのMCP(Model Context Protocol)サーバー
+KAEDESATO0928/chatworkMCP	★0	-	created 2026-02-03	pushed 2026-02-03	
+huannvttd98/mcp-chatwork	★0	-	created 2026-04-16	pushed 2026-04-16	
+Routemahiro/chatwork_mcp	★0	-	created 2025-03-23	pushed 2025-03-23	
+KanataShogo/chatwork-mcp	★0	-	created 2026-07-02	pushed 2026-08-04	
+sunaidxpj/chatwork-mcp-setup	★0	-	created 2026-05-01	pushed 2026-05-01	ChatWork MCP server one-shot setup for Claude Code / Claude Desktop on Windows +
+Haratakeshi/mcp-chatwork-claude-extension	★0	-	created 2025-08-12	pushed 2025-08-12	
+FinlaiLab/chatwork-bridge	★0	MIT	created 2026-09-27	pushed 2026-09-27	Local MCP bridge for guarded project work, recoverable jobs, Apple MPS, and macO
+## mcp line messaging total=67
+line/line-bot-mcp-server	★809	Apache-2.0	created 2025-04-04	pushed 2026-11-29	MCP server that integrates the LINE Messaging API to connect an AI Agent to the 
+Shudesu/line-harness-oss	★624	MIT	created 2026-03-23	pushed 2026-12-03	L Harness — self-hosted LINE Official Account CRM: step messaging, broadcasts, f
+dtwang/line-desktop-mcp	★135	MIT	created 2025-10-14	pushed 2026-05-25	透過 MCP（Model Context Protocol），使 AI 工具能夠與 LINE Desktop 整合，並執行訊息的讀取與發送操作。Through 
+wasintoh/line-oa-mcp-ultimate	★102	MIT	created 2026-05-29	pushed 2026-08-24	Talk to your LINE Official Account through AI — broadcasts, Flex & tappable Rich
+SystemCraftsman/strimzi-kafka-cli	★91	Apache-2.0	created 2020-04-29	pushed 2026-08-13	Command Line Interface and MCP Server for the Strimzi Kafka Operator
+NiceDayZc/OkLine	★34	NOASSERTION	created 2026-06-22	pushed 2026-09-13	Unofficial LINE API Python SDK — automate your personal LINE Messenger account: 
+yjcho9317/nworks	★28	Apache-2.0	created 2026-03-13	pushed 2026-11-15	Full-featured MCP server and CLI for LINE WORKS (NAVER WORKS) — 26 tools coverin
+Moksa1123/claude-channel-line	★25	MIT	created 2026-03-20	pushed 2026-10-03	LINE Channel for Claude Code - 讓 Claude Code 即時收發 LINE 訊息：LINE Messaging API + M
+## mcp japan total=584
+xang1234/stock-screener	★435	Apache-2.0	created 2026-01-12	pushed 2026-12-04	CANSLIM & Minervini stock screener for 12 markets (US, China, HK, Japan, India, 
+kentaroajisaka/tax-law-mcp	★98	MIT	created 2026-03-01	pushed 2026-11-25	MCP server for Japanese tax law — e-Gov API & NTA 通達 (administrative circulars)
+Xingsandesu/CarrotAI	★86	NOASSERTION	created 2025-04-27	pushed 2025-05-10	CarrotAI is a cutting-edge AI agent application that delivers real-time streamin
+digital-go-jp/administrative-procedures-mcp	★80	MIT	created 2026-03-20	pushed 2026-09-04	行政手続データ分析 MCP Server — 棚卸調査結果を自然言語で検索・集計 / MCP server for Japan's administrative
+solaoi/lycoris	★74	MIT	created 2022-09-17	pushed 2026-02-03	Real-time speech recognition & AI-powered note-taking app for macOS with offline
+kentaroajisaka/labor-law-mcp	★67	MIT	created 2026-03-03	pushed 2026-09-14	MCP server for Japanese labor & social insurance law — e-Gov API, MHLW 通達, JAISH
+Nhat-Nguyet/nhatnguyet-lunar-ziwei-bazi-numerology	★37	MIT	created 2026-11-19	pushed 2026-12-01	Lunisolar calendar, Zi Wei Dou Shu, BaZi, numerology, I Ching and feng shui for 
+tysonwu/norikae-mcp	★31	-	created 2026-01-20	pushed 2026-01-21	🚃 乗換案内MCP - 乗り換え検索 / Norikae MCP - Japanese train route search using Yahoo! Tran
+## mcp インボイス total=6
+Izyuusya/japan-data-mcp	★14	MIT	c 2026-02-26	p 2026-03-05	日本の公的データ（統計・法人・不動産・インボイス）にAIからアクセスするMCPサーバー
+iszgroup/shiwake-ai-mcp	★1	NOASSERTION	c 2026-11-14	p 2026-11-28	ISZ™ 仕訳AI MCP server — 年末調整・勘定科目・インボイス・消費税 / Japanese tax & accounting
+panda-studio-dev/jp-invoice-tax-mcp	★0	MIT	c 2026-07-07	p 2026-07-07	MCP server for Japanese consumption tax, withholding tax, and qualifie
+Ryou-Koshimizu/japan-business-mcp	★0	MIT	c 2026-10-20	p 2026-12-01	日本の業務を AI の道具に：祝日・営業日・支払期日・インボイス（登録番号・記載事項・消費税）・源泉徴収・印紙・和暦・表記ゆれの MCP サ
+pikuto1125-pixel/misho	★0	MIT	c 2026-06-12	p 2026-06-13	実生（Misho）— 接ぎ木でなく、種から。日本の個人開発者向け Stripe 直販レール OSS（特商法・インボイス・凍結リスク機械チェッ
+api-evangelist/hakuto-0209-com	★0	-	c 2026-09-20	p 2026-10-30	HaneruTo — trading as hakuto, brand B612 SHEEP — is a Japanese one-per
+## mcp invoice japan qualified total=6
+SUGUKURU-CO-LTD/mcp-houjin-bangou	★1	MIT	c 2026-05-10	p 2026-12-04	Read-only MCP server and interactive app for Japanese corporate number
+panda-studio-dev/jp-invoice-tax-mcp	★0	MIT	c 2026-07-07	p 2026-07-07	MCP server for Japanese consumption tax, withholding tax, and qualifie
+skypier-jp-works/mcp-jp-corporate-id	★0	MIT	c 2026-07-31	p 2026-07-31	MCP server for validating and normalizing Japanese corporate numbers a
+junju523/jp-pint-mcp	★0	MIT	c 2026-06-18	p 2026-08-04	MCP server: validate Japanese qualified invoices (適格請求書) and registrat
+japan-ai-tools/jp-invoice-check-apify	★0	MIT	c 2026-11-03	p 2026-11-18	Apify Actor for JP Invoice Check: checks a Japanese qualified invoice 
+japan-ai-tools/jp-invoice-check	★0	MIT	c 2026-10-28	p 2026-11-16	Checks a Japanese qualified invoice (適格請求書): the six required items of
+## mcp tabelog total=9
+narumiruna/gurume	★14	MIT	c 2025-08-21	p 2026-11-13	Python CLI, TUI, and MCP server for searching Japanese restaurants on 
+ClawyPro/clawy-mcp-server	★2	-	c 2026-03-23	p 2026-03-23	Pay-per-use MCP server for AI agents — 15 API tools + smart LLM routin
+ingrid-wu/tabelog-mcp	★1	MIT	c 2026-10-22	p 2026-10-22	MCP server for Tabelog (食べログ): search, availability, and two-step book
+AlanWang610/tabelog-mcp	★1	MIT	c 2025-09-15	p 2025-09-15	
+krisamin/tabelog-cli	★1	MIT	c 2026-09-09	p 2026-12-02	Tabelog CLI and MCP server: search restaurants, read details and revie
+Skyline-9/hotels-mcp	★1	-	c 2026-08-24	p 2026-08-24	Comprehensive Travel & Hospitality FastMCP Server: Parallel Hotel Sear
+## mcp 食べログ total=2
+ingrid-wu/tabelog-mcp	★1	MIT	c 2026-10-22	p 2026-10-22	MCP server for Tabelog (食べログ): search, availability, and two-step book
+koduki/mcp-find-restaurant	★0	Apache-2.0	c 2026-05-31	p 2026-07-31	食べログなどから飲食店を探すMCP
+## mcp suumo total=4
+tominmin/suumo_mcp_sample	★1	-	c 2025-05-10	p 2025-05-12	
+Naoto-raimi/test-suumo-mcp	★0	-	c 2026-01-07	p 2026-01-07	
+atushi1841/japan-suumo-mcp	★0	-	c 2026-10-23	p 2026-10-23	MCP server: Suumo Japan Real Estate Price Stats API
+atushi1841/japan-ec-apify-mcp	★0	-	c 2026-10-11	p 2026-10-25	MCP server wrapping Japanese e-commerce Apify actors (Mercari, Yahoo A
+## mcp mercari total=24
+moikdev/mercari-jp-mcp	★15	MIT	c 2025-05-06	p 2026-08-17	This is a Model Context Protocol (MCP) server that provides real time 
+markswendsen-code/mcp-mercari	★2	-	c 2026-03-14	p 2026-06-18	MCP connector for mercari
+fxia0018/furima-mcp	★2	MIT	c 2026-11-19	p 2026-12-01	MCP server for Japanese flea markets: search Mercari, Yahoo! Auctions,
+zhu-kai/mercapi-mcp	★1	MIT	c 2026-07-03	p 2026-07-03	MCP server exposing Mercari Japan search to AI assistants
+soldgraph/soldgraph-examples	★1	MIT	c 2026-10-01	p 2026-11-08	eBay, Poshmark and Mercari sold listings API examples: Python, Node, c
+trungtuyen8c-dotcom/rakuma-mercari-mcp	★0	-	c 2026-09-28	p 2026-10-13	hello rakuma mercari
+## mcp yamato total=3
+DaisukeHori/yamato-printer-mcp-server	★0	NOASSERTION	c 2026-04-16	p 2026-12-04	ヤマト送り状PDFをラズパイ+サーマルプリンタで印刷するMCPサーバー。Claude.aiから1コマンドで印刷できる。TypeScript 
+cfoudysec/hayabusa-mcp	★0	-	c 2026-05-09	p 2026-05-09	MCP server that wraps Yamato Security's Hayabusa for EVTX hunting via 
+akiba-labs/japan-luggage	★0	MIT	c 2026-10-12	p 2026-12-03	Free Japan luggage checker: Shinkansen oversized-baggage rule + Yamato
+## mcp japanpost total=0
+## mcp 国立国会図書館 total=1
+sizumita/crd-mcp	★0	Apache-2.0	c 2025-12-19	p 2025-12-20	国立国会図書館 レファレンス協同データベースシステム(CRD)の検索を行うMCP
+## mcp ndl search total=6
+kazunori-Ohashi/MCP-ndl-search	★6	-	c 2025-08-18	p 2025-08-20	
+ckgerteis/bibliograph-mcp	★4	MIT	c 2026-09-04	p 2026-12-01	Six MCP servers for scholarly search with one typed envelope and one r
+ckgerteis/ndl-mcp	★1	MIT	c 2026-08-19	p 2026-12-01	MCP server for NDL Search over SRU, built to the undertakings filed wi
+cyberdudeuk/ndl-pubsec-mcp	★1	MIT	c 2026-06-11	p 2026-12-04	Independent prototype MCP server: search data.gov.uk and check metadat
+easakura/japan-parliament-search-mcp	★0	MIT	c 2026-07-08	p 2026-07-13	MCP server: search Japan's National Diet records 1947-present (officia
+WSED0412/ndltd_mcp_plugin	★0	MIT	c 2026-11-07	p 2026-11-28	Local MCP server for the Taiwan thesis system (NDLTD): search, abstrac
+## mcp j-platpat total=2
+yamayued/j-platpat-mcp	★1	MIT	c 2026-03-11	p 2026-09-25	MCP server scaffold for the official JPO patent information acquisitio
+jl1nie/j-platpat-mcp	★0	MIT	c 2025-07-23	p 2025-07-23	J-PlatPat MCP Server
+## mcp 特許 japan total=1
+hirofumitorato/japan-biz-mcp	★0	-	c 2026-05-07	p 2026-05-07	gBizINFO API v2を使った日本法人情報MCPサーバー。AIエージェントが企業の基本情報・財務・補助金・特許・認定情報を検索・取得
+## mcp 日本銀行 total=0
+## mcp 国土地理院 total=1
+dj-oyu/elysiajs-gsi-gov	★0	-	c 2026-02-10	p 2026-02-10	GSI Vector Tile MCP App - 国土地理院の地理院地図Vectorを表示するMCP App (ElysiaJS + Bu
+## mcp gsi japan total=3
+ekkx/gsi-mcp	★0	MIT	c 2026-07-15	p 2026-07-15	An MCP server for Japan's GSI maps, historical aerial imagery, elevati
+b84330808/mcp-server-japan-atlas	★0	MIT	c 2026-04-29	p 2026-04-29	MCP server for Japanese address normalization and GSI elevation lookup
+atushi1841/japan-geospatial-open-data-mcp	★0	MIT	c 2026-10-16	p 2026-10-26	Japan Geospatial Open Data MCP — GSI tiles/geocoding, e-Stat statistic
+## mcp 住所 正規化 total=2
+shinogw/japan-address-mcp	★0	MIT	c 2026-02-27	p 2026-02-27	日本の住所を正規化するMCPサーバー
+StaddressAI/staddress-tools	★0	MIT	c 2026-06-16	p 2026-08-23	日本語住所を AI で正規化・分解し、緯度経度・信頼度・住所コードを返す SDK / CLI / MCP ツール群｜AI-powered J
+## mcp 祝日 total=2
+h-kazuki-pixel/jp-dates-mcp-server	★0	MIT	c 2026-07-20	p 2026-08-07	日本の祝日・和暦をClaudeに提供するMCPサーバー
+Ryou-Koshimizu/japan-business-mcp	★0	MIT	c 2026-10-20	p 2026-12-01	日本の業務を AI の道具に：祝日・営業日・支払期日・インボイス（登録番号・記載事項・消費税）・源泉徴収・印紙・和暦・表記ゆれの MCP サ
+## mcp jrakuten travel total=0
+## mcp jalan total=3
+tirthanzh/mcp-transportasi-jalan-utama-dan-jembatan	★0	-	c 2026-06-10	p 2026-06-10	
+tirthanzh/mcp-transportasi-jalan-tol-dan-jalur-ka	★0	-	c 2026-06-10	p 2026-06-10	
+poll44/toko-ai-microservices	★0	-	c 2026-11-18	p 2026-11-19	Toko online berarsitektur microservices dengan AI assistant (Google AD
+## mcp amazon japan total=4
+marcusquinn/amazon-order-history-csv-download-mcp	★26	MIT	c 2025-11-30	p 2026-12-04	Download Amazon Order History As Orders & Items CSV files, plus simpli
+sfc-gh-dmiyagawa/quick-snowflake-hol	★0	-	c 2026-10-26	p 2026-10-29	Amazon Quick x Snowflake Cortex Agent (MCP) hands-on: notebooks + Japa
+illee/leoworks-data-tools-mcp	★0	-	c 2026-10-06	p 2026-10-18	Google Maps review & lead tools, Korean/Japanese/Spanish/Amazon review
+bolleta/agentcore-agent-template-jp	★0	MIT-0	c 2026-09-05	p 2026-09-06	Deployable Terraform template for Amazon Bedrock AgentCore agents, tun
+## mcp 官報 total=2
+yoshinaga2015/kanpou-mcp	★1	-	c 2025-11-10	p 2025-11-10	官公需情報ポータルサイトAPI（官報API）をLLMやAIエージェントがツールとして使用できるようにするMCP（Model Context 
+pipeworx-io/mcp-jp-kanpo	★0	MIT	c 2026-11-18	p 2026-11-18	jp-kanpo -- the Kanpo (官報), Japan's official gazette, as published fre
+## mcp 入札 total=1
+ArTechIslandapps/kurokit-mcp-ja	★1	CC-BY-4.0	c 2026-10-29	p 2026-11-22	KuroKitは、AI Agentネイティブな高シグナルWeb変更監視プラットフォームです（MCP対応）。ノーコードでWebページの更新、競
+## mcp 補助金 total=5
+tachibanayu24/jgrants-mcp	★4	MIT	c 2025-07-19	p 2025-10-09	日本の補助金情報を検索するための MCP サーバー
+lazylog6-dev/hojokin-antenna-mcp	★1	MIT	c 2026-08-17	p 2026-08-18	日本の補助金・助成金を検索する MCP サーバー。終了した公募のアーカイブと、例年の公募時期つき。An MCP server for Jap
+AiHacks22/jgrants-mcp-server	★0	MIT	c 2025-10-29	p 2025-10-29	デジタル庁が公開した、補助金検索ができるMCPサーバーです
+42tahara/jgrants-mcp	★0	MIT	c 2026-08-01	p 2026-08-01	デジタル庁 Jグランツ公開APIのMCPサーバー — Claudeから自然言語で補助金検索
+hirofumitorato/japan-biz-mcp	★0	-	c 2026-05-07	p 2026-05-07	gBizINFO API v2を使った日本法人情報MCPサーバー。AIエージェントが企業の基本情報・財務・補助金・特許・認定情報を検索・取得
+## mcp jgrants total=19
+digital-go-jp/jgrants-mcp-server	★51	MIT	c 2025-08-28	p 2026-04-06	
+tachibanayu24/jgrants-mcp	★4	MIT	c 2025-07-19	p 2025-10-09	日本の補助金情報を検索するための MCP サーバー
+SUGUKURU-CO-LTD/jp-bids-mcp	★2	Apache-2.0	c 2026-05-01	p 2026-12-02	7 free, read-only AI tools + AI Bid Workspace UI for Japanese governme
+Kokai-Data/japan-business-data	★2	Apache-2.0	c 2026-05-12	p 2026-10-18	AI-citable Japanese public business intelligence — 6-source Authority 
+lazylog6-dev/hojokin-antenna-mcp	★1	MIT	c 2026-08-17	p 2026-08-18	日本の補助金・助成金を検索する MCP サーバー。終了した公募のアーカイブと、例年の公募時期つき。An MCP server for Jap
+harutomo51/jgrants-mcp-server	★0	MIT	c 2025-11-03	p 2025-11-07	https://github.com/digital-go-jp/jgrants-mcp-server
+## mcp hazard japan total=4
+eng213035/gachi-data-api	★1	NOASSERTION	c 2026-07-04	p 2026-08-31	Deep, obscure Japanese data you won't find anywhere else — stations, a
+atushi1841/japan-property-hazard-mcp	★0	-	c 2026-09-16	p 2026-10-22	MCP Hazard Server — A Model Context Protocol (MCP) server that convert
+mrslbt/nankai-trough-mcp	★0	MIT	c 2026-06-12	p 2026-10-06	Honest Nankai Trough earthquake hazard + building-safety MCP — officia
+atushi1841/japan-geospatial-open-data-mcp	★0	MIT	c 2026-10-16	p 2026-10-26	Japan Geospatial Open Data MCP — GSI tiles/geocoding, e-Stat statistic
+## mcp 国土数値情報 total=1
+WhiteGrouse/mcp-nlftp-mlit	★1	MIT	c 2025-06-08	p 2025-06-11	国土数値情報へのアクセスを提供するMCPサーバ
+## mcp smarthr total=5
+kgsi/smarthr-ui-mcp-server	★1	-	c 2025-08-27	p 2025-08-30	
+Noothanvardhan/SmartHR	★1	-	c 2026-09-11	p 2026-09-11	HRMS teaching project: .NET 9 Clean Architecture API+ React/Tailwind S
+TomoyaGoto/smarthr_mcp_server	★0	MIT	c 2025-04-06	p 2025-04-06	
+Shiita999/mcp-server-smarthr	★0	MIT	c 2026-04-16	p 2026-04-23	MCP server for SmartHR - Japanese HR SaaS
+tunagohan/smarthr-member-mcp-tools	★0	MIT	c 2026-11-05	p 2026-11-05	MCP server for SmartHR employees: fetch your own payslips and estimate
+## mcp paypay total=1
+mrslbt/paypay-mcp	★0	MIT	c 2026-04-16	p 2026-08-12	MCP server for the PayPay Open Payment API. Create QR codes, check pay
+## mcp base shop total=44
+whiteknightonhorse/APIbase	★10	MIT	c 2026-03-09	p 2026-12-04	One MCP + REST endpoint to APIbase's live tool catalog (counts: https:
+davidkiss/langgraph-fastapi-mcp-server-demo	★8	-	c 2025-06-18	p 2025-07-01	A sample project that turns a shopping list FastAPI app into an MCP se
+duaragha/amazon-shopping-mcp	★4	MIT	c 2026-03-19	p 2026-06-02	an MCP that allows you to easily compare 20-25 products on Amazon base
+GunaTeja777/Agentic-Commerce-Platform	★3	-	c 2026-09-01	p 2026-09-11	AI-powered Agentic Commerce platform for agent-to-agent shopping, MCP-
+Releaseworthy/agentic-qa	★2	MIT	c 2026-10-15	p 2026-11-09	Claude agents that do QA work on a demo shop: test planning, AC refine
+Prasad909090/MCP	★1	-	c 2025-04-23	p 2025-05-29	 a lightweight agentic framework designed to execute real-world tasks 
+## mcp 国会会議録 total=3
+yyyoichi/kokkai-mcp	★0	Apache-2.0	c 2025-05-04	p 2025-05-18	国会会議録のMCPサーバ構築実験。
+yabooung/jp-law-mcp	★0	Apache-2.0	c 2026-10-20	p 2026-12-02	日本の行政実務者向け 法令・国会会議録 MCP サーバー（条文の時点指定・新旧比較・法令引用の実在確認・引用の逆引き）
+houmuAIer/legal-public-api-mcp	★0	MIT	c 2026-11-09	p 2026-11-09	e-Gov法令・国会会議録・法人番号の公的APIを1つにまとめ、Claudeが一次情報から条文・国会答弁法人情報を引けるようにするリモートM
+## mcp gtfs japan total=1
+loosephoto/tokyo-transit-mcp	★2	MIT	c 2026-07-30	p 2026-12-01	Cross-searches trains, buses, ferries & bike shares in Tokyo. Delivers
+## mcp jorudan total=0
+## mcp yahoo 乗換 total=3
+tysonwu/norikae-mcp	★31	-	c 2026-01-20	p 2026-01-21	🚃 乗換案内MCP - 乗り換え検索 / Norikae MCP - Japanese train route search using Y
+Yesterday17/transit-mcp	★2	-	c 2025-03-26	p 2025-04-01	[WIP] MCP for Yahoo! 乗換案内
+shao1555/yj-transit-mcp	★1	MIT	c 2026-10-19	p 2026-10-19	Yahoo!乗換案内で電車・バス・飛行機の経路を検索するローカル用 MCP サーバー（非公式）
+## mcp tdnet total=3
+ajtgjmdjp/tdnet-disclosure-mcp	★7	Apache-2.0	c 2026-02-14	p 2026-08-23	MCP server for TDNET timely disclosures (適時開示) — earnings, dividends, 
+ajtgjmdjp/japanfinance-agent	★2	Apache-2.0	c 2026-02-14	p 2026-07-18	Compound MCP agent combining 6 Japan finance data sources — EDINET, TD
+Sulgraphica/radikabunavi-mcp	★0	CC-BY-4.0	c 2026-10-12	p 2026-10-16	Remote MCP server for Japanese listed-company data (EDINET / TDnet). D
+## mcp jquants total=10
+raditrejp/dexter-kabu-jp	★27	-	c 2026-03-29	p 2026-10-15	Claude Codeで使える日本株分析AIキット — DCF・SEPA・Altman Z''・モンテカルロ等15の分析スキル。ラジ株ナビM
+Siyuan-chat/KabuForge	★18	AGPL-3.0	c 2026-05-12	p 2026-10-17	Open-source Japanese equity quant research stack for J-Quants/local da
+shigechika/jquants-mcp	★3	MIT	c 2026-02-24	p 2026-12-02	MCP server for Japanese stock market data via J-Quants API — tools for
+cygkichi/jquants-free-mcp-server	★1	MIT	c 2025-05-05	p 2025-05-05	J-Quants APIの無償版で利用可能な機能のMCPサーバー
+rollinirenic365/dexter-jp	★1	MIT	c 2026-04-19	p 2026-10-12	Analyze Japanese stocks with an autonomous AI agent that plans researc
+dwb5013/j-quants-api-mcp	★0	-	c 2026-04-05	p 2026-04-05	MCP server for executing J-Quants API calls via jquants-api-client-pyt
+## mcp 電話 AI 日本 total=0
