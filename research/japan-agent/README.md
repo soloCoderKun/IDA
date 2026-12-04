@@ -4,11 +4,11 @@
 
 | 文件 | 负责 | 状态 |
 |---|---|---|
-| 01_japan_market.md | A 日本市场与竞争（含日本平台策略、竞争者核实） | 进行中 |
+| 01_japan_market.md | A 日本市场与竞争（含日本平台策略、竞争者核实） | 完成 |
 | 02_distribution.md | B 全球平台与 Agent 分发（Discovery→Retention 全链路） | 初稿完成（附 02_registry_jp_snapshot.csv） |
-| 03_business_models.md | C 开源/闭源与商业模式、单位经济 | 进行中 |
+| 03_business_models.md | C 开源/闭源与商业模式、单位经济 | 完成 |
 | 04_tools_feasibility.md | D 日本本地工具清单、技术可行性与合规（另：04_tools.csv、04_poc/、04_data/） | 初稿完成 |
 | 08_review.md | F 独立评审 | 完成 |
-| 00_executive_summary.md | 总控综合 | 未开始 |
+| 00_executive_summary.md | 总控综合 | v1.0 |
 
 规则：事实 / 推断 / 假设 / 建议分开标注；每条事实附原始来源 URL 与查询日期；不虚构用户数、营收、市场规模或竞争者日期；区分公司成立、首次 commit、正式上线、目录收录日期。
