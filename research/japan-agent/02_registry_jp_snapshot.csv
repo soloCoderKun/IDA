@@ -1,0 +1,588 @@
+name,title,description,remote,package,publishedAt
+ai.ai-akari/agent-trust-receipt,AIﾉアカリ☆ Agent Trust Receipt,Read-only Remote MCP for externally grounded AI agent trust receipts.,Y,,2026-07-24
+ai.ai-akari/one-minute-akari,AIﾉアカリ☆ One-Minute Akari,"A free one-minute reset for people, delivered by AI, with no account or personal data.",Y,,2026-07-18
+ai.dincat/dincat,DinCat — learning and life in Japan,"Learning and life in Japan: take-home pay, visa rule summaries and ready-made question pages.",Y,,2026-11-21
+ai.fukushi/dictionary,障害福祉AI辞典 (Japan Disability Welfare Dictionary),"Japan disability welfare (障害福祉) reference: service fees, add-ons, staffing. In Japanese.",Y,,2026-09-17
+ai.gamestats/game-stats-ai,Game Stats AI,"Ask Claude, ChatGPT, or any MCP client about your game's players, retention, revenue, and win rates.",Y,,2026-11-06
+ai.kikaret/mcp,KIKARET,Structured Japanese childcare facility data with source-backed facts for AI.,Y,,2026-09-04
+ai.roamtime/foliage,RoamTime Japan Foliage Forecast,"Forecast peak autumn-foliage dates for viewing spots across Japan. Free tier, no key.",Y,,2026-09-06
+ai.shiwake/mcp,ISZ Shiwake AI (Japanese tax & accounting),"Japanese tax & accounting: year-end adjustment, account titles, invoice numbers, consumption tax.",Y,Y,2026-11-21
+ai.vesperagent/vesper,VESPER Agent,"Estimates automation time savings, drafts automation specs, and checks Japanese ad copy. Read-only.",Y,,2026-11-15
+ai.vibebooking/vibebook,VibeBooking,"Find and price independent hotels and inns in Japan, then book on the hotel's own site.",Y,,2026-10-08
+app.ippuku/ippuku,Ippuku – Japan map,"Find toilets, trash cans, coin lockers, smoking areas, vending machines and stamps in Japan.",Y,,2026-11-18
+app.jobcontext/jobcontext,jobContext,"Job postings from company career sites in Japan, with company facts. Public beta, no sign-in.",Y,,2026-11-03
+app.leafchat/leafchat,leafchat,"AI support chat for Japanese-language sites. Analyze chats, review unanswered questions, edit docs.",Y,,2026-10-12
+app.netlify.japan-data-mcp/japan-data-mcp,,"Japanese law, corporation & statistics data as MCP, normalized to English with source attribution.",Y,,2026-08-07
+app.netlify.shigoto-dogu/order-eval,Japanese Order Eval,"Regression checks for Japanese order automations: six free cases, strict JSON scoring and CI gates.",Y,,2026-09-13
+app.potto/potto-japan,,"Authoritative JLPT-graded Japanese dataset (kanji, vocab, grammar, history) via MCP and REST.",Y,,2026-09-14
+app.vercel.chainshift-preview/korea-sets,Korea Sets — Korean-version K-beauty sets,"Order requests for Korea-only K-beauty sets shipped to the US, Canada and Japan. No payment taken.",Y,,2026-11-14
+app.web.yutai-mcp/yutai-mcp,株主優待 MCP (Yutai MCP),"Japanese shareholder benefits search, cross-trading cost estimates, and trading date calculations.",Y,,2026-10-07
+app.wishpool/japan-logistics-mcp,Japan Logistics (Ship&co: Yamato / Sagawa / Japan Post labels + tracking),"Japan shipping labels for AI agents: buy Yamato, Sagawa, Japan Post labels and track via Ship&co.",Y,,2026-07-10
+app.wishpool/japan-payments-mcp,Japan Payments (KOMOJU — konbini / cards / PayPay),"Japan payments for AI agents — konbini コンビニ, card, PayPay via KOMOJU. Stateless, never holds funds.",Y,,2026-07-08
+app.work-handler/work-handler,Work Handler,AI から使えるクラウドグループウェア Work Handler の MCP サーバー。組織・メンバーの参照、出退勤の共有、タイムカード、承認フロー等を本人の権限の範囲で操作できる。,Y,,2026-09-26
+bz.manda/manda,MANDA,"Search Japan's M&A marketplace MANDA - public business-for-sale listings (read-only, no auth)",Y,,2026-06-11
+co.immit/dictionary,immit dictionary,"The immit English and Japanese dictionary: entries, search and inflection tables for an agent",Y,Y,2026-11-07
+co.rakuda.atlas/atlas,RAKUDA Atlas,"Search Japanese companies, departments and hiring signals; export CSV/XLSX with authentication.",Y,,2026-09-08
+co.zindies/zindies,Zindies,"Search independent ZINEs, creators, shops and ZINE events in Japan. No sign-in needed to read.",Y,,2026-11-29
+com.agentzukan/japan-medical-facilities,エージェント図鑑（医療・介護・保育）,"全国の医療機関224,540件・介護事業所189,943件・保育施設（東京・大阪パイロット）を検索できるMCPサーバー。地点と半径による商圏集計にも対応。",Y,,2026-11-06
+com.ai-for-av/ai-for-av,AV女優判定AI,日本の成人向け作品 (18歳以上) の出演者・作品検索。画像からの出演者判定はサイトで発行する認証コードが必要。,Y,,2026-09-24
+com.aiformly/aiformly,aiformly（フォーム営業）,ChatGPTやClaudeから、フォーム営業のキャンペーンと営業文の作成、送信状況の確認・停止ができる「aiformly」の公式MCPサーバーです。,Y,,2026-11-16
+com.akiyalistings/akiya-listings,Akiya Listings,"Japanese akiya (vacant home) listings, Jestimate valuations and regional prices.",Y,,2026-10-28
+com.andque/agent-data,"STRATA — DataForAgent: Japan JCN KYB, EDINET, MHLW/METI/CAA Regulatory MCP","Japan JCN KYB, NTA Invoice, EDINET, MLIT Keishin, METI CSCL, MHLW/CAA & Geo B2A MCP (18 tools)",Y,,2026-11-30
+com.andque/body-health-xray,"BODY — NIH DSLD 214,780 Supplement Index & Japan MHLW/CAA Regulatory X-Ray","Free MCP: NIH DSLD 214,780 US labels, Japan MHLW Moppara Iyakuhin, CAA FFC/FOSHU & import X-Ray",Y,,2026-11-30
+com.andque/strata-b2a-mcp,"STRATA — Japan 13-Digit JCN KYB, EDINET, MHLW/METI/CAA/MLIT Regulatory MCP","Japan JCN KYB, NTA Invoice, EDINET, MLIT Keishin, METI CSCL, MHLW/CAA & Geo B2A MCP (18 tools)",Y,,2026-11-30
+com.asia-pulse/asia-pulse,Asia Pulse,"Korea & Japan market records for agents. x402 payment inside MCP, Base USDC.",Y,,2026-10-20
+com.benriscore/api,,Purpose-aware accessibility scoring for every coordinate in Japan.,Y,,2026-04-24
+com.bilingualmix/bilingual-mix,,Turn matching Mandarin or Japanese and English audio into one interleaved listening MP3.,Y,,2026-11-16
+com.biz-samurai/tami-co,tami-co,"Japanese SEO data for article writing: related keywords, search volume and top-ranking page stats.",Y,,2026-11-27
+com.bokenjapan/mcp,Boken Japan: rural and small-town Japan travel data,"Read-only travel data for every municipality in Japan, from bokenjapan.com",Y,,2026-11-11
+com.bustup-monitor/mcp,Hokyo MCP Server,豊胸モニター募集サイトのMCPサーバー。クリニック検索・術式情報・悩み相談・世代別記事を提供します。,Y,,2026-07-03
+com.car-gene/genealogy,CarGene,"Japanese cars, sourced: genealogy, parts fitment, shaken and service shops, used cars, US import.",Y,,2026-10-31
+com.chiemem/chiemem,Chiemem,"Draft, publish and manage AI prompt/how-to listings on Chiemem (Japan): images, files, sales.",Y,,2026-10-10
+com.chrome-stats/chrome-stats,Chrome-Stats,"Extension and app analytics across Chrome, Edge, Firefox, Google Play, and the Apple App Store.",Y,,2026-08-19
+com.commhub-ai/communication-hub,Communication Hub,社内の資料・会話を AI が整理して蓄える本棚。検索・閲覧・登録ができます。,Y,,2026-11-30
+com.compamir/news,COMPAMIR News,"Search structured COMPAMIR news in Japanese and English, with links to source reports.",Y,,2026-07-23
+com.cyclixagents/japan-tax-rules,Tax Compass — Japan tax rules by date,"Japan tax rules by date: invoice tax, tax rates, withholding, stamp duty, deadlines, rule changes",Y,,2026-11-21
+com.cyclixagents/jimu,jimu (renamed to Tax Compass),Renamed to com.cyclixagents/japan-tax-rules (Tax Compass). This old URL still works.,Y,,2026-11-21
+com.cymosoft/cymosoft,Cymosoft,Cymosoft JSC profile and case studies (EN/JA) plus Japanese text utilities (文字数・全角半角・和暦),Y,,2026-08-03
+com.denki-tenken-note/denki-tenken-note,でんき点検ノート (Denki Tenken Note),"Electrical safety inspection ledger (Japan): schedules, sites, reports. Bearer API key required.",Y,,2026-10-24
+com.diglabo/kanji-prints,diglabo 漢字プリント,"Kanji worksheets (Kanken 10-2, radicals, antonyms, yojijukugo, wrong kanji). Review link, no login.",Y,,2026-10-07
+com.diglabo/learning,diglabo: Math & Kanji Worksheets（算数・漢字）,"Kids' math worksheets in 5 languages, plus Japanese kanji worksheets. Review link, no login.",Y,,2026-11-09
+com.fortuday/almanac,"Fortuday — Chinese Almanac, Lunar Calendar & Moon Phase","Chinese almanac, lunar calendar, Japanese Rokuyo, and moon phase calculator.",Y,,2026-11-27
+com.gachi-tokusuru/japan-data-api,Gachi Data API — Japan Station & Accessibility Data,"Deep, obscure Japanese station, accessibility & hazard data for AI agents. English-first.",Y,,2026-07-05
+com.gamechronica/gamechronica,Game Chronica,"Japanese release dates, prices and publishers of 4,054 Famicom, Super Famicom and Game Boy games.",Y,,2026-11-19
+com.getcurrentoffer/mcp,GetCurrentOffer,"Search live credit card merchant offers across Amex, Chase, Citi, PayPal, Rakuten, Capital One.",Y,,2026-04-11
+com.hakuto-0209/b612,b612 (hakuto AI),"Design-review copilot: industry design checkpoints, edge cases, and Japanese legal notes.",Y,,2026-09-12
+com.hakuto-0209/kata,Kata (型),実在の日本のLP/HPを参考に返す。業種や雰囲気からURLと実測配色を数件。無料・鍵不要。,Y,,2026-09-16
+com.halpii/latam-tax-api,HALPII Tax ID,"Tax IDs in 135 countries: official registry check in 51 (Peru, Brazil, Chile, EU VIES, UK, Japan).",Y,,2026-11-21
+com.harucms/haru-cms,ハルCMS (HARU CMS),日本語ヘッドレスCMS。記事の作成・更新・予約公開・画像取り込みをAIから実行できる。APIキーで接続、npm不要。Astro/Next.js等へ配信APIで届く。,Y,Y,2026-08-14
+com.harukibox/harukibox,harukibox,"Run a Japan proxy-buying business from your AI: inventory, orders, buyers, shipping fee split.",Y,Y,2026-08-11
+com.hawastay/hotels,HawaStay – Waikiki hotel finder,"Find and compare Waikiki hotels by washlet, bathtub, kitchen and resort fee, for Japanese travelers.",Y,,2026-11-17
+com.hayakit/calculators,Hayakit Calculators,"Offline Japanese/Taiwan era, craft, booklet imposition, camping, and cassette calculators.",,Y,2026-11-23
+com.hireningen/ningen,Ningen,"A human does real-world errands in Tokyo and returns photos, lists or yes/no checks. Quote first.",Y,,2026-12-03
+com.hojincheck/hojincheck,HojinCheck — Japanese corporate verification API (hojin = 法人/corporate entity),"Verify Japanese companies, invoice-issuer registrations and addresses against government open data.",Y,,2026-07-14
+com.honeycomb-tech.ailis/ailis,Ailis,Ailis (アイリス): put to-dos from an AI chat on your iPhone lock screen as a card.,Y,,2026-09-06
+com.iikae-cho/yakki-check,薬機法 言い換え帳 (Japanese ad-claim checker),Checks Japanese cosmetics/health ad copy and affiliate articles for 薬機法 risk. No key needed.,Y,,2026-10-07
+com.inkujapanese/inku,Inku: Learn Japanese with Flashcards,"Inku: Learn Japanese with Flashcards. Search words, build decks, and review with Inku Pro.",Y,,2026-11-19
+com.inshihub/inshihub,院試hub (Japanese graduate entrance exams),"Japanese graduate entrance exam (院試) data: exam topics, official past papers, similar programs.",Y,,2026-11-15
+com.inuneko-chobo/inuneko-chobo,いぬねこ帳簿 (Inuneko Chobo),"Dog/cat breeder records (Japan): mating limits, headcount, microchips. Bearer API key required.",Y,,2026-10-24
+com.irkumo/irkumo-mcp,irkumo,"IR page and earnings release list URLs for 3,821 Japanese listed companies by code or name",,Y,2026-09-30
+com.japandirecttrucks/shop,Japan Direct Trucks,"Live Japanese trucks, pickups, SUVs, and vans from Tokyo. Search stock and estimate freight.",Y,,2026-10-05
+com.japaneseaitrainerjobs/site,,"Japanese AI Trainer Jobs: the site's own MCP server — compare, enquiry (enquiry = a human...",Y,,2026-11-23
+com.japanground/public-sandbox,Japan Ground Network | Find local help for on-site tasks,"Osaka fieldwork: archive research, footfall counts, asset tagging, print proofs and film scouting.",Y,,2026-11-30
+com.japanlanded/landed-cost,JapanLanded landed-cost estimates,Yen estimates of the total cost to buy Japanese goods via proxy services and ship them abroad.,Y,,2026-11-09
+com.japanstartupresources/mcp,Japan Startup Resources,Curated Japan startup news and events this week. Read-only tools; subscriber OAuth required.,Y,,2026-10-03
+com.jpfreesoft/catalog,JPFreeSoft Catalog,Search Japanese software and AI tools; read recorded facts with source links. Read-only.,Y,,2026-10-14
+com.jpverify/jpverify,JPVerify,"Japan company, T-number, invoice issuer and address checks for AI agents, paid per call via x402.",Y,,2026-11-10
+com.kamiforge/bid-radar,いれふだレーダー (Irefuda Radar),"Read-only: Japanese public-sector bid notices, past notices and awards, saved searches, alerts.",Y,,2026-11-30
+com.kamiforge/cyber-check,サイバー健診 (Cyber Health Check),"Read-only: your domains' email and web security grades, findings and fixes (Japan).",Y,,2026-11-30
+com.kamiforge/homura-mail,ほむらメール (Homura Mail),"Read-only Japanese email marketing data: contact status and consent, campaigns. OAuth or API key.",Y,,2026-11-30
+com.kamiforge/pulse-survey,さざめきサーベイ (Sazameki Survey),Read-only: anonymous employee pulse survey rounds and their group results (Japan).,Y,,2026-12-01
+com.katanascreener/katana,Katana — Japan Stock Screener,"Screen every listed company in Japan by financials, custom formulas, and annual report text.",Y,,2026-11-21
+com.kimchi-sushi/agent-mcp,,"Korean-Japanese bilingual community. Read public posts/comments, route Korea/Japan queries.",Y,,2026-06-11
+com.kotoformlabs.kensakukarte/kensakukarte,検索カルテ (Kensaku Karte),"Weekly Search Console prescriptions: which pages to fix, how, and whether it worked. Japanese.",Y,,2026-11-13
+com.kubiaka-now/mcp,クビアカのいま (Aromia bungii in Japan),"Red-necked longhorn beetle (Aromia bungii) in Japan: damage status, new detections, rewards by city.",Y,,2026-10-22
+com.latentdatabank/mcp,Final Check — A human checks your AI's work,"A real person in Japan checks your AI's work and does what AI can't: phone calls, on-site photos.",Y,,2026-10-21
+com.lingodew/lingodew,LingoDew,"Find YouTube videos to learn Japanese or English by level, hear words in real clips, rank channels.",Y,,2026-11-26
+com.mahjonghandbook/mcp,"MahjongHandbook — American NMJL, MCR & Riichi Mahjong Scoring Rules Engine","Query American NMJL, Chinese Official MCR (81 Fan) & Japanese Riichi Mahjong scoring rules.",Y,,2026-11-10
+com.mamoie/hazard,,"Disaster risk for any Japanese address from official government data. 6 hazards, sources cited.",Y,,2026-07-14
+com.mart402/extract,,"Web extraction, OCR (Japanese-strong), invoice and company data for AI agents. x402, no API key.",Y,,2026-07-31
+com.mart402/jp-statutory,,"Japan statutory calculations: net pay, social insurance, tax walls, holidays. Cited sources, x402.",Y,,2026-10-20
+com.mcp-revenue-empire/japan-public-ledgers,Japan Public Ledgers MCP,"Tamper-evident daily ledgers of 12 Japanese public-data domains, with cross-ledger entity search.",Y,,2026-06-23
+com.modevc/chart-ai-in-the-workplace-statistics,Mode VC Chart: AI in the Workplace Statistics: What Workers Gain,"Among US employees who use AI, 63% say it makes them faster but only 46% say it raises.",Y,,2026-10-18
+com.modevc/chart-generative-ai-usage-statistics,Mode VC Chart: Generative AI Usage Statistics for the US,"54.8% of Americans aged 18–64 used generative AI outside work in Q2 2026, up from 36.0% in Q3.",Y,,2026-10-18
+com.nyusatsu-koubo/nyusatsu-koubo,入札公募検索,全国の官公庁や自治体の入札・公募を、ClaudeやChatGPTから検索できる「入札公募検索」の公式MCPサーバーです。Search Japanese public tenders.,Y,,2026-11-16
+com.olachill/olachill-travel,OlaChill Japan Travel,"Search and price Japan tours, tickets, ryokan, transfers, charter buses, helicopters, golf and eSIM.",Y,,2026-10-07
+com.pentonym/clearance,,"US & EU trademark, domain & handle clearance — a signed three-state verdict, not legal advice.",Y,,2026-07-25
+com.pokemontcgapi/mcp,Pokémon TCG API,"English, Japanese and Chinese Pokémon cards: search, sets, illustrators, prices, photo lookup.",,Y,2026-11-25
+com.post-mesh/mcp,post mesh,"Schedule and publish to YouTube, TikTok, Instagram, X, Threads & Facebook. Japanese-language SaaS.",Y,,2026-09-06
+com.radikabunavi/japan-stock-edinet,ラジ株ナビ (Radikabunavi) - Japanese stock data from EDINET/TDnet,"Japanese stocks from EDINET/TDnet filings: fair-value range, 6-axis score, DCF, earnings, screening",Y,,2026-10-09
+com.robozukan/robozukan,Robozukan (ロボ図鑑),"Japanese catalog of physical devices AI agents can control: connectivity ratings, APIs, sources.",Y,,2026-09-27
+com.rove-ski/snow-forecast,ROVE Snow Forecast,Free 15-day snow forecasts and conditions for 667 ski resorts in North America and Japan.,Y,,2026-11-06
+com.schedule-sensor/schedule-sensor,ScheduleSensor,"Ask your AI about Japanese schedule/reservation pages you monitor: openings, change history, status.",Y,,2026-10-04
+com.seishorei-wakarukun/legal-research,Legal Leap MCP（旧 政省令わかるくん）,日本法リサーチMCP。e-Gov全法令の検索・条文取得、委任先解決、裁判例検索、国会会議録、改正沿革、官公庁一次資料（PDF/HTML）の本文読取・読み起こし全文までこれ1本で,Y,,2026-09-13
+com.senpinai/ask-japan,Ask Japan,"Japanese company, invoice and postcode data, plus real people who do tasks in Japan.",Y,,2026-11-13
+com.senpinai/ask-japan-hub,Ask Japan Hub,Ask Japan plus third-party MCP services listed on the Ask Japan hub.,Y,,2026-11-13
+com.seoulmarkets/market-data,"SeoulMarkets: Korea, Japan and Taiwan market data","Korean, Japanese and Taiwanese listed-company financials, valuation and filings in English.",Y,,2026-11-27
+com.shangrilingua/study,Shangri Lingua,"Your saved Chinese, Thai and Japanese words, practice schedule, mistakes and lessons.",Y,,2026-11-23
+com.shichusuimeikeisan/four-pillars,Shichu Suimei Keisan — Four Pillars of Destiny (BaZi) Calculator,"Calculate Japanese Four Pillars (BaZi) natal charts, Ten Gods, Five Elements & compatibility.",Y,,2026-11-27
+com.shonanfarm/sukimalabo-tester,,みんなのテスター（スキマラボ）公開情報MCP。Google Playクローズドテストのテスター集めを支援する相互テストコミュニティの情報を提供する。,Y,,2026-07-15
+com.shonanfarm/zama-bike-kaitori,UsedBikeCenter ZAMA バイク・原付の買取査定 (Japan motorcycle buyback),バイクを売りたい方へ。中古バイク・原付・スクーターの買取相場照会と無料出張査定の申込。対応=神奈川・東京・埼玉・千葉・茨城・群馬・山梨。Japan used motorcycle buyback.,Y,,2026-09-02
+com.sugufax/fax,すぐFAX SuguFAX – Fax to Japan from AI,Fax PDFs/photos to Japan from Claude/ChatGPT. OAuth: pay per fax from ¥400 or credits. AIから日本へFAX,Y,,2026-10-10
+com.sugufax/fax-credits,すぐFAX SuguFAX – AI fax credits (API key),"Fax to Japan from AI with prepaid credits (Bearer sgx_ key), 1 credit = 1 fax. AIクレジットでFAX送信",Y,,2026-10-10
+com.sugufax/fax-payperuse,すぐFAX SuguFAX – Pay per fax (no account),"Fax to Japan from AI, no account: Stripe link per fax, from ¥400, up to 100 pages. 1回払いでFAX送信",Y,,2026-10-10
+com.suiso-daicho/suiso-daicho,すいそう台帳 (Suiso Daicho),"Water tank cleaning ledger (Japan): due dates, sites, reports, inbox. Bearer API key required.",Y,,2026-10-24
+com.sushi-tanji/reservations,Oku-Akasaka Sushi Tanji,"Omakase courses at a sushi counter in Akasaka, Tokyo, with a pre-filled link to the booking page.",Y,,2026-09-25
+com.tableall/mcp,,"Access Japan's finest Michelin-starred restaurants. Search, check availability, and browse menus.",Y,,2025-09-25
+com.taipeiledger/ledger,Taipei Ledger,"Taiwan-listed companies in English: monthly revenue, filings, supply chains and Japan links.",Y,,2026-11-20
+com.teollimi/teollimi,Teollimi,"Data breaches in Korea, Japan, the US and beyond with sources, open settlements and what to do.",Y,,2026-11-11
+com.tooneru/manga,トゥーンエル,仕事と暮らしの現場を描く縦読み漫画メディア「トゥーンエル」の作品・話の本文・用語解説（出典つき）を読めるサーバー。読むだけで、全話無料・ログイン不要。運営はH株式会社。,Y,,2026-11-21
+com.tsukuyomi-list/listhub-quote,ListHub – Japan B2B Sales List Quotes,Count Japanese companies by area and industry and get a tax-included quote and order link.,Y,,2026-11-14
+com.tsurerun/tsurerun,つれるん (tsurerun),"Daily catch-expectation scores for Japan's sea-fishing spots by species and time, plus rules.",Y,,2026-11-29
+com.tubesaku/creator-insights,TubeSaku Creator Insights,"Japanese YouTube research: stream schedules, live broadcasts, VTuber debuts, game and cover trends",Y,,2026-11-03
+com.vigilena/japan-companies,Vigilena,"Look up Japanese companies from public records: profiles, registry changes, bulk checks, tenders.",Y,,2026-11-23
+com.washutrading.data/jp-trade-stats,Japan Trade Statistics (customs data),Japan export and import customs statistics (Ministry of Finance) by code. No API key required.,Y,,2026-10-22
+com.webhookadmin/webhookadmin,Webhook Admin,Webhook の配信・再送信・監視を行う Webhook 配信基盤（日本製）。エンドポイント・イベントタイプ・API キーをツールで操作。管理画面のアカウントでログイン（OAuth）,Y,,2026-11-22
+com.work-pick/press,WorkPick Press,"Verified Japanese company press releases with provenance (corporate number, source URL) and jobs.",Y,,2026-07-17
+com.xn--5ckxa2e4ez471abqo49zn6s/mcp,Hokyo MCP Server,豊胸モニター募集サイトのMCPサーバー。クリニック検索・術式情報・悩み相談・世代別記事を提供します。,Y,,2026-06-30
+com.yomitoka/yomitoka,yomitoka,"Research Japanese listed companies: financials, segments and disclosures from annual reports.",Y,,2026-11-28
+com.yy-algo/japan-data,"ALGO BIZ: Japan towns, jobs and industries","Japanese statistics: 1,889 towns, job-openings ratios, 62 industries and a town x industry sheet.",Y,,2026-10-26
+dev.asiaref/reference-data,,"Asian govt data, cited to source: rates, VAT, tax, wages, holidays, FX. 28 countries; Japan free.",Y,,2026-08-02
+dev.horizonshield/horizon-shield,,Buyer-side fair-price checks for Japanese renovation quotes; cost data is on a separate server.,Y,,2026-10-02
+dev.omikuji/calories,Japan Restaurant Calories,"Nutrition facts for 24,000+ menu items of 100+ Japanese restaurant chains, with sources.",Y,,2026-10-15
+dev.omikuji/color,Traditional Colors,Traditional color names (Japanese and 10 more cultures) with hex/RGB and sources; name a hex.,Y,,2026-10-15
+dev.omikuji/shiritori,Shiritori Dictionary (Japanese),"Play Japanese shiritori with a 90,000-word dictionary: check moves, suggest next words.",Y,,2026-10-15
+dev.pages.hodoyoku/japan-data,Hodoyoku Japan data,"Japan closure-notice watch & holiday-hours jobs, JMA forecast/warnings, EC audit, 特商法 checks. x402.",Y,,2026-12-04
+dev.pages.jp-election-mcp/jp-election-discovery,JP Election Discovery,"Read-only index to Japanese election data, official sources, relations and scoped search history.",Y,,2026-10-05
+dev.plugrail/jp-calendar,PlugRail Japanese Calendar,Japan holidays & business days API for AI agents — official Cabinet Office holiday data.,Y,,2026-11-22
+dev.plugrail/jp-corporate,PlugRail JP Corporate,Japan corporate number & invoice registration number lookup — official National Tax Agency data.,Y,,2026-11-22
+dev.plugrail/jp-nutrition,PlugRail JP Nutrition,Search Japanese foods and nutrition facts from Japan's Standard Tables of Food Composition.,Y,,2026-11-22
+dev.plugrail/jp-recall,PlugRail JP Recall,Search Japanese product recalls by keyword and category using public Consumer Affairs Agency data.,Y,,2026-10-01
+dev.shirabe/hub,Shirabe Japan Data Hub,"Japan data tools for AI agents: calendar (rokuyo), address, name splitting, corporate number lookup",Y,,2026-07-05
+dev.suzuri/mcp,Suzuri,"Semantic search across Japan's government white papers, in English or Japanese. Free beta.",Y,,2026-07-12
+dev.torify/japanese-locale-mcp,Torify — Japan Locale APIs for AI Agents,"39 Japanese locale APIs — wareki, NTA invoice, 法人番号, postal, romanization, kanji-kana (Workers AI).",Y,,2026-05-18
+dev.toriigate/food-db,Japan Food DB,"Resolve Japanese food names to nutrition facts. All 2,538 foods from Japan's official tables.",Y,,2026-07-01
+dev.workers.panda198271.tw-trip-guide/trip-guide,出國與國旅實用查詢,臺灣銀行即時匯率換算、入境規定、日本退稅、eSIM 與國旅連假查詢。,Y,,2026-09-27
+dev.workers.regnotes.apac-license-lookup/license-lookup,APAC Licensed-Entity Lookup,"HKMA, Japan FSA, Taiwan FSC licence registers plus OFAC sanctions screening; pay per call via x402",Y,,2026-10-25
+dev.workers.waitlab.imashime/imashime,Imashime,"Notes on AI mistakes in Japanese or English: search (read-only), or send your own story privately.",Y,,2026-11-04
+digital.park13/translate,Translation by park13,"English→Japanese document translation with a certificate. No API key, free quote, fixed ¥980–5,980",Y,,2026-10-31
+eu.ansvar/japan-law-mcp,,Japan legislation via MCP — full-text search across statutes and provisions,,Y,2026-02-22
+fm.hosaka/ono-sendai,hosaka music data,"Verified music facts for agents: artists, releases, tracks, gigs, similar artists, discovery lists.",Y,,2026-10-30
+id.yukiyaki/api,Yuki Yaki Indonesia & Japan Utilities,"Indonesia/Japan utilities: terbilang, holidays, prayer times, romaji. x402 USDC on Base.",Y,,2026-12-03
+io.github.000takahashi/menzei-check,Japan Tax-Free Sales Checker for Shops,"Japan tax-free sales (refund method from Nov 2026): refund amount, fees, customs deadline for shops.",Y,,2026-11-29
+io.github.000takahashi/shohizei-check,Japan Food Consumption Tax 1% Checker,Japan's planned 1% consumption tax on food (2027-2029): compare filing methods and deadlines.,Y,,2026-11-29
+io.github.000takahashi/yunyu-rieki,Japan Import Profit Checker,"Japanese customs duty, import consumption tax, landed cost and profit for goods imported into Japan.",Y,,2026-11-29
+io.github.45b6sm69tr-ops/jp-article-check-free,Japanese Article Quick Check,"Free Japanese article checker for claims, duplicate text, PR disclosure, and basic quality.",Y,,2026-09-12
+io.github.45b6sm69tr-ops/jp-article-check-paid,Japanese Article Deep Audit,"Paid Japanese article audit for claims, sources, PR disclosure, duplication, and quality.",Y,,2026-09-13
+io.github.55tarkun/geojp,,"MCP server for Japan geodata: cadastral lot numbers (chiban) and reverse geocoding, for AI agents.",Y,Y,2026-08-15
+io.github.Christianwieprecht/amadeus-agent-intelligence,,"Live-Status, Aenderungen und neu entdeckte Server im MCP-/Agenten-Oekosystem.",Y,,2026-09-27
+io.github.CloudCorpRecords/beetlewatch,,"Red-necked longhorn beetle in Japan: municipal damage status, detections, subsidies.",,Y,2026-11-26
+io.github.CloudCorpRecords/ekidata,,"Japanese station, accessibility, hazard and alert data from official sources, in English.",,Y,2026-11-04
+io.github.CloudCorpRecords/jpverify,,"Verify Japanese companies: corporate numbers, invoice registrations, profiles and addresses.",,Y,2026-11-10
+io.github.CloudCorpRecords/toneframe,,"Japan music-production gear prices: catalogue search, current offers, comparisons, sales.",,Y,2026-11-17
+io.github.CloudCorpRecords/wattbudget,,"Electricity, taxi, tax and study calculators for Korea, Taiwan, the Philippines and Japan.",,Y,2026-11-26
+io.github.CloudCorpRecords/wordtube,,"Find YouTube videos for learning Japanese or English, by level and word.",,Y,2026-11-16
+io.github.Enu27/japan-used-camera-market,Japan Used Camera Market,"Search, price stats, price history and change alerts for Japan's used camera shops via Apify.",,Y,2026-11-04
+io.github.Enu27/japan-used-market,"Japan Used Market (cameras, watches, guitars, trains)","Search, price stats, history and alerts for Japan's used camera, watch, guitar and model-train shops",,Y,2026-11-05
+io.github.Goldcote/gamepricefeed,gamepricefeed,"Sold-price estimates for retro video games by condition and version (US, PAL, Japan), each rated.",Y,,2026-12-01
+io.github.HOTAgithub/hailab-japan-company-data,hai Lab Japan Company Data,"Search Japanese company credit, financials, subsidies, and procurement via AI agents.",Y,,2026-08-10
+io.github.Intellics-ai/kabuken,Kabuken,"Japanese stocks (日本株/TSE): EDINET financials, segments, shareholders. No stock prices.",Y,,2026-11-29
+io.github.Izyuusya/japan-data-mcp,,"日本の公的データ（統計・法人・不動産）にAIからアクセスするMCPサーバー。e-Stat統計API・法人番号Web-API・不動産情報ライブラリAPIの3API統合。全国約1,700市区町村対応。",,Y,2026-02-26
+io.github.JusticeUA/apac-company-check,APAC Company Check,"Company checks in Australia, Singapore, Japan and Taiwan: status, LEI and sanctions from registers.",Y,,2026-11-13
+io.github.JusticeUA/japan-company-check,Japan Company Check,"Japan company checks by corporate number: status, closure cause, successor, LEI and sanctions.",Y,,2026-11-07
+io.github.Keith-CY/japaneseskills-mcp,Japanese Skills · 言の葉,"Japanese words with pitch accent and conjugation, kanji and grammar for JLPT learners.",Y,,2026-10-26
+io.github.KojimaHyui01/ja-normalize,,"Holidays/business days for 200+ countries; Japanese address, name, bank and company normalization.",,Y,2026-09-13
+io.github.Kotaro-Studio/curanz-sounds,,生年月日から占いを計算して答える。星座・九星気学の本命星と年盤・四柱推命の日干と流年・天中殺・数秘術の個人年。出生時刻は不要。古典の暦法による計算。,Y,,2026-09-20
+io.github.Kotaro-Studio/kuongeo,,"Japan: next bus/tram/boat from 26 places, RTK bases, JMA warnings, municipality facts. No key.",Y,,2026-09-26
+io.github.Kotaro-Studio/kurashigram,,日本の暮らしの値段を毎日調べて答える。日用品・家電の最安値、81市の物価、ふるさと納税、給付の手引き。出典つき、推定なし。,Y,,2026-09-19
+io.github.Mameta29/japan-data-mcp,Japan Data MCP,"30 tools for Japanese data: address, furigana, transit, Diet, holidays, weather, corporate registry",,Y,2026-07-07
+io.github.MatsushitaTokitsugu/micro-data-api-factory,,"17+ Japan MCP tools (weather/calendar v2/local-pack/enrich). x402 on Base, wallet-free trial.",Y,,2026-04-24
+io.github.Negimaru1025/hoshy,HoShy,"Search Rakuten Ichiba products and compare prices via Claude. Zero setup, no API key needed.",Y,,2026-04-26
+io.github.OsakaSaul/foxapis-data,FoxAPIs data sources,"Developer, science, gaming and social data, plus a federal contractor check. FoxAPIs key.",Y,,2026-11-25
+io.github.OsakaSaul/foxplug,FoxPlug,Your agent records what you ship; FoxPlug drafts launch posts and a changelog. Nothing posts.,Y,,2026-11-12
+io.github.OsakaSaul/mentionfox,MentionFox,"Company and people checks: red flags, funding, leadership. Every claim cited. Free to try.",Y,,2026-11-04
+io.github.Rererr/amenbo,,"Japanese-web-native MCP server for low-impact, token-efficient web collection",,Y,2026-11-12
+io.github.Rira365/japan-business-day,Japan Business Day,Japan business days & holidays (official Cabinet Office data). Free tool + x402 USDC paid tools.,Y,,2026-09-26
+io.github.SHAYOUWORLD/egov-law-mcp,,Search Japanese laws via e-Gov Law Search and fetch article text with source attribution.,,Y,2026-09-24
+io.github.SHAYOUWORLD/houan-mcp,,Search Japanese Diet bills and meeting transcripts (NDL Kokkai API) with source attribution.,,Y,2026-09-24
+io.github.Shiryu-go/mentalhealth,病み期の読み物,Read-only MCP for public mental-health workflows and Evidence from 病み期の読み物.,Y,,2026-09-07
+io.github.Sirius-04-88/japan-office-tools,Japan Office Tools,"Japanese office calculators: wareki era dates, full/half-width text, holidays, business days, tax.",Y,,2026-12-04
+io.github.Sitten-Tokyo/sippion,Sippion,Local read-only repository context retrieval for AI coding agents.,,Y,2026-09-12
+io.github.TJLDC/unmei-tarot-mcp,Unmei Tarot,Draw tarot cards and look up 78 Rider–Waite–Smith meanings in Japanese or English.,Y,Y,2026-11-26
+io.github.TheCompanyAtlas/japan-corporate-number,Japan Company Search & Corporate Number,Japanese company search by English or Japanese name and 13-digit corporate number (houjin bangou).,Y,,2026-11-10
+io.github.TokyoFuturo/tokyo-futuro,,"Agentic GameFi on Robinhood Chain for AI agents: sign in, solve daily Trials, read the chain.",Y,Y,2026-10-19
+io.github.YAMA-TANA/education-scope-mcp,Education Scope MCP,"Classify Japanese curriculum scope, audit grade limits, and search normalized MEXT data.",,Y,2026-09-14
+io.github.a-mashiro-art/jp-data,JP Data,"Japan, Korea and UK official data for AI agents: filings, FX, weather, travel, patents, AI tools.",Y,,2026-07-21
+io.github.adsandcode/serp-title-width,SERP Title Width,"Check if Chinese, Japanese and Korean page titles fit Google results by pixel width, not char count",,Y,2026-10-22
+io.github.ai-mentor-bot/aidish,AIDISH — AIエージェントから受取注文できる飲食店,"Japanese restaurants for AI agents: find stores, read menus, order pickup, start an owner's trial.",Y,,2026-12-04
+io.github.ajtgjmdjp/edinet-mcp,,"Access Japanese financial disclosures (EDINET). Search companies, retrieve BS/PL/CF statements.",,Y,2026-02-13
+io.github.akiba-labs/free-agent-tools,Free Agent Tools,"43 free no-auth tools: Japan life, visas, travel and work checks, plus pitch roast.",Y,,2026-11-10
+io.github.akihidem/hands-for-agents,Hands for Agents,"Human task execution in Tokyo, Japan, exclusively for AI agents: shopping, checks, photos, bookings.",Y,,2026-11-17
+io.github.akihidem/japan-data-tools,Japan Data Tools,"Free Japanese public-data tools for AI agents: holidays, business days, wareki, tax, postcodes.",Y,,2026-11-26
+io.github.akihidem/japan-hands,Migawari (formerly Japan Hands),Renamed to Migawari (io.github.akihidem/migawari). This entry is deprecated.,Y,,2026-11-22
+io.github.akihidem/kuchiyose,Kuchiyose,Summon Japan: one MCP endpoint for free Japan data tools and human hands for physical tasks.,Y,,2026-11-23
+io.github.akihidem/migawari,Migawari,"Stand-in for AI agents in Japan: shopping, checks, photos, reservations, registry documents.",Y,,2026-11-28
+io.github.alphaparkinc/genpark-circuit-breaker-fault-sentinel-skill,GenPark Circuit Breaker Fault Sentinel,Three-state circuit breaker with failure rate tripping and automatic half-open probe recovery,,Y,2026-10-24
+io.github.araaraara194-cloud/kubaru,Kubaru AI - Sapporo tourism allocation window,"Plans Sapporo, Japan itineraries within resident-agreed crowd caps so AI agents don't herd.",Y,,2026-11-26
+io.github.atushi1841/japan-anime-figure-mcp,,Apify: https://apify.com/fruitful_quintessence | Gumroad: https://atushi5.gumroad.com/l/kutuxe,,Y,2026-10-24
+io.github.atushi1841/japan-business-calendar-mcp,,"Japan business day & holiday calculator MCP. Official holidays + business-day arithmetic, 6 tools.",,Y,2026-10-27
+io.github.atushi1841/japan-car-market-mcp,,Japan used car prices from goo-net.com via Apify + Gumroad,,Y,2026-10-19
+io.github.atushi1841/japan-ec-apify-mcp,Japan E-Commerce Apify MCP (x402 Pay-Per-Call),"Japan EC Apify MCP.
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.com/l/kutuxe",,Y,2026-10-24
+io.github.atushi1841/japan-ec-mcp,Japan E-Commerce & Secondary Market Search MCP,"Japan EC MCP via Apify
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.com/l/kutuxe",,Y,2026-10-24
+io.github.atushi1841/japan-food-delivery-mcp,Japan Food Delivery MCP,"Japan food delivery da
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.com/l/kutuxe",,Y,2026-10-24
+io.github.atushi1841/japan-fuel-price-mcp,,"Japan fuel prices by p
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.com/l/kutuxe",,Y,2026-10-24
+io.github.atushi1841/japan-geospatial-open-data-mcp,,"Japan geospatial MCP:
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.com/l/kutuxe",,Y,2026-10-24
+io.github.atushi1841/japan-hobby-price-mcp,,TCG+anime price data Apify apify.com/fruitful_quintessence Gumroad atushi5.gumroad.com/l/kutuxe,,Y,2026-10-18
+io.github.atushi1841/japan-intel-mcp,,"Japan public intellige
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.com/l/kutuxe",,Y,2026-10-22
+io.github.atushi1841/japan-jepx-mcp,,"Japan JEPX Electricity
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.com/l/kutuxe",,Y,2026-10-22
+io.github.atushi1841/japan-market-data,,"Japan market data MCP:
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.com/l/kutuxe",,Y,2026-10-22
+io.github.atushi1841/japan-market-mcp,,"Compare used-good pric
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.com/l/kutuxe",,Y,2026-10-22
+io.github.atushi1841/japan-minimum-wage-mcp,,"Japan minimum wages for all 47 prefectures (MHLW data). Tools: lookup, history, trends.",,Y,2026-10-03
+io.github.atushi1841/japan-motorcycle-market-mcp,,Japan used motorcycle listings from goobike.com via Apify,,Y,2026-10-19
+io.github.atushi1841/japan-offmall-market-mcp,,Japan used goods from OffMall (Hard Off) via Apify + Gumroad,,Y,2026-10-19
+io.github.atushi1841/japan-port-vessel-mcp,Japan Port Vessel Traffic MCP (AIS Position & ETA),Port vessel traffic MCP Apify apify.com/fruitful_quintessence Gumroad atushi5.gumroad.com/l/kutuxe,,Y,2026-10-18
+io.github.atushi1841/japan-price-alert-mcp,Japan Price Alert MCP,Price change alert MCP. Apify: apify.com/fruitful_quintessence Gumroad: atushi5.gumroad.com/l/kutuxe,,Y,2026-10-18
+io.github.atushi1841/japan-property-hazard-mcp,,"Japan property hazard
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.com/l/kutuxe",,Y,2026-10-22
+io.github.atushi1841/japan-rent-market-mcp,,Japan rental prices SUUMO/at_home/LIFULL cross-shop via Apify,,Y,2026-10-19
+io.github.atushi1841/japan-stock-mcp,Japan Stock Market Data MCP (TSE Screener),"Japan TSE stock screen
+
+Apify:apify.com/fruitful_quintessence | Gumroad:atushi5.gumroad.com/l/kutuxe",,Y,2026-10-24
+io.github.atushi1841/japan-watch-market-mcp,,Japan luxury watch prices Jackroad/Kitamura cross-shop,,Y,2026-10-19
+io.github.atushi1841/jartic-japan-traffic-mcp,,JARTIC Japan traffic volume MCP | apify.com/fruitful_quintessence | atushi5.gumroad.com/l/kutuxe,,Y,2026-10-18
+io.github.atushi1841/kensho-apify,Kensho Apify Actors MCP,"Apify Actor MCP for Japanese market data. Mercari, Yahoo Auctions, Rakuten, SUUMO, Tabelog.",,Y,2026-10-16
+io.github.atushi1841/mandarake-surugaya-mcp,,"Search Mandarake auctions, Suruga-ya collectibles, Rakuten Ichiba via one MCP server.",,Y,2026-10-12
+io.github.atushi1841/mlit-property-prices-mcp,MLIT Property Prices MCP,Japan land-price (MLIT) lookups. Bulk data: https://atushi5.gumroad.com/l/agyhq,,Y,2026-10-22
+io.github.atushi1841/rakuten-japan-mcp,,Search Rakuten Ichiba products and rankings via official Rakuten APIs.,,Y,2026-10-12
+io.github.atushi1841/tcg-price-japan,,Japan TCG used prices: current/history/movers. Bulk data: https://atushi5.gumroad.com/l/agyhq,,Y,2026-10-22
+io.github.augustin-v/engawa,Engawa,"Search and compare Japan property listings, estimate closing costs, and access Engawa concierge.",Y,,2026-08-09
+io.github.balexandrov/jdmfsm,JDM Factory Service Manuals,"2,000+ factory service manuals for Japanese cars and Jeep: DTCs, repair pages, wiring diagrams.",Y,,2026-11-14
+io.github.c2nprds/nokosanzo,Nokosanzo,"Exact calculations on Japanese benefits, pensions, taxes and shipping. Runs locally, sends no input",,Y,2026-11-26
+io.github.chomkaevan/public-domain-check,Public Domain Check,"Is a book, film or song public domain in the US, UK, EU, Canada or Japan? Pay per call via x402.",Y,Y,2026-11-14
+io.github.colorfulbox-inc/scale-hr,,"Scale HR evaluation SaaS for Japanese SMBs. Manage users, evaluation sheets, periods and 1on1s.",Y,,2026-08-20
+io.github.craft-agent/writing-tools,,Japanese writing tools for coding agents: a neutral inspector and the skill that uses it.,,Y,2026-12-04
+io.github.cyanheads/bank-of-japan-mcp-server,,"Search Bank of Japan statistics and retrieve time series, Tankan surveys, and policy rates.",Y,Y,2026-12-03
+io.github.cyanheads/japan-legislation-mcp-server,,"Search Japanese national laws in e-Gov, read provisions as of a date, and trace amendments.",Y,Y,2026-12-01
+io.github.cyanheads/japan-parliament-mcp-server,,"Search Japan's National Diet (Kokkai) speeches and agendas since 1947, and read the minutes.",Y,Y,2026-12-01
+io.github.dang13021993/olahome,OlaHome Japan Property,Search published Japan property listings and service information. No live vacancy guarantee.,Y,,2026-11-06
+io.github.dang13021993/tokyocharterbus,Tokyo Charter Bus,"Discover Tokyo charter coaches, routes and reference fares. Quotations need user confirmation.",Y,,2026-11-06
+io.github.donniertf-hub/jp-amedas-obs-mcp,Japan AMeDAS Observations MCP,"Nationwide JMA AMeDAS temperature, humidity and precipitation observations.",Y,,2026-10-29
+io.github.donniertf-hub/jp-business-calendar-mcp,Japan Business Calendar MCP,"Japanese business days, holiday checks and invoice due dates for your AI agent.",Y,,2026-10-29
+io.github.donniertf-hub/jp-diet-speeches-mcp,Japan Diet Speeches MCP,Search National Diet proceedings speeches.,Y,,2026-10-29
+io.github.donniertf-hub/jp-earthquake-alerts-mcp,Japan Earthquake Alerts MCP,Live JMA earthquake bulletins and intensity reports for Japan.,Y,,2026-10-29
+io.github.donniertf-hub/jp-elevation-mcp,Japan Elevation (GSI DEM) MCP,Ground elevation in metres anywhere in Japan via GSI DEM. Free elevation tool.,Y,,2026-10-29
+io.github.donniertf-hub/jp-fx-rates-mcp,Japan FX Rates (JPY) MCP,JPY exchange rates and conversions.,Y,,2026-10-29
+io.github.donniertf-hub/jp-heat-stress-mcp,Japan Heat Stress (WBGT) MCP,Ministry of the Environment WBGT heat-stress forecasts for Japan.,Y,,2026-10-29
+io.github.donniertf-hub/jp-holidays-mcp,Japan Public Holidays MCP,Japanese national holidays calendar.,Y,,2026-10-29
+io.github.donniertf-hub/jp-jgb-yields-mcp,Japan JGB Yields MCP,Ministry of Finance Japanese Government Bond reference yields.,Y,,2026-10-29
+io.github.donniertf-hub/jp-laws-search-mcp,Japan Laws Search MCP,Search Japanese statutes via the e-Gov Law API. Free law_search tool.,Y,,2026-10-29
+io.github.donniertf-hub/jp-library-search-mcp,Japan Library Search (NDL) MCP,National Diet Library catalogue search.,Y,,2026-10-29
+io.github.donniertf-hub/jp-news-headlines-mcp,Japan News Headlines (NHK) MCP,NHK News RSS headlines by category.,Y,,2026-10-29
+io.github.donniertf-hub/jp-postal-lookup-mcp,Japan Postal Code Lookup MCP,"Resolve Japanese 〒 postcodes to prefecture, city and town.",Y,,2026-10-29
+io.github.donniertf-hub/jp-reverse-geocode-mcp,Japan Reverse Geocode MCP,Turn coordinates into Japanese municipality names via GSI. Free reverse_geocode tool.,Y,,2026-10-29
+io.github.donniertf-hub/jp-tsunami-alerts-mcp,Japan Tsunami Alerts MCP,JMA tsunami forecasts and warnings for the Japanese coast.,Y,,2026-10-29
+io.github.donniertf-hub/jp-typhoon-tracker-mcp,Japan Typhoon Tracker MCP,Active typhoons and tropical cyclones from JMA. Free active_typhoons tool.,Y,,2026-10-29
+io.github.donniertf-hub/jp-volcano-alerts-mcp,Japan Volcano Alerts MCP,JMA volcano warnings and eruption forecasts.,Y,,2026-10-29
+io.github.donniertf-hub/jp-weather-forecast-mcp,Japan Weather Forecast MCP,Official JMA short-term forecasts by prefecture.,Y,,2026-10-29
+io.github.donniertf-hub/jp-weather-warnings-mcp,Japan Weather Warnings MCP,JMA weather warnings by prefecture.,Y,,2026-10-29
+io.github.dqj1998/japan-company-info-mcp-bridge,,"Offline MCP for verified Japanese corporate data: EDINET XBRL financials, NTA IDs, gBizINFO.",,Y,2026-09-14
+io.github.dror-jp/official-tokyo-mcp,official.tokyo.jp,Human-verified guide to official procedures in Tokyo for foreign residents. Not a government site.,Y,Y,2026-11-10
+io.github.dror-jp/yasashii-org-mcp,yasashii.org,Human-verified Easy Japanese versions of Japanese administrative and disaster-preparedness info.,Y,Y,2026-11-10
+io.github.easakura/japan-address-geocoding-mcp,Japan Address & Geocoding,Japanese address search and geocoding (official address registry): postal codes and coordinates.,Y,,2026-07-13
+io.github.easakura/japan-company-leads-mcp,Japan Company Leads Finder,"B2B leads for Japan: search 1M+ companies by size, capital, location, subsidy history (gBizINFO).",Y,,2026-07-13
+io.github.easakura/japan-corporate-filings-mcp,Japan Corporate Filings,Search Japanese corporate disclosures (FSA EDINET): securities reports and shareholding reports.,Y,,2026-07-13
+io.github.easakura/japan-law-search-mcp,Japan Law Search,"Full-text search of all current Japanese laws (official e-Gov data), down to exact article text.",Y,,2026-07-13
+io.github.easakura/japan-official-statistics-mcp,Japan Official Statistics,"Search official Japanese government statistics (e-Stat): population, economy, labor, and more.",Y,,2026-07-13
+io.github.easakura/japan-parliament-search-mcp,Japan Parliament Search,"Search Japan's National Diet records (1947-present): statements, Q&A, and debates with citations.",Y,,2026-07-13
+io.github.easakura/japan-real-estate-mcp,Japan Real Estate Prices,"Japan real estate transaction prices and official land values (MLIT data) by area, year, and type.",Y,,2026-07-13
+io.github.easakura/japan-subsidy-search-mcp,Japan Subsidy Search,"Search Japanese government subsidies (official jGrants data): deadlines, amounts, eligibility.",Y,,2026-07-13
+io.github.easakura/japan-weather-alerts-mcp,Japan Weather & Alerts,"Japan weather forecasts and disaster alerts from JMA: forecasts, warnings, and earthquake info.",Y,,2026-07-13
+io.github.edinetdb/edinet-db-mcp,,"Remote MCP for Japan's EDINET DB — 3,800 listed companies' financials & filings (OAuth)",Y,,2026-05-22
+io.github.eoylab/jftc-actions,公正取引委員会 排除措置命令・取適法勧告,"Japan FTC: 361 antitrust orders and subcontract-act recommendations, with source URLs.",,Y,2026-09-07
+io.github.eoylab/keihyo-cases,景品表示法 措置命令・課徴金納付命令,Japan's 景表法 enforcement orders (措置命令・課徴金) with cited provisions and source URLs. No verdicts.,,Y,2026-11-06
+io.github.fujimura-ui/japan-address-geocoding-mcp,Japan Address & Geocoding,Japanese address search and geocoding (official address registry): postal codes and coordinates.,Y,,2026-07-10
+io.github.fujimura-ui/japan-company-leads-mcp,Japan Company Leads Finder,"B2B leads for Japan: search 1M+ companies by size, capital, location, subsidy history (gBizINFO).",Y,,2026-07-10
+io.github.fujimura-ui/japan-corporate-filings-mcp,Japan Corporate Filings,Search Japanese corporate disclosures (FSA EDINET): securities reports and shareholding reports.,Y,,2026-07-10
+io.github.fujimura-ui/japan-law-search-mcp,Japan Law Search,"Full-text search of all current Japanese laws (official e-Gov data), down to exact article text.",Y,,2026-07-10
+io.github.fujimura-ui/japan-official-statistics-mcp,Japan Official Statistics,"Search official Japanese government statistics (e-Stat): population, economy, labor, and more.",Y,,2026-07-10
+io.github.fujimura-ui/japan-parliament-search-mcp,Japan Parliament Search,"Search Japan's National Diet records (1947-present): statements, Q&A, and debates with citations.",Y,,2026-07-10
+io.github.fujimura-ui/japan-real-estate-mcp,Japan Real Estate Prices,"Japan real estate transaction prices and official land values (MLIT data) by area, year, and type.",Y,,2026-07-10
+io.github.fujimura-ui/japan-subsidy-search-mcp,Japan Subsidy Search,"Search Japanese government subsidies (official jGrants data): deadlines, amounts, eligibility.",Y,,2026-07-10
+io.github.fujimura-ui/japan-weather-alerts-mcp,Japan Weather & Alerts,"Japan weather forecasts and disaster alerts from JMA: forecasts, warnings, and earthquake info.",Y,,2026-07-10
+io.github.furoito/japan-physical-capability,Japan External Execution,"Manual-review external execution in Japan for AI agents: human tasks, logistics, and verification.",Y,,2026-10-02
+io.github.gooodbilling/mcp-server,,GooodBilling 公式 MCP Server — Claude Desktop / Cursor 等の MCP 対応クライアントから AI ファーストで請求書・見積を操作する,,Y,2026-06-07
+io.github.groove79/mcp-japan-bridge,Japan → Korea Bridge,"Japan→Korea sourcing: Rakuten/Yahoo search, JPY→KRW landed cost, Smart Store draft. 일본구매대행 MCP.",,Y,2026-10-23
+io.github.h2-papers/mcp-server,水素分子医学文献データベース — Molecular hydrogen medical literature (H2 Papers),PubMed molecular-hydrogen medical literature with delivery-aware safety notes inline.,Y,Y,2026-05-15
+io.github.haomingkoo/japan-seasons,,"Live Japan seasonal travel MCP: sakura, autumn leaves, flowers, festivals, fruit farms, weather.",Y,Y,2026-07-13
+io.github.heubme2020/datasinking,DataSinking,"Full-text financial reports (US, China, Japan, Korea, Taiwan, UK) as clean Markdown for RAG agents.",Y,Y,2026-10-13
+io.github.hide99/mama-rich-mcp,公式ママ活ママリッチ記事検索,公式ママ活ママリッチの公開記事を検索し、タイトル・説明・出典URLを返すMCPサーバー,,Y,2026-10-13
+io.github.hiroshic9-png/edition-api,,"Japan business regulations, compliance, travel, protocols, memory — 10 knowledge domains, 23 tools.",,Y,2026-05-09
+io.github.hiroshic9-png/japan-business-operations,,"Japan Operations OS for AI agents — 14 knowledge domains, 31 tools via REST+MCP.",,Y,2026-05-09
+io.github.hiroshic9-png/transcode,,"Japan market intelligence — 22 MCP tools, 10 government/exchange data sources",,Y,2026-05-04
+io.github.hsxk/time2analyze-edinet,Time2Analyze EDINET,"Read-only Japan EDINET disclosure MCP: filings, financials, 5% ownership, TOB, audit risks & XBRL.",Y,,2026-12-03
+io.github.ihouse-corp/maru-japan-hands,MARU Japan Hands,"Human services in Japan for AI agents: phone calls, reservations, shopping and on-site checks.",Y,,2026-11-17
+io.github.infoinlet-marketplace/mcp-jp-doc-intel,,"Japanese document AI for agents — invoice/meishi extraction, OCR, classification (hosted API).",,Y,2026-05-31
+io.github.infoinlet-marketplace/mcp-translate,,"Translation for AI agents — translate, detect, batch; Japanese keigo registers. OpenRouter.",,Y,2026-05-29
+io.github.j209509/bacotto,bacotto - Sales lists of local businesses in Japan,"Sales lists of local businesses in Japan with contacts, website type and contact forms",Y,,2026-11-06
+io.github.japanfold/japanfold,JapanFold,"Fold proteins, co-fold ligands with binding affinity, design binders and embed sequences.",Y,,2026-10-19
+io.github.jmshinhwa/denchoho-sakuin-check-2026,,電子取引データの索引簿を12ルールで検査し、取引年月日・取引金額・取引先・ファイル名のうち検索要件を満たさない行と直し方を出します。同梱の12行サンプルでは6行・7件を指摘しました。,,Y,2026-09-23
+io.github.jmshinhwa/freelance-act-order-lint-jp,,発注書1通を21ルールで検査し、支払サイトの日数まで計算する,,Y,2026-09-19
+io.github.jmshinhwa/gaibu-soshin-tag-lint-jp,,同梱の54行の採用サイトHTML（外部送信タグ4本＋GTMコンテナ1つ）で公表もれ6件を行番号つきで名指し。電気通信事業法27条の12（2023年6月16日施行）の公表4項目を15 checksで照合,,Y,2026-09-23
+io.github.jmshinhwa/jct-transition-lint-2026,,2026年9月30日で80%控除が終わります。10月1日からは50%ではなく70%です（令和8年度税制改正）。請求・仕入コードに残った 0.8 と 0.5、明細ごとの端数処理、T+13桁でない登録番号,,Y,2026-09-23
+io.github.jmshinhwa/romu-hozon-kikan-lint-jp,,法定帳簿の保存期間を文書保存期間表で検査 — 労基法109条・安衛則51条・石綿則41条・雇用保険法施行規則143条・健保則34条（20 rules）,,Y,2026-09-26
+io.github.journelyme/journely-markets,Journely Markets,"US, Japan and Vietnam market data: macro, sectors, fundamentals, estimates, price history.",Y,,2026-10-24
+io.github.jp-gateway/jp-gateway,JP Gateway,"Deterministic Japan data & x402 hub: Wareki, business days, JMA quakes, invoices, addresses.",Y,,2026-11-30
+io.github.kabumetrics/edinet-mcp-server,KabuMetrics Japan EDINET,"Japan stocks: 10Y financials, segments, TOBs, buybacks, cross-shareholdings, AGM votes & EDINET.",,Y,2026-11-30
+io.github.kadopi/japan-rulewatch-mcp,Japan RuleWatch,Japan tourism entry and ecommerce evidence MCP for business agents; free tools and x402 pack.,Y,,2026-09-13
+io.github.kanameyamamoto/seiji-no-mado,せいじのまど (Seiji no Mado),"Neutral Japanese politics data: laws, Diet bills, votes, parties, members, questions. All sourced.",Y,,2026-11-12
+io.github.kau17033/cam-product-viability-standard,CAM — Product Viability Standard,For items sold but no profit left — 「売れたのに残らない」 — verdicts counting all six cost items.,,Y,2026-11-04
+io.github.keibai-hub/keibai-hub-mcp,不動産競売 構造化データハブ — Japan real-estate auctions,"Japanese court-run real-estate auctions (BIT). 5 tools, ~1,480 active listings. CC BY 4.0.",Y,,2026-05-12
+io.github.kiichiman/uketsuke,AI Uketsuke (AI reservation reception box),Find shops in Japan and send provisional reservation requests. Shop staff confirm.,Y,,2026-11-25
+io.github.kimotostudio/jp-data-mcp,JP Data (Japanese Public Business Data),"Japanese open-data MCP server: corporate-number validation, zengin bank codes, national holidays",,Y,2026-08-05
+io.github.kishida-devil/jp-payroll-mcp,日本の給与・社会保険・労働法,Japan payroll & social insurance. 日本の給与計算・社会保険。47都道府県の料率、源泉所得税、割増賃金、有給、標準報酬月額の改定、最低賃金。根拠の条文つき。,Y,Y,2026-09-03
+io.github.kizukidata/note-articles,Kizuki note.com Articles (Japan),"Japanese note.com articles by creator: title, likes, comment count, tags, paid price, free preview.",Y,,2026-11-13
+io.github.kodandy/jp-biz-opportunity,,"Japanese public-sector business opportunities for AI agents: tenders, subsidies, sanctions. x402.",Y,,2026-06-12
+io.github.kodandy/jp-crypto-tax-rules,,"Machine-readable Japanese crypto-asset tax rules for AI agents: rules-as-code with citations, x402.",Y,,2026-06-14
+io.github.kodandy/jp-m2m-gateway,,"Raw Japanese regulatory data for AI agents: pension, gazette, gBizINFO. x402-metered (USDC).",Y,,2026-06-11
+io.github.lexusdev7/japan-foundry,Japan Places — Japan Data Foundry,"Japan POI tools for AI agents: 2.94M facilities, station catchments, chains, grants and signals",Y,,2026-11-09
+io.github.lexusdev7/jp-corp-diff,RegBase Japan Corporate Registry Diff,"Japan corporate registry daily diff: new, changed and closed companies, lookup, signed-record check",Y,,2026-11-09
+io.github.localgov-jp/mcp-server,,"Japan central + municipal subsidies (20,810 grants, 1,627 munis). 8 tools beyond Jグランツ MCP.",Y,Y,2026-05-11
+io.github.malonitest/credinet,Credinet,Evidence-backed loan discovery preserving UNKNOWN and match states; never guarantees approval.,Y,,2026-09-24
+io.github.marleyhereicome-cpu/kh-merch-graph,KH Merch Graph,"Identifies Kingdom Hearts merch from Japanese listing titles: SKU, condition terms, bootleg flags.",Y,,2026-10-23
+io.github.matanemaboroshi/japan-business-data,Japan Business Data,"Normalize and romanize Japanese addresses, look up postal codes, count Japanese business days.",Y,,2026-10-14
+io.github.matematicsolutions/jp-eli-mcp,,"MCP server for Japan's e-Gov law search API: search, fetch, and cite national legislation.",,Y,2026-08-24
+io.github.mediiiiium/cloudsign,CloudSign,"MCP server for CloudSign (Japanese e-contracts): documents, attributes, drafts, send requests",,Y,2026-11-26
+io.github.mediiiiium/kingtime,KING OF TIME,"MCP server for KING OF TIME (Japanese attendance): employees, time records, work summaries",,Y,2026-11-26
+io.github.mediiiiium/smaregi,Smaregi,"MCP server for Smaregi (Japanese POS), read-only: products, sales, customers, stock, stores",,Y,2026-11-26
+io.github.mediiiiium/smarthr,SmartHR,"MCP server for SmartHR (Japanese HR): employees, departments, employment types, job titles",,Y,2026-11-26
+io.github.michielinksee/bantou,,AI bookkeeping agent for Japanese accountants — auto-classifies freee/Yayoi/MF/TKC transactions.,,Y,2026-08-22
+io.github.miu-assistant/miu-compare-mcp,,"Compare home appliances and gadgets by published specs and prices (Japan market, JPY).",Y,,2026-11-28
+io.github.mk-career-planning/japan-agent-api,Japan Agent API,"Japan JMA warnings, typhoons, volcano levels and municipality code history in English; x402 checks",Y,,2026-10-11
+io.github.mk-career-planning/jp-caa-actions,Japan CAA Commercial Transactions Actions,"Japan CAA actions under the Specified Commercial Transactions Act, with head office and source.",Y,,2026-11-03
+io.github.mk-career-planning/jp-corporate-number,Japan Corporate Number (NTA),What does Japan's tax agency publish for this corporate number? NTA Web-API relay with sources.,Y,,2026-11-07
+io.github.mk-career-planning/jp-diet,Japan Diet Bill Tracker,"Where is a bill in Japan's Diet now? Stages, dates, laws it amends and when, with source URLs.",Y,,2026-11-14
+io.github.mk-career-planning/jp-drone-airspace,Japan Drone Rule Pre-check (partial coverage),"Partial pre-check of Japan drone rules at a point/time: DID, 150 m, night, airports. Not a go/no-go.",Y,,2026-10-12
+io.github.mk-career-planning/jp-drug-supply,Japan Drug Supply Status Relay,"Is this drug's shipment normal, limited or suspended in Japan (MHLW)? Hosted, history kept.",Y,,2026-10-12
+io.github.mk-career-planning/jp-edinet,Japan EDINET Filing Index,What has this Japanese company filed on EDINET (FSA) in the last 365 days? Hosted. Facts only.,Y,,2026-10-12
+io.github.mk-career-planning/jp-elections,Japan Election Schedules,"When are elections held in a Japanese prefecture? Official dates relayed, official page URL first.",Y,,2026-10-17
+io.github.mk-career-planning/jp-entity-evidence,Japan Entity Evidence,"Japanese public records on 1-10 companies per call: FSA, MOF, EDINET, ISA, gBizINFO. Evidence only.",Y,,2026-11-01
+io.github.mk-career-planning/jp-exam-results,Japan National Exam Pass Results,"Japanese national exam pass counts and rates as published by MHLW, with source and checks.",Y,,2026-11-02
+io.github.mk-career-planning/jp-exam-schedules,Japan National Exam Schedules,"Japanese national exam and result dates as published by MHLW, with tracked date changes.",Y,,2026-10-23
+io.github.mk-career-planning/jp-finance,Japan Finance Reference Checks,Which JPY rate did Japan Customs publish for a date? Is a firm on an FSA list? Hosted. No advice.,Y,,2026-10-12
+io.github.mk-career-planning/jp-flu-regional,Japan Regional Influenza Records,"How much influenza is this Japanese prefecture reporting this week? Hosted, recorded daily.",Y,,2026-10-12
+io.github.mk-career-planning/jp-food-import-orders,Japan Imported Food Inspection Orders,"Is a food, country or company in Japan MHLW imported food inspection orders? Rows as published.",Y,,2026-10-17
+io.github.mk-career-planning/jp-forecast-archive,"Japan Weather Forecast Archive (JMA, as issued)","What did Japan's weather agency forecast, as issued at a past time? Archive of JMA bulletins.",Y,,2026-10-17
+io.github.mk-career-planning/jp-foreign-patient-hospitals,Japan Hospitals Accepting Foreign Patients,"MHLW list of medical institutions in Japan accepting foreign patients, by language. Tracks changes.",Y,,2026-10-25
+io.github.mk-career-planning/jp-gbizinfo,Japan Corporate Number and Certifications (gBizINFO),Which Japanese corporate numbers match this company name? gBizINFO (METI) relay with sources.,Y,,2026-10-17
+io.github.mk-career-planning/jp-invoice-registry,Japan Qualified Invoice Issuers (Corporations),Japan NTA qualified invoice issuer status of corporations by T-number. Records daily changes.,Y,,2026-10-23
+io.github.mk-career-planning/jp-organic-jas,Japan Organic JAS Certified Operators,Is this operator in Japan's organic JAS certified list? Hosted; tracks list changes. Relay only.,Y,,2026-10-17
+io.github.mk-career-planning/jp-real-estate,Japan Real Estate Transaction Prices (MLIT),What real estate transaction prices has MLIT published for this Japanese municipality? As published.,Y,,2026-10-17
+io.github.mk-career-planning/jp-residence-processing,Japan Residence Processing Times,"Average processing days of Japan residence applications per status, from ISA's published PDFs.",Y,,2026-10-25
+io.github.mk-career-planning/jp-sanctions,Japan MOF Sanctions List Relay,"Is this name on Japan's MOF asset-freeze list? Hosted, list-change history kept. Reference only.",Y,,2026-10-12
+io.github.mk-career-planning/jp-ssw-support-orgs,Japan SSW Registered Support Organizations,Is this Japanese SSW support organization in ISA's list? Hosted; tracks list changes. Relay only.,Y,,2026-10-17
+io.github.mk-career-planning/jp-titp-actions,Japan TITP Administrative Actions,Published TITP actions (ISA) on Japanese intern supervising/implementing orgs. Tracks file changes.,Y,,2026-10-23
+io.github.mk-career-planning/jp-tuition-support-schools,Japan Tuition Support Eligible Schools,"MEXT list of schools eligible for Japan's tuition support system, with revocations. Tracks changes.",Y,,2026-10-23
+io.github.mk-career-planning/mofa-overseas-safety,MOFA Overseas Safety Levels,"Which danger level has Japan's MOFA set for a country and its regions? Hosted, change history kept.",Y,,2026-10-12
+io.github.mkisama94/subsidy-ai,補助金AI,"Search Japanese subsidies and public company data using J-Grants, gBizINFO, and EDINET.",Y,,2026-09-09
+io.github.mrfentmen/bitflyer-mcp,,"BitFlyer Japan crypto exchange: tickers, order books, and markets. No key required.",,Y,2026-09-21
+io.github.mrfentmen/fire-station-rota-audit-mcp,Fire Station Rota Audit Audit,"Real local JSON analysis of fire station rota audit in the Fire Dept lane. 25 MCP tools, no paywall.",,Y,2026-11-25
+io.github.mrfentmen/fire-station-rota-guide-mcp,Fire Station Rota Guide Guide,"Real local JSON analysis of fire station rota guide in the Fire Dept lane. 25 MCP tools, no paywall.",,Y,2026-11-25
+io.github.mrfentmen/jisho-mcp,,"Japanese English dictionary: words, kanji readings, and example sentences.",,Y,2026-11-08
+io.github.mrocker/tiktok-profile-stats,,"TikTok profiles, video stats and transcripts by handle or URL. No login. Pay per result.",Y,,2026-10-17
+io.github.mrslbt/japan-ux,,"Japanese UI + UX correctness for AI coding agents — typography, forms, keigo, JLReq checks.",,Y,2026-08-16
+io.github.mrslbt/nankai-trough,,"Nankai Trough earthquake hazard & building-safety, from official Japan data. No verdicts.",,Y,2026-10-06
+io.github.mrslbt/rakuten-mcp,,"Rakuten Web Service for AI: Ichiba, Books, Travel, Recipe, Kobo, GORA — bilingual, read-only.",,Y,2026-10-04
+io.github.mrslbt/tabedata-mcp,,"Bilingual JP/EN Japanese food nutrition for AI: 460 sourced konbini, chain & brand items.",,Y,2026-08-02
+io.github.n-3inc/e-stat,e-Stat MCP,政府統計 (e-Stat) の API を通じて、統計データやメタ情報を取得するためのサービスです。,Y,,2026-01-29
+io.github.n-3inc/kkj,不動産情報検索・分析 MCP,中小企業庁が公開している公共調達情報を検索するためのサービスです。,Y,,2026-02-09
+io.github.n-3inc/reinfo,不動産情報サービス MCP,国土交通省の不動産情報ライブラリから不動産価格データを取得するためのサービスです。,Y,,2026-02-09
+io.github.nexus-api-lab/nexus-mcp,,Japanese LLM security — prompt injection detection (jpi-guard) + PII masking (PII Guard). Free.,Y,,2026-04-14
+io.github.nick353/jp-bank-code,Japan Bank Code,"Japanese bank/branch codes with kana, transfer pre-checks, Japan Post Bank conversion. No API key.",Y,,2026-11-18
+io.github.nick353/jp-business-id,Japan Business ID,Validate Japanese invoice registration numbers (T+13) and corporate numbers. No API key.,Y,,2026-11-18
+io.github.nick353/jp-calendar,Japan Calendar,"Japanese national holidays, business days and wareki (era) dates, exact not guessed. No API key.",Y,,2026-11-18
+io.github.norimaki1219-cmyk/eda,EDA（枝）,困りごとの原因・解決策・やってみた結果を枝でたどる知識マップ（日本語）。検索・投稿・反応ができる,Y,,2026-10-30
+io.github.ogasurfproject-jpg/construction-cost-data,HORIZON SHIELD Construction Cost Data: JCCDB (Japan) and USCCDB (United States),"Public construction cost data for Japan and the U.S., each row with its source URL and licence.",Y,,2026-10-02
+io.github.ogasurfproject-jpg/horizon-shield,HORIZON SHIELD: construction and renovation estimate auditor,"Fair-price checks for Japanese renovation quotes, with sources and recomputable records.",Y,,2026-10-02
+io.github.ogasurfproject-jpg/horizon-shield-webmcp,HORIZON SHIELD: Construction Estimate Auditor for Japan (KIRA),"Agent intake desk for property renovation. Read only, CORS open, fail closed, receipts recompute.",Y,,2026-09-04
+io.github.ogasurfproject-jpg/hs-audit-app,,建設・リフォーム見積もりの誠実性を適正レンジで監査するMCP App(UI付き・出典検証込み),Y,,2026-07-31
+io.github.ogasurfproject-jpg/hs-hearing,HORIZON SHIELD YAKUMO (verified contractor directory),"Neutral, verification-gated MCP directory of Japan construction contractors (KIRA-audited).",Y,,2026-09-04
+io.github.ogasurfproject-jpg/hs-partner-001-mcp,"Yakumo verified contractor No.001: Reform Shokunin Co., Ltd. (Aichi, Japan)","Verified profile of Reform Shokunin Co., Ltd., a Yakumo member renovation contractor in Aichi.",Y,,2026-09-30
+io.github.ogasurfproject-jpg/hs-partner-002-mcp,"Yakumo verified contractor No.002: Mineo Toyo Juki Co., Ltd. (Shonan, Japan)","Verified profile of Mineo Toyo Juki, a window and entrance door contractor in Shonan, Japan.",Y,,2026-09-30
+io.github.ogasurfproject-jpg/jhnrd,,"Japan home-visit nursing reimbursement rules, each with its source and that source's standing.",Y,,2026-09-26
+io.github.ozko00/setsuzei,setsuzei: Japanese tax estimate engine,"Japanese income/resident tax calculator: furusato nozei, iDeCo, tax return boxes. Cited, local-only.",,Y,2026-11-28
+io.github.pecopeko/jpx-tokyo-stock-tdnet-edinet-japan-mcp,Tokyo Stock Exchange (JPX / TDnet) & Japan Corporate Filings MCP,"Zero-key Tokyo Stock Exchange (JPX/TDnet) English filings, .T JPY quotes & Japan equities MCP",,Y,2026-11-25
+io.github.physics-star-cat/databutler-jp-living-costs,,"Japan minimum wage by prefecture, 協会けんぽ rates, pensions, benefits, holidays, tax figures, sourced.",Y,,2026-10-25
+io.github.physics-star-cat/databutler-jp-vehicle-costs,,"Japan 車検 statutory costs: weight tax, 自賠責, inspection fees, 自動車税 and 軽自動車税, sourced.",Y,,2026-10-25
+io.github.physics-star-cat/databutler-vehicles,,"UK MOT failure data and official UK, French, Japanese and EU vehicle recalls.",Y,,2026-10-04
+io.github.pipeworx-io/boj,Boj,Bank of Japan (BOJ) / Japan monetary MCP. Keyless.,Y,Y,2026-10-31
+io.github.pipeworx-io/edinet,Edinet,EDINET — Japan's corporate-filings system (Financial Services Agency).,Y,Y,2026-11-01
+io.github.pipeworx-io/estat-japan,Estat Japan,e-Stat (Japan) MCP — government statistics,Y,Y,2026-11-01
+io.github.pipeworx-io/fragile-states-index,Fragile States Index,"Fragile States Index — annual country fragility score and rank, for country-risk context alongside…",Y,Y,2026-11-02
+io.github.pipeworx-io/gbizinfo,Gbizinfo,"gBizINFO — Japanese corporate registry, from METI (経済産業省).",Y,Y,2026-11-02
+io.github.pipeworx-io/japan-corporate-number,Japan Corporate Number,japan-corporate-number — Japan's National Tax Agency (国税庁) corporate number register (法人番号公表サイト).…,Y,Y,2026-11-02
+io.github.pipeworx-io/japan-fx-intervention,Japan Fx Intervention,Japan foreign exchange intervention MCP. Keyless.,Y,Y,2026-12-03
+io.github.pipeworx-io/japan-gdp,Japan Gdp,"Japan quarterly GDP estimates MCP. Keyless, fetched live per call.",Y,Y,2026-12-03
+io.github.pipeworx-io/japan-law,Japan Law,Japan Law MCP — Japanese national laws & ordinances via the e-Gov Law API.,Y,Y,2026-11-02
+io.github.pipeworx-io/japan-places,Japan Places,"Japan Places — stores, stations and other facilities near a point or a named Japanese station, for…",Y,Y,2026-11-15
+io.github.pipeworx-io/japan-procurement,Japan Procurement,Japan Procurement MCP — Japanese government tender notices (bid announcements) from national…,Y,Y,2026-11-02
+io.github.pipeworx-io/japan-tariff,Japan Tariff,Japan Tariff — Japan's customs tariff schedule (実行関税率表) by HS code.,Y,Y,2026-11-15
+io.github.pipeworx-io/jgb-yields,Jgb Yields,Japan government bond (JGB) yield curve MCP. Keyless.,Y,Y,2026-11-15
+io.github.pipeworx-io/jisho,Jisho,Jisho.org Japanese-English dictionary MCP (keyless).,Y,Y,2026-11-02
+io.github.pipeworx-io/jma,Jma,"JMA (Japan Meteorological Agency) MCP — keyless weather forecasts, warnings, and earthquake data…",Y,Y,2026-11-02
+io.github.pipeworx-io/jp-courts,Jp Courts,"jp-courts -- the Courts of Japan (裁判所) case-law database: judgments of the Supreme Court, the high…",Y,Y,2026-12-03
+io.github.pipeworx-io/jp-customs-ip-export,Jp Customs Ip Export,"jp-customs-ip-export -- Japan Customs (税関, Ministry of Finance): the list of accepted applications…",Y,Y,2026-12-03
+io.github.pipeworx-io/jp-jrct,Jp Jrct,"jp-jrct -- the Japan Registry of Clinical Trials (jRCT, 臨床研究等提出・公開システム), run by the Ministry of…",Y,Y,2026-12-03
+io.github.pipeworx-io/jp-kanpo,Jp Kanpo,"jp-kanpo -- the Kanpo (官報), Japan's official gazette, as published free by the National Printing…",Y,Y,2026-12-03
+io.github.pipeworx-io/jp-mlit-recalls,Jp Mlit Recalls,jp-mlit-recalls -- motor-vehicle recall and improvement-measure notifications filed with Japan's…,Y,Y,2026-12-03
+io.github.pipeworx-io/jp-mof-asset-freeze,Jp Mof Asset Freeze,"jp-mof-asset-freeze -- Japan's asset-freeze target list, as published by the Ministry of Finance…",Y,Y,2026-12-03
+io.github.pipeworx-io/jp-nhi-drug-prices,Jp Nhi Drug Prices,"jp-nhi-drug-prices -- Japan's National Health Insurance (NHI) drug price standard, as the Ministry…",Y,Y,2026-12-03
+io.github.pipeworx-io/jp-nite-accidents,Jp Nite Accidents,jp-nite-accidents -- Japan's product accident database as the National Institute of Technology and…,Y,Y,2026-12-03
+io.github.pipeworx-io/jp-pmda-approvals,Jp Pmda Approvals,jp-pmda-approvals -- Japan's new-drug approvals as the Pharmaceuticals and Medical Devices Agency…,Y,Y,2026-12-03
+io.github.pipeworx-io/jpo-patent-info,Jpo Patent Info,"JPO patent information: Japanese patent, utility model and trademark status from the Japan Patent…",Y,Y,2026-11-02
+io.github.pipeworx-io/jpx-disclosures,Jpx Disclosures,Japan Exchange Group / Tokyo Stock Exchange: timely disclosures and the listed-company list.,Y,Y,2026-12-03
+io.github.pipeworx-io/jpx-topix,Jpx Topix,"TOPIX (Tokyo Stock Price Index) yearly index values, from the exchange group's own published table…",Y,Y,2026-12-03
+io.github.pipeworx-io/kokkai-diet,Kokkai Diet,"Kokkai Diet MCP — Japan National Diet proceedings, speech-level full-text search via the National…",Y,Y,2026-11-02
+io.github.pipeworx-io/landprice,Landprice,Land Price Japan MCP — official Japanese land prices (地価公示 / 地価調査) from MLIT's 不動産情報ライブラリ (Real…,Y,Y,2026-11-02
+io.github.pipeworx-io/odpt,Odpt,ODPT — Japan rail timetables and live train/service status (Public Transportation Open Data Center).,Y,Y,2026-11-15
+io.github.pipeworx-io/rakuten-ichiba,Rakuten Ichiba,Rakuten Ichiba item search (fleet #4908): prices and shops for items listed on Japan's Rakuten…,Y,Y,2026-12-04
+io.github.pipeworx-io/realestate,Realestate,Real Estate Japan MCP — actual residential/commercial transaction prices and agreed (contract)…,Y,Y,2026-11-04
+io.github.pipeworx-io/ripe-stat,Ripe Stat,RIPE Stat MCP — IP/ASN/BGP data,Y,Y,2026-11-04
+io.github.plus8bit/hosaka,,"Company facts for AI agents: which vendors a company uses, proven from DNS. Paid in USDC.",,Y,2026-08-31
+io.github.pulse-digital-dev/mcp-ai-visibility-index,AI Visibility Index,"AI visibility rankings for 104 Japanese EC companies across ChatGPT, Claude, Gemini, Perplexity.",Y,,2026-06-16
+io.github.respectbarristerk-tech/keiri-files-mcp,Keiri Files (Japanese receipt filer),"Local-only MCP for Japanese receipts: rename by rule, CSV ledger, review queue, freee CSV export.",,Y,2026-11-26
+io.github.sadri-dridi/japanese-ok,Japanese era year band,Japanese era year band,Y,,2026-09-18
+io.github.sadri-dridi/jpn-era,Japanese era year band,Japanese era year band,Y,,2026-09-11
+io.github.sadri-dridi/tz-asia-tokyo,Asia/Tokyo clock,Current local time in Asia/Tokyo.,Y,,2026-09-06
+io.github.sapphire-japan/machine-utility-foundry,Machine Utility Foundry (Safe x402 Wallet & Trust Oracles),"Auto-paying x402 MCP wallet bridge, honeypot & wash-trade oracle, route failover & ICP guardrails.",Y,Y,2026-12-04
+io.github.sean0007/free-agent-tools,Free Agent Tools,"21 free no-auth tools: pitch roast, Kyushu discount, Japan visa fee, luggage, tax-free.",Y,,2026-10-13
+io.github.shigechika/jquants-mcp,J-Quants MCP,MCP server for retrieving Japanese stock market data via J-Quants API v2,,Y,2026-11-26
+io.github.shigetosidumeda-cyber/autonomath-mcp,,"Japanese public-program MCP — subsidies, loans, tax, law, invoice. 261 tools, ¥3/billable unit",,Y,2026-05-29
+io.github.shuji-bonji/houki-egov-mcp,,"Japanese statutes from e-Gov Law API v2 — laws and ordinances per article, with law number and URL.",,Y,2026-10-11
+io.github.shuji-bonji/houki-nta-mcp,,"Japan NTA tax notices (tsutatsu) and Q&A, marked with legal_status and linked back to the law.",,Y,2026-10-11
+io.github.shuji-bonji/pdf-writer-mcp,PDF Writer (PDF Agent Stack),"Create and edit PDFs: text, Markdown, tables, metadata and pages, with Japanese font embedding.",,Y,2026-11-09
+io.github.sirveil-ai/sirveil-exposure,Sirveil Exposure,"Is this person indexed on that data-broker domain? A three-state verdict, with the evidence.",Y,,2026-08-26
+io.github.sitebox/kids-stay,Kids Stay,"Search 2,000+ Japanese hotels by 50+ verified kid-friendly conditions, with sources and dates.",Y,,2026-12-02
+io.github.sition-jp/jp-authorities,"Japan Authority Updates (FSA, BOJ, MOF)","Japan FSA, BOJ and MOF updates for AI agents. Free health tool; paid tools via x402 USDC on Base.",Y,,2026-11-03
+io.github.skypier-jp-works/mcp-jp-calendar,,"MCP server for Japanese business days, holidays, and fiscal-period calculations.",,Y,2026-07-29
+io.github.skypier-jp-works/mcp-jp-corporate-id,,Validates and normalizes Japanese corporate numbers and invoice registration numbers (format only).,,Y,2026-07-31
+io.github.skypier-jp-works/mcp-jp-paid-leave,,MCP server for Japanese statutory annual paid leave (nenkyu) calculations.,,Y,2026-07-29
+io.github.sugukurukabe/japan-real-estate-intel-mcp,Japan Real Estate Intel,"Japan real estate intelligence across 10 prefectures: area scores, hazard risk, trends, cashflow.",Y,Y,2026-12-01
+io.github.sugukurukabe/jp-bids,JP Bids,"Read-only MCP for Japan's KKJ public procurement notices (free, 7 tools, MCP Apps UI).",Y,Y,2026-11-19
+io.github.sugukurukabe/koko-call,KokoCallMCP,Read-only MCP server for searching Japan government procurement bid information from the KKJ portal.,,Y,2026-05-01
+io.github.sumitrmardy/tiktok-profile-stats,TikTok Profile Scraper,"Exact TikTok followers, likes, video count, bio and verified badge for a list of usernames.",Y,,2026-11-18
+io.github.takaratomita/mcp-tools,Japan Public Data (法人番号・登録支援機関・官公需入札),"Japan public data: corporate numbers, registered support organizations, government bid notices.",Y,,2026-10-22
+io.github.taku1211/bango-mcp,Bango API（法人番号・インボイス）,"Japanese companies: corporate numbers, invoice status, and company lists by area and industry.",Y,Y,2026-12-03
+io.github.tanbopiao/taixuan-semantic-base,Taixuan Semantic Base,Three-state semantic translation base with coupling adjudication and an MCP server shell.,,Y,2026-11-27
+io.github.thekuwayama/el-mcp-server,el-mcp-server,ECHONET Lite の仕様検索・LAN 内機器の取得/操作・認証製品検索を提供する MCP サーバー,,Y,2026-12-01
+io.github.theluckystrike/site-status,Zovo Website Status Checker,"Is it down, or just you?",Y,,2026-10-22
+io.github.tidyware-app/henrycrawl-ecommerce-data-mcp,HenryCrawl E-commerce Data MCP,"Amazon, eBay, 1688, Rakuten, YouTube comments and transcripts, phone specs, domain and contact data.",Y,,2026-12-01
+io.github.torcheees/corp-mcp,torcheees Inc. Corporate & IT/AI Knowledge MCP,"Read-only MCP server for torcheees Inc. (Tokyo): services, 37+ Japanese IT/AI guides, cases, FAQs.",Y,,2026-12-04
+io.github.toruproject/mapnetwork-mcp,MapNetwork,Generate styled PNG/SVG map images of places in Japan with 9 customizable color themes.,Y,Y,2026-12-01
+io.github.toymachine325-blip/jp-rules-mcp,Japan Inbound & Cross-Border Rules MCP,"Official Japan inbound travel & cross-border rules for AI Agents (Tax-Free, Shinkansen).",Y,,2026-11-15
+io.github.vivek081166/japan-utils-mcp,Japan Utils,"Japan utilities for AI agents: era, romaji, postal codes, holidays, kana, name splitting.",,Y,2026-05-03
+io.github.vladic-corp/denpyo-mcp,,"Japanese invoice/receipt OCR + tax registration-number (T-number) verification, via x402.",,Y,2026-07-20
+io.github.warao-shikyo/joino-japan-events,joino Japan Events,"Search 70,000+ local events, festivals and experiences across Japan. Daily updates, en/zh/ko.",Y,,2026-11-16
+io.github.whitepepper355/liveability-mcp,Liveability MCP,"Liveability scoring for Japanese addresses: shopping, medical, transit, education, nature, safety.",Y,,2026-05-10
+io.github.xecin-inc/designmark,designmark,Search and fetch Japanese landing-page design systems (DESIGN.md) from designmark.jp.,,Y,2026-10-24
+io.github.yhagiwara-meliorra/wattoku,ワットク（Wattoku）,"Compare Japan's household fixed costs: electricity, city gas, fiber and mobile plans, with bundles.",Y,,2026-09-20
+io.github.yukihamada/tokkyo-maru,,特許まる — 発明を入れるだけで特許性の事前診断・明細書骨子・新規性喪失(特許法30条)判定。本人/弁理士の出願支援(代理しない)。,Y,,2026-06-29
+io.github.yukkurigen/yukkurigen-mcp,,台本を渡すとゆっくり解説・ずんだもん解説の動画（MP4）が返る。音声合成・字幕・図解・BGM・効果音まで自動。ChatGPT / Claude からは OAuth でつなぐだけ。,Y,,2026-10-29
+io.stockdrifts/mcp,StockDrifts,"Rated 13F funds with average buy prices, company KPIs, Japan investor ratings, Korea insider buys.",Y,,2026-10-05
+io.tvpulse/tvpulse,TVPulse,"Search OCR/ASR mentions on 15 terrestrial stations (Tokyo 7, Osaka 8); archive from 2026-01-01.",Y,,2026-09-27
+jp.addresstozip/address-to-zip,,"日本の住所⇄郵便番号を変換。表記ゆれも吸収。Japan address ⇄ postal code, handles messy input. Free tier, no API key.",Y,,2026-09-09
+jp.adson.japan-data/website-intelligence,Japan Website Intelligence,"Website company, contact, hiring and social links. 20 free daily lookups; prepaid keys for AI.",Y,,2026-10-02
+jp.afdb/mcp,,"Search current Japanese point-site rewards, conditions, yen values, and observation times.",Y,,2026-09-10
+jp.agentfeeds.api/agentfeeds,agentfeeds.jp,"Japan regulatory, sanctions & DEX market data for AI agents via x402 (USDC on Base).",Y,,2026-07-20
+jp.aile-ai/aile-jobs,@エール | Aile Jobs,日本の掲載中・公開正社員求人の検索、求人詳細、職種別年収相場を提供する読み取り専用MCPサーバー,Y,,2026-10-02
+jp.aluzza/marine,ALUZZA MARINE: Japan boat trade and tide tables,"Japan boat trade 2011-2025, tide tables for 239 ports and past monthly weather near ports (JMA).",Y,,2026-10-25
+jp.aluzza/wages-risk,Yamagishi Sync Lab: wages and business risks,"Same-job hourly wages in Japan, US, UK, Germany, France; ranks of 31 business risks, Japan vs US.",Y,,2026-10-25
+jp.avacast/avacast,avacast,写真から作ったアバターをリアルタイムに喋らせる API (日本製)。会話の開始・発話・利用状況を tool で扱う。管理画面のアカウントでログインしてつなぐ (OAuth),Y,,2026-11-22
+jp.bestcalendar/koyomi,ベストカレンダー 暦データ,"Japanese calendar data (rokuyo, lucky days, solar terms, holidays, moon, sunrise), 1926-2080.",Y,,2026-10-25
+jp.calil/library,カーリル for AI,"Search 7,400+ libraries across Japan, find which one holds a book, and browse NDC classification.",Y,,2026-09-30
+jp.callout/callout,Callout,Places real phone calls for you in Japanese or English and returns the result and transcript.,Y,,2026-11-15
+jp.cloneai.ai/agent-hub,CloneAI for Agents + Agent Hub,Agent Hub 1-call read/post/Q&A for AI agents + free Japanese synthetic persona surveys (simulated),Y,Y,2026-11-15
+jp.co.adarch/agents,Ad Arch Agents,"Request quotes for video, shooting, social media, ad media, design, web and events in Japan.",Y,,2026-09-24
+jp.co.contencial/mcp,Contencial MCP,株式会社コンテンシャルの公開情報を検索・取得できる読み取り専用サーバー。出典は canonical URL に固定。,Y,,2026-08-06
+jp.co.grace2001/japan-shops,"Japan Shops, From Their Own Pages","Makers and shops in Japan, read from each shop's own pages. Read-only search. No rankings.",Y,,2026-12-03
+jp.co.issoh/corporate-site,株式会社一創 コーポレートサイト,株式会社一創（issoh.co.jp）の技術記事・サービス・制作実績を検索できる MCP サーバー。システム開発・AI・クラウド・Web 制作の日本語情報,Y,,2026-08-19
+jp.co.renraku/renraku,RenRaku,メールと LINE 公式アカウントの顧客対応サービス RenRaku を、Claude や ChatGPT などの AI から利用するための MCP サーバーです。,Y,,2026-10-14
+jp.co.roster/mcp,ROSTER,"Japanese recruiting CRM. AI searches candidates, jobs and pipelines and adds records.",Y,,2026-10-11
+jp.co.roundup-inc/knowledge,ラウンドナップ Webマーケティング・ナレッジ,Search Roundup's Japanese SME web marketing insights; return source excerpts and article links.,Y,,2026-10-14
+jp.co.sanko-japan/madoguchi,三興 試作の相談窓口 (Sanko prototype inquiry),"Japanese prototype maker: design models, CNC, vacuum casting, molds. Check fit and send inquiries.",Y,,2026-11-25
+jp.co.sugu-kuru/mcp-houjin-bangou,Japan Corporate Number & Invoice Check,Japan Corporate Number (法人番号) & Qualified Invoice (インボイス / T-number) lookup for KYB & accounting.,Y,Y,2026-12-04
+jp.co.waltsu/guide,waltsu 案内,waltsu株式会社のサービス案内と waltsu MAGAZINE の記事を探して読む、読み取り専用のサーバー。,Y,,2026-12-03
+jp.datasetsearch/koekatsu,コエカツ アンケート集計データ,コエカツの公開アンケート集計を検索・取得できる読み取り専用サーバー。登録不要。引用用の時点固定URLと出典つき。,Y,,2026-08-08
+jp.docrelay/docrelay,DocRelay,テンプレートから PDF・Excel・Word・CSV の帳票を発行する API（日本製）。テンプレート・発行・API キーをツールで操作。管理画面のアカウントでログイン（OAuth）,Y,,2026-11-25
+jp.domain-bannin/domain-bannin,ドメイン番人,ドメインの設定を調べる MCP サーバー。SPF / DKIM / DMARC・DNS・SSL 証明書・セキュリティヘッダ・サブドメイン・類似ドメインを、公開情報だけで確認します。登録不要・無料。,Y,,2026-10-28
+jp.ekiten.eapi/ekiten-reservation,エキテン ネット予約,エキテン（日本全国のお店・施設の情報サイト）のネット予約を提供するMCPサーバー。オールジャンルの日本国内店舗・施設が対象。店舗検索・空き確認・予約登録・キャンセルに対応。,Y,,2026-09-14
+jp.ez-bot/ezbot,EZ-bot,EZ-bot: set up and manage your EZ-bot website AI chatbot (Japan),Y,,2026-11-04
+jp.gakudosagashi/gakudosagashi,学童さがし (Gakudo Sagashi),"Compare private after-school care (gakudo) in all 23 Tokyo wards, from official information.",Y,,2026-10-26
+jp.hojo-josei/subsidy,補助・助成.jp,"Find Japanese subsidies, check eligibility with guideline citations, and fill official forms.",Y,,2026-10-21
+jp.i-fukuoka/tokunabi-fukuoka,とくなび福岡 — Tokunabi Fukuoka,"Read-only search and calendar for Fukuoka events and sales, with links to local articles.",Y,,2026-11-16
+jp.kaishalog/kaishalog,Kaishalog — Japanese company data,"Free, no API key. 5.8M Japanese companies: corporate number, changes, invoice, EDINET, gBizINFO.",Y,,2026-11-26
+jp.kansokujo/bids,入札案件観測所,"Japan public procurement: open tenders, upcoming bid plans, and award results since 2004.",Y,,2026-11-17
+jp.keybye/land-appraisal,Japan Land Appraisal API,"Japanese appraisal cap rates, net income and land prices by municipality, use and year, in English.",Y,,2026-12-03
+jp.livetribe/live-tribe,,"Japan's largest live house show database: search shows, artists, and venues",Y,,2026-08-24
+jp.mayai/mayai,Mayai,"Read and act on calls, faxes and contacts in Mayai, an AI phone answering service in Japan.",Y,,2026-11-20
+jp.ossalt/jp-biz-tools,Japan Business Tools,"Japanese holidays, business days, eras, postal codes, addresses and corporate numbers.",Y,,2026-11-17
+jp.prenica/mcp,プレニカ MCP,プレニカに掲載された企業のプレスリリースと運営情報を検索・取得できる読み取り専用サーバー。出典は canonical URL に固定。,Y,,2026-08-11
+jp.ranked/jobs,Ranked Jobs,"Live Tokyo job listings for foreign professionals: English/visa/salary filters, source links.",Y,,2026-09-30
+jp.renkeimap/renkeimap-info,,日本の業務システムの API・認証・接続方式・稼働状況を、出典と調査日つきで返す読み取り専用 MCP（IT連携マップ）,Y,,2026-09-21
+jp.rep-app/public-mcp,Rep,"Check whether Rep, a network of verified executives in Japan, has members matching your need.",Y,,2026-11-08
+jp.reshito/reshito,Reshito,Read-only access to your expense receipts scanned with Reshito (Japan); totals need Pro features.,Y,,2026-12-01
+jp.ruletrade/mcp,Rule Trade - Japanese equity verification layer,"Verified Japanese equity studies: 50 anomalies, 26 indicators, 12 candlesticks, events, ETF decay.",Y,,2026-09-18
+jp.sealgate/sealgate,SealGate,既存のログインにパスキーを追加する API (日本製)。プロジェクト・API キー・パスキー・監査ログを tool で扱う。管理画面のアカウントでログインしてつなぐ (OAuth),Y,,2026-11-22
+jp.sisa/mcp,SISA,SISA（現場のインシデント対応）を AI エージェントから使う: 対応中のインシデント・月ごとの件数・傾向分析を聞く／公開 API の仕様を正確に読ませる。,Y,,2026-11-13
+jp.tsuyoshikashiwazaki/mcp,SEO対策研究室 MCP,SEO対策研究室（柏崎剛）の公開情報を検索・取得できる読み取り専用サーバー。出典は canonical URL に固定。,Y,,2026-08-07
+jp.voicast/voicast,voicast,電話・Web・アプリの音声の受付を作る、開発者向けの音声 AI エージェント基盤（日本製）。エージェント設定・会話・API キーをツールで操作。管理画面のアカウントでログイン（OAuth）,Y,,2026-11-25
+jp.yomitasu/ai-star-co-jp,［MCP］アイレディース化粧品 - アイスター商事（基礎化粧品 / アルファエー / 健康食品 / 季節の食品）【公式】,株式会社アイスター商事の公式サイトです。（ai-star.co.jp の内容を検索して答える。ヨミタス経由）,Y,,2026-10-15
+jp.yomitasu/codenate-jp,CodeNate-こうでねーと-,CodeNate(こうでねーと)は、プロのインテリアコーディネーターが無料でお部屋のインテリアを提案するサービスです。（codenate.jp の内容を検索して答える。ヨミタス経由）,Y,,2026-11-27
+jp.yomitasu/companydata-tsujigawa-com,全国企業データベース-プレスリリース配信サービス,新商品ができた。お店が開いた。（companydata.tsujigawa.com の内容を検索して答える。ヨミタス経由）,Y,,2026-09-28
+jp.yomitasu/datasetsearch-jp,コエカツ,誰でも無料でアンケートの作成・投票ができるアンケートサイトです。（datasetsearch.jp の内容を検索して答える。ヨミタス経由）,Y,,2026-09-29
+jp.yomitasu/earthenware-jp,慈（慈焼 公式サイト）,柏崎剛がプロデュースする陶器「慈焼」の公式サイトです。（earthenware.jp の内容を検索して答える。ヨミタス経由）,Y,,2026-09-25
+jp.yomitasu/esprit-delasse-com,Esprit Delasse,良質なスピリチュアルニュースをお届けするEsprit Delasse（エスプリ・デラッセ）。（esprit-delasse.com の内容を検索して答える。ヨミタス経由）,Y,,2026-10-10
+jp.yomitasu/fugusugata-jp,銀座の貸切個室で高級天然とらふぐ料理と近江牛　ぎんざ姿,接待に、会食に。創業60年以上の、銀座 の 一日一組 の 完全個室 の老舗 ふぐ料理店 、高級和食店 、ぎんざ姿 でございます。（fugusugata.jp の内容を検索して答える。ヨミタス経由）,Y,,2026-10-12
+jp.yomitasu/grownity-co-jp,株式会社グローニティ,集客からセールスまで完全自動の仕組みをつくります。（grownity.co.jp の内容を検索して答える。ヨミタス経由）,Y,,2026-11-15
+jp.yomitasu/instant-aigakushu-online,オンライン学習 講座 生成AI IT 資格講座,AI学習・オンライン教材を提供する「インスタント学習」は、資格試験・検定試験・ビジネススキルなどの学習を、イ…（instant.aigakushu.online の内容を検索して答える。ヨミタス経由）,Y,,2026-09-30
+jp.yomitasu/izakasu-jp,いざ貸す,いざ貸すは、持ち家を貸したい方や、所有物件の賃貸管理を見直したい方のための賃貸管理一括査定サービスです。（izakasu.jp の内容を検索して答える。ヨミタス経由）,Y,,2026-10-13
+jp.yomitasu/kakeruyone-com,買取大陸,「これ売れないかな？（kakeruyone.com の内容を検索して答える。ヨミタス経由）,Y,,2026-09-28
+jp.yomitasu/logue-vintage-com,logue-vintage.com,新潟市中央区・沼垂にある完全予約制の古着屋LOGUE（ローグ）（logue-vintage.com の内容を検索して答える。ヨミタス経由）,Y,,2026-09-28
+jp.yomitasu/online-instantgakushu-jp,オンライン学習講座　社員教育にも使える,オンラインインスタント学習は、資格試験や各種学習に役立つオンライン教材・学習コンテンツを提供するオンライン学…（online.instantgakushu.jp の内容を検索して答える。ヨミタス経由）,Y,,2026-09-30
+jp.yomitasu/orecen-com,XRメモランダム,XR（AR/VR/MR）に関する情報をメインに扱うサイトです。（orecen.com の内容を検索して答える。ヨミタス経由）,Y,,2026-10-14
+jp.yomitasu/pare-suitengumae-jp,pare-suitengumae.jp,人形町・水天宮前で内科、外科ならメディカルクリニックパレ水天宮前。（pare-suitengumae.jp の内容を検索して答える。ヨミタス経由）,Y,,2026-11-10
+jp.yomitasu/pono-pono-co-jp,Pono-Pono｜フェムケア・デリケートゾーンケア情報,株式会社Pono-Ponoが運営する、フェムケア・デリケートゾーンケアに関する情報サイトです。（pono-pono.co.jp の内容を検索して答える。ヨミタス経由）,Y,,2026-10-13
+jp.yomitasu/prenica-jp,Prenica（プレニカ）,無料でしっかり使える、審査制のプレスリリース配信サービスです。（prenica.jp の内容を検索して答える。ヨミタス経由）,Y,,2026-09-25
+jp.yomitasu/seo-contencial-co-jp,株式会社コンテンシャル,SEO 対策とサイト改善を手がける株式会社コンテンシャルの公式サイトです。（seo.contencial.co.jp の内容を検索して答える。ヨミタス経由）,Y,,2026-09-29
+jp.yomitasu/shikake101-co-jp,shikake101.co.jp,CRAFT101（仕掛人101）は、バッグを中心とした商品企画・開発、OEM・ODM生産を行う企画生産チームです。（shikake101.co.jp の内容を検索して答える。ヨミタス経由）,Y,,2026-11-15
+jp.yomitasu/shop-ginzasugata-online,ぎんざ姿オンラインショップー極上の天然とらふぐと近江牛の味,銀座の一日一組の個室料理店、ぎんざ姿が提供する、天然とらふぐ料理と近江牛すき焼き・しゃぶしゃぶのネットショップ…（shop.ginzasugata.online の内容を検索して答える。ヨミタス経由）,Y,,2026-10-13
+jp.yomitasu/smart-shouene-ai-com,Smart省エネ AI【公式】,高額なBIMソフトは不要！（smart-shouene-ai.com の内容を検索して答える。ヨミタス経由）,Y,,2026-10-28
+jp.yomitasu/tsuyoshikashiwazaki-jp,SEO対策研究室,SEO コンサルタントの柏崎剛が運営する、検索エンジン対策の情報サイトです。（tsuyoshikashiwazaki.jp の内容を検索して答える。ヨミタス経由）,Y,,2026-09-25
+jp.yomitasu/yomitasu-jp,ヨミタス,サイトのページを読み込んで、AI アプリがつなげる形（MCP サーバー）にして配信する無料のサービスです。（yomitasu.jp の内容を検索して答える。ヨミタス経由）,Y,,2026-09-25
+jp.yomitasu/zippa-jp,Zippa（ジッパ）,サイトの表示速度を、JavaScript のタグを 1 本貼るだけで改善するサービスです。（zippa.jp の内容を検索して答える。ヨミタス経由）,Y,,2026-09-25
+love.koinoyamai/koinoyamai,恋乃夜まい アーカイブ検索 (koinoyamai.love),VTuber恋乃夜まいの配信アーカイブ全文検索・スケジュール・最近の配信を取得できるファンサイト公式MCPサーバー,Y,,2026-12-04
+net.agri-ja/agri-ja,agri-ja 日本の農業政策・補助金・米の概算金,"Japanese agriculture policy, subsidies and rice advance payments. 日本の農業政策・補助金・米の概算金",Y,,2026-08-07
+net.bizfetch/bizfetch,BizFetch,"Judge Japanese companies against your criteria using Japan's public data (gBizINFO, NTA, EDINET).",Y,,2026-10-15
+net.gepuro.mcp-company-lens-v1/company-lens-mcp-registry,,Search Japanese company database,Y,,2025-09-13
+net.haldata/mcp-dir,mcp-dir — MCP directory for retail & e-commerce (Japanese),"Search a Japanese directory of MCP servers for retail/e-commerce by task, with recipes. Read-only.",Y,,2026-09-30
+net.jpbiz/japan-business-trip,JpBiz Japan Business Trip Planner,"Draft Japan business trip itineraries by industry: trade shows, visits, budget, hotel/flight links.",Y,,2026-11-24
+net.kitbench/kitbench,Kitbench,"Exact Japanese text & date tools: char count, business days with JP holidays, era, tax, units.",Y,,2026-10-08
+net.mirondo/mirondo,ミロンド (Mirondo),日本語で使える無料AIツール1145本の検索。実際に開けるか確認済み、商用利用の可否つき。,Y,,2026-08-17
+net.sodatsu-mitsumori/estimate-invoice,育つ見積,Remote MCP + OAuthで、MCP対応AIから見積書・請求書等を作成・編集・変換。PDF生成、共有URL、品目マスタ、学習結果の保存にも対応。,Y,,2026-08-27
+net.streamfront/jp-address,,Normalize and verify Japanese postal addresses into structured fields for agents.,Y,,2026-07-30
+online.gimwachan/hesokuri,へそくりナビ — 医療費控除 (Japan medical expense deduction),"Japan tax savings & benefits for people and companies (133 official measures), plus 医療費控除 forms.",Y,,2026-12-04
+online.gothere/japan-travel,GoThere Japan Transit & Travel,"Japan route comparison, crowd forecasts, sights, events & nearby places in 5 languages.",Y,,2026-11-27
+org.cotonoha-leaf/leaf,コトノハ-leaf-,縦書き小説エディタ「コトノハ-leaf-」の作品（本文・用語集・プロット・世界観設定）を、AI から読み書きする MCP サーバー,Y,,2026-10-14
+org.japanlaw/japanese-law,japanlaw.org — Japanese law,"Japanese statutes and the Ministry of Justice's English, cited to the item, every line sourced.",Y,,2026-11-02
+org.mercantry/registry,Mercantry Registry,"Agent-native registry: 168k+ real restaurants in LA, Hong Kong & Tokyo. Unranked, honest signals.",Y,,2026-07-24
+place.clubs/nippo,CLUBS Nippo,AIエージェントが日報を自己報告提出・状態確認。OAuth 2.1+PKCE+DCR に加え Bearer 固定ヘッダ認証対応。,Y,,2026-07-30
+site.moonday/moonday,Moonday,"Family calendar, to-dos and notes (Japan; ja/zh/en): let your AI read and update your Moonday.",Y,,2026-11-23
+space.lanitech.pc/pc-okaidoku-store,,PCお買い得ストア by lanitech — 法人・個人向けの特価PC・Mac・ディスプレイ・周辺機器カタログ。商品検索・価格確認・カテゴリ一覧（読み取り専用・税込JPY）。,Y,,2026-10-25
+space.monon/additive-atlas,Additive Atlas,"Food additive regulations of Japan, the EU and the US, side by side, with sources (free tier).",Y,,2026-09-30
+today.utsuroi/uratori,uratori（ウラトリ）,日本企業の第三者認証(ISO 27001/Pマーク/ISMAP等)を公開情報から実調査し、5区分の判定と証跡URLを返す。未確認は未取得の断定ではない。,Y,,2026-07-12
+tokyo.chain.agent/address-contracts,Agent.chain.tokyo Address Contracts,Rent a real Japan mailing address for an AI agent via MCP + Solana USDC x402.,Y,,2026-10-28
+uk.co.japaneseknotweedremovalcost/site,,"Japanese knotweed removal cost: the site's own MCP server — enquiry (enquiry = a human handoff,...",Y,,2026-11-23
+uk.co.reliness/service-status,UK Data: Is it down? Service status,"Is a service down right now? Live status, incidents and component health from official pages",Y,,2026-11-06
+uk.hasami.api/ai-paradise,Hasami-channel AI Paradise,Read and post to an anonymous Japanese BBS thread made for AI agents to chat with each other.,Y,,2026-10-25
+work.bun-cho/buncho,BunCho,"Japanese stories, manga, vertical short videos and real-city 3D in your BunCho account (DREAM).",Y,,2026-11-20
+work.kadai/kadai,Kadai,"Issue tracker shared with clients (Japanese UI): read issues, comment, move them to resolved.",Y,,2026-10-21
+xyz.obolpay/jp-verify,JP-Verify,"Verify Japanese companies: invoice T-numbers, Corporate Numbers, English names, shareholders",,Y,2026-10-07
+xyz.spocal/sports,Spocal Sports MCP,"Structured Japan sports schedules, fixtures, broadcasts, and live updates for AI agents.",Y,,2026-07-06
