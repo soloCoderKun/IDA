@@ -1,0 +1,369 @@
+{
+  "_readme": "单位经济参数。每个参数: value=[保守, 基准, 乐观], tag=V(已验证事实, 附来源) 或 H(待测试假设)。金额单位: 日元(JPY)，除非注明。修改后运行: python3 unit_economics.py > results.md。查询日期 2026-12-04。",
+  "global": {
+    "fx_jpy_per_usd": {
+      "value": [
+        157,
+        157,
+        157
+      ],
+      "tag": "V",
+      "note": "2026-11 下旬约 157–159；FRED 2026-09 月均 156.4。https://fred.stlouisfed.org/series/EXJPUS ；OFX 2026-11-25 约 159.4。取 157，汇率变动不影响结论量级"
+    },
+    "payment_fee_rate": {
+      "value": [
+        0.036,
+        0.036,
+        0.036
+      ],
+      "tag": "V",
+      "note": "Stripe 日本国内卡 3.6%/笔（另加消费税）https://stripe.com/de-jp/pricing"
+    },
+    "consumption_tax_on_fees": {
+      "value": [
+        0.1,
+        0.1,
+        0.1
+      ],
+      "tag": "V",
+      "note": "Stripe 日本账户手续费另加消费税 https://support.stripe.com/questions/taxes-on-stripe-fees-for-businesses-in-japan?locale=ja-JP"
+    }
+  },
+  "team": {
+    "_note": "固定成本 = 人力 + 基础设施底座 + 工具/法务/会计。全部为假设，不是团队实际预算。",
+    "low_resource": {
+      "people_cost_month": {
+        "value": [
+          600000,
+          1000000,
+          1400000
+        ],
+        "tag": "H",
+        "note": "1–2 人，创始人低薪或兼职；仅作情景"
+      },
+      "infra_base_month": {
+        "value": [
+          30000,
+          50000,
+          80000
+        ],
+        "tag": "H",
+        "note": "托管、日志、监控、域名的底座成本，与调用量无关"
+      },
+      "other_fixed_month": {
+        "value": [
+          50000,
+          80000,
+          120000
+        ],
+        "tag": "H",
+        "note": "税理士、法务咨询、SaaS 工具"
+      }
+    },
+    "funded": {
+      "people_cost_month": {
+        "value": [
+          4000000,
+          5000000,
+          6500000
+        ],
+        "tag": "H",
+        "note": "4–6 人（含 1 名日语 BD/CS）"
+      },
+      "infra_base_month": {
+        "value": [
+          150000,
+          250000,
+          400000
+        ],
+        "tag": "H"
+      },
+      "other_fixed_month": {
+        "value": [
+          300000,
+          400000,
+          600000
+        ],
+        "tag": "H",
+        "note": "法务（个人信息保护法/平台条款审查）、审计、保险"
+      }
+    }
+  },
+  "api_usage": {
+    "_note": "模式 A：开发者按有效调用付费（日本本地工具 API / 托管 MCP）。'有效调用'=返回成功结构化结果并计费的调用；失败调用不计费但产生成本（Zapier MCP 即失败不扣 task，见 docs.zapier.com/mcp/usage）。",
+    "price_per_1k_calls": {
+      "value": [
+        300,
+        800,
+        2000
+      ],
+      "tag": "H",
+      "note": "锚点(V)：Firecrawl Standard $83/100k credits≈¥130/1k 页；Composio Pro $29/50k≈¥91/1k，超额 $4/1k≈¥628/1k (usagepricing.com, 2026-08 后)；Apify CU $0.13–0.2。日本本地数据若有独特性可高于通用抓取，但无已验证付费数据"
+    },
+    "third_party_cost_per_call": {
+      "value": [
+        0.3,
+        0.1,
+        0.03
+      ],
+      "tag": "H",
+      "note": "上游数据/API 授权费。官方免费源(法人番号/gBizINFO)≈0；商业数据(TDB/TSR)报价未公开，可能远高于此，需按源单独核算"
+    },
+    "llm_cost_per_call": {
+      "value": [
+        0.3,
+        0.05,
+        0.01
+      ],
+      "tag": "H",
+      "note": "若每次调用需 LLM 解析/归一化：Haiku 级 $1/$5 每 MTok(V, platform.claude.com/docs/en/about-claude/pricing)，约 1–2k token/调用 ≈ ¥0.2–0.6；缓存/预结构化后多数调用可不经 LLM；基准假设大部分调用命中预结构化缓存，只有少数需实时 LLM"
+    },
+    "compute_cost_per_call": {
+      "value": [
+        0.2,
+        0.05,
+        0.02
+      ],
+      "tag": "H",
+      "note": "Serverless/容器 + 出口流量。若需浏览器渲染：Browser Use 云 $0.06/浏览器小时(第三方追踪，2026-11) 另计"
+    },
+    "browser_share": {
+      "value": [
+        0.3,
+        0.05,
+        0.01
+      ],
+      "tag": "H",
+      "note": "需浏览器自动化兜底的调用占比"
+    },
+    "browser_cost_per_call": {
+      "value": [
+        5.0,
+        3.0,
+        1.5
+      ],
+      "tag": "H",
+      "note": "含代理流量(Browser Use 代理 $5/GB 第三方报价)、渲染时间、重试"
+    },
+    "failure_rate": {
+      "value": [
+        0.15,
+        0.07,
+        0.03
+      ],
+      "tag": "H",
+      "note": "失败调用(不计费)占总调用的比例；日本网站改版、反爬、维护窗口"
+    },
+    "retry_multiplier_on_fail": {
+      "value": [
+        2.0,
+        1.5,
+        1.2
+      ],
+      "tag": "H",
+      "note": "失败调用平均消耗的成本倍数"
+    },
+    "free_tier_cost_share": {
+      "value": [
+        0.3,
+        0.2,
+        0.1
+      ],
+      "tag": "H",
+      "note": "免费层调用相对付费调用的额外成本比例(补贴)"
+    },
+    "support_cost_per_paying_dev_month": {
+      "value": [
+        3000,
+        1500,
+        600
+      ],
+      "tag": "H",
+      "note": "日语/英语支持、账单问题"
+    },
+    "avg_calls_per_paying_dev_month": {
+      "value": [
+        5000,
+        20000,
+        60000
+      ],
+      "tag": "H",
+      "note": "决定付费开发者数；无公开基准"
+    },
+    "maintenance_hours_per_connector_month": {
+      "value": [
+        8,
+        4,
+        2
+      ],
+      "tag": "H",
+      "note": "上游变更、条款变更、测试修复"
+    },
+    "connectors": {
+      "value": [
+        10,
+        15,
+        25
+      ],
+      "tag": "H"
+    },
+    "eng_hour_cost": {
+      "value": [
+        5000,
+        5000,
+        5000
+      ],
+      "tag": "H",
+      "note": "仅用于把维护工时折算成变动/半固定成本；低资源情景下实际是创始人时间"
+    }
+  },
+  "subscription_dev": {
+    "_note": "模式 B：开发者/团队订阅（托管 MCP + 授权管理 + 监控），含调用额度。",
+    "arpu_month": {
+      "value": [
+        3000,
+        6000,
+        15000
+      ],
+      "tag": "H",
+      "note": "锚点(V)：Composio Pro $29、Firecrawl Hobby $19/Standard $99、Apify Starter $19(2026 下调)。日本中小企业 SaaS 月额常见数千～数万日元(推断)"
+    },
+    "cogs_rate": {
+      "value": [
+        0.4,
+        0.25,
+        0.15
+      ],
+      "tag": "H",
+      "note": "调用、托管、LLM 占收入比例"
+    },
+    "monthly_churn": {
+      "value": [
+        0.08,
+        0.05,
+        0.03
+      ],
+      "tag": "H",
+      "note": "开发者工具自助订阅月流失常见 3–8%(推断，无本领域公开数据)"
+    },
+    "new_paid_per_month": {
+      "value": [
+        5,
+        20,
+        60
+      ],
+      "tag": "H",
+      "note": "由免费→付费转化决定。开源/免费产品转化常被引用为 0.5–3%(getmonetizely 博客，方法未披露，仅作参考)"
+    },
+    "cac": {
+      "value": [
+        30000,
+        15000,
+        5000
+      ],
+      "tag": "H",
+      "note": "PLG 下主要是内容/开源维护时间折算；无付费广告"
+    }
+  },
+  "subscription_site": {
+    "_note": "模式 C：网站/服务商 Agent-ready SaaS（检测、结构化、MCP/API 生成托管、调用分析）。",
+    "arpu_month": {
+      "value": [
+        10000,
+        30000,
+        80000
+      ],
+      "tag": "H",
+      "note": "无已验证同类日本定价；参照日本 B2B SaaS 中小企业价位(推断)"
+    },
+    "cogs_rate": {
+      "value": [
+        0.3,
+        0.2,
+        0.12
+      ],
+      "tag": "H"
+    },
+    "monthly_churn": {
+      "value": [
+        0.05,
+        0.03,
+        0.015
+      ],
+      "tag": "H",
+      "note": "若只是一次性检测，流失会远高于此——这是该方向最大风险"
+    },
+    "new_paid_per_month": {
+      "value": [
+        2,
+        6,
+        15
+      ],
+      "tag": "H",
+      "note": "需要销售/渠道(CMS 代理商、制作公司)，PLG 难度高"
+    },
+    "cac": {
+      "value": [
+        200000,
+        100000,
+        50000
+      ],
+      "tag": "H",
+      "note": "含 BD 时间、提案、导入支持"
+    }
+  },
+  "enterprise": {
+    "_note": "模式 D：企业私有部署/数据许可/定制连接器（少量大合同）。",
+    "acv_year": {
+      "value": [
+        3000000,
+        6000000,
+        12000000
+      ],
+      "tag": "H",
+      "note": "日本企业 PoC 常见数百万日元(推断)；需对面销售，与 PLG 目标冲突"
+    },
+    "delivery_cost_rate": {
+      "value": [
+        0.5,
+        0.35,
+        0.25
+      ],
+      "tag": "H",
+      "note": "定制、导入、运维人力占比"
+    },
+    "sales_cycle_months": {
+      "value": [
+        9,
+        6,
+        4
+      ],
+      "tag": "H"
+    }
+  },
+  "architectures": {
+    "_note": "在基准情景上覆盖参数，比较两种实现架构（全部为 H）。",
+    "预结构化/缓存型（官方开放数据+定期同步）": {
+      "third_party_cost_per_call": 0.02,
+      "llm_cost_per_call": 0.01,
+      "compute_cost_per_call": 0.03,
+      "browser_share": 0.0,
+      "failure_rate": 0.02
+    },
+    "实时浏览器代理型（每次调用实时打开网站+LLM 解析）": {
+      "third_party_cost_per_call": 0.0,
+      "llm_cost_per_call": 0.6,
+      "compute_cost_per_call": 0.1,
+      "browser_share": 0.8,
+      "browser_cost_per_call": 3.0,
+      "failure_rate": 0.12
+    },
+    "商业数据转售型（上游按条付费）": {
+      "third_party_cost_per_call": 0.5,
+      "llm_cost_per_call": 0.02,
+      "compute_cost_per_call": 0.03,
+      "browser_share": 0.0,
+      "failure_rate": 0.02
+    }
+  }
+}
